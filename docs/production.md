@@ -90,3 +90,18 @@ fine detail that disappears on small screens.
 - [ ] Test a cold load, slower hardware and the fallback without WebGL2. Record device, load time, frame rate and any missing requests. Compare to the last release on the same device.
 - [ ] Check that previews are still marked coming soon. Point each live card to its own page and verify direct URLs after a refresh.
 - [ ] Rebuild with `node --run test` to remove the test page. Review the Git diff, keep a known-good commit and publish the tested dist folder. Verify public URLs and record the commit, deployment version and date. If checks fail, restore the previous deployment and reproduce locally.
+
+## Review and improve the process
+
+Use the [worksheet](worksheet.md) to carry creative feedback across sessions.
+Bring a sourced question to the concept review, a reversible working scene to
+the prototype review and a tested preview to the final review. Record which
+decisions were confirmed, which are working assumptions and what needs follow-up.
+
+After a reconstruction, compare one successful shot and one unresolved limitation
+against their evidence. Record the result in the project retrospective.
+Separate lessons about how to make the work from instructions for Codex.
+Put repeatable production methods here, workflow changes in the
+[reconstruction skill](../.agents/skills/built-reconstruction/SKILL.md) and
+reproducible errors in regression tests. Document what changed and how it
+was verified. A project-specific exception may only need a field note.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "BUILT Reconstruction"
+  short_description: "Research and build interactive construction histories"
+  default_prompt: "Use $built-reconstruction to plan the next BUILT project and propose its first archival comparison."

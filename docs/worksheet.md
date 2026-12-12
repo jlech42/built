@@ -28,3 +28,19 @@
 - Historical reviewer, date and limitations
 - Devices, performance and accessibility checks
 - Release checklist, commit, public URL, version and rollback target
+
+## Creative decisions
+
+| Review | Evidence or preview | Feedback and decision | Open questions and next action |
+| --- | --- | --- | --- |
+| Research and concept | | | |
+| Visual prototype | | | |
+| Finished experience | | | |
+
+## Retrospective
+
+- What worked well enough to repeat? Link to a scene or comparison.
+- Where did the evidence, visuals or performance fall short? Describe the observed result.
+- Which technical lesson or asset could another project reuse?
+- What changed in the guide, skill, library or tests? Link to the change and its verification.
+- What remains specific to this project? What should the next project try?

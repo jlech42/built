@@ -35,6 +35,18 @@ The library models cars. The project decides where and when they drive.
 
 ## Start another project
 
+In a Codex session opened in this repo, try “Let's build the Eiffel Tower next.”
+[AGENTS.md](AGENTS.md) points Codex to the [BUILT reconstruction skill](.agents/skills/built-reconstruction/SKILL.md).
+You can also ask explicitly with `$built-reconstruction`.
+
+- “Plan the Hoover Dam reconstruction without changing files.”
+- “Resume the Golden Gate project and review its archive camera matches.”
+- “Review what we learned and suggest improvements to our next reconstruction.”
+
+For a full build, expect three reviews covering the evidence and story, the first
+working scene and the finished experience. Ask for a pause at each review or
+a continuous build. Decisions and open questions belong in the project README.
+
 Run `node scripts/new-project.mjs eiffel-tower` with a new lowercase slug.
 This creates working notes and folders. It leaves the public collection untouched.
 Write the brief and identify the first reference photograph before modeling.
