@@ -1,0 +1,311 @@
+import {plate,level,rng,clamp,mix,during,halfDepth} from '../research/survey.js'
+import {colors as C,axes,column,pick} from './frame.js'
+import {surface as M} from '../models/kit.js'
+import {day,clock,foundationAt} from './timeline.js'
+
+const iron=0x524641,edge=0x785a45, rope=0x312d29,wood=0xc19261
+const both=[-1,1]
+export const bearing=foundationAt(27.9,-8.6)
+// A single pit seen in close-up. The grillage lands first, then the same
+// derrick returns with the basement column. The two operations span days.
+export function basementLift(t){
+  const {x,z,bed,col}=bearing
+  const first=t<bed+1.68
+  const b=during(t,bed-1.9,bed)
+  const c=during(t,col-2.1,col)
+  const base=4.74*(1-b),post=5.47*(1-c)
+  const y=first?-8.4+base+2.36+13.08*during(t,bed+.12,bed+1.68):
+    -.1+post+1.67+3*during(t,col+.12,col+1.16)
+  const hook=[x,y,z]
+  const suspended=t>=bed-1.90&&t<bed+.12
+  const lifting=t>=bed+1.68&&t<col+.12
+  return {base,post,hook,suspended,lifting,active:t>=bed-1.9&&t<day(407)}
+}
+export function lift(t){
+  const a=t-day(726)
+  const approach=during(a,-.17,.55),land=during(a,.51,.84)
+  const rise=during(a,-1.33,.04)
+  const y=pick.y+mix(-28,.77,rise)-.77*land
+  const x=pick.x+(1-approach)*(3.05+.17*Math.sin(12*a))
+  const z=pick.z-(1-approach)*(2.13+.15*Math.cos(14*a))
+  const release=during(a,.84,1.06)
+  return {x,y,z,land,approach,release,hook:[x,y+pick.height+1.35+release*3.5,z]}
+}
+
+// A lattice assembled along a segment. A rigid boom can swing in azimuth
+// and elevation while keeping the running line vertical over a moving load.
+function lattice(b,foot,head,w,steps,fine){
+  const [x,y,z]=foot, [u,v,q]=head
+  const r=Math.hypot(u-x,q-z)||.001,L=Math.hypot(u-x,v-y,q-z)
+  const a=r===.001?1:(q-z)/r,c=r===.001?0:(x-u)/r
+  const at=(f,i,j)=>{
+    const m=w*(.5-.23*f)
+    return [mix(x,u,f)+m*(i*a-j*c*(v-y)/L),mix(y,v,f)-m*j*r/L,
+      mix(z,q,f)+m*(i*c+j*a*(v-y)/L)]
+  }
+  for(const i of both)for(const j of both){
+    b.beam(...at(0,i,j),...at(1,i,j),.093,.085,edge)
+    for(let k=0;k<steps;k++){
+      const f=k/steps,h=(k+1)/steps
+      const arg=k%2?i:-i
+      if(i===1)b.beam(...at(f,arg,j),...at(h,-arg,j),.054,.051,iron)
+      if(j===1)b.beam(...at(f,i,arg),...at(h,i,-arg),.054,.051,iron)
+      if(fine)b.beam(...at(f,i,j),...at(f,-j,i),.034,.041,edge)
+    }
+  }
+}
+export function boomTip(origin,hook,length){
+  const [x,y,z]=origin
+  const dx=hook[0]-x,dz=hook[2]-z
+  return [hook[0],y+Math.sqrt(Math.max(.01,length*length-dx*dx-dz*dz)),hook[2]]
+}
+function derrick(b,x,y,z,hook,length,detail=false,anchors=[]){
+  const base=[x,y+1.1,z],mast=[x,y+length*.79,z],tip=boomTip(base,hook,length)
+  if(y<0){
+    for(let i=0;i<6;i++)for(const a of [-1,0,1]){
+      const d=i%2
+      b.box(x+1.19*a*d,-10.53+i*.34,z+1.19*a*(1-d),d?.36:3.16,.34,d?3.16:.36,wood,M.timber)
+    }
+  }
+  b.box(x,y+.18,z,2.9,.36,2.71,C.web,M.steel)
+  b.rod(x,y+.6,z,.82,.55,0x252323,M.steel)
+  lattice(b,[x,y+.69,z],mast,.86,12,detail)
+  lattice(b,base,tip,.82,15,detail)
+  for(const point of anchors)b.cable(mast,point,.043,rope)
+  for(const s of both){
+    b.cable([x+s*.23,mast[1],z],[tip[0]+s*.12,tip[1],tip[2]],.037,rope)
+    b.cable([tip[0]+s*.084,tip[1],tip[2]],[hook[0]+s*.08,hook[1],hook[2]],.032,rope)
+  }
+  b.rod(...tip,.236,.36,iron)
+  b.rod(...mast,.21,.45,iron)
+  b.rod(...hook,.216,.45,0x372e27,M.steel)
+  b.rod(hook[0],hook[1]-.33,hook[2],.079,.28,0x877467,M.metal)
+}
+
+function members(b,s){
+  const n=Math.floor(s.steel)
+  if(n<1||n>=86)return
+  const p=plate(n),grid=axes(n),amount=s.steel-n
+  const ordered=grid.flatMap(x=>{
+    const h=halfDepth(p,x)-.41
+    return [-h,-8.6,8.6,h].map(z=>[x,z])
+  })
+  const target=Math.min(86,n+(n%2?2:1))
+  for(let i=0;i<ordered.length;i++){
+    const [x,z]=ordered[i]
+    if(s.t>=day(724)&&s.t<day(730)&&x>27&&z< -19)continue
+    // Successive bays open east to west, before the girders arrive.
+    const c=(1-i/ordered.length)*.56
+    if(n%2 && c>amount+.18 && n!==43)continue
+    const high=level(target)
+    column(b,x,z,level(n),high,.38,true)
+  }
+  // A front of secondary beams moves across the plate over a floor cycle.
+  for(let i=1;i<grid.length;i++){
+    if(.29+.71*(1-i/grid.length)>amount)continue
+    const a=grid[i-1],d=grid[i],h=Math.min(halfDepth(p,a),halfDepth(p,d))-.41
+    if(n===43&&d>27&&s.t<day(727)+.14)continue
+    for(const z of [-h,-8.6,8.6,h])b.box((a+d)/2,level(n+1)-.31,z,d-a,.44,.23,C.steel,M.steel)
+    b.box(d,level(n+1)-.29,0,.23,.46,2*h,C.edge,M.steel)
+  }
+}
+
+export function plant(b,s,cutaway){
+  const {t,steel}=s, time=clock.onScreen(t)
+  const active=t>=day(724)&&t<day(728)
+  const n=active?43:Math.floor(steel)
+  const p=plate(Math.max(n,1))
+  if(t<day(919))members(b,s)
+  if(t>=day(724))specialColumn(b,t)
+  if(s.concrete>=6&&t<day(1114)&&!cutaway)supply(b,s,time)
+  const transfer=t>=day(804)&&t<day(828)
+  if(transfer)landing(b,t)
+  if(t<day(1010)){
+    const low=n<2
+    const baseHeight=low?-8.65:level(Math.max(1,n-2))
+    const places=low?[[18,-10],[-18,10],[18,10],[-18,-10],[0,0],[49,-11],[-49,11],[49,11],[-49,-11]]:
+       n<18?[[16,-9],[-16,9],[16,9],[-16,-9],[39,-9],[-39,9]]:[[12,-8],[-12,8],[12,8],[-12,-8]]
+    const cnt=low?clamp(1+Math.floor(t*.69),1,9): t>day(919)?Math.max(1,4-Math.floor((t-day(919))/5)):places.length
+    for(let j=0;j<cnt;j++){
+      // The album records the loss of one west-end derrick on April 8.
+      if(j===8&&t>=day(408)+.64)continue
+      const [x,z]=j===0&&t>=day(919)?[4,-3]:places[j], ox=Math.sign(x)||1,oz=Math.sign(z)||-1
+      const hero=j===0&&active, relay=transfer&&j===2
+      const pit=low&&j===0?basementLift(t):null
+      const pivot=relay?level(50):baseHeight
+      const f=((time*.071+j*.349)%1)
+      const swing=during(f,.12,.57)-during(f,.65,1)
+      const angle=.47+1.27*swing+j*.23
+      const len=relay?35:hero?32:low?21:n<20?23:27
+      const reach=len*(.63+.071*Math.cos(j*2.3+time*.16))
+      const hook=pit?.active?pit.hook:relay?load(t).hook:hero?lift(t).hook:
+        [x+ox*reach*Math.cos(angle),pivot+len*(.44+.23*Math.sin(Math.PI*f)),z+oz*reach*Math.sin(angle)]
+      const anchors=[[x-ox*10,pivot,z-oz*5],[x+ox*7,pivot,z-oz*7],[x-ox*3,pivot,z+oz*5]]
+      derrick(b,x,pivot,z,hook,len,hero,anchors)
+      if(!hero&&!relay&&!pit?.active&&j%2===0&&t<day(918)){
+        const [hx,hy,hz]=hook
+        const bearing=angle+.76
+        const w=j===0?6.4:4.6
+        for(const k of both){
+          b.cable(hook,[hx+Math.cos(bearing)*w*.33*k,hy-1.84,hz-Math.sin(bearing)*w*.33*k],.044)
+          b.box(hx,hy-2.07+k*.22,hz,w,.075,.31,C.edge,M.steel,0,0,bearing)
+        }
+        b.box(hx,hy-2.07,hz,w,.44,.108,C.web,M.steel,0,0,bearing)
+      }
+    }
+  }
+  if(t>day(1016)&&t<day(1128)){
+    const h=level(86)+Math.max(0,Math.floor(s.mast*10)*6-6)
+    const f=1.36+Math.cos(time*.36)
+    derrick(b,3,h,2,[3+9*Math.cos(f),h+8,2+9*Math.sin(f)],16,false,[[0,h,-4],[-4,h,3]])
+  }
+  if(cutaway)return
+  if(n>=2&&t<day(928)){
+    const y=level(n-1)+.032
+    const rand=rng(n)
+    for(const [a,d,h] of plate(n-1).parts){
+      b.box((a+d)/2,y-.112,0,d-a-.85,.17,h*2-.92,0x95775b,M.timber)
+      for(let i=0;i<6;i++){
+        const x=mix(a+2,d-2,rand()),z=(rand()-.5)*h*1.63
+        b.box(x,y+.28,z,3.66,.62,.82,i%3===0?wood:C.web,i%3===0?M.timber:M.steel)
+      }
+    }
+    for(const k of both){
+      const z=k*(p.h-.58)
+      b.box(0,y+.008,z,2*p.w,.14,1.28,0xb28b65,M.timber)
+    }
+  }
+  if(n>=7&&s.t<day(1205)){
+    // Stripping scaffold and outriggers trail the last steel.
+    const heights=[Math.min(71,Math.floor(steel)-4),Math.floor(s.trim)-1, Math.floor(s.stone)-1]
+    for(const [j,fl] of heights.entries()){
+      if(fl<6||fl>84||j===0&&t>day(1109)||j===1&&t>day(1105))continue
+      scaffold(b,fl,j)
+    }
+    if(s.t<day(1119))hoist(b,s,time)
+  }
+}
+function scaffold(b,n,k){
+  const p=plate(n),y=level(n),r=k===0?2.08:1.15
+  for(const s of both){
+    for(const [l,d,h] of p.parts){
+      const w=d-l,z=s*(h+r*.5)
+      b.box((l+d)/2,y,z,w+r*1.98,.21,r,0x785640,M.timber)
+      b.box((l+d)/2,y+.49,z+s*r*.46,w+r*1.98,.91,.097,0x7e5f47,M.scaffold)
+      if(h===p.h&&p.h>p.center)for(const edge of [l,d])
+        b.box(edge,y,s*(h+p.center)/2,1,.2,h-p.center,0x715642,M.timber)
+      for(let x=l+1.6;x<d;x+=3.9){
+        b.beam(x,y-2.37,s*h,x,y,s*(h+r),.13,.12,C.web)
+        b.box(x,y+.55,s*(h+r),.1,1.28,.1,C.web)
+      }
+    }
+    const h=p.parts[0][2]
+    b.box(s*(p.w+r/2),y,0,r,.2,h*2,0x886c4f,M.timber)
+    b.box(s*(p.w+r),y+.44,0,.12,.88,h*2,0x765540,M.scaffold)
+    for(let z=-h;z<=h;z+=3.7)b.beam(s*p.w,y-1.8,z,s*(p.w+r),y,z,.12,.12,C.web)
+  }
+}
+function hoist(b,s,time){
+  const n=Math.min(84,Math.floor(s.steel)-2)
+  for(const k of both){
+    const max=level(n),x=10.2*k
+    // Open timber towers anchored to the recessed wall, stepping back
+    // at the high setbacks. Keep a visible transfer at the broad base.
+    for(const [lo,hi,z] of [[6,25,22.3],[25,72,16.95],[72,85,16.04]]){
+      if(n<=lo)continue
+      const top=level(Math.min(hi,n)),bottom=level(lo)
+      for(const j of both){
+        b.box(x+j*1.68,(top+bottom)/2,k*z,.22,top-bottom,.27,C.web,M.steel)
+        b.box(x+j*1.32,(top+bottom)/2,k*z,.12,top-bottom,.15,C.trim,M.steel)
+      }
+      for(let i=lo;i<Math.min(n,hi);i++){
+        const dir=i%2?1:-1
+        b.box(x,level(i),k*z,3.59,.21,.36,C.edge,M.steel)
+        b.beam(x-1.63*dir,level(i),k*z,x+1.63*dir,level(i+1),k*z,.146,.15,C.web)
+      }
+      const h=mix(bottom,top,.5+.47*Math.sin(.36*time+k+.17*lo))
+      b.box(x,h,k*(z+1),3.45,.23,2.14,wood,M.timber)
+      b.box(x,h+.78,k*(z+1),3,1.43,1.61,0x85705d,M.timber)
+      b.cable([x,h+1,k*(z+1)],[x,top,k*(z+1)],.062)
+      b.box(x,top,k*(z+.85),3.96,.36,3.15,C.web,M.steel)
+    }
+  }
+}
+
+function specialColumn(b,t){
+  const {x,y,z,release,hook}=lift(t)
+  const w=.45,h=pick.height
+  column(b,x,z,y,y+h,w,true)
+  if(release<1)for(const k of both)b.cable([x+k*.17,y+h,z],hook,.035,rope)
+  if(t>day(730))return
+  // A bolted splice and flanges read as individual pieces from the close lens.
+  for(const k of both){
+    b.box(pick.x,pick.y-.067,pick.z+k*.256,.416,.42,.033,0x524944,M.steel)
+    for(const side of both){
+      for(let i=-4;i<4;i++){
+        const at=i*.099
+        const visible=at<0||t>=day(726)+.88
+        if(visible)b.part('round').block(pick.x+side*.14,pick.y+at,pick.z+k*.278,.044,.047,.038,0x83705d,M.metal)
+      }
+      for(let i=0;i<42;i++){
+        b.part('round').block(x+side*.068,y+i*.173+.18,z+k*.225,.044,.044,.032,0x7c7162,M.metal)
+      }
+    }
+  }
+}
+
+// Material stock at the sixth-floor setback, separate from the leading
+// derricks. Its stone setters still worked on the base in July (S 221).
+function supply(b,s,time){
+  const rand=rng(221),y=level(6)
+  for(const side of both){
+    const x=54*side
+    for(let i=0;i<28;i++){
+      const a=x+(rand()-.36)*7,z=rand()*47-23
+      const count=1+Math.floor(rand()*3)
+      for(let k=0;k<count;k++){
+        b.box(a,y+.14+k*.28,z,1.62,.27,.85,i%2?0xcebd9e:0x7e5843,i%2?M.limestone:M.timber)
+      }
+    }
+    for(let i=0;i<9;i++){
+      const z=-24+rand()*48
+      b.part('suit').block(59*side,y,z,.99,.99,.99,i%2?0x806d5d:0x4a4e58,0,0,0,side)
+    }
+    if(s.t<day(715)||s.t>day(910))continue
+    const z=side*16,mast=[x,y,z]
+    const f=time*.36,hook=[x+side*13,y+1.72+4.5*Math.cos(f),z+4*Math.sin(f)]
+    derrick(b,...mast,hook,19,false,[[x-4,y,z-6],[x+5,y,z-8],[x+2,y,z+8]])
+    b.box(hook[0],hook[1]-.77,hook[2],1.91,.93,1.14,0xd7c7a8,M.limestone)
+  }
+}
+
+// A load picked up at 25 and received at 52 (S 231–232). The handoff and
+// sling positions are estimates. Both lines attach to the same rigid load.
+export function load(t){
+  const elapsed=clock.onScreen(t)-clock.onScreen(day(806))
+  // Clear the outer edge of the upper landing before swinging in.
+  const hoisted=during(elapsed,.61,7.35)
+  const y=mix(level(25),level(52)+1.78,hoisted)+.54-1.78*during(elapsed,7.93,8.57)
+  const x=38.11+3.84*(during(elapsed,.78,2.25)-during(elapsed,7.31,8.04))
+  const z=12.67
+  return {x,y,z,hook:[x,y+3.1+4.19*during(elapsed,8.57,9.24),z]}
+}
+function landing(b,t){
+  const {x,y,z,hook}=load(t)
+  for(const n of [25,52]){
+    const h=level(n),a=plate(n).w-.92
+    if(t<day(806)&&n===52)continue
+    for(const s of both){
+      b.beam(a,h-4.57,z+s*3.17,39,h,z+s*3.17,.28,.41,C.edge)
+      b.box((a+40)*.5,h-.27,z+s*3.17,40-a,.42,.37,C.web,M.steel)
+      b.cable([a,h+3.63,z+s*3.17],[39,h,z+s*3.17],.046)
+    }
+    b.box((a+40)*.5,h,z,40-a,.21,7.81,wood,M.timber)
+    b.part('suit').block(36.12,h+.14,z-1.2,1,1,1,0x797066)
+  }
+  b.box(x,y,z,.16,.77,6.86,0x856a54,M.steel)
+  for(const k of both){
+    b.box(x,y+.39*k,z,.42,.08,6.86,0xa08463,M.steel)
+    if(hook[1]<y+3.72)b.cable(hook,[x,y+.39,z+k*2.15],.059)
+  }
+}

@@ -5,7 +5,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/build.mjs && node tests/starter.mjs && node tests/site.mjs && node tests/golden-gate.mjs && node tests/statue-of-liberty.mjs",
-    "start": "node scripts/build.mjs && python3 -m http.server 8768 --bind 127.0.0.1 --directory dist"
+    "test": "node scripts/build.mjs && node tests/starter.mjs && node tests/site.mjs && node tests/golden-gate.mjs && node tests/statue-of-liberty.mjs && node tests/empire-state.mjs",
+    "start": "node scripts/build.mjs && python3 scripts/serve.py"
   }
 }

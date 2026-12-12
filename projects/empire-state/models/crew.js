@@ -1,0 +1,175 @@
+import * as T from '../../../engine/renderer/three.js'
+import {rng,during,mix,clamp,level,plate} from '../research/survey.js'
+import {surface as M,tone} from './kit.js'
+import {day,clock} from '../construction/timeline.js'
+import {pick} from '../construction/frame.js'
+import {carvedStone} from '../construction/avenue.js'
+import {lift,bearing} from '../construction/rigging.js'
+
+const both=[-1,1]
+function loft(stations,wrinkle=0){
+  // Tapered cross-sections for cloth over the body. Y is the long axis.
+  const points=[],indices=[],n=22
+  for(const [j,[y,a,d,x=0]] of stations.entries()){
+    const row=j*n
+    for(let i=0;i<n;i++){
+      const ang=Math.PI*2*i/n
+      const fold=1+wrinkle*(Math.sin(ang*6+y*29)+.46*Math.sin(ang*14-y*7))
+      points.push(Math.sin(ang)*a*fold+x,y+.18*wrinkle*Math.sin(ang*4.5+y*21),Math.cos(ang)*d*fold)
+      const next=row+(i+1)%n
+      if(j>0)indices.push(row+i-n,next-n,next,row+i-n,next,row+i)
+    }
+  }
+  const end=(stations.length-1)*n
+  for(let k=1;k<n-1;k++)indices.push(0,k+1,k,end,end+k,end+k+1)
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  g.setIndex(indices);g.computeVertexNormals()
+  return g
+}
+export function workwear(){
+  return {
+    shirt:loft([[-.5,.145,.164],[-.43,.163,.174],[-.36,.15,.166],[-.21,.158,.176],[-.12,.144,.172],[.05,.152,.199],[.2,.169,.219],[.32,.143,.232],[.407,.114,.194],[.5,.077,.092]],.047),
+    trousers:loft([[-.5,.085,.081],[-.45,.111,.102],[-.3,.102,.096],[-.08,.097,.093],[.1,.1,.095],[.28,.09,.09],[.41,.105,.094],[.5,.09,.091]],.063),
+    sleeve:loft([[-.5,.091,.094],[-.4,.091,.096],[-.24,.086,.083],[0,.078,.078],[.12,.082,.082],[.21,.079,.079],[.31,.067,.069],[.38,.079,.079],[.5,.077,.079]],.062),
+    forearm:loft([[-.5,.058,.059],[-.31,.065,.062],[-.18,.062,.063],[.17,.052,.052],[.5,.035,.038]],.009),
+    palm:loft([[-.5,.036,.033],[-.32,.054,.036],[.2,.055,.038],[.44,.046,.03],[.5,.033,.02]]),
+    cap:loft([[-.5,.099,.108],[-.42,.116,.116],[-.21,.152,.12,.013],[.17,.15,.114,.016],[.4,.112,.101],[.5,.069,.069]],.031),
+    face:loft([[-.5,.071,.053,.025],[-.38,.085,.066,.022],[-.28,.088,.078,.017],[-.06,.103,.088],[.19,.107,.087,-.002],[.33,.094,.078,-.008],[.47,.079,.066,-.012],[.50,.046,.041,-.012]]),
+    boot:loft([[-.5,.153,.063,.04],[-.43,.16,.065,.04],[-.11,.159,.065,.04],[.11,.103,.068],[.5,.079,.069,-.013]]),
+  }
+}
+const tar=0x2c2825
+function ironworker(b,x,y,z,yaw,shirt,pants,phase,toneId,reach,guide,walking=false){
+  const co=Math.cos(yaw),si=Math.sin(yaw)
+  const at=(dx,dy,dz)=>[x+dx*co+dz*si,y+dy,z+dz*co-dx*si]
+  const skin=[0xbd7953,0x9d6240,0xc29372][toneId]
+  const oval=(a,w,h,d,c)=>b.part('round').block(...at(...a),w,h,d,c,0,0,0,yaw)
+  const part=(name,a,w,h,d,c)=>b.part(name).block(...at(...a),w,h,d,c,0,0,0,yaw)
+  const limb=(name,a,d,w,c)=>b.part(name).between(...at(...a),...at(...d),w,w,c)
+  const lean=.1+reach*.136+.025*Math.cos(phase*.87)
+  const bend=reach*.2+.024*Math.sin(phase*.74)
+  const hip=[-.049,.89-bend,0]
+  const neck=[lean,1.485-bend*1.09,.021*Math.sin(phase*.54)]
+  const shoulder=[lean*.8,neck[1]-.082,neck[2]]
+  oval(hip,.301,.33,.393,pants)
+  for(const s of both){
+    const step=walking?.314*s*Math.sin(phase*7.1):s*.19
+    const rise=walking?Math.max(.0,.164*s*Math.cos(phase*7.1)):0
+    const foot=[step,.096+rise,s*.151],knee=[step*.52+bend*.82+rise,.494-bend*.6+rise*.4,s*.149]
+    const thigh=[hip[0],hip[1],s*.09]
+    limb('trousers',thigh,knee,1.08,pants)
+    oval(knee,.206,.205,.205,pants)
+    limb('trousers',knee,foot,.91,pants)
+    part('boot',foot,1,.187,1,0x422c1c)
+    if(!walking)oval([step+.04,.018,s*.151],.341,.047,.149,tar)
+    const base=[shoulder[0],shoulder[1],shoulder[2]+s*.185]
+    const hand=[mix(.28,.66,reach),mix(hip[1]+.15,neck[1]+guide+.07*s,reach),s*(.227-.115*reach)]
+    const elbow=[mix(.055,.341,reach),shoulder[1]-.285+.176*reach+guide*.27,s*(.269+.034*Math.cos(phase))]
+    oval(base,.199,.196,.199,shirt)
+    limb('sleeve',base,elbow,1.02,shirt)
+    oval(elbow,.135,.135,.135,skin)
+    limb('forearm',elbow,hand,1,skin)
+    const cuff=base.map((v,i)=>mix(v,elbow[i],.8))
+    limb('sleeve',cuff,elbow,1.13,tone(shirt,1.13))
+    limb('palm',hand,[hand[0]+.042+.05*reach,hand[1]-.142*(1-reach),hand[2]],1.14,0x966e47)
+    oval([hand[0]+.041,hand[1]-.039,hand[2]-.032*s],.057,.089,.062,0x815337)
+    for(const front of [-1,1]){
+      const a=at(hip[0]+front*.131,hip[1]+.093,s*.096)
+      const mid=at(lean*.47+front*.122,shoulder[1]-.123,s*.122)
+      b.beam(...a,...mid,.041,.024,tar)
+      b.beam(...mid,...at(shoulder[0],shoulder[1]+.095,s*.12),.042,.022,tar)
+    }
+  }
+  limb('shirt',[hip[0],hip[1]+.1,0],neck,1,shirt)
+  oval([hip[0]+.013,hip[1]+.102,0],.326,.114,.389,0x4a3527)
+  const head=[neck[0]+.037,neck[1]+.131,neck[2]]
+  oval(neck,.145,.211,.156,skin)
+  part('face',head,1,.233,1,skin)
+  oval([head[0]-.049,head[1]+.037,head[2]],.182,.209,.185,tar)
+  oval([head[0]+.101,head[1]-.006,head[2]],.061,.062,.035,skin)
+  for(const k of both){
+    oval([head[0]-.013,head[1],head[2]+.083*k],.033,.062,.036,skin)
+    oval([head[0]+.091,head[1]+.019,head[2]+.042*k],.021,.014,.028,tar)
+  }
+  part('cap',[head[0]-.003,head[1]+.113,head[2]],.96,.118,.93,tone(pants,.84))
+  oval([head[0]+.096,head[1]+.069,head[2]],.179,.025,.18,tar)
+  // A pouch, a loose spud wrench and a short leather belt.
+  b.box(...at(hip[0]-.14,hip[1]-.01,.102),.121,.219,.193,0x65422b,0,0,0,yaw)
+  b.cable(at(hip[0]-.13,hip[1]+.12,.22),at(hip[0]-.24,hip[1]-.25,.21),.037,0x79685a)
+}
+
+export function crew(b,s){
+  const {t}=s,time=clock.onScreen(t),n=Math.floor(s.steel)
+  const rand=rng(197)
+  const uniforms=[0x495567,0x907b60,0x53504b,0xbdad92,0x673e2f]
+  if(t>=day(331)&&t<day(408)){
+    const {x,z,bed,col}=bearing
+    const reach=during(t,bed-1.26,bed-.5)-during(t,bed+.08,bed+.63)+
+      .81*(during(t,col-1.29,col-.32)-during(t,col,col+.68))
+    const guide=.21-.49*during(t,bed-.68,bed)+.51*during(t,col-2,col-.94)
+    ironworker(b,x-1.64,-9.03,z,0,0xb9aa92,0x473b30,time*.85,1,reach,guide)
+    ironworker(b,x,-9.03,z+1.64,Math.PI/2,0x889ba0,0x3c4045,time,0,reach,guide-.09)
+  }
+  const active=t>=day(724)&&t<day(728)
+  if(active){
+    const y=pick.y+.1,x=pick.x,z=pick.z
+    for(let i=0;i<5;i++){
+      b.box(x-1.85,y-.06,z+i*.284-.47,3.34,.12,.275,tone(0xb48b61,.82+.27*rand()),M.timber)
+      b.box(x-i*.277+.34,y-.066,z+1.79,.27,.1,3.03,0x91714d,M.timber)
+    }
+    b.box(x-1.59,pick.y-.182,z,3.1,.27,.34,0x665849,M.steel)
+    const {approach,land}=lift(t)
+    const reach=clamp(approach*1.38)*(1-during(t-day(726),.81,1.25))
+    const guide=.23-.38*land
+    ironworker(b,x-.863,y,z,0,0x94a0a0,0x3b4042,time,0,reach,guide)
+    ironworker(b,x,y,z+.945,Math.PI/2,0xb8aa8d,0x59483d,time*.72,1,reach,guide-.23)
+  }
+  if(t>=day(1027)&&t<day(1029)){
+    const {reach}=carvedStone(t)
+    for(const k of both)ironworker(b,66.39,18.14,4.08+k*1.54,k*Math.PI/2,
+      k<0?0x9d9279:0x858c91,0x484041,time,k<0?1:0,reach,-.07)
+  }
+  if(t>day(118))return
+  for(let i=0;i<46;i++){
+    const top=n>=2&&t<day(928)
+    const f=top? n-1 : n<2?-1:Math.max(6,Math.floor(s.stone)-1)
+    const p=plate(f)
+    const sign=rand()>.5?1:-1
+    const x=(rand()-.5)*(p.w*2-5),h=f<0? -10.78:level(f)
+    const near=Math.abs(x)<p.w-.8&&i<12&&top&&n<81
+    const z=near?sign*(p.h-.42):(rand()-.5)*(p.center*2-3)
+    // In the pit keep pedestrians in the aisles between concrete bases.
+    const aisle=f<0?Math.round(z/5.7)*5.7:z
+    if(n>80&&!top&&i>17)continue
+    const scale=.89+.18*rand(),color=uniforms[i%uniforms.length]
+    const move=.87*Math.sin(.49*time+i)
+    if(f<0&&Math.abs(x)<35&&Math.abs(aisle)!==11.4)continue
+    if(f<0&&Math.hypot(x-bearing.x,aisle-bearing.z)<8)continue
+    b.part('suit').block(x+move,h+.09,aisle,scale,scale,scale,color,0,0,0,Math.cos(time*.49+i)>0?0:Math.PI)
+  }
+}
+
+// Short runs of portable rail with a loaded stone car, based on S 130, 159,
+// 146 and 327. The run and its cadence are illustrative.
+export function cartX(time){
+  if(time>=50&&time<=64)return -12+(time-50)*1.54
+  return time<50?-12+7*(1-Math.cos((time-50)*.26)):9.56-9*(1-Math.cos((time-64)*.29))
+}
+export function rail(b,s){
+  const time=clock.onScreen(s.t)
+  const f=s.t<day(623)?6:s.t<day(721)?12:s.t<day(816)?25:s.t<day(913)?37:s.t<day(1004)?72:85
+  if(s.t<day(606)||s.t>day(1031))return
+  const x=cartX(time),y=level(f),z= f===6?27.68: -11.5
+  for(const k of both)b.box(0,y+.095,z+k*.43,37,.14,.067,0x6b645c,M.steel)
+  for(let j=-18;j<19;j++)b.box(j,y+.031,z,.143,.065,1.26,0x745a3e,M.timber)
+  for(let i=0;i<4;i++){
+    const k=(i%2)*2-1,l=(i<2?1:-1)
+    b.cable([x+k*.58,y+.31,z+l*.376],[x+k*.58,y+.31,z+l*.5],.31,0x322e29)
+    b.cable([x+k*.58,y+.31,z+l*.53],[x+k*.58,y+.31,z+l*.48],.095,0xab8b5c)
+  }
+  b.box(x,y+.51,z,1.68,.18,1.12,0x65412c,M.timber)
+  b.box(x,y+.988,z,1.59,.75,.86,0xd2c6af,M.limestone)
+  const yaw=cartX(time+.01)>x?0:Math.PI
+  ironworker(b,x-Math.cos(yaw)*1.57,y+.065,z+.084,yaw,0x93795c,0x3d3c38,time,0,.93,-.22,true)
+}

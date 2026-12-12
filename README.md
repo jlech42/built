@@ -15,8 +15,11 @@ node --run test
 node --run start
 ```
 
-Open [the collection](http://127.0.0.1:8768/) or [Golden Gate](http://127.0.0.1:8768/golden-gate.html).
+Open [the collection](http://127.0.0.1:8768/), [Golden Gate](http://127.0.0.1:8768/golden-gate.html),
+the [Empire State Building](http://127.0.0.1:8768/empire-state.html)
+or the [Statue of Liberty](http://127.0.0.1:8768/statue-of-liberty.html).
 The server builds once. After edits, run `node --run build` in a second terminal and refresh.
+Set `PORT` to use another loopback port.
 
 ## Where to work
 
@@ -26,7 +29,9 @@ The server builds once. After edits, run `node --run build` in a second terminal
 | engine | Renderer and Three.js, clock, camera interpolation, comparison divider, audio mixer and icons |
 | library | Fonts, 1930s vehicle geometry and pedestrian models |
 | projects/golden-gate | Survey, evidence, model, temporary works, camera direction, archive, interface and soundscape |
-| scripts | Static build and project starter |
+| [projects/empire-state](projects/empire-state/README.md) | Tower and city, dated trades, lifts, floor guide, matched prints, player and offline renders |
+| [projects/statue-of-liberty](projects/statue-of-liberty/README.md) | Statue, construction in France and New York, cutaway, archive and player |
+| scripts | Static build, local preview server and project starter |
 | tests | Model checks, link checks and browser walkthrough |
 
 Keep the engine independent of any one project. For example, the clock maps time

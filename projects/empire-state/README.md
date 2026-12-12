@@ -1,0 +1,195 @@
+# Empire State Building · New York, 1930–31
+
+Run `node --run start` at the repository root. Open the
+[story](http://127.0.0.1:8768/empire-state.html),
+[column lift](http://127.0.0.1:8768/empire-state.html#t=96),
+[July floor guide](http://127.0.0.1:8768/empire-state.html#t=96&view=guide),
+[June print](http://127.0.0.1:8768/empire-state.html#archive=june) or
+[October print](http://127.0.0.1:8768/empire-state.html#archive=october).
+The time in a link is in seconds of playback. The calendar slows for short operations.
+
+## Brief
+
+How do you build a skyscraper when a city block has no room to store its parts?
+Follow a load from the excavation and grillages to the narrow office tower.
+Rewind July 26 to see the scaffold, metal frames and open steel separate.
+The story follows Starrett Brothers & Eken's crews, the designers Shreve,
+Lamb & Harmon and the successive trades, through the May 1 opening.
+
+The interactive clock starts March 17, 1930. Dismantling the Waldorf-Astoria
+and excavation had begun earlier. Interiors, individual tenancies and the
+later broadcast antenna are outside the exterior model. Metres above an
+idealized Fifth Avenue sidewalk, origin at the tower center, X toward Fifth
+Avenue, Y up, Z toward 33rd Street. Convert published feet in [survey.js](research/survey.js).
+New York is a period interpretation with selected landmarks and an estimated grid.
+The 61st-floor plan gives the office tower a width of 185 ft 10 in and
+depth of 133 ft 10 in. The 425 by 200 ft lot, the first setback at 75 ft
+and the observation deck at 1,050 ft constrain the rest. The uniform office
+story height and the simplified lower plate outlines are approximations.
+
+## Sources and rights
+
+Consulted December 12, 2026. Page numbers below refer to the original print.
+See [archive.js](research/archive.js) for the public register, per-image
+URLs and credits, and [history.js](research/history.js) for the chapter citations.
+
+- S · [Starrett Brothers & Eken, Erection Views, 1929–31](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html),
+  Skyscraper Museum 2002.05. Use the dated entries and [album](https://www.skyscraper.org/empire-state-building-construction/)
+  as research only. No scrapbook images redistributed.
+- A · [J. L. Edwards, The Structural Frame, August 1930](https://www.usmodernist.org/AF/AF-1930-08-2.pdf#page=49),
+  Architectural Forum pp. 241–246, Knickerbocker photographs pp. 241 and 245.
+- B · [Knickerbocker progress photograph, October 16](https://www.usmodernist.org/AF/AF-1930-11.pdf#page=124),
+  Architectural Forum, November 1930 p. 644.
+- C · [34th Street elevation](https://www.usmodernist.org/AF/AF-1930-07.pdf#page=108),
+  Architectural Forum, July 1930 pp. 98–104. See also Shreve, Lamb & Harmon
+  plans, June 1930 p. 788 via Wikimedia Commons, ground, seventh, 30th and 61st.
+  A–C are US publications from 1930. The scans in the archive reproduce details
+  from the printed pages, with margins excluded.
+- D · [William F. Lamb, The General Design](https://www.usmodernist.org/AF/AF-1931-01-1.pdf#page=51),
+  January 1931 pp. 1–8. [The Mooring Mast](https://www.usmodernist.org/AF/AF-1931-02-2.pdf#page=46).
+  Architectural Forum, February 1931 p. 232 gives the mast elevation. Reference only.
+- L · [NYC Landmarks Preservation Commission, LP-2000](https://s-media.nyc.gov/agencies/lpc/lp/2000.pdf),
+  pp. 14–17 for bays, setbacks, mast and floor numbering. Reference only.
+- P · [Shreve, Lamb & Harmon, Fifth Avenue entrance](https://www.usmodernist.org/PA/PP-1931-07.pdf#page=126),
+  Pencil Points, July 1931 pp. 551–553. The half elevation on p. 552 and a
+  [later exterior photograph](https://commons.wikimedia.org/wiki/File:USA-NYC-Empire_State1.JPG)
+  informed the carving. The moving eagles and letterforms are original geometry.
+  Neither reference is included in the public image set.
+- K · [Robert A. Kundtsen, December 16, 1930](https://www.bridgemanimages.com/en/kundtsen/the-empire-state-building-in-the-course-of-construction-with-a-us-navy-airship-j4-flying-above-it/black-and-white-photograph/asset/91097),
+  Museum of the City of New York / Bridgeman Images, MNY91097. Study only.
+  S, album p. 79, lists a missing photograph from that day. K independently
+  shows a flight past the open steel. No licensed preview is included.
+- M · [Dirigible Docked on Empire State Building](https://www.metmuseum.org/art/collection/search/294832),
+  The Metropolitan Museum of Art, 1930. The museum describes the doctored
+  photograph. Keep it out of the camera comparisons. Reference only.
+- E · [Empire State Building history](https://www.esbnyc.com/about/history), owner chronology,
+  official construction start and opening, reference only.
+- H · Lewis Hine photographs via Wikimedia Commons. Preus Museum Flickr Commons,
+  6620250731 and 6620241865, no known copyright restrictions. The Met, object
+  265382, CC0. Collection dates are not exposure dates. Use these as context.
+- The title is an AI-generated illustration commissioned for this page.
+  The crane cabins, skyline and levels are illustrative. Never treat it as evidence.
+
+## Construction sequence and decisions
+
+| Date | Evidence | What the viewer can inspect |
+| --- | --- | --- |
+| March 17, 1930 | S 16–18, E | Excavation, first derrick and temporary works |
+| April 1–10 | S 27–29, 46, 61 and A | Grillage, basement columns, basement floor. S shows columns by April 4. The April 7 plate provides a later checkpoint. |
+| April 26 to June 9 | S 81, 98–99, 113–114, 120, 128, 131 and A | From floor four to the exposed steel in the June view. The second and sixth floor concrete dates fall on May 8 and 22. |
+| June 14–July 26 | S 149-A-B, 154–157, 168-A-B, 169, 180, 221 | Stone reached different levels around the perimeter. The model follows the leading work. On July 26 steel is at 43, trim at 35 and limestone at 29. The lower façade lags. |
+| August | S 227, 231, 232, 249 | Rising derricks, material transfers, floor construction |
+| September 3–19 | S 254, 263, 271, 273, 278, 281 | Steel reaches 72 while arches are at 65 and stone at 51. The flag goes up on floor 86. S 281 counts 85 completed stories below the deck. |
+| October 16 | B | Stone up to level 81, bare crown |
+| October 27–30 | S 336, 338–339, 347, P, L | A crew hoists a stone eagle onto the south pier. The office above the sidewalk closes. The form of the hoist and scaffold is inferred. |
+| November 11–19 | S 367, P-46, P-47, D | Mast steel and upper ring. Use the architectural 1,250 ft instead of the 1,252 ft annotation. |
+| December 16 | S p. 79, K, M | An airship passes the mast. The size, angle, altitude and route are illustrative. No docking is shown. |
+| Winter to May 1, 1931 | S 398, 420, 422, D, E | Enclosure, fitting out, removal of temporary works and opening. Timing of individual panels, the dusk lighting and the waiting crowds are illustrative. |
+
+The schedules in [timeline.js](construction/timeline.js) interpolate between
+records. A dated picture establishes that a crew had reached a level by then.
+It rarely establishes when work first arrived or when every bay was complete.
+The 264 modeled bearings, grid of columns and order of individual picks
+are reconstructions. S 231–232 shows an August 6 transfer. The camera tracks
+one representative load while the larger construction calendar advances.
+The caption describes the operation shown. Its apparent duration is compressed.
+
+## Shots and interactions
+
+| Chapter | Seconds | What to watch |
+| --- | --- | --- |
+| The excavation | 0–15 | Enter from Fifth Avenue. The sidewalk offices stand above the dug site. |
+| First steel | 15–38 | Follow the crossing beams to their concrete bearing, then seat a column. |
+| The base | 38–53 | The low block fills the site and leaves a roof for the trades. |
+| The work train | 53–77 | Follow the flatcar at floor six. Compare A with the exposed steel in the June reconstruction. |
+| The rising frame | 77–106 | Change from the July splice to the floor guide without changing dates. |
+| Above Midtown | 106–129 | Track a beam from 25 to 52. Check the next dated trade levels on September 3. |
+| Topping out | 129–138 | Watch the flag above the open steel, then pull back to see the unfinished stonework. |
+| The mast | 138–169 | Compare B. Drop to the entrance for the eagle, then return to the steel tower. |
+| The final months | 169–198 | At 171.5 seconds an airship passes. See the entrance at street level and the original silhouette at dusk. |
+
+In Story view, scrub vertically or along the timeline. In Whole building and
+Working floor, drag sideways to orbit. The steel control hides slabs, cladding
+and finishes. Floor guide projects the dated leading levels onto the model.
+On narrow screens its separate lens reserves room for the labels and caption.
+Field notes for chapters five and six jump to the recorded July and September levels.
+
+## Creative decisions
+
+| Review | Evidence or preview | Decision and uncertainty |
+| --- | --- | --- |
+| Research | S 221 and Knickerbocker's June and October views | Make the overlapping trades visible. Fit the massing to the roof edges, setbacks and central recess. Exact camera stations and daily sequences are unknown. |
+| Visual prototype | Two-story lift, before and after the July splice, June print and portrait view | Follow the same component in both directions. Keep the work at hand in focus and offer the wider floor guide for context. |
+| Finished experience | Nine chapters, two photo comparisons, floor labels and archive | The visitor can inspect a dated view and return to it from the archive. The entrance carving and winter flight add changes of scale. The choices remain open for creative review. |
+
+## Rendering and verification
+
+The live scene uses the repository's Three.js build, optics, timeline, dolly,
+vehicles, pedestrian models, mixer and archive divider. The project owns the
+camera cuts, lighting, motion, geometry and synthesized sounds. The title art
+is separate from the model. WebGL2 draws the story directly. If unavailable,
+the player requests a 1,088 by 656, 15 fps H.264 recording on first use.
+Without either decoder the nine chapter stills and archive remain available.
+Camera selection and the floor guide need the live model.
+
+The static site already includes the recording, matched views and thumbnails.
+After changing the model, rebuild and serve it. With Playwright, Chrome and
+FFmpeg available, run the optional exporter in another terminal.
+
+```sh
+node projects/empire-state/references/render.mjs --stills --movie
+node --run test
+cp tests/empire-walkthrough.html dist/
+```
+
+Each export flag can run independently. `PORT` and `FFMPEG` override the
+local server port and encoder path. Check the [walkthrough](http://127.0.0.1:8768/empire-walkthrough.html)
+with WebGL enabled and disabled. Run `node --run test` again to remove the test page.
+
+### Local review · December 12, 2026
+
+Codex checked the source register, dated views and browser experience. The
+project is open for creative review. No historian has independently reviewed
+the reconstruction. The design choices and estimates above remain provisional.
+
+- `node --run test` passed. The Empire State walkthrough passed with and
+  without WebGL2. The Golden Gate and Statue of Liberty walkthroughs also passed.
+  Collection checks covered the live and preview filters, search, map, timeline
+  and return link. Local testing found no missing requests in normal operation.
+- Played the full 3:18 story at double speed with audio through all nine
+  chapters, 29 captions and 411 calendar dates including both endpoints.
+  Replay reset the clock. Checked keyboard and wheel seeks, touch and mouse
+  drags, speed, fullscreen, mute, chapter jumps, orbit, floor guide, cutaway,
+  drawing zoom, comparison sliders, deep links and reduced motion.
+- Chrome 159 on Apple M4 Pro, Metal, 1,440 × 900 at 1×, local server, cache
+  disabled. Across three cold visits the median load event was 33 ms. The
+  first animation frame with a sized canvas arrived at 114 ms. Golden Gate
+  at `4f69895` measured 33 ms and 401 ms on the same machine. Both sampled
+  at 60 animation frames per second near 46% playback. A single 4× CPU
+  slowdown run measured 106 ms, 355 ms and 60 fps for Empire State. These
+  timings exclude public network latency. Canvas size is a startup indicator.
+- Emulated touch at 393 × 852 and 852 × 393 and checked 768 × 1,024. Forced
+  context loss during playback and inspection. Checked backward seeking on
+  streamed and whole-file video, then blocked video to check stills and archive.
+  Physical phones and browsers outside Chromium remain untested.
+- Accepted for source control on December 12, 2026. Performance baseline
+  was `4f69895`. The review covered the local build. A public deployment
+  and rollback target remain unverified.
+
+## Retrospective
+
+- The [June and October cameras](cinematography/photographs.js) fit several
+  known edges at different depths. [Tests](../../tests/empire-state.mjs) check
+  six projected landmarks within two percent of the corresponding image axis.
+  These points constrain the massing. The derricks and neighboring rooftops
+  still diverge from the originals. A shared street survey would help the next
+  Manhattan project.
+- The early seven-day offset from steel to concrete disagreed with S 98, 113
+  and 254. Separate dated schedules now preserve those records. A hash of the
+  moving geometry verifies the same poses after a seek in either direction.
+- A simulated touch drag to 79 percent landed at 80.4 percent with the native
+  range thumb. Removing its width placed the handle at 79 percent. Added the
+  physical drag check to the [production guide](../../docs/production.md#release).
+- The compact shot of the splice made the workers legible, but hid the progress
+  below. Pair a close operation with a stable view of its dependencies. The floor
+  positions and setbacks belong to this project.

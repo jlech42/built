@@ -1,0 +1,65 @@
+import {day,opening} from '../construction/timeline.js'
+
+// A narration beat pairs the visible change with the human decision behind it.
+export const chapters=[
+  ['The excavation',317,'Beneath Fifth Avenue','How do you start a tower in a hole with no space to spare?',
+    'The old Waldorf-Astoria had occupied the block between 33rd and 34th Streets. Its demolition was under way in September 1929. By the official start of construction, crews had already removed much of the rock.',
+    'In the pit, the first derrick needed a foundation of its own. Temporary offices stood on the sidewalk bridge above. The builders were making usable space before they had a single floor.', 'S · Nos. 16–20, 26', 'april'],
+  ['First steel',401,'Feet of steel','What holds up a column before it has a building around it?',
+    'At the foot of each column, layers of steel beams crossed one another. These grillages spread the load over a wider concrete bearing on bedrock. Crews leveled and grouted the seats before the columns took their loads.',
+    'The Starrett album records an eight-ton grillage on April 1 and shows nine derricks at the first setup. A photograph dated April 7 shows basement columns going in. Work was staggered across the block.', 'A · pp. 241–242   /   S · Nos. 27–29, 40, 46', 'april'],
+  ['The base',426,'A block in the air','Why does the tower leave so much of its base behind?',
+    'The first five stories spread along the street fronts. Above them the walls step back, admitting daylight to offices and the streets below. Storage and shops can use deep rooms. Office workers needed windows.',
+    'The new roof also became a work platform. Crews could hoist material from the street and pass it upward. The log shows steel at the fourth floor on April 26 and decking at the tenth by May 21.', 'C · p. 98   /   D · pp. 4–5   /   S · Nos. 81, 120', 'june'],
+  ['The work train',609,'A railway upstairs','How do you move stone through an unfinished building?',
+    'Loading everything on the sidewalk would have blocked the job. Short runs of portable track led to the hoists. Cars carried bricks and limestone. A turntable let a loaded car change direction in a space too tight for a curve.',
+    'Outside, stone setters worked from scaffolds. Inside, crews poured concrete floors and ran services. On June 21 the stone had reached the ninth story and steel the 25th. The contractor photographed portable track on floor six in June and on floor 72 in September.', 'S · Nos. 130, 159–160, 168-A-B, 187, 263, 327', 'june'],
+  ['The rising frame',708,'Three trades, one tower','Could the walls keep pace with the ironworkers?',
+    'Look for three different edges. The dark steel skeleton leads. Bright metal window surrounds and spandrels follow. Then the pale limestone rises in vertical strips. Glazing closes the openings behind them.',
+    'On July 26, floor steel had reached 43, metal trim 35 and stone 29. At the same time derricks on the broad sixth-floor setback were still working on the bottom stories. The model reconstructs a two-story column lift at the leading edge.', 'S · Nos. 180, 221   /   C · pp. 99–104', 'iron'],
+  ['Above Midtown',806,'Passing the load','What happens when a single lift can no longer reach?',
+    'A derrick on a high floor could receive steel from a lower one. The builders photographed a transfer at floor 25 on the way to floor 52. The derricks themselves had to climb, a maneuver known as jumping.',
+    'Ironworkers guided each piece, aligned the holes and secured the connection. Riveting crews followed. By September 3 the steel was at 72, concrete floors at 65, trim at 60 and stone at 51.', 'S · Nos. 72, 231–232, 249, 254   /   H · Preus Museum', 'derrick'],
+  ['Topping out',919,'A flag above the city','Was the tallest building finished?',
+    'At 3:30 in the afternoon on September 19, the crew raised a flag at the northeast corner of the 86th floor. The steel had reached the main observation deck. The stone setters below still had weeks to go.',
+    'The October photograph shows the gap closing. The uppermost floors remain exposed and working platforms stand out against the walls. The distinctive upper tower had yet to rise.', 'S · Nos. 271, 273, 278, 281   /   B · p. 644', 'october'],
+  ['The mast',1016,'A port in the sky','Why add another two hundred feet?',
+    'Above the outdoor deck, a tapering base carried a narrow tower of steel, glass and metal. The architects imagined a landing for passengers arriving by airship. Regular airship service never materialized.',
+    'Down at the entrance, stone setters hoisted an eagle onto the south pier on October 27. Three days later, the sidewalk offices closed. By November 19, men stood on the mast steel. The tower reached 1,250 feet. The broadcast antenna came later.', 'D · p. 232   /   S · Nos. 336–339, 347, 367, P-46   /   P · p. 552   /   L · pp. 14–17', 'elevation'],
+  ['The final months',1210,'The city looks up','What turns a finished silhouette into a working building?',
+    'On December 16, a blimp passed the unfinished mast. The builders’ album lists a missing print of the flight. A surviving photograph shows the craft clear of the tower. Its path here is an estimate. A much reproduced image of a dirigible docked at the top was a composite.',
+    'Inside, fitters installed radiators and metal baseboards. Electricians wired the offices. On May 1, 1931, President Herbert Hoover switched on the lights from Washington, 410 days after the official start of construction.', 'K, M   /   E · 1930–31   /   S · p. 79 and Nos. 413, 419, 422–423', 'rest']
+].map(([name,code,title,question,one,two,cite,image],i)=>({i,name,t:day(code),title,question,one,two,cite,image}))
+export const beats=[
+ [317,'The Waldorf-Astoria has come down. On the floor of the excavation, ironworkers set up their first derrick.'],
+ [326,'A temporary bridge carries offices above the sidewalk. Below, crews cut holes for the piers.'],
+ [401,'Crossed layers of beams spread each column’s load. One of the first steel bases weighs eight tons.'],
+ [407,'Derricks lower columns into the basement. For now, almost the entire job is hidden below street level.'],
+ [416,'Beams tie the columns together. The first floor gives the crews a new place to work.'],
+ [426,'Four floors of steel now stand above the street. The broad base will fill most of the site.'],
+ [521,'At the sixth floor the walls pull back. The roof below becomes a platform for the next lift.'],
+ [609,'Stone setters are already working above the base. Small cars roll materials to the hoists on portable track.'],
+ [618,'Metal frames run ahead of the stone. Each trade can work without waiting for the last floor of steel.'],
+ [625,'At the street the frame is still open. Higher up, the stone has reached the twelfth story.'],
+ [708,'Floor steel reaches 32. The men setting stone are at 20. The bare strip between them is a measure of time.'],
+ [724,'The derricks climb with the frame. A two-story column swings into reach.'],
+ [726,'Watch the column settle onto its splice. The next two stories of steel start here.'],
+ [727,'On July 26, steel reached 43, trim 35, limestone 29. Three crews are building different parts of the same wall.'],
+ [806,'At floor 25, steel changes hands. Another derrick takes it up to the 52nd floor.'],
+ [827,'The crew sets columns for floors 67 and 68. The street is now more than seven hundred feet below.'],
+ [917,'Far below the leading edge, workers have laid a temporary railroad on floor 72.'],
+ [919,'A flag goes up on the northeast corner. The crew has reached the 86th floor, 1,050 feet above Fifth Avenue.'],
+ [1016,'The limestone reaches 81. Above the last open floors, work turns to a mast for airships.'],
+ [1027,'On Fifth Avenue, a crew sets a carved limestone eagle on the south pier of the entrance.'],
+ [1111,'The mast frame now rises about 130 feet above the outdoor deck. Its upper rings draw closer together.'],
+ [1119,'The mast steel tops out. A glass shaft and overlapping metal fins will enclose the frame.'],
+ [1210,'Crews fireproof the steel at the foot of the mast.'],
+ [1216,'A blimp passes the unfinished mast. The architects pictured passengers stepping ashore here, high above Manhattan.'],
+ [1217,'The mast will house an observatory. Regular airship service never begins.'],
+ [113,'Inside, fitters install radiators and metal baseboards. Outside, the last work platforms come down.'],
+ [305,'The sidewalk offices are gone. Between the fluted stone piers, three entrances face Fifth Avenue.']
+].map(([d,text])=>[day(d),text])
+beats.push([opening-4,'The finished tower rises 1,250 feet above Fifth Avenue.'],
+  [opening,'From Washington, President Hoover switches on the lights. The Empire State Building opens after 410 days.'])
+export const chapterAt=t=>chapters.findLast(c=>c.t<=t+1e-7)??chapters[0]
+export const captionAt=t=>beats.findLast(([d])=>d<=t+1e-7)?.[1]??beats[0][1]
