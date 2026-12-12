@@ -16,24 +16,11 @@ const data=[
 const ids=data.map((_,i)=>i),name=i=>data[i][0].replace('|',' '),status=i=>i?'Coming soon':'Available now'
 const icon=(d,fill='none')=>'<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="'+fill+'"><path d="'+d+'"/></svg>'
 const play=icon('M5 3L20 12L5 21Z','currentColor')
-for(const [id,d] of Object.entries({search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',menu:'M2 8h20M2 16h20',next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14M5 19 19 5'}))$(id).innerHTML=icon(d,id==='grid'?'currentColor':'none')
+for(const [id,d] of Object.entries({search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',menu:'M2 8h20M2 16h20',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14M5 19 19 5'}))$(id).innerHTML=icon(d,id==='grid'?'currentColor':'none')
 function art(i,tag=false){
  const n=i<5?2:3,k=i<5?i-1:i-5
  return `<span class="art a${i}" style="--n:${n};--x:${-(k%n+.5)*100/n}%;--y:${-(Math.floor(k/n)+.5)*100/n}%"><img src="${!i?'cover':n===2?'previews':'more'}.jpg" alt="">${tag?'<span class="tag '+(i?'':'live')+'">'+status(i)+'</span>':''}</span>`
 }
-let current=0
-$('background').innerHTML=ids.slice(0,5).map(i=>'<div>'+art(i)+'</div>').join('')
-function feature(i){
- current=(i+5)%5
- const [title,place,date]=data[current]
- $('hero').classList.toggle('preview',!!current)
- Array.from($('background').children).forEach((el,n)=>el.classList.toggle('active',n===current))
- $('feature').innerHTML=`<div class="label">${current?'Coming soon':'Featured project'}</div><h1>${title.replace('|','<br>')}</h1><div class="meta">${icon('M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0')}${place}<b></b>${date}</div>`+(current?'<button class="cta" data-project="'+current+'">Project details</button>':'<a class="cta" href="golden-gate.html">'+play+'Explore construction</a>')
- $('counter').textContent='0'+(current+1)
- document.querySelector('.track div').style.width=(current+1)*20+'%'
-}
-feature(0)
-$('back').onclick=()=>feature(current-1);$('next').onclick=()=>feature(current+1)
 function cards(indices){
  return indices.map(i=>`<${i?'button data-project="'+i+'"':'a href="golden-gate.html"'} class="card">${art(i,true)}<div class="copy"><h3>${name(i)}</h3><small>${data[i][1]} &nbsp;·&nbsp; ${data[i][2]}</small></div><span class="status">${status(i)}</span></${i?'button':'a'}>`).join('')||'<p>No matching projects. Try a city, year or structure.</p>'
 }
@@ -90,5 +77,4 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  if(dialog.open)return
  if(e.key==='Escape'){$('choices').hidden=true;$('links').classList.remove('open');$('menu').setAttribute('aria-expanded','false');$('filter').setAttribute('aria-expanded','false')}
- if(scrollY<200&&['ArrowRight','ArrowLeft'].includes(e.key))feature(current+(e.key==='ArrowRight'?1:-1))
 })
