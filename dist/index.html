@@ -1,62 +1,26 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Building the Golden Gate · San Francisco, 1933–1937</title>
-<meta name="description" content="Rewind the construction of the Golden Gate Bridge in a 3D reconstruction with engineering drawings and archival photographs.">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUILT. — Watch history take shape</title>
+<meta name="description" content="Explore the construction of historic structures through interactive reconstructions, original photographs and engineering drawings.">
 <link rel="preload" as="image" href="cover.jpg">
-<link rel="preload" as="font" type="font/ttf" crossorigin href="serif.ttf">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<main id="stage">
-<div id="world" aria-hidden="true"></div>
-<div id="poster"></div>
-<div id="vignette"></div>
-<svg id="guides" aria-hidden="true"></svg>
-<header>
-<button id="home" aria-label="Return to title" title="Return to title"><svg viewBox="0 0 90 46" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M1 34h88M3 37h84M20 42V3h3v39M67 42V3h3v39M16 42h11m36 0h11M1 28Q13 22 21.5 6Q45 47 68.5 6Q76 21 89 28" stroke-width="2"/>
-<path d="M6 25v9m5-13v13m5-18v18m12-18v18m5-13v13m5-9v9m7-8v8m7-9v9m5-13v13m5-18v18m12-18v18m5-13v13m5-9v9" stroke-width="1.2"/></svg>
-<span>San Francisco</span></button>
-<nav><button data-panel="chapters" aria-label="Chapters"><i data-i="list"></i><span>Chapters</span></button><button data-panel="archive" aria-label="Archive"><i data-i="archive"></i><span>Archive</span></button><b></b><button id="sound" aria-pressed="false" aria-label="Enable sound"><i data-i="mute"></i></button><button data-panel="about" aria-label="About this reconstruction" title="About this reconstruction"><i data-i="info"></i></button></nav>
-</header>
-<section id="title">
-<div class="kicker">1933 <em></em> 1937</div>
-<h1>Building <i>the</i><br>Golden Gate</h1>
-<button id="scroll"><i class="mouse"></i><span>Scroll to explore</span></button>
+<link rel="stylesheet" href="built.css">
+</head><body>
+<header><a class="logo" href="./" aria-label="BUILT home">BUILT<span>.</span></a>
+<nav id="links"><a href="#collection">Collection</a><button data-page="atlas">Atlas</button><button data-page="timeline">Timeline</button><button data-page="about">About</button></nav>
+<div class="right"><button data-page="search" aria-label="Search projects" id="search"></button><button id="menu" aria-label="Toggle navigation" aria-expanded="false"></button></div></header>
+<main>
+<section id="hero">
+<div id="background"></div>
+<div id="feature" aria-live="polite"></div>
+<div class="controls"><span id="counter"></span><div class="track"><div></div></div><span class="total">05</span><button id="back" aria-label="Previous featured project"></button><button id="next" aria-label="Next featured project"></button></div>
 </section>
-<section id="story" hidden>
-<div class="kicker" id="stamp"></div>
-<h2 id="heading"></h2>
-<p id="caption"></p>
-<button id="detail"><i data-i="plus"></i> Engineering notes</button>
-</section>
-<div id="tools" hidden>
-<button id="measure" aria-label="Toggle dimensions" aria-pressed="false" title="Show dimensions"><i data-i="measure"></i><span>Dimensions</span></button>
-<button id="view" title="Change camera" aria-label="Change camera" aria-expanded="false"><i data-i="cam"></i><span>Director’s view</span><i data-i="down"></i></button>
-<div id="views" class="popup" hidden></div>
-</div>
-<footer>
-<div class="transport">
-<button id="play" title="Play (Space)" aria-label="Play"><i data-i="play"></i></button>
-<button id="prev" title="Previous chapter" aria-label="Previous chapter"><i data-i="prev"></i></button>
-<button id="next" title="Next chapter" aria-label="Next chapter"><i data-i="next"></i></button>
-</div>
-<div id="timeline">
-<div id="ruler"></div><div id="line"></div><div id="marks"></div><div id="thumb"></div>
-<input id="seek" type="range" min="0" max="100000" value="0" aria-label="Construction timeline">
-<output id="tip" hidden></output>
-</div>
-<div class="options">
-<div id="speeds" class="popup" hidden></div>
-<button id="speed" title="Playback speed" aria-label="Playback speed" aria-expanded="false">1×</button>
-<button id="full" aria-label="Fullscreen" title="Fullscreen (F)"><i data-i="full"></i></button>
-</div>
-</footer>
-<button id="restore" title="Show controls" hidden><i data-i="show"></i></button>
-</main>
-<dialog id="panel"><button id="close" aria-label="Close"><i data-i="close"></i></button><article></article></dialog>
-<script src="sound.js"></script><script type="module" src="app.js"></script>
+<section id="collection">
+<div class="bar"><h2>The Collection</h2>
+<div class="tools"><button id="filter" aria-expanded="false"></button><div id="choices" hidden></div><div class="switch"><button id="grid" aria-label="Grid view" aria-pressed="true"></button><button id="list" aria-label="List view" aria-pressed="false"></button></div></div></div>
+<div id="cards"></div>
+</section></main>
+<footer><a class="logo" href="./">BUILT<span>.</span></a>Watch history take shape.</footer>
+<dialog><button id="close" aria-label="Close"></button><article></article></dialog>
+<script src="topo.js"></script><script src="built.js"></script>
 </body></html>

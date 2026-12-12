@@ -95,3 +95,6 @@ footer{display:grid;grid-template-columns:auto auto;grid-template-rows:69px 62px
  footer{display:flex;gap:16px}#timeline{width:auto}#marks button{font-size:.73rem}
  .transport,.options{gap:9px}#vignette{background:linear-gradient(#0c152276,transparent 31%,#0c1e2866 73%,#061018ee)}
 }
+@font-face{font-family:Anton;src:url(anton.ttf)}
+.built-link{font:26px Anton;text-decoration:none}.built-link span{display:inline;color:#fb5c30}
+@media(max-width:510px){.built-link{font-size:20px}nav{gap:3vw}#home svg{width:49px}}
