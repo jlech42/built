@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#191b1a">
+  <title>The lift · Golden Gate Bridge, 1935 — BUILT</title>
+  <meta name="description" content="Join the crew high on the San Francisco tower. Follow one steel section from the hoist to its seat in a reversible 3D reconstruction.">
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="font" type="font/ttf" href="serif.ttf" crossorigin>
+  <link rel="stylesheet" href="lift.css">
+</head>
+<body class="opening">
+<main>
+  <div id="view">
+    <canvas id="scene" aria-label="3D reconstruction of an ironworker receiving a steel section from a derrick over the Golden Gate Strait."></canvas>
+    <video id="film" muted playsinline hidden preload="auto" aria-label="Recorded view of the same reconstruction"></video>
+    <div id="shade"></div>
+  </div>
+  <header>
+    <a class="return" href="golden-gate.html" aria-label="Back to the Golden Gate Bridge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+      <span>Golden Gate<span class="wide"> Bridge</span></span>
+    </a>
+    <nav aria-label="Behind the reconstruction">
+      <button id="concepts"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M6 3h15v14H6zM2 7v14h15M6 15l6-6 5 5 2-2 2 2"/><circle cx="16.5" cy="7.5" r="1"/></svg> <span>Concept<span class="wide"> frame</span>s</span></button>
+      <button id="notes">Field notes</button>
+    </nav>
+  </header>
+  <section id="title" aria-label="The lift">
+    <p class="stamp">South tower <i></i> Spring 1935</p>
+    <h1>The <em>lift</em></h1>
+    <p class="deck">How do you set a 45-foot steel column more than 400 feet above the water?</p>
+    <button id="start" disabled><span id="disc" data-icon="play"></span><span id="begin">Preparing the scene…</span></button>
+  </section>
+  <footer>
+    <a id="top" href="./" aria-label="Return to the BUILT collection">BUILT</a>
+    <span id="hint" hidden><span>Scroll to move through time</span><span>Swipe to move through time</span></span>
+    <div id="timebar" hidden>
+      <div class="scene-text">
+        <div class="stamp" id="section"></div>
+        <h2 id="action"></h2>
+        <p id="explain"></p>
+      </div>
+      <div class="controls">
+        <button id="play" aria-label="Play" title="Play or pause (Space)" data-icon="play"></button>
+        <span id="elapsed">0:00</span>
+        <div id="track">
+          <div id="rail"><div id="fill"></div><b></b></div>
+          <input id="seek" type="range" min="0" max="38" step="0.01" value="0" aria-label="Lift timeline">
+        </div>
+        <span class="total">0:38</span>
+        <div class="views">
+          <button id="camera" aria-expanded="false" aria-controls="angles" aria-label="Select camera"><i data-icon="cam"></i><span id="chosen">Director</span></button>
+          <div id="angles" hidden></div>
+        </div>
+        <button id="clean" title="Hide controls (H)" aria-label="Hide controls" data-icon="show"></button>
+      </div>
+    </div>
+    <div class="utility">
+      <button id="audio" title="Sound" aria-label="Enable sound" aria-pressed="false" data-icon="mute"></button>
+      <button id="full" title="Fullscreen (F)" aria-label="Enter fullscreen" data-icon="full"></button>
+    </div>
+  </footer>
+  <button id="restore" hidden data-icon="show" aria-label="Show controls" title="Show controls (H)"></button>
+  <span id="status" role="status"></span>
+</main>
+<dialog id="gallery" aria-label="Five concept frames">
+  <div class="mast"><div>Concept frames <span> / Golden Gate</span></div><button class="close" aria-label="Close concept frames" data-icon="close"></button></div>
+  <figure>
+    <div id="print"><img id="image" alt=""></div>
+    <figcaption>
+      <div class="caption">
+        <p class="stamp" id="date"></p>
+        <h2 id="name"></h2>
+        <p id="description"></p>
+        <a id="source" target="_blank" rel="noopener">See the historical reference ↗</a>
+      </div>
+      <div class="pager">
+        <button id="previous" data-icon="left" aria-label="Previous concept"></button>
+        <span id="count" aria-live="polite"></span>
+        <button id="next" data-icon="right" aria-label="Next concept"></button>
+      </div>
+    </figcaption>
+  </figure>
+</dialog>
+<dialog id="journal" aria-label="Field notes">
+  <div class="mast"><div>Field notes</div><button class="close" aria-label="Close field notes" data-icon="close"></button></div>
+  <article>
+    <p class="stamp">San Francisco <i></i> 1935</p>
+    <h2>How the tower rose</h2>
+    <p>Look between the two legs. That dark steel platform was called the <em>traveler</em>. It carried two derricks. As the tower grew, crews raised the platform with it, in steps averaging 35 feet.</p>
+    <h3>Watch the boom</h3>
+    <p>Tipping the boom up draws the steel toward the tower. The operator lets out rope at the same time, holding the load just above the open cells until the two sections line up.</p>
+    <button class="inline" id="demo" disabled>Watch from the derricks <span>→</span></button>
+    <h3>Who gave the signal?</h3>
+    <p>The ironworker on the planks is part of the receiving crew. Look higher, to the crow’s nest on each derrick mast. A signalman there used electric lights to relay instructions to the hoist operator on the ground.</p>
+    <button class="inline" id="lookout" hidden>Look down from the mast <span>→</span></button>
+    <h3>What the record tells us</h3>
+    <p>The San Francisco pier was ready for steel on January 8, 1935. Crews finished the tower on June 24. Work on the crossing cables came later. A contemporary account describes 90-foot booms, 85-ton derricks and fabricated sections averaging 45 tons.</p>
+    <p>Heavy sections rose at about 30 feet a minute. This study compresses the end of one lift into 38 seconds. The model combines six 3½-foot cells with the reported length of 45 feet.</p>
+    <h3>What we imagined</h3>
+    <p>The height of this lift, joint details, rigging, gestures, ferry crossing, sounds and weather are illustrative. The terrain uses modern elevation data. The five AI-generated concepts explore lighting and composition. Their proportions can differ from the engineering record.</p>
+    <h3>Sources</h3>
+    <a target="_blank" rel="noopener" href="https://www.usmodernist.org/WCN/WCN-1935-07.pdf#page=41">Western Construction News · July 1935, pp. 181–185 ↗</a>
+    <a target="_blank" rel="noopener" href="https://www.usmodernist.org/WCN/WCN-1935-07.pdf#page=45">Mast signals and riveting · p. 185 ↗</a>
+    <a target="_blank" rel="noopener" href="https://www.goldengate.org/bridge/history-research/moments-events/key-dates/">Golden Gate Bridge District · Key dates ↗</a>
+    <a href="golden-gate.html">Explore the full construction timeline →</a>
+    <h3>Controls</h3>
+    <p>Scroll, swipe or drag the timeline to travel in either direction. Press Space to play or pause, the arrow keys to step, H to hide controls and F for full screen.</p>
+    <button class="inline" id="rewind">Return to the title <span>↺</span></button>
+  </article>
+</dialog>
+<script type="module" src="projects/golden-gate/lift/player.js"></script>
+</body>
+</html>

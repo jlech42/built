@@ -161,8 +161,10 @@ function panel(name){
  const c=chapters[index]
  const head=(s,k='Building the Golden Gate')=>'<div class="kicker">'+k+'</div><h2>'+s+'</h2>'
  if(name==='chapters')article.innerHTML=head('Chapters')+chapters.map(([t,s],i)=>`<button class="row ${index===i&&!intro?'active':''}" data-jump="${t}"><small>${fmt(t)}</small><strong>${s}</strong><i>${icon('play')}</i></button>`).join('')
+ const study='<p><a href="lift.html">The lift · A closer look at the 1935 tower crew →</a></p>'
  if(name==='about')article.innerHTML=head('The reconstruction')+about
  if(name==='detail')article.innerHTML=head(c[3],'Engineering notes')+plate(index)+'<p>'+c[4]+'</p><p>'+c[5]+'</p><p class="reference">'+link(...references[index])+'</p><button class="jump" data-close>Back to the bridge</button>'
+ if(name==='chapters'||name==='detail'&&index===2)article.querySelector('h2').insertAdjacentHTML('afterend',study)
  dialog.setAttribute("aria-label",article.querySelector("h2").textContent);dialog.showModal();dialog.scrollTop=0
 }
 $$('[data-panel]').forEach(b=>b.onclick=()=>panel(b.dataset.panel))

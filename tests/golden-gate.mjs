@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import './golden-gate-lift.mjs'
 import * as fs from 'node:fs'
 import {build} from '../projects/golden-gate/models/model.js'
 import {photos,chapters,events,sources,references} from '../projects/golden-gate/research/history.js'

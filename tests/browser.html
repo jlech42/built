@@ -35,6 +35,28 @@ async function test(){
   get('#divider').dispatchEvent(new Event('input'))
   check(get('#imageFrame').style.getPropertyValue('--cut')==='25%', 'Comparison')
   check(get('.built-link').href===new URL('./',location.href).href,'Return link')
+  get('#collection').close()
+  get('[data-panel="chapters"]').click()
+  const liftLoaded=new Promise(resolve=>frame.onload=resolve)
+  get('a[href="lift.html"]').click()
+  await liftLoaded
+  const lift=selector=>frame.contentDocument.querySelector(selector)
+  for(let i=0;i<150&&lift('#start').disabled;i++) await wait(100)
+  check(lift('#begin').textContent==='Play the lift','Load the lift')
+  lift('#start').click()
+  check(lift('#play').ariaLabel==='Pause','Lift playback')
+  lift('#play').click()
+  for(const [time,label] of [[37,'On the seat'],[20,'Draw in'],[6,'Hoist']]){
+    lift('#seek').value=time
+    lift('#seek').dispatchEvent(new Event('input'))
+    for(let i=0;i<20&&lift('#action').textContent!==label;i++) await wait(50)
+    check(lift('#action').textContent===label,'Lift scrubbing · '+label)
+  }
+  lift('#concepts').click()
+  lift('#next').click()
+  check(lift('#gallery').open && lift('#name').textContent==='The traveler','Lift concepts')
+  lift('#gallery .close').click()
+  check(lift('.return').href===new URL('golden-gate.html',location.href).href,'Back to Golden Gate')
   output.textContent='PASS'
 }
 window.onload=()=>test().catch(error=>output.textContent='FAIL '+error.message)
