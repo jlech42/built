@@ -70,35 +70,41 @@ article h2{font-size:2.4rem}.label{font-size:.7rem}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 .art{container-type:size}
 .art:not(.a0) img{width:calc(var(--n)*max(102cqw,153cqh));height:auto;top:50%;left:50%;translate:var(--x) var(--y)}
-.art:not(.a0) img{transform-origin:calc(-1 * var(--x)) calc(-1 * var(--y))}#hero{display:grid;grid-template-columns:44% 56%;align-items:center;margin:clamp(32px,3.6vw,64px) var(--pad) clamp(34px,3.5vw,60px)}
-h1{font-size:min(8.75vw,157px);line-height:.94;letter-spacing:-.036em}
-.intro{padding-bottom:18px}
-.intro p{max-width:34ch;margin:clamp(18px,2vw,38px) 10% 0 0;color:#51514d;font:normal clamp(17px,1.34vw,24px)/1.48 Arial,sans-serif;letter-spacing:-.012em;text-wrap:pretty}
-.browse{margin-top:clamp(23px,2.6vw,50px);padding-bottom:5px;border-bottom:1px solid currentColor;font-size:clamp(.94rem,1.1vw,1.3rem)}
-figure{margin:0}
-.print{aspect-ratio:1.55;overflow:hidden;background:#d0cbc2}
-.print img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 39%;transform:scale(1.045);filter:grayscale(.78) sepia(.09)}
-figcaption{display:flex;justify-content:space-between;color:#63625d;gap:8px;margin-top:11px;font:normal .83rem/1.42 Arial,sans-serif}
-figcaption a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b5b2a8}
-figcaption cite{font:italic 1.08em Georgia,serif}
+.art:not(.a0) img{transform-origin:calc(-1 * var(--x)) calc(-1 * var(--y))}
+@font-face{font-family:Instrument;font-style:italic;src:url(italic.ttf)}
+header{border:0}
+#hero{position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(500px,71svh,940px);background:#24231f;color:var(--paper)}
+#hero figure,#hero figure::after,#hero img{position:absolute;inset:0;margin:0;width:100%;height:100%}
+#hero img{object-fit:cover;object-position:50% 47%;filter:sepia(.16)}
+#hero figure::after{content:"";background:linear-gradient(90deg,#19171110 12%,#15141095 51%,#1514107a),linear-gradient(0deg,#14130fe0,transparent 27%)}
+figcaption{position:absolute;z-index:1;left:var(--pad);bottom:22px;font-size:13px}
+figcaption a{gap:6px}
+figcaption cite{font:italic 15px Georgia,serif}
+.intro{position:relative;width:66%;margin-left:auto;text-align:center;padding:54px 0 64px}
+h1{font-size:clamp(80px,min(9.7vw,16svh),182px);line-height:.91;letter-spacing:-.032em}
+h1 em{font-weight:400}
+.intro p{max-width:36ch;margin:28px auto 0;font:normal clamp(17px,1.4vw,24px)/1.45 DM,sans-serif;text-wrap:balance}
+.browse{margin-top:32px;padding-bottom:6px;border-bottom:1px solid #ffffffab;font-size:clamp(15px,1.1vw,20px)}
+.browse svg{width:17px;height:17px}
+#hero a:hover{color:white;border-color:white;text-decoration:underline;text-underline-offset:5px}
+#hero .browse:hover{text-decoration:none}
+#collection{border:0}
 #close{width:42px;height:42px;border-radius:50%}
 .art img{filter:saturate(.48);transition:transform .65s,filter .65s}
 .card:hover img{filter:none;transform:scale(1.025)}
 .card .art{aspect-ratio:1.58}
 #search{justify-content:end;width:26px}
 #search svg{width:22px;height:22px}
-@media(max-width:990px){
- .print{aspect-ratio:1.26}
- .intro p{font-size:16px}
- figcaption{font-size:.77rem;flex-wrap:wrap;gap:3px}
- .intro{padding-bottom:8px}
-}
 @media(max-width:720px){
- #hero{grid-template-columns:1fr;gap:25px;margin-top:32px}
- h1{font-size:clamp(64px,17.5vw,110px)}
- .intro p{max-width:36ch;margin-right:0}
- .intro{padding:0}
- .print{aspect-ratio:1.51}
+ #hero{min-height:clamp(590px,81svh,790px);align-items:end}
+ #hero img{height:80%;object-position:29% 45%;mask-image:linear-gradient(black 54%,transparent)}
+ #hero figure::after{background:linear-gradient(transparent 22%,#24231fb5 58%,#24231f 82%)}
+ .intro{width:100%;padding:250px 12px 75px}
+ h1{font-size:clamp(58px,17vw,94px)}
+ .intro p{font-size:16px;margin-top:20px}
+ .browse{margin-top:24px}
+ figcaption{left:0;width:100%;text-align:center;opacity:.78;font-size:11px;bottom:17px}
+ figcaption cite{font-size:13px}
  .right{gap:15px}
  header{height:68px}
  .logo{font-size:30px}
