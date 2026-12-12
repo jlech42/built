@@ -3,26 +3,30 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BUILT. — Watch history take shape</title>
 <meta name="description" content="Explore the construction of historic structures through interactive reconstructions, original photographs and engineering drawings.">
-<link rel="preload" as="image" href="history.jpg">
+<link rel="preload" as="image" href="icarus.jpg">
 <link rel="stylesheet" href="built.css">
 </head><body>
-<header><a class="logo" href="./" aria-label="BUILT home">BUILT<span>.</span></a>
+<header><a class="logo" href="./" aria-label="BUILT home"><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M0 35h6V17L0 21zm9 0h6V11L9 15zm9 0h6V5l-6 4zm9 0h6V9l-6-4zm9 0h4V14l-4-3z"/></svg>BUILT</a>
 <nav id="links"><a href="#collection">Collection</a><button data-page="atlas">Atlas</button><button data-page="timeline">Timeline</button><button data-page="about">About</button></nav>
 <div class="right"><button data-page="search" aria-label="Search projects" id="search"></button><button id="menu" aria-label="Toggle navigation" aria-expanded="false"></button></div></header>
 <main>
 <section id="hero">
 <div class="intro">
-<h1>Watch history<br><em>take shape.</em></h1>
-<p>Discover how people built what once seemed impossible.</p>
-<a class="cta" href="#collection">Explore the collection</a>
+<h1>Watch history<br>take shape.</h1>
+<p>See how the world’s great structures came together, one block, beam and cable at a time.</p>
+<a class="browse" href="#collection">Explore the collection</a>
 </div>
+<figure>
+<div class="print"><img src="icarus.jpg" alt="A steelworker on a suspended cable high above Manhattan."></div>
+<figcaption><span><cite>Icarus, Empire State Building</cite>, 1930</span><a href="https://commons.wikimedia.org/wiki/File:Icarus,_Empire_State_Building_MET_DT1655.jpg" target="_blank" rel="noopener">Lewis Hine / The Met</a></figcaption>
+</figure>
 </section>
 <section id="collection">
-<div class="bar"><h2>The Collection</h2>
+<div class="bar"><h2>The collection</h2>
 <div class="tools"><button id="filter" aria-expanded="false"></button><div id="choices" hidden></div><div class="switch"><button id="grid" aria-label="Grid view" aria-pressed="true"></button><button id="list" aria-label="List view" aria-pressed="false"></button></div></div></div>
 <div id="cards"></div>
 </section></main>
-<footer><a class="logo" href="./">BUILT<span>.</span></a>Watch history take shape.</footer>
+<footer><a class="logo" href="./"><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M0 35h6V17L0 21zm9 0h6V11L9 15zm9 0h6V5l-6 4zm9 0h6V9l-6-4zm9 0h4V14l-4-3z"/></svg>BUILT</a>Watch history take shape.</footer>
 <dialog><button id="close" aria-label="Close"></button><article></article></dialog>
 <script src="topo.js"></script><script src="built.js"></script>
 </body></html>
