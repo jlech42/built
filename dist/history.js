@@ -1,0 +1,56 @@
+export const chapters=[
+[.13,'The strait','Before the bridge, ferries carried people and automobiles between San Francisco and Marin. On January 5, crews began work on the new crossing.',
+'The path across the water','The hardest part of the crossing was the shipping channel. Even after construction, large vessels had to be able to sail into the bay. A suspension bridge could carry a roadway across 4,200 feet of open water with no support in between.',
+'The weight of the road travels up the vertical suspenders into two curved cables. The towers carry the downward force. At each end, a massive concrete anchorage resists the pull of the cables.'],
+[2.12,'Foundations','A timber trestle reaches out from Fort Point. The San Francisco tower needs a foundation more than a thousand feet offshore.',
+'Building on the seabed','On the Marin side, rock lay close to shore. Across the strait, divers had to prepare the seabed in powerful currents. Crews built a concrete enclosure called a fender around the future south pier, one section at a time.',
+'A ship collision and two storms broke the trestle in 1933. Once the fender was complete in October 1934, workers pumped out about 9.4 million gallons of water. The enclosure still guards the pier against ships.'],
+[10.2,'Raising the towers','Crews set the first steel plates on the Marin pier. Derrick cranes lift steel into place as the tower climbs above the headlands.',
+'Steel cells and rivets','The tower legs are hollow. Inside each one, steel plates form a honeycomb of cells. More than a million rivets per tower hold the pieces together. From water to summit each tower rises 746 feet.',
+'Architect Irving Morrow refined the silhouette. The openings between the legs grow shorter toward the top, and vertical ribs catch the light on the horizontal struts. The steel’s reddish primer helped inspire his choice of International Orange.'],
+[31.04,'A path in the sky','With both towers standing, crews draw the first tramway cable across the channel. Narrow catwalks will follow its curve.',
+'A temporary crossing','How could a crew build a mile-long cable in midair? First they made a path to work from. A line carried across the strait in August 1935 enabled heavier ropes to be pulled between the towers.',
+'By September 27, workers could walk from anchorage to anchorage on narrow suspended footbridges. The catwalks followed the sag of the future main cables, putting the wire within reach.'],
+[33,'Spinning the cables','Spinning wheels shuttle back and forth across the strait, laying thousands of parallel steel wires along the catwalks.',
+'Inside a main cable','A finished main cable was far too heavy to lift into position. Instead, spinning wheels carried loops of wire across the strait. Workers adjusted the wires so that each would carry its share of the load.',
+'Each of the two cables contains 61 strands of 452 wires, or 27,572 wires per cable. Hydraulic compressors squeezed each bundle into a round section. Together the cables contain about 80,000 miles of wire.'],
+[41.55,'Hanging the roadway','Traveling cranes lift steel from barges. Crews work on both sides of each tower to keep the growing spans in balance.',
+'Keeping the load in balance','Clamps grip the main cables. Suspender ropes loop over them and descend to the steel floor beams. Along both edges of the roadway, triangulated trusses 25 feet deep spread the weight of traffic and stiffen the deck.',
+'A safety net stretched beneath the work. It saved 19 men, who became known as the Half Way to Hell Club. On October 21, 1936, a traveling derrick overturned, killing Kermit Moore. He was the first worker to die on the project.'],
+[46.56,'Closing the gap','In November 1936, the two arms of steel meet above the channel. Crews can now turn the open grid of floor beams into a road.',
+'From truss to roadway','The suspended structure took shape in less than six months. Paving began in January 1937. The original concrete road surface sat on the network of steel beams, with sidewalks along the outside edges.',
+'On February 17, a scaffold collapsed and tore through the safety net. Ten workers died, bringing the construction death toll to eleven. Crews completed paving on April 19.'],
+[52.84,'Opening day','On May 27, 1937, people take over the roadway. For one day, the entire crossing belongs to pedestrians.',
+'From shore to shore','The 4,200-foot main span was the longest suspension span in the world when the bridge opened. Two suspended side spans add 1,125 feet each. With the approaches, the entire crossing measures 8,981 feet.',
+'On May 28 at noon, President Franklin D. Roosevelt signaled the opening to vehicles by telegraph. Sirens, whistles and foghorns sounded across San Francisco. The bridge had taken just over four years to build.']
+]
+export const events=[
+[6,'The pier on the Marin shore is ready. Across the water, crews work from a temporary trestle to build a wall around the south pier site.'],
+[7.42,'In August fog, a ship strikes the San Francisco trestle. Crews rebuild the damaged timber approach.'],
+[9.96,'A Pacific storm tears away the end of the trestle and three of the five completed fender sections.'],
+[11.39,'A second storm wrecks 800 feet of the trestle. On the opposite shore, the Marin tower continues to rise.'],
+[14.22,'The San Francisco trestle is back in service. Crews resume building the concrete fender while steel rises on the Marin side.'],
+[17.87,'The Marin tower tops out at 746 feet above the water. Across the channel, crews are still enclosing the south pier site.'],
+[21.74,'The concrete fender is complete. Pumps begin emptying the enclosure so crews can finish the San Francisco pier.'],
+[22.84,'Crews have pumped out about 9.4 million gallons of water. The concrete pier rises inside the protective wall.'],
+[24.22,'The San Francisco pier is ready. Steelworkers have just under six months of work ahead to match the height of the Marin tower.'],
+[29.74,'The south tower is complete. The two summits stand 4,200 feet apart, ready for the first line across the strait.'],
+[32.84,'The catwalks are ready. The first people to walk the route between the two shores are the workers building the cables.'],
+[36,'Each main cable needs 61 strands of 452 parallel wires. The spinning wheels carry loops of wire from one anchorage to the other.'],
+[40.68,'The last wire is in place. Hydraulic compressors squeeze the strands into round cables before crews attach the suspender ropes.'],
+[43.97,'A safety net now stretches below the steelwork. Over the course of construction, it will catch 19 men.'],
+[45.65,'A traveling derrick overturns on October 21. Kermit Moore becomes the first worker to lose his life on the bridge.'],
+[48.58,'Crews begin paving the roadway. The steel skeleton will carry a concrete road 62 feet wide between the sidewalks.'],
+[49.52,'On February 17, a scaffold falls through the safety net. Ten workers die. Eleven men lost their lives building the bridge.'],
+[50.48,'Work continues across the suspended span as crews finish the concrete roadway and install railings and lights.'],
+[51.58,'Paving is complete. With the road in place, the bridge stands just weeks from its public opening.'],
+[51.84,'At the last rivet ceremony, the ceremonial gold rivet shatters as it is driven. The bridge will open in a month.'],
+[52.87,'At noon on May 28, the bridge opens to vehicles. Whistles and foghorns sound across the bay as cars roll onto the span.']
+]
+export const photos=[
+['c. 1933','Three people watch the temporary trestle reach into the strait from Fort Point.','National Park Service','https://commons.wikimedia.org/wiki/File:Fort_Point_and_Golden_Gate_Bridge_construction.jpg',7],
+['July 16, 1934','The Marin tower stands across the channel while work continues on the San Francisco foundation.','Charles M. Hiller · Library of Congress','https://www.loc.gov/item/99403559/',18.49],
+['May 1936','Cables link the two towers before crews hang the roadway.','National Archives · 7455640','https://catalog.archives.gov/id/7455640',40.7],
+['November 12, 1936','Ships pass below the last gap in the roadway.','U.S. Navy · NH 51386','https://commons.wikimedia.org/wiki/File:US_Navy_aircraft_carriers_passing_under_the_Golden_Gate_Bridge_in_November_1936.jpg',46.36]]
+export const about=`<h3>Reading the model</h3><p>The view looks toward Marin with San Francisco nearest the camera. Time moves at different speeds to give brief events, like opening day, room to unfold. Choose a chapter, drag the ruler or scroll in either direction.</p><p>The title artwork and coastal backdrop are AI-generated illustrations. The 3D model follows published dimensions and milestones. Work between dates is interpolated. Equipment, activity, colors, terrain and weather are illustrative. The view focuses on the suspended spans and omits much of the approach work. The archive contains original photographs.</p><h3>Controls</h3><p>Press Space to play or pause. Use the left and right keys to move in time, Home to return to the title and End to see the finished crossing. Press F for fullscreen or H to hide and restore the controls during the reconstruction.</p><h3>Historical sources</h3><p>Golden Gate Bridge, Highway and Transportation District</p>`+[
+['Key dates','bridge/history-research/moments-events/key-dates/'],['Construction chronology','bridge/history-research/bridge-construction/construction/'],['Design and construction statistics','bridge/history-research/statistics-data/design-construction-stats/'],['Color and Art Deco styling','bridge/history-research/bridge-features/color-art-deco-styling/'],['Bridge towers','exhibits/bridge-towers/'],['Spinning the main cables','exhibits/spinning-the-main-cables/'],['Hanging the roadway deck','exhibits/hanging-the-roadway-deck/']].map(([a,b])=>`<p><a target="_blank" rel="noopener" href="https://www.goldengate.org/${b}">${a}</a></p>`).join('')
