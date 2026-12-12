@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statue of Liberty · BUILT</title>
+<meta name="description" content="Follow the Statue of Liberty from the workshops of Paris to New York Harbor, 1875–1886.">
+<link rel="stylesheet" href="statue-of-liberty/style.css">
+</head><body class="intro">
+<img id="still" src="statue-of-liberty/still0.webp" alt="">
+<canvas aria-label="Statue of Liberty construction. Drag to orbit, or use the timeline to move through time."></canvas>
+<header><a href="./" aria-label="BUILT collection"><strong>BUILT</strong><span>Collection</span></a><nav><button id="chapters">Chapters</button><button id="compare">Compare</button><button id="archive">Archive</button><button id="notes">About</button></nav></header>
+<main>
+<div id="label"></div>
+<h1></h1>
+<p id="text"></p>
+<button id="begin"><span>▶</span> Play reconstruction</button>
+</main>
+<div id="lens"><button id="cut" aria-pressed="false">Cutaway</button><button id="reset">Reset view</button></div>
+<footer>
+<div id="controls"><button id="prev" aria-label="Previous chapter"></button><button id="play" aria-label="Play"></button><button id="next" aria-label="Next chapter"></button><output id="date"></output><button id="speed" aria-label="Change playback speed">1×</button><button id="audio" aria-label="Enable sound" aria-pressed="false"></button><button id="expand" aria-label="Fullscreen"></button></div>
+<div id="track"><div id="marks"></div><input type="range" id="seek" min="0" max="100000" value="0" aria-label="Construction timeline"></div>
+</footer>
+<dialog aria-label="Explore the reconstruction"><button id="close" aria-label="Close">×</button><article></article></dialog>
+<script type="module" src="projects/statue-of-liberty/interface/app.js"></script>
+</body></html>

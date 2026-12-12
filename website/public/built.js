@@ -13,16 +13,22 @@ const data=[
 ['Burj|Khalifa','Dubai, UAE','2004–2010',55.27,25.2,'Skyscrapers','A three-winged core and a series of setbacks helped a slender tower stand up to the wind.'],
 ['International|Space Station','Low Earth orbit','1998 onward',null,null,'Space','Space crews joined laboratories, trusses and solar arrays in orbit, one mission at a time.']
 ]
-const ids=data.map((_,i)=>i),name=i=>data[i][0].replace('|',' '),status=i=>i?'Coming soon':'Available now'
+const pages=new Map([
+ ['Golden Gate|Bridge','golden-gate.html'],
+ ['Statue of|Liberty','statue-of-liberty.html']
+])
+const pageFor=i=>pages.get(data[i][0])
+const ids=data.map((_,i)=>i),name=i=>data[i][0].replace('|',' '),status=i=>pageFor(i)?'Available now':'Coming soon'
 const icon=(d,fill='none')=>'<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="'+fill+'"><path d="'+d+'"/></svg>'
 const play=icon('M5 3L20 12L5 21Z','currentColor')
 for(const [id,d] of Object.entries({search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',menu:'M2 8h20M2 16h20',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14M5 19 19 5'}))$(id).innerHTML=icon(d,id==='grid'?'currentColor':'none')
 function art(i,tag=false){
+ if(pageFor(i)==='statue-of-liberty.html')return `<span class="art a0"><img src="statue-of-liberty/still0.webp" alt="">${tag?'<span class="tag live">'+status(i)+'</span>':''}</span>`
  const n=i<5?2:3,k=i<5?i-1:i-5
- return `<span class="art a${i}" style="--n:${n};--x:${-(k%n+.5)*100/n}%;--y:${-(Math.floor(k/n)+.5)*100/n}%"><img src="${!i?'cover':n===2?'previews':'more'}.jpg" alt="">${tag?'<span class="tag '+(i?'':'live')+'">'+status(i)+'</span>':''}</span>`
+ return `<span class="art a${i}" style="--n:${n};--x:${-(k%n+.5)*100/n}%;--y:${-(Math.floor(k/n)+.5)*100/n}%"><img src="${!i?'cover':n===2?'previews':'more'}.jpg" alt="">${tag?'<span class="tag '+(pageFor(i)?'live':'')+'">'+status(i)+'</span>':''}</span>`
 }
 function cards(indices){
- return indices.map(i=>`<${i?'button data-project="'+i+'"':'a href="golden-gate.html"'} class="card">${art(i,true)}<div class="copy"><h3>${name(i)}</h3><small>${data[i][1]} &nbsp;·&nbsp; ${data[i][2]}</small></div><span class="status">${status(i)}</span></${i?'button':'a'}>`).join('')||'<p>No matching projects. Try a city, year or structure.</p>'
+ return indices.map(i=>`<${pageFor(i)?'a href="'+pageFor(i)+'"':'button data-project="'+i+'"'} class="card">${art(i,true)}<div class="copy"><h3>${name(i)}</h3><small>${data[i][1]} &nbsp;·&nbsp; ${data[i][2]}</small></div><span class="status">${status(i)}</span></${pageFor(i)?'a':'button'}>`).join('')||'<p>No matching projects. Try a city, year or structure.</p>'
 }
 const filters=['All projects','Available now','Coming soon',...new Set(data.map(a=>a[5]))]
 function filter(f){
@@ -52,7 +58,7 @@ async function map(){
 }
 function show(key){
  let body=''
- if(key==='about')body='<div class="label">About BUILT</div><h2>Watch history take shape.</h2><p>BUILT tells the story of great structures through the work it took to build them. Move forward or backward through a construction site, study the engineering drawings and compare the model with archival photographs.</p><p>Start with the Golden Gate Bridge. The other eleven projects are previews. The opening photograph is Lewis Hine’s Old Timer Structural Worker, taken during construction of the Empire State Building in 1930. The project thumbnails are AI-generated illustrations. Original photographs in the bridge archive are credited individually.</p><a class="cta" href="golden-gate.html">'+play+'Explore construction</a>'
+ if(key==='about')body='<div class="label">About BUILT</div><h2>Watch history take shape.</h2><p>BUILT tells the story of great structures through the work it took to build them. Move forward or backward through a construction site, study the engineering drawings and compare the model with archival photographs.</p><p>Explore the Golden Gate Bridge and the Statue of Liberty. The remaining projects are previews. The opening photograph is Lewis Hine’s Old Timer Structural Worker, taken during construction of the Empire State Building in 1930. The Liberty thumbnail is a 3D reconstruction. Other project thumbnails are AI-generated illustrations. Original photographs and drawings are credited in each project archive.</p><a class="cta" href="golden-gate.html">'+play+'Explore construction</a>'
  else if(key==='search')body='<h2>Search projects</h2><input type="search" id="query" aria-label="Search by name, city or date" placeholder="Search by name, city or date"><div class="rows" id="results">'+cards(ids)+'</div>'
  else if(key==='timeline')body='<h2>Timeline</h2><div class="rows">'+cards([4,9,7,6,2,5,1,3,0,8,11,10])+'</div>'
  else if(key==='atlas')body='<h2>Atlas</h2><p>Choose a location to see its projects.</p><svg id="map" viewBox="0 0 1080 520" aria-label="World map"></svg><div class="rows" id="locations">'+cards(ids)+'</div>'

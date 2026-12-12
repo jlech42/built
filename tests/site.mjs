@@ -26,6 +26,6 @@ for (const file of readdirSync(root,{recursive:true})) {
   for (const [,name] of src.matchAll(/(?:from\s*|import\s*\(?)['"](\.\.?\/[\w./-]+\.js)/g))
     check(dirname(resolve(root,file)),name)
   for (const [,name] of src.matchAll(/(?:src=|href=|url\(|fetch\()['"]?([\w./-]+\.(?:js|css|ttf|html|mp4|jpg|bin|json))\b/g))
-    check(root,name)
+    check(file.endsWith('.css') ? dirname(resolve(root,file)) : root,name)
 }
 console.log('Passed build paths, clock bounds, vehicles and people')
