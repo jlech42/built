@@ -1,0 +1,11 @@
+{
+  "name": "built",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node tests/starter.mjs && node tests/site.mjs && node tests/golden-gate.mjs",
+    "start": "node scripts/build.mjs && python3 -m http.server 8768 --bind 127.0.0.1 --directory dist"
+  }
+}

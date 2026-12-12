@@ -1,0 +1,92 @@
+# Producing a BUILT reconstruction
+
+Start with a question a visitor can answer by moving time backward.
+For Golden Gate, rewind from the finished roadway until the first cable path
+is visible. What supported the people who made that path?
+
+## 1. Decide what the viewer should discover
+
+Write a one-page brief covering the need, the engineering obstacle, the people
+who solved it and the consequences for the place. Identify the first and last
+dates, the decisive physical change and one human-scale view. Define which
+parts of the site are outside the reconstruction. Use the [project worksheet](worksheet.md).
+
+Before committing to a full model, look for a drawing that establishes scale,
+a dated view of work in progress and a record of the sequence. If the record
+is thin, choose a smaller episode or show alternative interpretations.
+
+## 2. Establish evidence
+
+Give each source a stable ID. Record creator, institution, catalog number,
+original URL, page or frame, date precision, access date, reuse terms and
+required credit. Separate permission to study a photograph from permission
+to publish it. Keep restricted originals out of the repo. Label generated
+illustrations and never use them as historical evidence.
+
+Connect every milestone to a source and to a visible change. Separate the date
+of an event from the date a photograph was published. Cross-check dimensions
+against plans and site features. Record the unit, datum and conversion once.
+Keep disagreements visible in the worksheet and explain important ones in the
+published notes.
+
+| Evidence | How to present it |
+| --- | --- |
+| Documented | Cite the dated record or measured drawing |
+| Inferred | Give the interval and explain the inference |
+| Illustrative | Identify representative lifts, people, color, weather and motion |
+| Unknown | Omit the detail or show the uncertainty |
+
+## 3. Design the sequence
+
+Give each chapter a question, an action and a consequence. Follow a component
+from delivery through lifting, positioning and fastening. Include temporary
+access, supports, failures and removal. Find a moment when a person or tool
+makes the scale legible. Allow time to read captions on a phone.
+
+Sketch a wide establishing frame, a view close enough to explain the work and
+a dated archive match. Hold a stable angle across important changes so a
+visitor can study them by scrubbing. Plan camera moves around the work.
+
+## 4. Prove one scene
+
+Set a local origin, axes and units. Block out the terrain, permanent structure
+and temporary works with plain geometry. Build one difficult transition all
+the way through, including captions and reverse playback. Pick a photograph
+with several known landmarks at different depths. Match the horizon, lens and
+viewpoint. Compare silhouette, scale, overlaps and shoreline with a divider.
+Save a comparison and describe unresolved mismatches. Avoid stretching the
+photograph to fit. Leave unmatched photographs available as originals.
+
+Expand the model once a viewer can explain that transition without narration.
+
+## 5. Construct the full experience
+
+Use a single calendar. Give each component an installation interval, a removal
+date where relevant and a pose evaluated at the requested date. Seed any random
+variation. A jump from opening day to the first lift must produce the same
+geometry as a jump from day one. Test the instant before, at and after each handoff.
+
+Use the shared clock for narrative pacing. Keep site constants, lifting methods,
+camera framing, sound cues and captions in the project. Move reusable geometry
+into the library with its period, dimensions, inputs and attribution. Extract
+shared behavior into the engine with a test that does not depend on bridge dates.
+
+## 6. Direct the finished scene
+
+Review stills at the start, middle and end of each chapter. Establish believable
+material scale, wear, daylight, depth and shadows. Check clothing, traffic and
+adjacent buildings against the period. Watch for floating loads, buried feet,
+repetitive crowds and abrupt camera cuts. Listen with and without sound. Keep
+essential information in text and imagery. Test portrait framing before adding
+fine detail that disappears on small screens.
+
+## Release
+
+- [ ] Review the source register, units, disagreements, credits, rights and public uncertainty notes. Record the reviewer and remaining limitations.
+- [ ] Compare milestone frames against the originals. Check temporary structures and the sequence of load transfers. Review dated views with a subject expert when available.
+- [ ] Run `node --run test`. Add project-specific assertions for physical dimensions, sequence, reverse seeks and camera bounds. Confirm the previous projects still pass.
+- [ ] Run `node --run start`. In another terminal run `cp tests/browser.html dist/`. Open [the walkthrough](http://127.0.0.1:8768/browser.html) and check for PASS. It exercises the collection, bridge controls and photo divider.
+- [ ] Manually check phone portrait, landscape and desktop. Test keyboard focus, touch, scroll in both directions, paused reading, audio, archive credits, fullscreen, replay and return navigation.
+- [ ] Test a cold load, slower hardware and the fallback without WebGL2. Record device, load time, frame rate and any missing requests. Compare to the last release on the same device.
+- [ ] Check that previews are still marked coming soon. Point each live card to its own page and verify direct URLs after a refresh.
+- [ ] Rebuild with `node --run test` to remove the test page. Review the Git diff, keep a known-good commit and publish the tested dist folder. Verify public URLs and record the commit, deployment version and date. If checks fail, restore the previous deployment and reproduce locally.

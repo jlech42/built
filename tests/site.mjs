@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict'
+import {readFileSync, readdirSync, statSync} from 'node:fs'
+import {dirname, resolve, sep} from 'node:path'
+import {createClock} from '../engine/timeline/clock.js'
+import {garage} from '../library/vehicles/cars.js'
+import {wardrobe} from '../library/workers/people.js'
+
+const clock = createClock([[10,2],[11,8],[19,0]])
+assert.equal(clock.at(.2),11)
+assert.equal(clock.at(-1),10)
+assert.equal(clock.pos(19),1)
+assert.throws(()=>createClock([[10,2],[10,0]]), RangeError)
+assert.ok(Object.keys(garage()).length)
+assert.ok(Object.keys(wardrobe()).length)
+const root = resolve('dist')
+function check(dir, file) {
+  const path = resolve(dir, file)
+  assert.ok(path.startsWith(root+sep) && statSync(path).isFile(), path)
+}
+for (const file of ['index.html','golden-gate.html','land.json','cover.jpg','more.jpg','previews.jpg',
+  'film.jpg','opening.mp4','strauss.jpg','bay/clouds.jpg']) check(root,file)
+for (const file of readdirSync(root,{recursive:true})) {
+  if (!/\.(js|css|html)$/.test(file) || /^(topo|three)\.js$/.test(file.split(sep).pop())) continue
+  const src = readFileSync(resolve(root,file),'utf8')
+  assert.ok(!/127\.0\.0\.1|\/Users\//.test(src),file)
+  for (const [,name] of src.matchAll(/(?:from\s*|import\s*\(?)['"](\.\.?\/[\w./-]+\.js)/g))
+    check(dirname(resolve(root,file)),name)
+  for (const [,name] of src.matchAll(/(?:src=|href=|url\(|fetch\()['"]?([\w./-]+\.(?:js|css|ttf|html|mp4|jpg|bin|json))\b/g))
+    check(root,name)
+}
+console.log('Passed build paths, clock bounds, vehicles and people')

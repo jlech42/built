@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>BUILT local smoke test</title>
+<output>Running…</output>
+<iframe src="index.html" width="960" height="620"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+const output = document.querySelector('output')
+const check = (ok, step) => { if (!ok) throw Error(step) }
+const wait = ms => new Promise(resolve=>setTimeout(resolve,ms))
+async function test(){
+  const home = frame.contentDocument
+  check(home.querySelector('.intro') && home.querySelector('#hero img').naturalWidth, 'Homepage')
+  check(home.querySelectorAll('.card').length > 1, 'Collection')
+  const loaded = new Promise(resolve=>frame.onload=resolve)
+  home.querySelector('a.card[href="golden-gate.html"]').click()
+  await loaded
+  const doc = frame.contentDocument
+  const get = selector=>doc.querySelector(selector)
+  for(let i=0;i<100 && doc.body.classList.contains('loading');i++) await wait(100)
+  check(!doc.body.matches('.loading,.unavailable') && get('#world canvas'), 'Renderer')
+  get('#play').click()
+  check(get('#play').ariaLabel==='Pause', 'Play')
+  get('#play').click()
+  check(get('#play').ariaLabel==='Play', 'Pause')
+  const seek = get('#seek')
+  for(const value of [85000,15000]){
+    seek.value=value
+    seek.dispatchEvent(new Event('input'))
+    check(+seek.value===value, 'Scrubbing')
+  }
+  get('[data-panel="archive"]').click()
+  check(get('#collection').open && get('#divider'), 'Archive')
+  get('#divider').value=25
+  get('#divider').dispatchEvent(new Event('input'))
+  check(get('#imageFrame').style.getPropertyValue('--cut')==='25%', 'Comparison')
+  check(get('.built-link').href===new URL('./',location.href).href,'Return link')
+  output.textContent='PASS'
+}
+window.onload=()=>test().catch(error=>output.textContent='FAIL '+error.message)
+</script>
