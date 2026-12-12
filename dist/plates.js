@@ -43,7 +43,7 @@ const towers = () => {
     path('M203 202V60M205 202V22M207 202V61M200 161H210M201 113H209M202 58H208',ember,.65)+
     path('M196 210L198 203H212L214 210',paper,1,'url(#rock)')
   return water(218)+path('M191 218V210H249V218',paper,1,'url(#rock)')+
-   mirror(leg)+path('M211 201L229 169M229 201L211 169M211 185H229M211 169H229M211 201H229',ember,2)+
+   mirror(leg)+path('M211 201L229 185M229 201L211 185M211 185L229 169M229 185L211 169M211 185H229M211 169H229M211 201H229',ember,2)+
    [23,53,87,123].map((y,i)=>path(`M${208+i} ${y+10}l3 -4H${229-i}l3 4V${y}H${208+i}Z`,ember,1.3,'#844732')+
       n(7,j=>path(`M${211+j*3} ${y+1}v4`,ember,.6))).join('')+
    path('M177 153H263M176 156H264M211 156V162H229V156',paper,1.35,deep)+
@@ -97,12 +97,12 @@ const truss = () =>
  label(100,116,'Suspender')+label(100,137,'ropes')+
  label(220,239,'Stiffening truss',ember)
 const roadway = () =>
- dim(40,400,42,'90 ft overall')+dim(96,344,95,'62 ft roadway')+
- mirror(path('M40 47V105M96 101V135',mist,1,'none','3 3')+
+ dim(40,400,42,'90 ft overall')+dim(100,340,95,'60 ft roadway')+
+ mirror(path('M40 47V105M100 101V135',mist,1,'none','3 3')+
   path('M40 148V112H48V148M40 120H48M40 140H48M53 145V110H64V145M56 110V145M61 110V145',paper,1.1)+
-  path('M40 145H96V158H40ZM55 158V206H72V158M52 206H75V211H52ZM56 164L70 177 56 190 70 204M80 145V141H96V145',paper,1,'url(#rock)')+
-  path('M96 158L68 184M68 190L103 158',mist,1.15))+
- path('M96 147Q220 139 344 147V158H96Z',ember,1.5,'url(#concrete)')+
+  path('M40 145H100V158H40ZM55 158V206H72V158M52 206H75V211H52ZM56 164L70 177 56 190 70 204M80 145V141H100V145',paper,1,'url(#rock)')+
+  path('M100 158L68 184M68 190L103 158',mist,1.15))+
+ path('M100 147Q220 139 340 147V158H100Z',ember,1.5,'url(#concrete)')+
  path('M72 161H368V171H72ZM72 166H368',paper,1.1)+
  n(12,i=>path(`M${104+i*21} 158v13`,paper,1.4))+
  path('M220 149L242 202H273',ember)+dot(220,149)+label(220,227,'Concrete deck',ember)
@@ -120,7 +120,7 @@ const complete = () => {
    dim(72,368,218,'6,450 ft suspended')
 }
 const drawings=[planners,foundation,towers,footwalks,cables,truss,roadway,complete]
-const names=['Planned main span between Marin and San Francisco, 4,200 feet','South pier and fender. The foundation reaches 110 feet below mean low water.','Tower elevation, 746 feet above water and 500 feet above roadway','A temporary catwalk and hand lines leading up to a tower','Main cable section, 61 strands with a total of 27,572 wires','Suspender ropes spaced 50 feet apart support the truss','Roadway cross section, 62 feet between curbs and 90 feet overall','Bridge length, 8,981 feet overall with a 6,450-foot suspension span']
+const names=['Planned main span between Marin and San Francisco, 4,200 feet','South pier and fender. The foundation reaches 110 feet below mean low water.','Tower elevation, 746 feet above water and 500 feet above roadway','A temporary catwalk and hand lines leading up to a tower','Main cable section, 61 strands with a total of 27,572 wires','Suspender ropes spaced 50 feet apart support the truss','Roadway cross section, 60 feet between curbs and 90 feet overall','Bridge length, 8,981 feet overall with a 6,450-foot suspension span']
 export function plate(index){
   return `<svg class="diagram" viewBox="0 0 440 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${names[index]}" stroke-linejoin="round" stroke-linecap="round">
   <defs><pattern id="rock" patternUnits="userSpaceOnUse" width="6" height="6">${path('M-1 1L1 -1M0 6L6 0M5 7L7 5','#739293',.6)}</pattern>

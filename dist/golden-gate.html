@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Building the Golden Gate · San Francisco, 1933–1937</title>
 <meta name="description" content="Rewind the construction of the Golden Gate Bridge in a 3D reconstruction with engineering drawings and archival photographs.">
-<link rel="preload" as="image" href="cover.jpg">
+<link rel="preload" as="image" href="construction-1936.jpg">
 <link rel="preload" as="font" type="font/ttf" crossorigin href="serif.ttf">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="archive.css">
 </head>
 <body>
 <main id="stage">
@@ -31,7 +32,8 @@
 <div class="kicker" id="stamp"></div>
 <h2 id="heading"></h2>
 <p id="caption"></p>
-<button id="detail"><i data-i="plus"></i> Engineering notes</button>
+<div id="actions"><button id="detail"><i data-i="plus"></i> Engineering notes</button>
+<button id="compare" aria-label="Compare with a photograph"><i data-i="compare"></i><span>Compare photo</span></button></div>
 </section>
 <div id="tools" hidden>
 <button id="measure" aria-label="Toggle dimensions" aria-pressed="false" title="Show dimensions"><i data-i="measure"></i><span>Dimensions</span></button>
@@ -58,5 +60,13 @@
 <button id="restore" title="Show controls" hidden><i data-i="show"></i></button>
 </main>
 <dialog id="panel"><button id="close" aria-label="Close"><i data-i="close"></i></button><article></article></dialog>
-<script src="sound.js"></script><script type="module" src="app.js"></script>
+<dialog id="collection" aria-label="Historical archive">
+<div class="galleryBar"><h2>Archive</h2><nav aria-label="Archive sections">
+<button data-section="photos" aria-pressed="true">Photographs</button>
+<button data-section="film" aria-pressed="false">Film</button>
+<button data-section="plans" aria-pressed="false">Drawings</button>
+</nav><button id="exitArchive" aria-label="Close archive"><i data-i="close"></i></button></div>
+<div id="exhibit"></div>
+</dialog>
+<script src="sound.js"></script><script type="module" src="app.js?v=2"></script>
 </body></html>
