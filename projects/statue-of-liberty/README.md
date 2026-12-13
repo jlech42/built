@@ -110,7 +110,27 @@ Review the rig from the story camera and in Orbit view after any such change.
   NYPL, guide the offset working decks, upper braces and view between the sheds.
   Look for the detached pieces at 30 s. At 40 s the model is near completion.
   The open middle span, returns at the face, lean-to, workers and extent of
-  staging still standing at that point are illustrative.
+  staging still standing at that point are illustrative. The skids, timber
+  truck, stacks and ladders suggest work around the sheds. Their locations
+  and the poses of the small groups are interpretive. The earlier view at
+  27.77 s supplies the desktop card. The detached head and arm disappear
+  before the close view through the working decks.
+- **Isère, 55–62 s.** [Sillages 51, pp. 16 and 23](https://www.academie-arts-sciences-mer.fr/sillages/Sillages51.pdf#page=16)
+  describes a white repaint in 1884 retained for the voyage. The precise
+  shade, trim and underwater finish are estimates. Landscape Story opens the hull
+  and one wooden case at 57.7–60.15 s. Portrait holds the full ship. E and the unloading account on
+  pp. 19–20 support a shipment in cases. The stowage, number visible,
+  packing and shape of the copper inside are schematic.
+- **Pedestal and leg, 70–78 and 91.3–95 s.** H gives the two levels above
+  the foundation. C and Ananta Patel’s [2011 HAER section, sheet 30](https://tile.loc.gov/storage-services/master/pnp/habshaer/ny/ny1200/ny1251/sheet/00035a.tif)
+  inform the granite facing, concrete mass and central opening. Both levels
+  appear together for comparison even where the masonry has yet to rise.
+  Jet Lowe’s [October 1984 anchorage photograph](https://tile.loc.gov/storage-services/master/pnp/habshaer/ny/ny1200/ny1251/photos/120345pu.tif)
+  shows a built-up connection. These later records do not date individual
+  fittings to 1886. Beam sections, bracing, working platform and a worker
+  turning a wrench on the lower leg illustrate the assembly principle.
+  The deck sits below the first ring. At 93.3 s the camera cuts back to
+  the full tower with the worker still at its foot.
 - **Summer lifts, 103–122 s.** A and G constrain the broad sequence. Five
   illustrative bays hold the surrounding copper fixed during each approach.
   At 107.15 s the first panel reaches its opening. The seam darkens at empty
@@ -130,12 +150,20 @@ Review the rig from the story camera and in Orbit view after any such change.
   inform a schematic connection. The fold, bent tie, saddle, heads, colors
   and enlarged clearance combine details from different locations. They cannot
   establish the joint at this opening in 1886. Story cuts back outside for
-  seating and release. The lifted sheet and rig hold through the insert.
+  seating and release. An opaque inset leaves the exterior worker in view.
+  The lifted sheet, camera and rig hold through the insert.
   Orbit and Cutaway retain the surrounding structure and exterior captions.
 - **Above the harbor, 122–131 s.** The [1886 reconstruction engraving,
   Library of Congress 99614141](https://tile.loc.gov/storage-services/master/pnp/cph/3a50000/3a53000/3a53300/3a53375u.tif)
   shows the arm advanced while the head remains open. It cannot establish
-  a precise lift order. The intermediate states of the replica are inferred.
+  a precise lift order. The contour cage, its spacing and the intermediate
+  states of the replica are inferred. At 127.6–131 s the camera drops to
+  [two finishers](models/finishing.js). The unsigned “Bartholdi’s Liberty”
+  in the [Buchanan Record, October 14, 1886, p. 4](https://www.buchananlibrary.org/files/51a4f508f/1886-10-14_BR.pdf#page=4)
+  describes men suspended on ropes smoothing projections outside while
+  others hammered out dents inside. The date belongs to the issue. It cannot
+  fix a workday, the number or position of men, the design of a seat, the
+  rubbing tools or rope routing. Those details are illustrative.
 - **Dedication, 146–156 s.** Story holds on the face through the flag drop.
   At 149.6 s it cuts to an illustrative harbor view. The [presidential arrival
   and salute, Library of Congress ds.04491](https://tile.loc.gov/storage-services/master/pnp/ds/04400/04491u.tif)
@@ -147,7 +175,11 @@ Review the rig from the story camera and in Orbit view after any such change.
 The local Node checks sample tool contact and summer deck clearance at 60 Hz,
 repeat lifts backwards and check the exterior pose across the section.
 Projection checks cover both tools in portrait, panel gaps at 106, 112 and
-121 s, both ends of the tie, and torch clearance at 150 s.
+121 s, the desktop cap and form, separation from the robe at 109 s, both
+ends of the tie and torch clearance at 150 s. Reverse seeks exercise the
+cargo opening, wrench and rope poses as well as the hoists. At 60 Hz the
+checks compare the fitter’s articulated parts to the individual iron members.
+Sight lines to the neck and head are sampled through the close shot.
 Rendered review, device performance, refreshed chapter and fallback stills and
 the P1–P3 exports remain pending. The browser checks below describe earlier builds.
 

@@ -24,12 +24,13 @@ export const archive={
 }
 export const about=`
   <h3>The statue they built twice</h3>
-  <p>How can a hollow copper figure stand up to a harbor wind? In Paris, workers fit the copper around an iron pylon inside a timber scaffold. In New York, they climb the pylon to assemble the statue again.</p>
+  <p>How does a hollow statue stand up to harbor winds? In Paris, workers fit copper to an iron pylon inside timber staging. In New York, they climb the frame itself.</p>
   <h4>Exploring the model</h4>
-  <p>Choose <b>Orbit view</b> to rotate the figure by dragging sideways. Use <b>Cutaway</b> during either assembly to uncover the iron support. Without WebGL2 the story uses a still for each chapter.</p>
+  <p>Drag sideways in <b>Orbit view</b>. Choose <b>Cutaway</b> during assembly to see the frame. Without WebGL2 each chapter uses a still.</p>
   <h4>Reading the evidence</h4>
-  <p>The milestones follow the National Park Service. Intermediate dates, lifts, dismantling, color, vessel, scenery, sound and weather are interpretations. The opening workshop demonstrates the copper-forming method. The arrangement of tools and the pattern of seams are illustrative. Work on the foundation began in 1883 and overlapped the Paris assembly. The story rejoins it in 1885.</p>
-  <p>The figure uses a scaled, cropped and simplified scan of a replica. Fine details, including the torch, differ from the 1886 original. The iron and stonework are schematic. The Library of Congress photographs guide the Paris comparisons.</p>`
+  <p>Milestones follow the National Park Service. Work on the foundation began in 1883 during the Paris assembly. We rejoin it in 1885. Intermediate dates, lifts, seams, tools, dismantling, color, scenery, weather and sound are illustrative.</p>
+  <p>The replica differs from the original, especially at the torch. Ironwork and masonry are schematic. Library of Congress photographs guide the Paris views.</p>`
+const loc='https://tile.loc.gov/storage-services/master/pnp/'
 const records=[
   ['https://www.nps.gov/stli/learn/historyculture/places_creating_statue.htm','National Park Service · Construction history'],
   ['https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm','Dimensions and materials'],
@@ -39,11 +40,12 @@ const records=[
   ['https://www.nps.gov/articles/liberty.htm','National Park Service · The voyage'],
   ['https://www.loc.gov/item/97502750/','Library of Congress · Working the copper'],
   ['https://www.academie-arts-sciences-mer.fr/sillages/Sillages51.pdf#page=23','Académie des Arts et Sciences de la Mer · Isère'],
-  ['https://tile.loc.gov/storage-services/master/pnp/habshaer/ny/ny1200/ny1251/photos/120354pu.tif','Library of Congress · Robe armature, 1984 (TIFF)'],
-  ['https://tile.loc.gov/storage-services/master/pnp/habshaer/ny/ny1200/ny1251/photos/120357pu.tif','Library of Congress · Interior frame, 1984 (TIFF)'],
-  ['https://tile.loc.gov/storage-services/master/pnp/cph/3a50000/3a53000/3a53300/3a53375u.tif','Library of Congress · Reconstruction engraving, 1886 (TIFF)'],
-  ['https://tile.loc.gov/storage-services/master/pnp/ds/04400/04491u.tif','Library of Congress · Presidential arrival and harbor salute (TIFF)'],
-  ['https://www.statueofliberty.org/statue-of-liberty/overview-history/','Statue of Liberty–Ellis Island Foundation · History']
+  [loc+'habshaer/ny/ny1200/ny1251/photos/120354pu.tif','Library of Congress · Robe armature, 1984 (TIFF)'],
+  [loc+'habshaer/ny/ny1200/ny1251/photos/120357pu.tif','Library of Congress · Interior frame, 1984 (TIFF)'],
+  [loc+'cph/3a50000/3a53000/3a53300/3a53375u.tif','Library of Congress · Reconstruction engraving, 1886 (TIFF)'],
+  [loc+'ds/04400/04491u.tif','Library of Congress · Presidential arrival and harbor salute (TIFF)'],
+  ['https://www.statueofliberty.org/statue-of-liberty/overview-history/','Statue of Liberty–Ellis Island Foundation · History'],
+  ['https://www.buchananlibrary.org/files/51a4f508f/1886-10-14_BR.pdf#page=4','Buchanan Record · October 14, 1886, p. 4 (PDF)']
 ]
 export const sources='<h4>Construction records</h4>'+records.map(pair=>external(...pair)).join('')+
   '<h4>Photographs</h4><p>The archive credits each Library of Congress print. The Paris workshop album was published in 1883. The exact exposure dates are uncertain.</p>'+
@@ -57,7 +59,7 @@ export const sources='<h4>Construction records</h4>'+records.map(pair=>external(
 // clearly distinguished from documented milestones.
 const studies=[
   [2,'How thin could the copper be?',
-    'The proposed figure stands about 46 meters tall. Its copper is only 3/32 of an inch thick. Craftsmen hammered sheets over wooden forms to give the surface its shape.',
+    'For a 46-meter figure, workers hammered copper just 3/32 of an inch thick over wooden forms.',
     'The arm went on display in Philadelphia in 1876 and the head in Paris in 1878. Look below the chin for the draped shoulders. The base, visitors and park layout are approximate.',0,2],
   [5,'What holds up the folds?',
     'Follow the folds of the robe up through the wooden staging. The central iron pylon stands above the copper while the workers fit the lower sections.',
@@ -67,10 +69,10 @@ const studies=[
     'The Isère reached New York on June 17, 1885. The pedestal was still unfinished. The ship and the arrangement of crates in this view are illustrative.',5,1],
   [10,'How is the iron tied to the island?',
     'Two sets of iron girders sit inside the pedestal, 55 feet apart. The section through the masonry shows how the ties run between them and connect to the iron above.',
-    'The foundation had been underway since 1883. The story picks up the work at the arrival of the ship. The pedestal reached its last stone on April 22, 1886.',3],
+    'Foundation work began in 1883. Workers set the last stone on April 22, 1886.',3],
   [15,'Where did the scaffold go?',
-    'Compare the open ironwork in New York with the timber staging in Paris. Here the crews work from the structure itself as the pylon and its braces rise above the stone.',
-    'Many workers were immigrants. The rig, seams and order of lifts are illustrative. The joint study draws on Jet Lowe’s 1984 interior photographs. Its clearances are enlarged for visibility.',0,0],
+    'In New York, crews climbed the ironwork. An October report describes men hanging by ropes to smooth the copper.',
+    'Seats, rigging and lift order are illustrative. The enlarged joint draws on Jet Lowe’s 1984 photographs.',13,0],
   [18,'What was still missing in October?',
     'Workers fitted the last fingers around the torch on October 15. A canvas covered the face on October 20, three days before the statue was complete.',
     'The veil fell at the dedication on October 28. The new copper had yet to turn green. The harbor view borrows the side-wheelers and smoke from a photograph of the presidential arrival. Their placement at the unveiling is illustrative.',2]
