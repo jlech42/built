@@ -144,7 +144,7 @@ export function transport(scene,grain,figure){
  for(let j=0;j<3;j++)box(16.51+j,21,0,1,1.72,.06,[0x294267,paint,0xad3527][j])
  const crew=new T.InstancedMesh(figure,new T.MeshStandardMaterial({vertexColors:true}),12)
  for(let i=0;i<12;i++){
-   const o=new T.Object3D(),x=[-18,-16,-12,-7,2,7,14,16,17,18,19,21][i]
+   const o=new T.Object3D(),x=[-18,-16,-13,-3.4,2,6,15,16,17,18,19,21][i]
    o.position.set(x,sheer(x),beam(x)-.63);o.rotation.y=i*3.2
    o.updateMatrix();crew.setMatrixAt(i,o.matrix)
  }

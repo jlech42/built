@@ -1,3 +1,4 @@
+import {workedCopper} from './copper.js'
 import * as T from '../../../engine/renderer/three.js'
 import {artisan,shape} from './artisan.js'
 import {kit} from './site.js'
@@ -19,17 +20,22 @@ export function relief(x,z,progress=1){
  const dx=x-.18,dz=z+.01
  const r=(dx/.177)**2+(dz/.204)**2
  const ground=1.024+.073*Math.sin(x*6+z*2)+.033*Math.cos(x*11+z*4)+.017*Math.cos(z*8+x*3)
- return ground+(1.077-ground)*Math.exp(-r*1.65)-progress*.095*Math.exp(-r)
+ // The ridge forks towards the near edge. Preserve the support under
+ // the steadying iron and deepen the centre under the mallet face.
+ const ridge=.091*Math.exp(-(((x+.065-z*.39)/.117)**2))
+ const shoulder=.065*Math.exp(-(((x-.43+z*.24)/.085)**2))
+ const fold=(ridge-shoulder)*ramp(z,-.22,.32)*ramp(r,.39,1.3)
+ return ground+fold+(1.077-ground)*Math.exp(-r*1.65)-progress*(.086*Math.exp(-r)+.009*Math.exp(-r*5))
 }
 function die(shop,grain){
  const wood=new T.MeshStandardMaterial({color:oak})
- const copper=new T.MeshStandardMaterial({color:0xba6336,metalness:.47,roughness:.65,side:T.DoubleSide})
+ const copper=new T.MeshStandardMaterial({color:0xba6336,metalness:.45,roughness:.7,envMapIntensity:.65,side:T.DoubleSide})
  // Bake the two profiles once. Morph height and normals together.
  function profile(progress){
    const geo=new T.PlaneGeometry(1.54,.78,156,78),p=geo.attributes.position
    for(let i=0;i<p.count;i++){
      const x=p.getX(i),z=-p.getY(i)
-     const marks=.00092*Math.sin(x*112+z*11)*Math.cos(z*127)+.0013*Math.sin(z*72)*Math.cos(x*72+z*9)
+     const marks=.00062*Math.sin(x*83+z*11)*Math.cos(z*67+x*x*59)
      p.setXYZ(i,x,relief(x,z,progress)+marks*Math.min(1,Math.hypot(x-.18,z+.01)*14),z)
    }
    geo.computeVertexNormals()
@@ -38,7 +44,9 @@ function die(shop,grain){
  const start=profile(0),end=profile(1)
  for(const key of ['position','normal'])start.morphAttributes[key]=[end.attributes[key]]
  const sheet=new T.Mesh(start,copper)
- weather(sheet,grain,2.4,.56)
+ weather(sheet,grain,.92,.19)
+ const stain=copper.onBeforeCompile
+ copper.onBeforeCompile=shader=>{stain(shader);workedCopper(shader,true)}
  sheet.receiveShadow=sheet.castShadow=true;shop.add(sheet)
  // Individual sawn templates continue beyond the sheet. Leave the
  // spaces between them open so the underside can be read from the bench.
@@ -46,12 +54,20 @@ function die(shop,grain){
  for(let j=-4;j<=5;j++){
    const z=j*.101
    const path=new T.Shape()
-   path.moveTo(-.79,.793)
+   path.moveTo(-.83,.793)
    for(let i=0;i<=120;i++){
-     const x=-.79+i*1.58/120
+     const x=-.83+i*1.66/120
      path.lineTo(x,relief(x,z)-.009)
    }
-   path.lineTo(.79,.793);path.closePath()
+   path.lineTo(.83,.793)
+   for(let k=2;k>=-2;k--){
+     const x=k*.32
+     path.lineTo(x+.116,.793)
+     path.lineTo(x+.116,.842)
+     path.quadraticCurveTo(x,.93,x-.116,.842)
+     path.lineTo(x-.116,.793)
+   }
+   path.closePath()
    const rib=new T.Mesh(new T.ExtrudeGeometry(path,{depth:.043,bevelEnabled:false}),wood)
    rib.position.z=z-.022
    rib.castShadow=rib.receiveShadow=true
@@ -64,7 +80,7 @@ function die(shop,grain){
  shop.add(finish())
  return progress=>sheet.morphTargetInfluences[0]=progress
 }
-export function atelier(scene,grain){
+export function atelier(scene,grain,workers){
  const shop=new T.Group()
  scene.add(shop)
  const {box,bar,finish}=kit()
@@ -88,7 +104,7 @@ export function atelier(scene,grain){
    }
  }
  for(let i=0;i<13;i++){
-   box(-2.3,.065+i*.124,-1.6,.9,.11,3+i%2*.32,oak)
+   box(-2.67,.065+i*.124,-1.6,.76,.11,3+i%2*.32,oak)
    bar([2.16+i*.084,.03,-2.4],[2.4+i*.076,2.35+i%3*.2,-4.15],.072,oak)
  }
  for(const x of [-1.13,1.13]){
@@ -106,6 +122,59 @@ export function atelier(scene,grain){
  for(let j=0;j<3;j++){
    box(-1.12,.823,-.29+j*.18,.32,.046,.047,oak,.15)
    box(-1.26,.845,-.29+j*.18,.073,.1,.13,iron)
+ }
+ // The gallery and rear crew give the workroom scale.
+ for(const x of [-2.48,2.48]){
+   box(x,2.36,-2.71,1.58,.14,2.64,oak)
+   for(const side of [-1,1]){
+     box(x+side*.68,1.68,-1.5,.11,3.36,.11,dark)
+     bar([x+side*.68,1.45,-1.5],[x+side*.68,2.32,-2.74],.1,dark)
+   }
+   box(x,3.28,-1.5,1.49,.069,.064,oak)
+ }
+ for(let i=0;i<9;i++){
+   const a=i*3.14/7
+   box(-.07+.73*Math.cos(a),.019,-2.4+.58*Math.sin(a),.21+i*.043,.035,.092,i%3?oak:0xa25734,i)
+ }
+ if(workers){
+   // One assistant presses a second blank against his bench. Pose a
+   // private copy of the trade figure so the yard crew stays unchanged.
+   const helper=workers.clone(),{position:p,joint}=helper.attributes
+   const bend=(x,y,a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]
+   const [ex,ey]=bend(-.047,-.272,.68)
+   let palm=Infinity
+   for(let i=0;i<p.count;i++){
+     let x=p.getX(i),y=p.getY(i)
+     if(joint.getX(i)===2){
+       if(y<1.178-1e-5){
+         const [dx,dy]=bend(x+.047,y-1.178,1.14)
+         x=ex+dx;y=1.45+ey+dy
+       }else{
+         const [dx,dy]=bend(x,y-1.45,.68)
+         x=dx;y=1.45+dy
+       }
+       if(x>.38)palm=Math.min(palm,y)
+     }else if(y>1.48){
+       const [dx,dy]=bend(x,y-1.48,-.39)
+       x=dx;y=1.48+dy
+     }
+     p.setXYZ(i,x,y,p.getZ(i))
+   }
+   helper.computeVertexNormals()
+   const assistant=new T.Mesh(helper,new T.MeshStandardMaterial({vertexColors:true,color:0x939184}))
+   assistant.name='Bench assistant'
+   assistant.position.set(-1.17,0,-2.64);assistant.rotation.y=-.54
+   assistant.scale.setScalar(.87)
+   assistant.castShadow=assistant.receiveShadow=true
+   shop.add(assistant)
+   const stock=(x,y,z,w,h,d,c)=>{
+     const at=assistant.localToWorld(new v(x,y,z))
+     box(...at,.87*w,.87*h,.87*d,c,assistant.rotation.y)
+   }
+   stock(.84,palm-.012,0,.92,.024,.77,0xa95732)
+   stock(.9,palm-.08,0,.78,.112,.86,oak)
+   for(const x of [.6,1.2])for(const z of [-.34,.34])
+     stock(x,(palm-.136)/2,z,.084,palm-.136,.084,dark)
  }
  const room=finish()
  room.castShadow=room.receiveShadow=true
@@ -134,11 +203,12 @@ export function atelier(scene,grain){
  }
  const form=die(shop,grain)
  const {man,pose}=artisan(shop,0xe3d2ad,true)
- man.position.set(0,0,-.64)
+ man.name='Copper worker'
+ man.position.set(0,0,-.735)
  const mallet=new T.Group()
  mallet.name='Mallet'
  shop.add(mallet)
- shape(mallet,new T.CylinderGeometry(.021,.017,.48,14),0x774625,0,0,.115).rotation.x=Math.PI/2
+ shape(mallet,new T.CylinderGeometry(.021,.017,.406,14),0x774625,0,0,.152).rotation.x=Math.PI/2
  shape(mallet,new T.CylinderGeometry(.059,.052,.13,20),0xc08449,0,.013,.33)
  shape(mallet,new T.SphereGeometry(.052,20,12),0xa16a36,0,-.052,.33,1,.5,1)
  for(const y of [-.038,.053])shape(mallet,new T.CylinderGeometry(.061,.061,.014,16),iron,0,y,.33)

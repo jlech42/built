@@ -14,7 +14,7 @@ export function ocean(sky){
      p=(modelMatrix*vec4(position,1.)).xyz;
      vec2 u=p.xz-vec2(time*4.,0.);
      float swell=.42*sin(dot(u,vec2(.23,.095)))+.225*sin(dot(u,vec2(.29,-.27))+time*1.6)+.14*cos(u.y*.55+u.x*.42);
-     p.y+=swell*sailing;
+     p.y+=swell*sailing+(1.-sailing)*(.096*sin(p.x*.16+p.z*.37-time*1.32)+.048*cos(p.x*.43-p.z*.14+time*1.54));
      gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
    }`,
    fragmentShader:`varying vec3 p;uniform float time,sailing,rain;uniform sampler2D sunset;
@@ -28,6 +28,9 @@ export function ocean(sky){
    void main(){
      vec3 v=normalize(cameraPosition-p);float d=distance(p,cameraPosition);
      vec2 q=(p.xz-vec2(time*sailing*4.,0.))*vec2(.44,1.14);
+     vec2 chop=p.xz*vec2(.13,.53)+vec2(time*.13,-time*.45);
+     float current=n(chop)+.43*n(chop*.245-time*.057);
+     q+=(1.-sailing)*vec2(current,.49*current);
      float a=n(q+time*.36)*.62+n(q*.23-time*.19)*.38;
      float b=n(q*2.43-time*.56)*.21+a;
      vec3 N=normalize(cross(dFdx(p),dFdy(p)));
@@ -38,6 +41,11 @@ export function ocean(sky){
      float fresnel=pow(1.-max(0.,dot(v,N)),3.);
      vec3 c=mix(vec3(.041,.123,.16),vec3(.25,.401,.43),b);
      c=mix(c,reflection,.1+.4*fresnel);
+     float harbor=1.-sailing;
+     c*=1.+harbor*(.35*(current-.71)-.14);
+     float streak=smoothstep(.62,.93,b)*smoothstep(.43,.95,current);
+     c+=harbor*streak*vec3(.19,.195,.18)*(1.-.5*rain);
+     c*=1.-.48*harbor*(1.-smoothstep(.91,1.29,length((p.xz+vec2(4.,25.))/vec2(78.,92.))));
      float glint=pow(max(dot(R,normalize(vec3(.51,.21,-.93))),0.),140.);
      c+=vec3(1.,.79,.47)*glint*.87*(1.-rain);
      float wake=abs(abs(p.z)-min(5.,sqrt(max(0.,p.x+25.))*1.44)-max(0.,p.x+16.)*.166);
@@ -46,7 +54,7 @@ export function ocean(sky){
      float shadow=1.-smoothstep(0.,1.,length(vec2(p.x/28.,p.z/10.)));
      c*=1.-shadow*sailing*.81;
      c+=sailing*vec3(.73,.78,.79)*foam*(.32+train*smoothstep(-26.,-19.,p.x));
-     c=mix(c,vec3(.31,.35,.36),rain*.47);
+     c=mix(c,vec3(.31,.35,.36),rain*.32);
      gl_FragColor=vec4(mix(c,mix(vec3(.68,.67,.645),vec3(.59,.625,.64),rain),smoothstep(55.,620.-rain*230.,d)),1.);
    }`
  }))

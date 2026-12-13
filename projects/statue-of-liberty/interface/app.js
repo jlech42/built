@@ -1,12 +1,20 @@
 import {player} from '../../../engine/interface/player.js'
-import {sound} from './audio.js'
 import {chapters,clock} from '../construction/sequence.js'
 import {archive,about,notes,sources} from './archive.js'
 
 const canvas=document.getElementById('model'),still=document.getElementById('still')
+// Audio is only needed in the player. Keep the actual toggle synchronous
+// so the AudioContext is still created by the visitor’s gesture.
+const sound={update(){},toggle(){return false}}
 let draw,study
 const scene={
   async prepare(refresh){
+    const button=document.getElementById('sound')
+    button.disabled=true
+    import('./audio.js').then(module=>{
+      Object.assign(sound,module.sound)
+      button.disabled=false
+    }).catch(()=>{button.hidden=true})
     const fallback=()=>{
       draw=null
       document.body.classList.add('fallback')
@@ -56,6 +64,6 @@ player({
     if(i>=2&&i<=5)action={id:archive.first({index:i}),archive:true,icon:'compare',text:'Compare photo'}
     else if(cutaway(i))action={id:'cut',icon:'frame',text:'Cutaway'}
     const cut=document.getElementById('cut')?.getAttribute('aria-pressed')==='true'
-    return {date,caption:draw&&study(p,i,mode==='story',cut,canvas.clientWidth<.9*canvas.clientHeight)||caption,action}
+    return {date,caption:draw&&study(p,i,mode==='story',cut)||caption,action}
   }
 })
