@@ -2,16 +2,20 @@
 <meta charset="utf-8">
 <title>Liberty comparison and fallback renders</title>
 <style>canvas{width:1280px;height:800px;position:absolute;left:-9999px}img{height:180px;display:block}a{display:inline-block;margin:10px}</style>
+<output>Rendering…</output>
 <canvas></canvas>
 <script type="module">
 import {world} from './projects/statue-of-liberty/models/world.js'
 import {views} from './projects/statue-of-liberty/cinematography/archive.js'
 import {chapters,clock} from './projects/statue-of-liberty/construction/sequence.js'
 const canvas=document.querySelector('canvas')
+const out=document.querySelector('output')
+window.addEventListener('error',event=>out.textContent='FAIL '+event.message)
 const draw=await world(canvas)
 function save(name){
  const link=document.createElement('a')
  link.href=canvas.toDataURL('image/webp',.91)
+ if(!link.href.startsWith('data:image/webp'))throw Error('WebP encoding failed for '+name)
  link.textContent=link.download=name+'.webp'
  const img=new Image()
  img.src=link.href
@@ -29,4 +33,8 @@ chapters.forEach(([t,d],i)=>{
  draw(clock.pos(t)+d*fraction/clock.duration,false,0,false)
  save('still'+(i+1))
 })
+const images=document.querySelectorAll('a[download] img')
+if(images.length!==views.length+1+chapters.length)throw Error('Liberty frame count')
+await Promise.all([...images].map(image=>image.decode()))
+out.textContent='PASS'
 </script>

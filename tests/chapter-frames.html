@@ -52,9 +52,16 @@ try{
     render(clock.pos(year)+seconds*fraction/clock.duration,false,0,false)
     save('liberty',statue,.665)
   }
-  out.textContent='Ready'
+  for(const [id,count] of [['bridge',8],['liberty',chapters.length]]){
+    const images=document.querySelectorAll('#'+id+' img')
+    if(images.length!==count)throw Error(id+' thumbnail count')
+    await Promise.all([...images].map(image=>image.decode()))
+    if([...images].some(image=>image.naturalWidth!==304||image.naturalHeight!==195))
+      throw Error(id+' thumbnail dimensions')
+  }
+  out.textContent='PASS'
 }catch(error){
-  out.textContent=error.message
+  out.textContent='FAIL '+error.message
   throw error
 }
 </script>

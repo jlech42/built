@@ -6,6 +6,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs && node tests/starter.mjs && node tests/site.mjs && node tests/golden-gate.mjs && node tests/statue-of-liberty.mjs && node tests/empire-state.mjs",
+    "setup:browser": "npm install --no-save --package-lock=false --ignore-scripts --no-audit playwright-core@1.56.1 && node node_modules/playwright-core/cli.js install --only-shell chromium",
+    "test:browser": "node tests/browse.mjs",
     "start": "node scripts/build.mjs && python3 scripts/serve.py"
   }
 }

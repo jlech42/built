@@ -14,7 +14,7 @@ if __name__ == '__main__':
     port = int(environ.get('PORT', '8768'))
     handler = partial(SimpleHTTPRequestHandler, directory='dist')
     with LocalServer(('127.0.0.1', port), handler) as server:
-        print(f'BUILT at http://127.0.0.1:{port}/', flush=True)
+        print(f'BUILT at http://127.0.0.1:{server.server_port}/', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

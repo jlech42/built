@@ -3,7 +3,6 @@ name: Tests
 on:
   pull_request:
   push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,3 +20,25 @@ jobs:
         with:
           node-version: '24'
       - run: node --run test
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node --run setup:browser -- --with-deps
+      - run: node --run test:browser 2>&1 | tee browser.log
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failures
+          path: |
+            browser.log
+            browser-results/
+          retention-days: 7

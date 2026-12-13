@@ -26,6 +26,13 @@ function seek(tick){
   get('#seek').value=tick
   get('#seek').dispatchEvent(new Event('input'))
 }
+// The gallery restores the model and applies a linked date in its close handler.
+function closeArchive(){
+  return new Promise(resolve=>{
+    get('#collection').addEventListener('close',resolve,{once:true})
+    click('#exitArchive')
+  })
+}
 async function finish(){
   seek(99990)
   click('#play')
@@ -40,12 +47,14 @@ async function test(name,id){
   await new Promise(resolve=>{frame.onload=resolve;frame.src=name+'.html#archive='+id})
   for(let i=0;i<150&&get('body.loading');i++)await wait(80)
   check(!get('body.loading,body.unavailable'),'Scene preparation')
+  const canvas=get('#world canvas')
+  const gl=canvas?.getContext('webgl2')
+  check(gl&&!gl.isContextLost()&&!get('body.fallback'),'Live WebGL2 renderer')
   const {archive}=await import('./projects/'+name+'/interface/archive.js')
   const {items}=typeof archive==='function'?archive():archive
   const exhibit=items.find(item=>item.id===id)
   check(visible('#jump')&&get('#description h3').textContent===exhibit.name,'Linked exhibit')
-  click('#exitArchive')
-  await wait(80)
+  await closeArchive()
   check(position()===Math.round(exhibit.p*100000)&&visible('#caption')&&
     get('#play').getAttribute('aria-label')==='Play','Paused at linked exhibit')
   check(!visible('#ending'),'No ending on entry')
@@ -109,8 +118,7 @@ async function test(name,id){
   click('#larger')
   check(visible('.large .zoomed'),'Enlargement')
   click('#leaveInspect')
-  click('#exitArchive')
-  await wait(80)
+  await closeArchive()
   check(position()===t&&get('#stage > #world')&&get('#play').getAttribute('aria-label')==='Play','Return from archive')
   await finish()
   check(get('#endTitle').textContent===get('#intro h1').textContent&&
@@ -145,8 +153,7 @@ async function test(name,id){
     if(width===375){
       click('#ending [data-panel="archive"]')
       check(!visible('#ending')&&get('#collection').open,'Ending archive')
-      click('#exitArchive')
-      await wait(80)
+      await closeArchive()
       check(position()===100000,'Archive preserves final frame')
     }else{
       key('Escape')

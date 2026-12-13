@@ -83,8 +83,10 @@ async function test(){
   get('#divider').dispatchEvent(new Event('input'))
   check(get('#imageFrame').style.getPropertyValue('--cut')==='25%', 'Comparison')
   check(get('#back').href===new URL('./#collection',location.href).href,'Return link')
-  get('#collection').close()
-  await wait(50)
+  await new Promise(resolve=>{
+    get('#collection').addEventListener('close',resolve,{once:true})
+    get('#collection').close()
+  })
   check(get('#stage > #world canvas') && +seek.value===15000,'Restore the live model without changing dates')
   get('[data-panel="chapters"]').click()
   const jump=key=>{
