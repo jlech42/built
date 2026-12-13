@@ -2,11 +2,11 @@ import {gang} from '../models/trades.js'
 import {plate,level,rng,clamp,mix,during,halfDepth} from '../research/survey.js'
 import {colors as C,axes,column,pick,stub,flange} from './frame.js'
 import {surface as M} from '../models/kit.js'
-import {day,clock,foundationAt} from './timeline.js'
+import {day,clock,bearing} from './timeline.js'
 
 const iron=0x524641,edge=0x785a45, rope=0x312d29,wood=0xc19261
 const both=[-1,1]
-export const bearing=foundationAt(27.9,-8.6)
+export {bearing}
 // A single pit seen in close-up. The grillage lands first, then the same
 // derrick returns with the basement column. The two operations span days.
 export function basementLift(t){

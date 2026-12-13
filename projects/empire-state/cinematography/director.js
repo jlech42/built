@@ -55,11 +55,7 @@ export function directed(t,aspect){
   const {start,a,b,portrait,close}=cuts[i]
   const u=clamp((seconds-start)/((cuts[i+1]?.start??clock.duration)-start))
   const v=dolly(a,b,u)
-  if(seconds>=159.8&&seconds<161){
-    const wide=frame([39+6*(seconds-160),365,-116],[0,350,0],41)
-    return {...compose(wide,aspect,1.24,true),fy:.445,range:56,sun:[.78,.94,-.52]}
-  }
-  if(seconds>=158.12&&seconds<159.8){
+  if(seconds>=158.12&&seconds<161){
     const y=deck+51.94
     const shot=frame([1.1-(seconds-158.5)*1.1,y+2.34,-12.4],[0,y+1.36,-4.24],34)
     return {...compose(shot,aspect,1.94,true),fx:.55,range:12,sun:[.78,.94,-.52]}

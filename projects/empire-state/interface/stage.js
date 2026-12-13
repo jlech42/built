@@ -2,14 +2,13 @@ import {momentAt} from '../cinematography/moments.js'
 import {projection} from './exposure.js'
 import {levelView} from '../cinematography/levels.js'
 import {annotate} from './annotations.js'
-import {cameraFor} from '../cinematography/director.js'
 import {clock} from '../construction/timeline.js'
 import {clamp} from '../research/survey.js'
 import {$} from '../../../engine/interface/ui.js'
 
 export function stage(onRecorded){
   const canvas=$('model'),expose=projection()
-  let model,film,media,request,playingFilm=false,first=true,lastWidth,lastHeight,scale=1
+  let model,cameraFor,film,media,request,playingFilm=false,first=true,lastWidth,lastHeight,scale=1
   let width=0,height=0,slow=0,previous=0
   function recorded(){
     if(film)return
@@ -76,8 +75,11 @@ export function stage(onRecorded){
       const gl=canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance',alpha:false})
       if(!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<2048)return recorded()
       canvas.addEventListener('webglcontextlost',recorded,{once:true})
-      const {world}=await import('../models/world.js')
+      const [{world},director]=await Promise.all([
+        import('../models/world.js'),import('../cinematography/director.js')
+      ])
       if(film)return
+      cameraFor=director.cameraFor
       model=world(canvas,gl)
       draw(request??{t:0,mode:'story',angle:0,zoom:1,running:false,chapter:0,speed:1})
     }catch(error){

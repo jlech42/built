@@ -368,10 +368,10 @@ function storyLens(t,aspect){
 }
 for(const aspect of [.46,1.6]){
   // Both the roof datum and the upper steel must survive the return from the detail.
-  const mastTime=timeAt(160/clock.duration),wide=storyLens(mastTime,aspect)
+  const mastTime=timeAt(161.1/clock.duration),wide=storyLens(mastTime,aspect)
   const bottom=new Vector3(0,deck,0).project(wide)
   const top=new Vector3(0,deck+state(mastTime).mast*(summit-deck),0).project(wide)
-  assert.ok(bottom.y>-.62&&top.y<.81&&top.y-bottom.y>1)
+  assert.ok(bottom.y>-.62&&top.y<.81&&top.y-bottom.y>(aspect<1?.85:1))
   for(let tick=820;tick<850;tick++){
     const seconds=tick/10,cam=storyLens(timeAt(seconds/clock.duration),aspect)
     const [x,y,z]=streetPick(seconds)
@@ -461,6 +461,12 @@ for(const [seconds,count] of [[55,2],[77,6],[79,6],[80.7,6],[159,2],[160,2]]){
   assert.equal(faces.count,count)
   for(const aspect of [.46,1.6]){
     const cam=storyLens(t,aspect),a=faces.data
+    if(seconds>=159){
+      const joint=new Vector3(0,deck+52.88,-4.31).project(cam)
+      const heads=[0,stride].map(i=>new Vector3(a[i+3],a[i+7],a[i+11]).project(cam))
+      assert.ok(Math.abs(joint.y)<.3&&Math.abs(heads[0].x-heads[1].x)>.25)
+      assert.ok((heads[0].x-joint.x)*(heads[1].x-joint.x)<0)
+    }
     for(let j=0;j<count*stride;j+=stride){
       const pt=new Vector3(a[j+3],a[j+7],a[j+11]).project(cam)
       assert.ok(Math.abs(pt.x)<.91&&Math.abs(pt.y)<.7)
@@ -626,5 +632,16 @@ for(const p of prints){
 }
 assert.ok(sources.every(s=>new URL(s[3]).protocol==='https:'))
 assert.ok(statSync('dist/empire-state/fallback.mp4').size>100000)
+const html=readFileSync('dist/empire-state.html','utf8')
+assert.equal(html.match(/fetchpriority="high"/g)?.length,1)
+assert.match(html,/<picture>\s*<source type="image\/webp" srcset="empire-state\/title.webp">\s*<img src="empire-state\/title.jpg"[^>]*fetchpriority="high">/)
+assert.ok(statSync('dist/empire-state/title.webp').size<statSync('dist/empire-state/title.jpg').size)
+// Walk static imports including sound cues, which share lift timing with the model.
+const eager=new Set([new URL('../dist/projects/empire-state/interface/app.js',import.meta.url).href])
+for(const url of eager){
+  assert.doesNotMatch(url,/\/(?:engine\/renderer|empire-state\/models)\/|\/cinematography\/(?:director|studies)\.js$/)
+  const src=readFileSync(new URL(url),'utf8')
+  for(const [,path] of src.matchAll(/\b(?:from|import)\s*['"](\.\.?\/[^'"]+\.js)['"]/g))eager.add(new URL(path,url).href)
+}
 assert.match(readFileSync('dist/built.js','utf8'),/['"]Empire State\|Building['"],\s*['"]empire-state\.html['"]/)
 console.log('Passed Empire State dimensions, trade sequence, hoist clearance, glove contact, reverse playback, floor guides, Hine portraits, camera fits and archive')

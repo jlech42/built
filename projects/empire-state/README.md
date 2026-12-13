@@ -188,8 +188,10 @@ The live scene uses the repository's Three.js build, optics, timeline, dolly,
 vehicles, pedestrian models, mixer and archive divider. The project owns the
 camera cuts, lighting, motion, geometry and [sound cues](interface/audio.js).
 The [mix](../../library/audio/README.md) follows the climb out of the excavation.
-It starts muted. The title art
-is separate from the model. WebGL2 draws the story directly. If unavailable,
+It starts muted. The 1672 × 941 title uses [WebP](public/empire-state/title.webp)
+with the [JPEG](public/empire-state/title.jpg) as the picture fallback and
+share-card source. Both use the same crop. The player checks WebGL2 before
+loading the world and camera modules together. If unavailable,
 the player requests a 1,088 by 656, 15 fps H.264 recording on first use.
 Without either decoder the nine chapter stills and archive remain available.
 Camera selection and the floor guide need the live model.
