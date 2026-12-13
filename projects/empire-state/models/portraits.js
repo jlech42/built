@@ -5,6 +5,9 @@ import {surface as M,tone} from './kit.js'
 // Camera stations are estimates. The two prints are measured at 960 units
 // across, including their borders. At the match, a horizontal optical axis
 // and lens shift put the distant roofs and water below the horizon.
+// Opt-in live figure study.
+const figure=new URLSearchParams(globalThis.location?.search).get('figure')==='1'
+  ?await import('./figure.js').catch(console.warn):null
 const V=(...v)=>new T.Vector3(...v)
 const up=V(0,1,0)
 const offset=(a,b,d)=>a.clone().addScaledVector(b,d)
@@ -80,7 +83,7 @@ function sweptHair(){
 }
 export function portraitShapes(){
   return {
-    sweptHair:sweptHair(),
+    ...(figure&&{icarus:figure.shape}),sweptHair:sweptHair(),
     skull:profile([[-.5,.018,.021,.073],[-.469,.035,.035,.065],[-.421,.051,.045,.048],[-.379,.062,.059,.036],
       [-.29,.066,.077,.019],[-.21,.069,.086,.009],[-.12,.076,.096,.003],[-.09,.079,.097,-.001],
       [.005,.078,.094,-.004],[.062,.08,.104,-.003],[.13,.081,.103,-.004],
@@ -229,45 +232,50 @@ function icarus(g,u){
   const heel=(x,z)=>offset(c,rise,.1265).addScaledVector(lateral,x).addScaledVector(back,z)
   place('box',c,rise,back,.151,.036,.385,iron,M.steel)
   line(offset(c,back,-.193),offset(c,back,.193),.035,edge,M.metal)
-  const farFoot=heel(-.058,-.132),nearFoot=heel(.057,.113)
-  leg(g,p(434,373,-.213),p(449,441,-.195),farFoot,f)
-  leg(g,p(468,374,.007),p(464,437,.15),nearFoot,f)
-  boot(g,farFoot,back.clone().addScaledVector(right,-1.75),rise)
-  boot(g,nearFoot,f,rise)
-  ball(hip,.378,.316,.301,denim,up,f)
-  limb('bib',hip,neck,f,0x847153)
-  limb('bib',offset(hip,up,-.06),mid(hip,neck,.75),f,denim,1.051,1.085)
-  const far=p(414+2*sway,286,-.226),near=p(469+2*sway,295,-.04)
-  for(const [s,shoulder] of [[-1,far],[1,near]]){
-    const q=mid(neck,shoulder,.59)
-    const end=p(s>0?453:423,301,s>0?.048:-.043)
-    const start=offset(q,up,.028)
-    const bend=p(s>0?462:420,s>0?282:276,s>0?.019:-.088)
-    limb('box',offset(start,f,-.08),bend,up,denim,.049,.022)
-    limb('box',bend,end,f,denim,.044,.022)
-    ball(offset(end,f,.012),.028,.028,.012,brass,up,f)
-  }
-  head(g,neck,p(448+2*sway,249,-.086),back.clone().addScaledVector(right,-.98),
-    up.clone().addScaledVector(right,.394+.075*sway).normalize(),false)
-
-  function grip(q,shoulder,elbow,s){
-    const cableAxis=s<0?axis:rise
-    const radius=s<0?.017:.019
-    const radial=cross(cableAxis,back)
-    const hand=(x,y,z)=>offset(q,radial,x*s).addScaledVector(cableAxis,y).addScaledVector(back,z)
-    const center=hand(radius+.025,0,.004)
-    const wrist=offset(center,delta(center,elbow).normalize(),.066)
-    arm(g,shoulder,elbow,wrist,f)
-    ball(center,.05,.101,.071,shade,cableAxis,back)
-    line(center,wrist,.049,skin)
-    for(let i=-1.5;i<=1.5;i++){
-      const at=(x,z)=>hand(x,i*.022,z)
-      arc([at(.041,.026),at(.011,.031),at(-.021,.024),at(-radius-.00995,.002)],.019,skin,7)
+  if(figure){
+    figure.pose(sway)
+    place('icarus',p(480,402),up,back,1,1,1,0xffffff)
+  }else{
+    const farFoot=heel(-.058,-.132),nearFoot=heel(.057,.113)
+    leg(g,p(434,373,-.213),p(449,441,-.195),farFoot,f)
+    leg(g,p(468,374,.007),p(464,437,.15),nearFoot,f)
+    boot(g,farFoot,back.clone().addScaledVector(right,-1.75),rise)
+    boot(g,nearFoot,f,rise)
+    ball(hip,.378,.316,.301,denim,up,f)
+    limb('bib',hip,neck,f,0x847153)
+    limb('bib',offset(hip,up,-.06),mid(hip,neck,.75),f,denim,1.051,1.085)
+    const far=p(414+2*sway,286,-.226),near=p(469+2*sway,295,-.04)
+    for(const [s,shoulder] of [[-1,far],[1,near]]){
+      const q=mid(neck,shoulder,.59)
+      const end=p(s>0?453:423,301,s>0?.048:-.043)
+      const start=offset(q,up,.028)
+      const bend=p(s>0?462:420,s>0?282:276,s>0?.019:-.088)
+      limb('box',offset(start,f,-.08),bend,up,denim,.049,.022)
+      limb('box',bend,end,f,denim,.044,.022)
+      ball(offset(end,f,.012),.028,.028,.012,brass,up,f)
     }
-    arc([hand(.045,-s*.031,.021),hand(.022,-s*.05,.033),hand(-.009,-s*.043,.031)],.022,skin,5)
+    head(g,neck,p(448+2*sway,249,-.086),back.clone().addScaledVector(right,-.98),
+      up.clone().addScaledVector(right,.394+.075*sway).normalize(),false)
+
+    function grip(q,shoulder,elbow,s){
+      const cableAxis=s<0?axis:rise
+      const radius=s<0?.017:.019
+      const radial=cross(cableAxis,back)
+      const hand=(x,y,z)=>offset(q,radial,x*s).addScaledVector(cableAxis,y).addScaledVector(back,z)
+      const center=hand(radius+.025,0,.004)
+      const wrist=offset(center,delta(center,elbow).normalize(),.066)
+      arm(g,shoulder,elbow,wrist,f)
+      ball(center,.05,.101,.071,shade,cableAxis,back)
+      line(center,wrist,.049,skin)
+      for(let i=-1.5;i<=1.5;i++){
+        const at=(x,z)=>hand(x,i*.022,z)
+        arc([at(.041,.026),at(.011,.031),at(-.021,.024),at(-radius-.00995,.002)],.019,skin,7)
+      }
+      arc([hand(.045,-s*.031,.021),hand(.022,-s*.05,.033),hand(-.009,-s*.043,.031)],.022,skin,5)
+    }
+    grip(mid(a,b,.28),far,p(370,251,-.168),-1)
+    grip(mid(b,c,.045),near,p(457,328,.097),1)
   }
-  grip(mid(a,b,.28),far,p(370,251,-.168),-1)
-  grip(mid(b,c,.045),near,p(457,328,.097),1)
   // The temporary deck extends back to the left. Set stock on the
   // boards in metres so its underside stays flush through the camera arc.
   const edgePost=p(140,688)

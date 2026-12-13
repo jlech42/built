@@ -174,6 +174,63 @@ landmarks. The Chrysler spire falls about 17 pixels right of the print at
 faces. The checks cover selected contacts and leave other collisions possible.
 The two dated architectural fits remain separate from these studies.
 
+### Icarus figure trial
+
+Open the [live trial](http://127.0.0.1:8768/empire-state.html?scene=icarus&figure=1).
+Pause at 125 seconds for the matched pose before the print covers it at
+126.2. Only the WebGL study substitutes this figure. The existing movie,
+archive comparisons and chapter art retain the original actor.
+
+[figure.py](models/figure.py) starts from empty geometry. The [local Hine
+print](../../website/public/icarus.jpg) shows swept hair without a cap and
+a sleeveless V-neck shirt under bib overalls. The nearer hand appears bare.
+The model also leaves the partly obscured high hand bare. The face, fabric
+colors, finger placement and boot details are inferred.
+The mesh uses millimetres in the camera basis, with the origin at the
+960-unit plate coordinate (480, 402). The script fits both hands to the two
+cable slopes and both boots to the inferred foot iron in portraits.js.
+The torso, elbows, shoulders and head follow the existing sway through
+weighted vertex motion from the inspection pose. The grips and lower body
+stay fixed. There is no skeleton.
+
+From the repository root, regenerate the binary with Blender 5.2.5. The
+site builds from the prepared file and requires no Blender installation.
+
+```sh
+mkdir -p tests/output/figure/tmp
+export TMPDIR="$PWD/tests/output/figure/tmp" BLENDER_USER_RESOURCES="$PWD/tests/output/figure/tmp"
+blender=/Applications/Blender.app/Contents/MacOS/Blender
+"$blender" --background --factory-startup --python-exit-code 1 --python projects/empire-state/models/figure.py -- --export
+"$blender" --background --factory-startup --python-exit-code 1 --python projects/empire-state/models/figure.py -- --all --supports --final
+node --run test
+```
+
+The second Blender command renders six Cycles CPU views in
+`tests/output/figure/`, replacing the corresponding previews there. The
+review scene adds the cable, foot iron, procedural bump maps, per-vertex
+skin roughness and transparent corneal domes that reflect the area lights.
+The player uses the opaque geometry, including the eyeballs, recessed
+irises and pupils, with the existing vertex color shader.
+
+Blender crashed probing Metal in the sandbox. The owner verified the first
+export and rendered the first two rounds in Cycles outside the sandbox.
+Round three used software previews and the following export command with
+Blender's bundled Python and NumPy.
+
+```sh
+/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13 projects/empire-state/models/figure.py --geometry-only --export
+```
+
+[figure.js](models/figure.js) decodes the gzip stream in
+`public/empire-state/figure/icarus.bin` into indexed triangles and the
+existing textile color attribute. The flag gates the module and binary.
+If loading fails the procedural worker stays in place.
+[The trial test](../../tests/figure.mjs) loads the built asset offline,
+checks the 450 KB limit, samples movement at both sway extremes, checks
+vertex clearance at the main line and foot iron and compares positions
+and normals after reverse seeks. It does not check every triangle
+against the clips or secondary wire.
+
 ## Creative decisions
 
 | Review | Evidence or preview | Decision and uncertainty |
