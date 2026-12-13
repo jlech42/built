@@ -73,6 +73,7 @@ export function equipment({place,box,pipe,ball,beam,line,near,random}){
      const hx=1+dx,hy=1.14+dy,end=drop===null?hy*.31:drop/s
      B(c,hx,hy,0,.7,.67,1.34)
      B(steel,.3,12,0,1.12,.7,.84)
+     if(drop===false)return // rigFloor supplies the running block and falls
      for(let j of sides)L(tar,hx,hy,.19*j,hx,end,.16*j,.057)
      B(tar,hx,end,0,.55,.86,.59)
      B(iron,hx,end-.5,0,.6,.24,.64)

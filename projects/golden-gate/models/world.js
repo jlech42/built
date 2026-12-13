@@ -1,3 +1,4 @@
+import {sag} from '../construction/span.js'
 import {directedView} from '../lift/motion.js'
 import {onScreen,liftTime} from '../construction/timeline.js'
 import * as T from '../../../engine/renderer/three.js'
@@ -74,7 +75,12 @@ function webgl(gl){
    p.setXYZ(i,x*s,y*s,z*s)
  }
  crown.computeVertexNormals()
- let geometry={...garage(),...wardrobe(),masonry:masonry(),crown,cube:new T.BoxGeometry(),pipe:new T.CylinderGeometry(.5,.5,1,14),
+ // For a beam pointing south (+X), local +Z points down.
+ const catchNet=new T.PlaneGeometry(1,1,12,6)
+ const mesh=catchNet.getAttribute('position')
+ for(let i=0;i<mesh.count;i++)mesh.setZ(i,sag(2*mesh.getX(i),2*mesh.getY(i)))
+ catchNet.computeVertexNormals()
+ let geometry={catchNet,...garage(),...wardrobe(),masonry:masonry(),crown,cube:new T.BoxGeometry(),pipe:new T.CylinderGeometry(.5,.5,1,14),
    ring:new T.CylinderGeometry(.5,.5,1,28),rod:new T.CylinderGeometry(.5,.5,1,7),
    ball:new T.SphereGeometry(.5,9,6),disc:new T.SphereGeometry(.5,7,4),stone:new T.DodecahedronGeometry(.5,0),
    taper:new T.CylinderGeometry(.41,.5,1,12),
@@ -97,7 +103,7 @@ function webgl(gl){
      m.customDepthMaterial.onBeforeCompile=shader=>walking(shader,env.walk,false)
    }
    m.frustumCulled=false
-   m.receiveShadow=m.castShadow=b.kind!=='net'&&b.kind!=='contact'
+   m.receiveShadow=m.castShadow=b.kind!=='net'&&b.kind!=='manila'&&b.kind!=='contact'
    m.setColorAt(0,new T.Color())
    m.instanceColor.setUsage(T.DynamicDrawUsage);m.instanceMatrix.setUsage(T.DynamicDrawUsage)
    b.update=animateBatch(m,b.parts,transform)

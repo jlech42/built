@@ -71,6 +71,7 @@ const movement=`
    if(role==12.)lean=.02+.041*cos(1.54*t);
    if(role==15.)lean=.018*sin(t);
    if(role==14.)lean=.186+.067*cos(2.31*t);
+   if(role>=18.)lean=(role==18.?.29:.62)+.09*sin(2.3*t+instanceMatrix[3].z*2.);
    if(role==16.)lean=.188+stroke*.54;
    if(role==17.)lean=(.487+.016*cos(t))*smoothstep(.75,1.17,p.y);
    float twist=.047*sin(1.41*t);
@@ -82,6 +83,7 @@ const movement=`
        gaze-=(instanceMatrix[3].x< -122.?.91:.42)*glance;
        pitch+=.212*glance;
      }
+     if(role>=18.)pitch=-.16;
      if(role==16.){gaze*=.11;pitch=-.087;}
      if(role==17.){gaze*=.07;pitch=.412;}
      mat2 look=turn(gaze),tilt=turn(pitch);
@@ -100,6 +102,10 @@ const movement=`
        mat2 raise=turn(-.63+.91*lift+.061*cos(t*3.12));
        p.xy=raise*(p.xy-vec2(0.,1.404))+vec2(0.,1.404);
        n.xy=raise*n.xy;
+     }else if(role>=18.){
+       float fixedHand=smoothstep(.18,role==18.?.4:.47,p.x);
+       lean*=1.-fixedHand;twist*=1.-fixedHand;
+       p.y+=fixedHand*dot(p.xz,vec2(instanceMatrix[0].y,instanceMatrix[2].y));
      }else if(role==16.){
        float grip=smoothstep(.176,.446,p.x);
        p.x+=stroke*grip;

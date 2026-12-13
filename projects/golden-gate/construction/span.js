@@ -7,14 +7,20 @@ const panel=50*ft
 // Both directions from both towers. Reaching the middle and finishing
 // the floor system were distinct milestones in November and December.
 export function arm(t,inside=true){
- let a=progress(t,41.55,46.568)
- const hold=.127*progress(t,43.43,44.27)
- const u=clamp((a-hold)/.873)
- return Math.min(inside?span*.5:side,u*span*.5-14.2*Math.sin(Math.PI*progress(t,46.08,46.568)))
+ const advance=date=>span*.5*clamp((progress(date,41.55,46.568)-.127*progress(date,43.43,44.27))/.873)
+ // Finish the paired picks before isolating the last beam. The two
+ // neighboring stations must be in place before that pick leaves the barge.
+ if(inside&&t>=46){
+   if(t<46.32)return mix(advance(46),40*panel,progress(t,46,46.32))
+   if(t<46.375)return mix(40*panel,41*panel,progress(t,46.32,46.375))
+   return mix(41*panel,span/2,progress(t,46.375,46.568))
+ }
+ return Math.min(inside?span*.5:side,advance(t))
 }
 function rolled(x,inside){
+ if(inside&&Math.abs(x-40*panel)<.00001)return 46.32
  let low=41.55,hi=46.568
- for(let n=0;n<16;n++){const at=(low+hi)*.5;if(arm(at,inside)<x)low=at;else hi=at}
+ for(let n=0;n<24;n++){const at=(low+hi)*.5;if(arm(at,inside)<x)low=at;else hi=at}
  return hi
 }
 // Keep the walkway and its users outside the widest tower plates. Interpolate
@@ -98,6 +104,10 @@ export function street(kit,x,X,ay,by,when,index,detour=false,walks=null){
 }
 const stonePaving=0xb7aa97
 
+// A single net panel between outriggers. Local X spans the road and Y
+// follows the grade in the beam basis. Share its hem profile with the ropes.
+export const netEdge=13.14+10*ft
+export const sag=(across,along)=>1.73*(1-across*across)+.93*(1-along*along)
 export function suspend(kit){
  const {phase,box,beam,line,near,person,place,derrick,random,stock}=kit
  const left=ends[0],right=ends[1]
@@ -254,6 +264,14 @@ export function suspend(kit){
        box(iron,ax,body-.117,.183,.535,.048,.067)
        box(tar,.004,.57,a*.185,.054,.934,.056)
      }
+     // A single bight around the leading half of the wheel. Its ends
+     // meet both tangent runs in the carriage frame, including on grades.
+     const wire=0xe7c991
+     if(n===0){
+       phase(35.62,37.91,follow)
+       const rim=a=>[-.755*Math.cos(a),.755*Math.sin(a),0]
+       for(let i=-12;i<12;i++)line(wire,...rim(i*Math.PI/24),...rim((i+1)*Math.PI/24),.031)
+     }
      // The travelling loop runs back down the walk. Bend each return wire
      // to the grade of the catwalk so it stays in the rollers as the wheel moves.
      near(231,()=>{
@@ -262,14 +280,14 @@ export function suspend(kit){
            const [m,cy,cz]=move(t)
            const angle=Math.atan(grade(m))
            const sign=move(t-.0001)[0]<m?-1:1
-           const u=m-.736*k*Math.sin(angle)
+           const u=m-.755*k*Math.sin(angle)
            const start=u+part*sign*9,end=start+9*sign
-           const dy=cy+.736*k*Math.cos(angle)-cable(u)
+           const dy=cy+.755*k*Math.cos(angle)-cable(u)
            const at=a=>cable(a)+mix(dy,k===1?2.09:.401,ease(progress(Math.abs(a-u),0,37)))
            const low=at(start),high=at(end)
            return [(start+end)*.5,(low+high)*.5,cz,1,Math.atan2(high-low,end-start),Math.hypot(end-start,high-low)]
          })
-         box(k===1?steel:rope,0,0,0,1.002,.024,.024)
+         box(n===0?wire:steel,0,0,0,1.002,.031,.031)
        }
      })
    }
@@ -328,11 +346,23 @@ export function suspend(kit){
      near(338,()=>beam(iron,x,y-.38,z,X,Y-.38,z,.46,.098))
    }
    phase(Math.max(a,43.97),49.524)
+   const drop=8.94
+   beam(0x68503a,x,y-drop,0,X,Y-drop,0,2*netEdge,1,'manila','catchNet')
    for(let k of sides){
-     beam(rope,x,y-.34,12.76*k,x,y-9.77,16.88*k,.126)
-     beam(rope,x,y-9.77,16.88*k,X,Y-9.77,16.88*k,.157)
-     beam(0x504439,x,y-9.77,8.43*k,X,Y-9.77,8.43*k,16.89,.029,'net')
-     line(rope,x,y-9.77,16.91*k,x,y-9.77,0,.104)
+     const z=k*netEdge
+     // Fit a support at the free end too. A new bay inherits the old one.
+     const atTower=Math.abs(x)<.01||Math.abs(x+span)<.01
+     for(const px of atTower?[x,u]:[u]){
+       const py=road(px)-drop
+       beam(timber,px,py+1.58,13.14*k,px,py,z,.184,.16)
+       line(rope,px,road(px)-.34,13.14*k,px,py,z,.096)
+     }
+     const hem=r=>[mix(x,X,r),mix(y,Y,r)-drop-sag(1,2*r-1),z]
+     for(let n=0;n<6;n++)beam(0x937c57,...hem(n/6),...hem((n+1)/6),.112)
+     if(detail){
+       const border=r=>[u,v-drop-sag(r,1),r*z]
+       for(let n=0;n<6;n++)beam(0x937c57,...border(n/6),...border((n+1)/6),.093)
+     }
    }
    wetSlab(kit,x,X)
    const paving=pavedAt(X)
@@ -341,9 +371,15 @@ export function suspend(kit){
  }
  for(let x of piers)for(let j of sides){
    const inner=(x===0)===(j===-1),until=inner?47.01:rolled(side,false)
-   const limit=inner?span*.5-(j===1?3.2:0):side-1
+   const limit=inner?(j===1?41*panel:span*.5):side-1
    const f=t=>{
-     let m=x+j*(Math.min(limit,Math.max(23.8,arm(t,inner)))-reach)
+     // Run the south boom over the center station before lifting.
+     // Wait for stringers at the next station before moving the
+     // traveler wheels past the previous beam.
+     const front=inner&&j===-1&&t>=46.32
+       ?40*panel+8*ease(progress(t,46.32,46.395))+
+         (2*panel-8)*ease(progress(t,46.395,46.458)):arm(t,inner)
+     let m=x+j*(Math.min(limit,Math.max(23.8,front))-reach)
      return [m,road(m),0]
    }
    phase(41.55,until,f)
@@ -358,7 +394,7 @@ export function suspend(kit){
        for(let r of [0,1])beam(primer,-5.9+r*6,1.76,k*6.31,0,7.36,k*4.98,.43)
      }
      box(timber,-1,2.04,0,11.54,.46,14.59)
-     derrick(0,2.24,0,0,.867,.941,coal,2.72,true)
+     derrick(0,2.24,0,0,.867,.941,coal,inner?false:2.72,true)
      cab(kit,0,2.24,0,0,.867,.941)
      stock(-12.8,.5,4,5,9.03)
      box(wood,-8.12,.206,0,16,.41,6.49)

@@ -14,7 +14,7 @@ export function workers(box,random){
    const task=pose||(reach?'tend':['lean','stand','brace','stand'][i%4])
    const close=slope&&z>0&&Math.abs(x+400*ft)<2
    const form=visitor?'passenger':simple?'stand':close?'station-'+task:task
-   const fixed=task==='rivet'||task==='camera'
+   const fixed=task==='rivet'||task==='camera'||task==='level'||task==='spread'
    const s=fixed||task==='tend'?1:stature,w=fixed?1:build
    const {m}=box(tones[i%tones.length],x,y,z,w,s,w,angle,'visitor',form)
    // Preserve the grade in the two ground-plane basis vectors.
@@ -24,13 +24,15 @@ export function workers(box,random){
 export function crewClothes(){
  const forms=Object.fromEntries(Object.entries(poses).map(([key,role])=>[key,worker(role,role===13)]))
  for(const key of ['tend','lean','brace'])forms['station-'+key]=worker(poses[key],true,true)
+ forms.level=worker(18,true)
+ forms.spread=worker(19,true)
  forms.rivet=worker(16,true,true)
  return forms
 }
 
 function worker(role,detail,close=false){
  const suit=tailor(),{joint,cut,seam,oval}=suit
- const denim=role===16?0x304051:[0x435365,0x394145,0x605141,0x34485b,0x414a50][role-10]
+ const denim=role>=16?0x304051:[0x435365,0x394145,0x605141,0x34485b,0x414a50][role-10]
  const n=close?20:detail?12:7
  // Low boots with stitched uppers and trousers gathered over the ankle.
  joint(role)
@@ -95,8 +97,8 @@ function worker(role,detail,close=false){
 function arm({joint,seam,oval},role,s,detail,close){
  const lifted=role===13&&s===1,working=role===14,hip=role===12||role===13&&!lifted
  const shoulder=[0,1.404,s*.197]
- const elbow=lifted?[.236,1.629,.274]:role===16?[.269,1.212,s*.247]:working?[.246,1.211,s*.271]:hip?[-.163,1.18,s*.344]:[-.034,1.108,s*.274]
- const wrist=lifted?[.274,1.908,.29]:role===16?[.519,1.387,s*.167]:working?[.448,1.373,s*.189]:hip?[.038,1.029,s*.223]:[.119,.904,s*.253]
+ const elbow=role===18?[.021,1.091,s*.303]:role===19?[.153,1.132,s*.307]:lifted?[.236,1.629,.274]:role===16?[.269,1.212,s*.247]:working?[.246,1.211,s*.271]:hip?[-.163,1.18,s*.344]:[-.034,1.108,s*.274]
+ const wrist=role===18?[.411,1.155,s*.2]:role===19?[.486,.956,s*.2]:lifted?[.274,1.908,.29]:role===16?[.519,1.387,s*.167]:working?[.448,1.373,s*.189]:hip?[.038,1.029,s*.223]:[.119,.904,s*.253]
  const to=(a,b,f,w)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,w]
  const upper=(t,w)=>to(shoulder,elbow,t,w),lower=(t,w)=>to(elbow,wrist,t,w)
  joint(role,s*3)
@@ -111,6 +113,22 @@ function arm({joint,seam,oval},role,s,detail,close){
  oval(...elbow,.056,.06,.056,skin,-1)
  joint(role,s*4)
  seam([lower(-.084,.043),lower(.053,.055),lower(.19,.056),lower(.32,.051),lower(.55,.041),lower(.77,.037),lower(.978,.035)],skin,null,close?16:detail?10:7,-1)
+ if(role===18||role===19){
+   // Gloved hands curl around a transverse handle. Leave the bore open.
+   const [x,y]=role===18?[.49,1.155]:[.565,.956]
+   const z=s*.2
+   seam([lower(.77,.048),lower(.96,.046),[x-.054,y+.015,z,.038]],glove,null,10)
+   seam([lower(.782,.051),lower(.836,.051)],leather,null,10)
+   for(let i=-2;i<=2;i++){
+     const arc=[]
+     for(let j=-2;j<=6;j++){
+       const a=j*.53
+       arc.push([x+.04*Math.cos(a),y+.04*Math.sin(a),z+i*.021,.012])
+     }
+     seam(arc,glove,null,8)
+   }
+   return
+ }
  if(role===16){
    // Four separate fingers wrap each of the ceremonial driver's two grips.
    seam([lower(.768,.053),lower(.862,.049),lower(1.014,.039),[.548,1.404,s*.178,.036,.05],[.563,1.416,s*.183,.039,.05]],glove,null,12)
