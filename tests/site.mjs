@@ -20,6 +20,17 @@ function check(dir, file) {
   const path = resolve(dir, file)
   assert.ok(path.startsWith(root+sep) && statSync(path).isFile(), path)
 }
+const mark = readFileSync(resolve(root,'built-by-humans-mark.svg'),'utf8')
+const pathData = mark.match(/<path d="[^"]+"/)[0]
+for (const alias of ['built-mark.svg','empire-state/mark.svg']) {
+  assert.equal(readFileSync(resolve(root,alias),'utf8'),mark,alias)
+}
+check(root,'favicon.ico')
+for (const page of ['index','golden-gate','empire-state','statue-of-liberty','lift','sound-credits']) {
+  const html = readFileSync(resolve(root,page+'.html'),'utf8')
+  assert.match(html,/<link rel="icon" [^>]*href="built-by-humans-mark\.svg"/,page)
+  assert.equal(html.split(pathData+' fill="currentColor"').length-1,page==='index'?2:1,page)
+}
 for (const file of ['index.html','golden-gate.html','land.json','cover.jpg','more.jpg','previews.jpg',
   'film.jpg','opening.mp4','strauss.jpg','bay/clouds.jpg']) check(root,file)
 for (const key of ['iron','bridge','copper']){

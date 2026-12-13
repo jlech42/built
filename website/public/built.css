@@ -30,12 +30,11 @@ h2{font-size:clamp(48px,4.65vw,84px)}
 h3{font-size:clamp(30px,2.7vw,52px)}
 img,svg{display:block}
 svg{width:21px;height:21px}
-.symbols{position:absolute;width:0;height:0}
 header,nav,.right,.player,#reel-nav,.bar,.tools,.switch,footer{display:flex;align-items:center}
 header,#hero,#archive,footer{color:var(--paper);--orange:var(--light)}
 header{position:absolute;top:0;inset-inline:var(--pad);z-index:4;height:var(--head);border-bottom:1px solid #fff5}
 .logo{font:clamp(35px,2.9vw,52px)/1 Anton,Impact,sans-serif;letter-spacing:-.018em;gap:.21em}
-.logo svg{width:1em;height:1em;fill:#ed7449}
+.logo svg{width:1.1em;height:1.1em;margin-inline:-.17em;translate:0 -.04em;flex:none}
 nav{margin-left:auto;gap:clamp(23px,2.5vw,50px)}
 nav>*,.right>*,.switch>*{min-height:44px}
 nav>*,.right>*,.tools>*{font-size:clamp(15px,1.13vw,20px)}

@@ -4,8 +4,14 @@ import {fileURLToPath} from 'node:url'
 import {icon} from '../engine/interface/icons.js'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
+// The favicon and inline wordmarks share one drawing. Keep both earlier icon URLs working.
+const mark = 'website/public/built-by-humans-mark.svg'
+const inlineMark = readFileSync(mark, 'utf8').trim()
+  .replace('<svg ', '<svg aria-hidden="true" ')
+  .replace(/fill="#[0-9a-f]{6}"/i, 'fill="currentColor"')
+const files = new Map([['built-mark.svg', mark], ['empire-state/mark.svg', mark]])
+
 // Keep module paths intact. Each public/ subtree mounts at the site root.
-const files = new Map()
 function collect(dir, mount) {
   for (const entry of readdirSync(dir, {withFileTypes:true})) {
     const src = join(dir, entry.name)
@@ -30,7 +36,7 @@ for (const [dest, src] of files) {
     const html = readFileSync(src, 'utf8').replace(/<!-- player:(\w+) -->/g, (_, part) =>
       readFileSync('engine/interface/'+part+'.html', 'utf8').trim()
         .replace(/<i data-icon="(\w+)"><\/i>/g, (_, name) => '<i>'+icon(name)+'</i>'))
-    writeFileSync(path, html)
+    writeFileSync(path, html.replaceAll('<!-- built:mark -->', inlineMark))
   } else copyFileSync(src, path)
 }
 console.log('Built', files.size, 'files in dist/')

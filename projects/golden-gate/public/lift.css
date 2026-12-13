@@ -29,7 +29,8 @@ nav svg{width:20px;height:20px}
 .return svg{transition:transform .2s}
 .return:hover svg{transform:translateX(-4px)}
 footer{bottom:max(env(safe-area-inset-bottom),3.7vh);gap:24px}
-#top{font:clamp(26px,2.2vw,44px)/1 Anton,sans-serif;letter-spacing:-.025em}
+#top{font:clamp(26px,2.2vw,44px)/1 Anton,sans-serif;letter-spacing:-.025em;gap:.21em}
+#top svg{width:1.1em;height:1.1em;margin-inline:-.17em;translate:0 -.04em;flex:none}
 body:not(.opening) #top{display:none}
 button:hover,a:hover{color:#ffc09f}
 #title{position:absolute;left:64%;top:61%;transform:translateY(-48%);text-shadow:0 2px 24px #100b0744}
