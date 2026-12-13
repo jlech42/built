@@ -1,15 +1,16 @@
 import * as T from '../../../engine/renderer/three.js'
+import {moments} from '../cinematography/moments.js'
 import {during,level} from '../research/survey.js'
 import {surface as M,tone} from './kit.js'
 
-// Estimated stations for 960-unit prints including borders.
-// At the match, lens shift sets the horizon with a level camera.
 const V=(...v)=>new T.Vector3(...v)
 const up=V(0,1,0)
 const offset=(a,b,d)=>a.clone().addScaledVector(b,d)
 const delta=(a,b)=>b.clone().sub(a)
 const mid=(a,b,t=.5)=>a.clone().lerp(b,t)
 const cross=(a,b)=>V().crossVectors(a,b).normalize()
+// Estimated stations for 960-unit prints including borders.
+// At the match, lens shift sets the horizon with a level camera.
 const stations={
   icarus:{at:V(35,level(65)+.7,31),angle:2.29,height:768,horizon:425,focal:1540,scale:165},
   rest:{at:V(34,level(65)+1.29,-24),angle:.49,height:960*1336/1680,horizon:218,focal:1716,scale:260}
@@ -79,7 +80,7 @@ function sweptHair(){
 }
 export function portraitShapes(){
   return {
-    sweptHair:sweptHair(),
+    icarus:figures.icarus.shape,rest:figures.rest.shape,sweptHair:sweptHair(),
     skull:profile([[-.5,.018,.021,.073],[-.469,.035,.035,.065],[-.421,.051,.045,.048],[-.379,.062,.059,.036],
       [-.29,.066,.077,.019],[-.21,.069,.086,.009],[-.12,.076,.096,.003],[-.09,.079,.097,-.001],
       [.005,.078,.094,-.004],[.062,.08,.104,-.003],[.13,.081,.103,-.004],
@@ -190,12 +191,14 @@ function icarus(g,u){
   for(const [from,to,r] of [[top,a,.026],[a,b,.034],[b,c,.038],[c,d,.034]]){
     line(from,to,r,wire,M.steel)
     const n=cross(delta(from,to),back)
-    for(const s of sides)line(offset(from,n,s*r*.43),offset(to,n,s*r*.43),.006,edge,M.steel)
+    for(const s of sides)line(offset(from,n,s*r*.39),offset(to,n,s*r*.39),.006,edge,M.steel)
   }
   const axis=delta(b,a).normalize(),side=cross(axis,back)
   const rig=(o,i,j,k)=>o.clone().addScaledVector(side,i).addScaledVector(axis,j).addScaledVector(back,k)
   // Return strand, wire clips, cotters and the shackle below the coil.
-  arc([rig(a,.012,0,0),rig(a,.041,-.086,-.048),rig(b,.037,.34,-.065),rig(c,.025,.09,-.039),rig(c,.124,-.183,-.002)],.025,wire,26,M.steel)
+  // Pass behind the lower grip, then to its left to clear the trousers.
+  arc([rig(a,.012,0,0),rig(a,.041,-.086,-.048),rig(b,.033,.28,-.069),rig(b,.03,-.04,-.068),
+    rig(b,-.025,-.22,-.041),rig(c,.025,.09,-.039),rig(c,.124,-.183,-.002)],.025,wire,26,M.steel)
   for(const q of [mid(a,b,.17),mid(a,b,.53),mid(a,b,.9),mid(b,c,.22),mid(c,d,.45)]){
     place('box',q,axis,back,.129,.024,.058,edge,M.steel)
     for(const s of sides){
@@ -228,45 +231,50 @@ function icarus(g,u){
   const heel=(x,z)=>offset(c,rise,.1265).addScaledVector(lateral,x).addScaledVector(back,z)
   place('box',c,rise,back,.151,.036,.385,iron,M.steel)
   line(offset(c,back,-.193),offset(c,back,.193),.035,edge,M.metal)
-  const farFoot=heel(-.058,-.132),nearFoot=heel(.057,.113)
-  leg(g,p(434,373,-.213),p(449,441,-.195),farFoot,f)
-  leg(g,p(468,374,.007),p(464,437,.15),nearFoot,f)
-  boot(g,farFoot,back.clone().addScaledVector(right,-1.75),rise)
-  boot(g,nearFoot,f,rise)
-  ball(hip,.378,.316,.301,denim,up,f)
-  limb('bib',hip,neck,f,0x847153)
-  limb('bib',offset(hip,up,-.06),mid(hip,neck,.75),f,denim,1.051,1.085)
-  const far=p(414+2*sway,286,-.226),near=p(469+2*sway,295,-.04)
-  for(const [s,shoulder] of [[-1,far],[1,near]]){
-    const q=mid(neck,shoulder,.59)
-    const end=p(s>0?453:423,301,s>0?.048:-.043)
-    const start=offset(q,up,.028)
-    const bend=p(s>0?462:420,s>0?282:276,s>0?.019:-.088)
-    limb('box',offset(start,f,-.08),bend,up,denim,.049,.022)
-    limb('box',bend,end,f,denim,.044,.022)
-    ball(offset(end,f,.012),.028,.028,.012,brass,up,f)
-  }
-  head(g,neck,p(448+2*sway,249,-.086),back.clone().addScaledVector(right,-.98),
-    up.clone().addScaledVector(right,.394+.075*sway).normalize(),false)
-
-  function grip(q,shoulder,elbow,s){
-    const cableAxis=s<0?axis:rise
-    const radius=s<0?.017:.019
-    const radial=cross(cableAxis,back)
-    const hand=(x,y,z)=>offset(q,radial,x*s).addScaledVector(cableAxis,y).addScaledVector(back,z)
-    const center=hand(radius+.025,0,.004)
-    const wrist=offset(center,delta(center,elbow).normalize(),.066)
-    arm(g,shoulder,elbow,wrist,f)
-    ball(center,.05,.101,.071,shade,cableAxis,back)
-    line(center,wrist,.049,skin)
-    for(let i=-1.5;i<=1.5;i++){
-      const at=(x,z)=>hand(x,i*.022,z)
-      arc([at(.041,.026),at(.011,.031),at(-.021,.024),at(-radius-.00995,.002)],.019,skin,7)
+  if(figures.icarus.pose){
+    figures.icarus.pose(sway)
+    place('icarus',p(480,402),up,back,1,1,1,0xffffff)
+  }else{
+    const farFoot=heel(-.058,-.132),nearFoot=heel(.057,.113)
+    leg(g,p(434,373,-.213),p(449,441,-.195),farFoot,f)
+    leg(g,p(468,374,.007),p(464,437,.15),nearFoot,f)
+    boot(g,farFoot,back.clone().addScaledVector(right,-1.75),rise)
+    boot(g,nearFoot,f,rise)
+    ball(hip,.378,.316,.301,denim,up,f)
+    limb('bib',hip,neck,f,0x847153)
+    limb('bib',offset(hip,up,-.06),mid(hip,neck,.75),f,denim,1.051,1.085)
+    const far=p(414+2*sway,286,-.226),near=p(469+2*sway,295,-.04)
+    for(const [s,shoulder] of [[-1,far],[1,near]]){
+      const q=mid(neck,shoulder,.59)
+      const end=p(s>0?453:423,301,s>0?.048:-.043)
+      const start=offset(q,up,.028)
+      const bend=p(s>0?462:420,s>0?282:276,s>0?.019:-.088)
+      limb('box',offset(start,f,-.08),bend,up,denim,.049,.022)
+      limb('box',bend,end,f,denim,.044,.022)
+      ball(offset(end,f,.012),.028,.028,.012,brass,up,f)
     }
-    arc([hand(.045,-s*.031,.021),hand(.022,-s*.05,.033),hand(-.009,-s*.043,.031)],.022,skin,5)
+    head(g,neck,p(448+2*sway,249,-.086),back.clone().addScaledVector(right,-.98),
+      up.clone().addScaledVector(right,.394+.075*sway).normalize(),false)
+
+    function grip(q,shoulder,elbow,s){
+      const cableAxis=s<0?axis:rise
+      const radius=s<0?.017:.019
+      const radial=cross(cableAxis,back)
+      const hand=(x,y,z)=>offset(q,radial,x*s).addScaledVector(cableAxis,y).addScaledVector(back,z)
+      const center=hand(radius+.025,0,.004)
+      const wrist=offset(center,delta(center,elbow).normalize(),.066)
+      arm(g,shoulder,elbow,wrist,f)
+      ball(center,.05,.101,.071,shade,cableAxis,back)
+      line(center,wrist,.049,skin)
+      for(let i=-1.5;i<=1.5;i++){
+        const at=(x,z)=>hand(x,i*.022,z)
+        arc([at(.041,.026),at(.011,.031),at(-.021,.024),at(-radius-.00995,.002)],.019,skin,7)
+      }
+      arc([hand(.045,-s*.031,.021),hand(.022,-s*.05,.033),hand(-.009,-s*.043,.031)],.022,skin,5)
+    }
+    grip(mid(a,b,.28),far,p(370,251,-.168),-1)
+    grip(mid(b,c,.045),near,p(457,328,.097),1)
   }
-  grip(mid(a,b,.28),far,p(370,251,-.168),-1)
-  grip(mid(b,c,.045),near,p(457,328,.097),1)
   // The temporary deck extends back to the left. Set stock on the
   // boards in metres so its underside stays flush through the camera arc.
   const edgePost=p(140,688)
@@ -327,9 +335,15 @@ function rest(g,u,b){
 
   // H2: register the unnamed roof behind the sitter in print space.
   // Depth and window spacing are illustrative, local to this study.
+  // Subdue the contrast between piers and glass behind the fingers.
   const roof=p(381,237,-566)
   for(const [width,dy,h] of [[31,-121,231],[32,-5,1],[27,-3,3],[19,-.75,1.5]]){
-    b.box(roof.x,roof.y+dy,roof.z,width,h,width*.61,0xb0a99a,M.office,3.1,3.5)
+    b.box(roof.x,roof.y+dy,roof.z,width,h,width*.61,0x7b7770,M.office,3.1,3.5)
+  }
+  if(figures.rest.pose){
+    figures.rest.pose(breathe,gesture)
+    place('rest',origin,up,back,1,1,1,0xffffff)
+    return
   }
   const f=right.clone().addScaledVector(back,.4).normalize()
   const hip=p(313,535,.012),neck=p(336+breathe*2,396,.049)
@@ -381,4 +395,36 @@ export function portraits(b,key,u){
   const g=painter(b,key)
   if(key==='rest')rest(g,u,b)
   else icarus(g,u)
+}
+
+// Register empty shapes with the renderer up front. It binds attributes only
+// when the corresponding instance first appears in the moving batch.
+const figures={icarus:{shape:new T.BufferGeometry()},rest:{shape:new T.BufferGeometry()}}
+const studies=moments.filter(({key})=>figures[key])
+const enabled=new URLSearchParams(globalThis.location?.search).get('figure')!=='0'
+portraits.prepare=function(seconds,active,repaint){
+  if(!enabled)return
+  let pending
+  for(const {key,start,stop} of studies){
+    const figure=figures[key]
+    if(figure.pose||figure.failed)continue
+    // Replace the callback on every seek, including leaving the study.
+    // A late response must never restore an old frame.
+    figure.repaint=active===key?repaint:null
+    if(seconds<start-3||seconds>=stop+1)continue
+    figure.request??=import('./figure.js')
+      .then(module=>module.loadFigure(key,figure.shape))
+      .then(pose=>{
+        figure.pose=pose
+        const refresh=figure.repaint
+        figure.repaint=null
+        refresh?.()
+      },error=>{
+        figure.repaint=null
+        figure.failed=true
+        console.warn('Using procedural '+key,error)
+      })
+    pending=figure.request
+  }
+  return pending
 }

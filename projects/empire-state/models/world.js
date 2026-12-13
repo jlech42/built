@@ -34,6 +34,7 @@ export function world(canvas,gl){
   const moving=new Batch(), show=screen.add(moving,{moving:true,order:2})
   let lastTime,previous,lastStudy
   function draw(t,pose,{frame=false,survey=false}={}){
+    portraits.prepare(clock.onScreen(t),pose.moment,()=>{lastStudy=null;draw(t,pose,{frame,survey})})
     const change=t!==lastTime||previous!==frame||lastStudy!==pose.moment
     const s=state(t)
     if(change){

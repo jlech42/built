@@ -1,5 +1,6 @@
 import {projectCatalogue} from '../website/archive.mjs'
 import './portraits.mjs'
+import './figure.mjs'
 import './highsteel.mjs'
 import {moments,momentAt,gate} from '../projects/empire-state/cinematography/moments.js'
 import {studyCamera} from '../projects/empire-state/cinematography/studies.js'
