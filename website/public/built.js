@@ -24,21 +24,27 @@ const name=i=>data[i][0].replace('|',' ')
 const icon=(d,fill='none')=>'<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="'+fill+'"><path d="'+d+'"/></svg>'
 const play=icon('M5 3L20 12L5 21Z','currentColor')
 const covers=new Map([
- ['golden-gate.html',['bridge','5:09']],
- ['empire-state.html',['iron','3:18']],
- ['statue-of-liberty.html',['copper','2:36']]
+ ['golden-gate.html',{key:'bridge',duration:'5:09',question:'What held up the first cable path?',
+   story:'golden-gate-working-day.html',title:'On the workers’ time'}],
+ ['empire-state.html',{key:'iron',duration:'3:18',question:'How did a beam get from the street to the steelworkers?',
+   story:'empire-state-shift.html',title:'Who was on the other end of the line?'}],
+ ['statue-of-liberty.html',{key:'copper',duration:'2:36',question:'What held the copper skin in place?',
+   story:'statue-of-liberty-workshop.html',title:'How to make a fold stand up'}]
 ])
 function details(i){
  return `${name(i)} <span>${data[i][1]} · ${data[i][2]}</span>`
 }
-function cards(indices){
+function cards(indices,search=false){
+ const suggest=search&&indices.filter(pageFor).length===1
  return indices.map(i=>{
    const page=pageFor(i)
    if(!page)return `<div class="planned">${details(i)}</div>`
-   const [key,duration]=covers.get(page)
-   const art=`<span class="art"><picture><source media="(max-width: 560px)" srcset="reel/${key}-small.webp"><img src="reel/${key}-card.webp" alt="" decoding="async"></picture><span class="duration">${play}${duration}</span></span>`
-   const copy=`<div class="copy"><h3>${name(i)}</h3><small>${data[i][1]} <i class="when"><span>·</span> ${data[i][2]}</i></small></div>`
-   return `<a class="card" href="${page}">${art}${copy}</a>`
+   const {key,duration,question,story,title}=covers.get(page)
+   const yard=key==='copper'?'<source srcset="statue-of-liberty/still4.webp">':''
+   const art=`<span class="art"><picture><source media="(max-width: 560px)" srcset="reel/${key}-small.webp">${yard}<img src="reel/${key}-card.webp" alt="" decoding="async"></picture><span class="duration">${play}${duration}</span></span>`
+   const copy=`<div class="copy"><h3>${name(i)}</h3><small>${data[i][1]} <i class="when"><span>·</span> ${data[i][2]}</i></small>${search?'':'<p>'+question+'</p>'}</div>`
+   const related=suggest?`<a class="suggestion" href="${story}"><span>Archive story</span>${title} →</a>`:''
+   return `<a class="card" href="${page}">${art}${copy}</a>${related}`
  }).join('')||'<p>No matching projects. Try a city, year or structure.</p>'
 }
 function projectLists(){
@@ -76,12 +82,19 @@ function show(key){
  <p>The opening film and the three playable covers come from our 3D reconstructions. Archival photographs are credited beside each image.</p>
  <p>The Statue of Liberty model adapts <a href="https://zenodo.org/records/10307962" target="_blank" rel="noopener"><cite>Statue of Liberty 3D Scan</cite></a> by gomeasure3d (2019) under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We cropped, simplified and divided the mesh, scaled it and added a copper finish.</p>
  <p><a href="rights.html">Full rights and credits →</a></p></div>`
- else if(key==='search')body='<h2>Search projects</h2><input type="search" id="query" aria-label="Search by name, city or date" placeholder="Name, city or year"><div class="rows" id="results">'+cards(ids)+'</div>'
+ else if(key==='search')body='<h2>Search projects</h2><input type="search" id="query" aria-label="Search by name, city or date" placeholder="Name, city or year"><div class="rows" id="results">'+cards(ids,true)+'</div>'
  article.className=key==='about'?'about':''
  article.innerHTML=body;dialog.setAttribute('aria-label',article.querySelector('h2').textContent)
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
- if(key==='search'){$('query').focus();$('query').oninput=e=>$('results').innerHTML=cards(ids.filter(i=>data[i].join(' ').replace('|',' ').toLowerCase().includes(e.target.value.trim().toLowerCase())))}
+ if(key==='search'){
+   $('query').focus()
+   $('query').oninput=e=>{
+     const term=e.target.value.trim().toLowerCase()
+     const matches=ids.filter(i=>data[i].join(' ').replace('|',' ').toLowerCase().includes(term))
+     $('results').innerHTML=cards(matches,true)
+   }
+ }
 }
 function navigation(open){
  $('menu').setAttribute('aria-expanded',open)

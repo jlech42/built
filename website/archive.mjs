@@ -132,8 +132,22 @@ function projectPages(data,pages,multi){
     ${r.image?image(r):'<span class="blank" aria-hidden="true">↗</span>'}
     <span><small>${label(r)}</small><strong>${esc(r.title)}</strong></span>
     <span class="holder">${esc(r.holder)}</span><span aria-hidden="true">→</span></a>`
-  const storyLink=s=>`<a class="story" href="${path(s)}">${image(byId.get(s.cover))}
-    <h3>${esc(s.title)} <span aria-hidden="true">↗</span></h3><p>${esc(s.intro)}</p></a>`
+  // A cover can date the subject or the publication rather than the exposure.
+  const dateLabels={
+    'empire-state-june':'Work shown', 'golden-gate-pier':'Copyright',
+    'statue-of-liberty-yard':'Work shown', 'statue-of-liberty-head':'Display'
+  }
+  function storyLink(s){
+    const r=byId.get(s.cover)
+    const prefix=dateLabels[id+'-'+r.id]
+    const date=r.precision==='unknown'?'Exposure date unknown':(prefix?prefix+' ':'')+r.date
+    return `<article class="story">
+      <a href="${path(s)}" aria-label="${esc(s.title)}">${image(r)}</a>
+      <a class="byline" href="${path(r)}" aria-label="Photo record · ${esc(r.title)} · ${esc(date)} · ${esc(r.creator)}">
+        <span>${esc(date)} · ${esc(r.creator)}</span><span aria-hidden="true">↗</span></a>
+      <a href="${path(s)}"><h3>${esc(s.title)} <span aria-hidden="true">↗</span></h3><p>${esc(s.intro)}</p></a>
+    </article>`
+  }
   const cover=byId.get(data.cover)
   const crumb=`<a class="crumb" href="archive.html">← &nbsp; ${esc(title)} archive</a>`
   const credit=r=>r.creator===r.holder?r.holder:r.creator+' / '+r.holder
@@ -142,18 +156,22 @@ function projectPages(data,pages,multi){
     const visual=r.video?`<video controls playsinline preload="none" aria-label="${esc(r.alt)}" poster="${r.image}" src="${r.video}"></video>`:
       r.image?`<a href="${r.image}" aria-label="Open full image">${image(r,false)}</a>`:''
     // NH 51386, 1500 × 1186. The facing derricks bracket x=340 near y=770.
-    const detail=id==='golden-gate'&&r.id==='gap'&&r.image==='archive4.jpg'?
-      `<a class="gap-detail" href="${r.image}"><img src="${r.image}" alt="Two derricks facing each other above the open water"></a>
-       <span class="detail-caption"><small>Detail</small> &nbsp; The facing derricks, left of center in the full photograph.</span>`:''
+    const gap=id==='golden-gate'&&r.id==='gap'&&r.image==='archive4.jpg'
+    const plate=visual?`<figure>${visual}<figcaption>${esc(credit(r))}</figcaption></figure>`:''
+    const illustrations=gap?`<div class="gap-views">${plate}
+      <figure class="enlargement"><a class="gap-detail" href="${r.image}"><img src="${r.image}" alt="Two derricks facing each other above the open water"></a>
+      <figcaption><small>Detail</small> The two derricks inside the outlined area.</figcaption></figure></div>`:plate
+    const note=r.note?`<p class="note">${esc(r.note)}</p>`:''
     const link=(r.plate?`<a href="${id}.html#archive=${r.plate}">${r.compare?'Compare with the reconstruction':'View in the player archive'} →</a>`:'')+
       (r.scene?`<a href="${id}.html?scene=${r.scene}">Watch the reconstructed scene →</a>`:'')
     pages.set(path(r),page(r.title+' · '+title,r.text,`
-      ${crumb}<article class="detail ${visual?'':'text-only'}">
-      ${visual?`<figure>${visual}<figcaption>${esc(credit(r))}${detail}</figcaption></figure>`:''}
-      <div><small>${label(r)}</small><h1>${esc(r.title)}</h1><p>${esc(r.text)}</p>
+      ${crumb}<article class="detail ${gap?'gap-record':visual?'':'text-only'}">
+      ${illustrations}
+      <div class="description"><div class="heading"><small>${label(r)}</small><h1>${esc(r.title)}</h1></div><p>${esc(r.text)}</p>
+      ${gap?`<aside><small>Dating the reconstruction</small>${note}</aside>`:''}
       <div class="actions"><a href="${esc(r.url)}">${r.image?'Original source':'Open at source'} ↗</a>
       ${r.context?`<a href="${esc(r.context)}">Historical context ↗</a>`:''}${link}</div>
-      ${r.note?`<p class="note">${esc(r.note)}</p>`:''}</div>
+      ${gap?'':note}</div>
       <dl>${[['Creator',r.creator],['Collection',r.holder],['Reference',r.locator],['Use',r.rights||'Link only. Consult the source for reuse terms.'],['Reviewed',r.reviewed]]
         .map(([term,value])=>`<div><dt>${term}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></article>
       ${storiesHere.map(s=>`<a class="read" href="${path(s)}">Read the story &nbsp; <em>${esc(s.title)}</em> →</a>`).join('')}
