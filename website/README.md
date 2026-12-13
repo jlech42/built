@@ -60,7 +60,11 @@ project, append `--only=iron`, `--only=bridge` or `--only=copper`.
 
 The stills export also runs [reel-previews.mjs](reel-previews.mjs). Run
 `node website/reel-previews.mjs` with Sharp to regenerate just the phone
-covers and initial comparison from existing files. The two smaller comparison
+covers and initial comparison from existing files. The Liberty card uses
+the [workshop yard](../projects/statue-of-liberty/public/statue-of-liberty/still4.webp)
+from the reconstruction, including the detached head and torch arm. Refresh
+the small cover after exporting new Liberty stills. The original reel cover
+remains the fallback and the illustration in the rendering guide. The two smaller comparison
 images use the same full frame. The photograph is a resized copy of National
 Archives NAID 7455640. See the [record](../projects/golden-gate/research/collection.mjs).
 The detail on the gap record uses CSS to magnify the original photograph
