@@ -9,7 +9,10 @@ function highlights(){
   const toggle=$('toggle'),browse=document.querySelector('.browse')
   const pause=icon('M7 5h3v14H7zM15 5h3v14h-3z','currentColor')
   const cues=[{project:0,year:1936},{project:1,year:1930},{project:6,year:1886}]
-  let current=0,visible=false,wantsPlay=!media.matches&&!navigator.connection?.saveData
+  const connection=navigator.connection
+  const constrained=()=>connection?.saveData||['slow-2g','2g','3g'].includes(connection?.effectiveType)
+  let current=0,visible=false,wantsPlay=!media.matches&&!constrained()
+  let attempt=0
   let posterReady=false
   const canRun=()=>posterReady&&wantsPlay&&visible&&!document.hidden&&!dialog.open
   const poster=i=>{
@@ -24,17 +27,19 @@ function highlights(){
   }
   function sync(){
     const video=videos[current]
-    toggle.innerHTML=wantsPlay?pause:play
-    toggle.setAttribute('aria-label',wantsPlay?'Pause highlights':'Play highlights')
-    if(!canRun()){video.pause();return}
+    const ticket=++attempt
+    const running=canRun()
+    toggle.innerHTML=running?pause:play
+    toggle.setAttribute('aria-label',running?'Pause highlights':'Play highlights')
+    if(!running){video.pause();return}
     const src=filename(current)+'.mp4'
     if(video.getAttribute('src')!==src){
       video.classList.remove('playing')
       video.src=src
     }
     video.muted=true
-    video.play().catch(error=>{
-      if(video!==videos[current]||error.name==='AbortError')return
+    video.play().catch(()=>{
+      if(ticket!==attempt)return
       // Autoplay can be unavailable, e.g. in Low Power Mode.
       wantsPlay=false
       sync()
@@ -75,7 +80,11 @@ function highlights(){
     }
     video.onended=()=>{if(current===i&&wantsPlay)select(next)}
   })
-  toggle.onclick=()=>{posterReady=true;wantsPlay=!wantsPlay;sync()}
+  toggle.onclick=()=>{
+    wantsPlay=!canRun()
+    posterReady=true
+    sync()
+  }
   select(0)
   // Give the responsive poster a paint before autoplay competes for bandwidth.
   // Direct controls can start immediately, even if the image fails or stalls.
@@ -102,6 +111,12 @@ function highlights(){
     sync()
   })
   media.addEventListener('change',()=>{if(media.matches){wantsPlay=false;sync()}})
+  let limited=constrained()
+  connection?.addEventListener?.('change',()=>{
+    const next=constrained()
+    if(next&&!limited){wantsPlay=false;sync()}
+    limited=next
+  })
 }
 
 // Dates and camera matches come from the archives in each reconstruction.
@@ -133,13 +148,12 @@ function archive(){
     frame.classList.remove('single')
     const print=$('print'),model=$('model')
     // Never put a new photograph over the previous model during a switch.
-    print.hidden=model.hidden=!initial
-    if(!initial){
-      print.src=p.photo
-      model.src=p.model
-    }
+    print.hidden=model.hidden=true
+    print.src=initial?print.dataset.src:p.photo
+    model.src=initial?model.dataset.src:p.model
     model.alt=name(p.project)+' reconstruction'
     $('record').href=p.record+'.html'
+    $('record').setAttribute('aria-label','Full record and photograph of the '+name(p.project)+', '+p.date)
     print.alt=name(p.project)+', '+p.date
     $('note').textContent=p.note
     $('credit').href=p.url
@@ -165,14 +179,25 @@ function archive(){
   photos.forEach((p,i)=>{
     const button=document.createElement('button')
     button.innerHTML='<span>'+name(p.project)+'</span><small>'+p.date+'</small>'
+    button.setAttribute('aria-pressed',i===0)
     button.onclick=()=>choose(i)
     $('plates').append(button)
   })
   range.oninput=slide
   new ResizeObserver(slide).observe(frame)
-  choose(0,true)
+  approach(frame,()=>{if(!selection)choose(0,true)})
+}
+
+function approach(element,load){
+  const observer=new IntersectionObserver(entries=>{
+    if(!entries.some(entry=>entry.isIntersecting))return
+    observer.disconnect()
+    load()
+  },{rootMargin:'320px 0px'})
+  observer.observe(element)
 }
 highlights()
 archive()
-// Request decode even when the browser would defer offscreen raster work.
-for(const img of document.querySelectorAll('#cards img'))img.decode().catch(()=>{})
+for(const template of document.querySelectorAll('#cards template')){
+  approach(template.parentElement,()=>template.replaceWith(template.content))
+}

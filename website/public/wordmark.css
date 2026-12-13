@@ -11,3 +11,7 @@ a.wordmark{
 @media(prefers-reduced-motion:reduce){
   a.wordmark{transition:none}
 }
+
+a.skip{position:fixed;z-index:20;top:12px;left:12px;padding:12px 18px;background:#fff;color:#22231f;transform:translateY(-160%)}
+a.skip:focus{transform:none}
+#content:focus{outline:none}
