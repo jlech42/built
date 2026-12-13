@@ -61,6 +61,38 @@ assert.ok(projects.some(p=>p.id==='empire-state'),'Discover the Empire State cat
 const statue=projects.find(p=>p.id==='statue-of-liberty')
 assert.ok(statue,'Discover the Liberty research collection')
 const statueRegister=readFileSync('projects/statue-of-liberty/research/README.md','utf8')
+// Preserve the independent archive URLs and check the access copies against both registers.
+const additions={
+  'golden-gate':['open-channel','shipping discount pigeons climber landing tramway paths catcher moore warnings breach lambert',['climber','landing','paths']],
+  'empire-state':['upstairs','wings truck october sling flatcar winch restaurant grillage turntable tanks signals rivers',['october']],
+  'statue-of-liberty':['inside-out','sand elevations hold lighters stairs check finishers strap',[]]
+}
+for(const [slug,[storyId,ids,copies]] of Object.entries(additions)){
+  const project=projects.find(p=>p.id===slug)
+  const register=readFileSync('projects/'+slug+'/research/README.md','utf8').split('\n')
+  const story=project.stories.find(s=>s.id===storyId)
+  assert.ok(story?.sections.filter(([id])=>project.byId.get(id).image).length>=2,storyId)
+  for(const id of ids.split(' ')){
+    const r=project.byId.get(id)
+    assert.ok(r?.note && r.rights && r.related.length,slug+' '+id)
+    assert.ok(register.some(line=>line.startsWith('| '+id+' |') && line.includes(r.url) && line.includes(r.locator)),id)
+    if(!copies.includes(id)){
+      assert.equal(r.access,'Link only',id)
+      continue
+    }
+    assert.ok(r.alt && r.image,id)
+    const digest=createHash('sha256').update(readFileSync('dist/'+r.image)).digest('hex')
+    assert.ok(markdown.split('\n').some(line=>line.includes(id+'.jpg') &&
+      line.includes(r.url) && line.includes(digest)),id)
+    if(r.plate){
+      assert.equal(r.plate,id)
+      assert.ok(r.compare)
+      continue
+    }
+    assert.ok(register.some(line=>line.startsWith('| '+id+' |') && line.includes(digest) &&
+      line.match(/[a-f0-9]{64}/g)?.length===2),id)
+  }
+}
 const linkedShots=new Set()
 for(const project of projects){
   const player=project.id+'.html'
