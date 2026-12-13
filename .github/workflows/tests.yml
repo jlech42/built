@@ -24,7 +24,7 @@ jobs:
   browser:
     # The pinned Playwright build installs Chromium on 24.04, not on newer images.
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 45 || 12 }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -33,7 +33,10 @@ jobs:
         with:
           node-version: '24'
       - run: node --run setup:browser -- --with-deps
-      - run: node --run test:browser 2>&1 | tee browser.log
+      # browser.html and player.html render all three reconstructions in software
+      # and exceed their budgets on hosted runners. Run those locally before a
+      # release with `node --run test:browser`, or here with "Run workflow".
+      - run: node --run test:browser -- ${{ github.event_name == 'workflow_dispatch' && 'browser player' || 'liberty empire-walkthrough chapter-frames liberty-frames' }} 2>&1 | tee browser.log
         shell: bash
       - uses: actions/upload-artifact@v4
         if: failure()

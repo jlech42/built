@@ -4,7 +4,11 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
 import { chromium } from 'playwright-core'
 
-const pages = ['browser', 'player', 'liberty', 'empire-walkthrough', 'chapter-frames', 'liberty-frames']
+const all = ['browser', 'player', 'liberty', 'empire-walkthrough', 'chapter-frames', 'liberty-frames']
+// Name pages to run a subset: node tests/browse.mjs liberty chapter-frames
+const pages = process.argv.slice(2)
+if (!pages.length) pages.push(...all)
+for (const name of pages) if (!all.includes(name)) throw Error('Unknown walkthrough: ' + name)
 const results = 'browser-results'
 
 async function walkthrough(browser, base, name) {
