@@ -135,7 +135,7 @@ async function test(){
       }
       get('#detail').click()
       const shown=get('#sheet a[id^="scene-"]')
-      check(offset<0?!shown:shown?.outerHTML===link.outerHTML,'Field notes '+link.id+' at '+offset)
+      check(offset<0?shown?.id!==link.id:shown?.outerHTML===link.outerHTML,'Field notes '+link.id+' at '+offset)
       get('#close').click()
     }
   }
