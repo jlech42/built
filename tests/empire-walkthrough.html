@@ -77,7 +77,7 @@ async function run(){
     check(!get('#levels').hidden&&all('#levels div span').map(e=>e.innerText).join('/')==='Floor 43/Floor 35/Floor 29','Three trades')
     check(get('#caption').textContent.includes('14 floors'),'Recorded levels')
     act('#inspect')
-    check(get('#levels').hidden&&get('#caption').textContent.includes('splice'),'Return to lift')
+    check(get('#levels').hidden&&get('#caption').textContent.includes('column lands'),'Return to lift')
   }
   const position=+get('#seek').value
   get('#stage').dispatchEvent(new WheelEvent('wheel',{deltaY:115,bubbles:true}))
