@@ -58,7 +58,7 @@ export function crown(b,s,cutaway){
       if(j%3===0)b.beam(...node(j,49.2,3.55),...node(j,49.2,4.31),.22,.25,charcoal)
       if(h>49.2)b.beam(...node(j,49.2,4.31),...node(j,h,4.31),.118,.14,charcoal)
     }
-    if(!cutaway&&top>53&&s.t<day(1120))fitters(b,deck+51.94,clock.onScreen(s.t))
+    if(!cutaway&&top>53&&s.t<day(1120))fitters(b,deck+51.94,clock.onScreen(s.t),Math.min(top,54.6)-51.94)
   }
   const levels=[[0,3.7,20,16],[3.7,6.4,19.2,15.3],[6.4,8.9,17.5,14.6],[8.9,11.5,16,14],[11.5,14.1,14,13]]
   for(const [lo,hi,w,d] of levels){

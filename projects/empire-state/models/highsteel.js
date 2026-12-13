@@ -254,7 +254,7 @@ export function worker(b,{hip,shoulders,front,feet,hands,knees,cloth,pants,skin=
   const side=unit(cross(unit(cross(up,r)),up)),chest=cross(up,side)
   const suit=local(hip,chest,up,side)
   const leather=0x512f22,shoe=0x382a24
-  const limb=(name,p,q,w,c)=>b.part(name).between(...at(p),...at(q),w,w,c)
+  const limb=(name,p,q,w,c)=>b.part(name).between(...at(p),...at(q),w,w,c,c===skin?M.skin:0)
   const length=Math.hypot(...sub(hip,shoulders))
   part(b,'shirt',suit(0,length*.58,0),1,length*1.25,1,cloth,chest,up,side)
   part(b,'round',hip,.298,.28,.383,pants,chest,up,side)
@@ -299,7 +299,7 @@ export function worker(b,{hip,shoulders,front,feet,hands,knees,cloth,pants,skin=
   const nose=unit(add(face,Y,tilt)),crown=cross(ear,nose)
   const center=add(add(neck,crown,.115),face,.04),head=local(center,nose,crown,ear)
   cable(b,shoulders,center,.142,skin)
-  const detail=(name,x,y,z,w,h,d,c)=>part(b,name,head(x,y,z),w,h,d,c,nose,crown,ear)
+  const detail=(name,x,y,z,w,h,d,c)=>part(b,name,head(x,y,z),w,h,d,c,nose,crown,ear,c===skin?M.skin:0)
   detail('face',0,0,0,1,.237,1,skin)
   detail('round',-.042,.041,0,.162,.187,.193,0x342621)
   detail('round',.101,-.021,0,.045,.068,.035,tone(skin,.93))

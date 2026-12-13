@@ -133,7 +133,7 @@ function basement(b,t,frame){
     const crossing=j===4||j===8||i===12
     const laid=clamp((t-day(412)-(64-x)*.035-cover*2.34)/1.3)
     const landing=l===27.9&&a===-20
-    const boards=landing?12:Math.max(crossing?3:0,Math.floor(laid*(cover>.64?4:12)))
+    const boards=landing?12:Math.max(crossing?3:0,Math.floor(laid*(cover>.55?2:cover>.34&&!crossing?6:12)))
     for(let k=0;k<boards;k++){
       const v=z+(k-5.5)*h/13
       b.box(x,y+.08,v,w-.025,.16,h/13-.017,tone(wood,.78+.47*((k*.37+cover)%1)),M.timber)
@@ -161,6 +161,17 @@ export function groundwork(b,s,frame=false){
   // Once the floors hide the pit, only the cutaway needs these members.
   if(t>day(502)&&!frame)return
   const random=rng(1930)
+  // Broken spoil ridges on one lip of the pier holes (M1 01:35).
+  const dirt=rng(317)
+  if(t<day(416))for(const {x,z,pour} of piers){
+    const side=dirt()>.5?1:-1
+    if(Math.abs(z)>25||dirt()>.48)continue
+    for(let j=-2;j<=2;j++){
+      const h=.63+1.38*dirt(),offset=1.74+.39*dirt()
+      if(t>pour+12)continue
+      b.part('round').block(x+j*.57,-10.72,z+side*offset,1.4,h,1.07,0x806349,M.earth)
+    }
+  }
   if(t>=day(410)&&t<day(428))basement(b,t,frame)
   const motion=basementLift(t)
   for(const {x,z,pour,bed,col} of piers){

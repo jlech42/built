@@ -1,10 +1,10 @@
 // Check the visible contact surfaces in Hine's two low-angle studies.
 // Distances below are to the supporting planes, not full collision tests.
 import assert from 'node:assert/strict'
-import {BoxGeometry,Matrix4,SphereGeometry,Vector3} from '../engine/renderer/three.js'
+import {PerspectiveCamera,BoxGeometry,Matrix4,SphereGeometry,Vector3} from '../engine/renderer/three.js'
 import {Batch,stride} from '../projects/empire-state/models/kit.js'
 import {workwear} from '../projects/empire-state/models/crew.js'
-import {highsteel} from '../projects/empire-state/models/highsteel.js'
+import {highsteel,steelCamera} from '../projects/empire-state/models/highsteel.js'
 
 const batch=new Batch(),v=new Vector3(),matrix=new Matrix4()
 // Match the instance meshes in models/renderer.js. Allow 0.1 mm for the
@@ -56,6 +56,24 @@ for(const key of ['iron','derrick']){
   for(let tick=0;tick<=240;tick++){
     batch.reset()
     highsteel(batch,key,tick/240)
+    if(iron){
+      const lens=steelCamera(key,tick/240,1100/874.76)
+      const cam=new PerspectiveCamera(lens.vertical,1100/874.76,.65,31500)
+      cam.position.fromArray(lens.eye)
+      cam.lookAt(...lens.target)
+      cam.updateMatrixWorld()
+      // H4. Leave sky between the nearer face and the standing man's
+      // shoulder throughout the pullback. Lens shift translates both equally.
+      const project=a=>new Vector3(a[3],a[7],a[11]).project(cam)
+      const [left,right]=instances('face',()=>true).map(project)
+      const shoulders=instances('round',a=>Math.abs(a[0]-.191)<1e-6).slice(0,2)
+      assert.equal(shoulders.length,2)
+      for(const p of shoulders.map(project))assert.ok((right.x-p.x)*550>53)
+      if(tick===156){
+        const separation=(right.x-left.x)*550
+        assert.ok(separation>80&&separation<100&&Math.abs(right.y-left.y)*437.38<22)
+      }
+    }
     const steel=iron?onFloor:boomPlane()
     const palms=instances('round',painted(0x986739)),digits=instances('finger',painted(0x986739))
     const soles=instances('round',painted(0x201f1e)),heels=instances('box',painted(0x211b18))

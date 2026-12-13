@@ -111,9 +111,9 @@ function ironworker(b,x,y,z,yaw,shirt,pants,phase,toneId,reach,guide,walking=fal
   const co=Math.cos(yaw),si=Math.sin(yaw)
   const at=(dx,dy,dz)=>[x+dx*co+dz*si,y+dy,z+dz*co-dx*si]
   const skin=[0xbd7953,0x9d6240,0xc29372][toneId]
-  const oval=(a,w,h,d,c)=>b.part('round').block(...at(...a),w,h,d,c,0,0,0,yaw)
-  const part=(name,a,w,h,d,c)=>b.part(name).block(...at(...a),w,h,d,c,0,0,0,yaw)
-  const limb=(name,a,d,w,c)=>b.part(name).between(...at(...a),...at(...d),w,w,c)
+  const oval=(a,w,h,d,c)=>b.part('round').block(...at(...a),w,h,d,c,c===skin?M.skin:0,0,0,yaw)
+  const part=(name,a,w,h,d,c)=>b.part(name).block(...at(...a),w,h,d,c,c===skin?M.skin:0,0,0,yaw)
+  const limb=(name,a,d,w,c)=>b.part(name).between(...at(...a),...at(...d),w,w,c,c===skin?M.skin:0)
   const duck=splice&&!splice.edges?splice.bolt.fetch*(1-splice.bolt.away):0
   const lean=.1+.09*duck+reach*.136+.025*Math.cos(phase*.87)
   const bend=reach*(splice ? .16+.069*splice.land : .2)+.125*duck+.024*Math.sin(phase*.74)

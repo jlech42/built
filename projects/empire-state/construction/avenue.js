@@ -124,8 +124,10 @@ export function fifth(b,t){
       }
     }
     wall(65.48,2.38,z,2.09,4.76,.2,0x3a3735,M.metal)
-    wall(65.62,1.69,z,1.92,3.08,.12,0x292826,M.glass)
-    b.box(65.783,1.66,z,.18,3.16,.099,trim,M.metal)
+    wall(65.62,1.69,z,1.92,3.08,.12,0x292826,M.glass,1,-2)
+    for(const k of [-1,1])b.box(65.75,1.68,z+k*.964,.18,3.11,.115,0xd8b277,M.gild)
+    for(const h of [.33,3.22])b.box(65.76,h,z,.19,.15,2,0xc4aa80,M.gild)
+    b.box(65.783,1.66,z,.18,3.16,.099,0xd7b587,M.gild)
     if(j){
       b.part('drum').block(65.59,3.27,z,1.99,.31,1.99,0x716350,M.metal)
       for(const k of [-1,1])b.rod(65.96,1.63,z+.891*k,.043,3.14,trim,M.metal)
