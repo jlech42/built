@@ -62,7 +62,7 @@ header{
 }
 #back,#home{font:400 clamp(14px,1.08vw,20px)/1.2 DM,sans-serif;letter-spacing:0;gap:.55em}
 #back::before,#home::before{content:'';height:1.3em;width:1px;margin:0 1em 0 1.45em;background:#fff6}
-#back::before{margin-left:.95em}
+#back::before{margin-left:.95em;background:currentColor;opacity:.4}
 #back svg,#home svg{width:1.28em;height:1.28em;fill:none}
 body:not(.title) #back{display:none}
 header nav{gap:clamp(18px,2.35vw,46px)}
