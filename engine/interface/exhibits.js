@@ -34,26 +34,35 @@ function chapterList(project,state){
   }).join('')+study+(state.intro?'':title)
 }
 
+// Reuse the loaded essay. Rebuilding its images can shrink the scroll range
+// until they load, clamping the restored offset to zero.
+export function rememberReading(sheet,article,heading,back){
+  const essay=article.firstElementChild,offset=sheet.scrollTop,title=heading.textContent
+  back.setAttribute('aria-label','Back to '+title)
+  return ()=>{
+    back.hidden=true
+    heading.textContent=title
+    article.replaceChildren(essay)
+    sheet.scrollTop=offset
+    article.querySelector('[data-panel="sources"]').focus({preventScroll:true})
+  }
+}
+
 export function exhibits(project,actions){
   const {about,notes,chapters}=project
   const {pause,position,home,jump}=actions
   const sheet=$('sheet'),article=$('sheetContent')
   const archive=gallery(project.archive,actions)
-  const back=$('backToReading')
+  const back=$('backToReading'),heading=$('sheetTitle')
   const titles={chapters:'Chapters',about:'About',notes:'Field notes',sources:'Sources and credits'}
-  let page,readingPosition
   function open(panel){
     const state=position()
     if(panel==='archive')return archive.show(project.archive.first(state))
     pause()
     const i=state.index
-    if(panel==='sources'){
-      readingPosition={page,offset:sheet.scrollTop}
-      back.setAttribute('aria-label','Back to '+titles[page])
-    }
+    back.onclick=panel==='sources'?rememberReading(sheet,article,heading,back):null
     back.hidden=panel!=='sources'
-    page=panel
-    $('sheetTitle').textContent=titles[panel]
+    heading.textContent=titles[panel]
     if(panel==='chapters')article.innerHTML=chapterList(project,state)
     else{
       let text
@@ -70,11 +79,6 @@ export function exhibits(project,actions){
     if(current&&current.getBoundingClientRect().bottom>sheet.clientHeight){
       sheet.scrollTop=current.offsetTop-(sheet.clientHeight-current.offsetHeight)/2
     }
-  }
-  back.onclick=()=>{
-    open(readingPosition.page)
-    sheet.scrollTop=readingPosition.offset
-    article.querySelector('[data-panel="sources"]').focus({preventScroll:true})
   }
   $('close').onclick=()=>sheet.close()
   sheet.onclick=e=>{

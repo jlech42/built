@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {rewindCue} from '../engine/interface/input.js'
+import {rememberReading} from '../engine/interface/exhibits.js'
 import {timecode} from '../engine/interface/ui.js'
 import {chapters as bridge} from '../projects/golden-gate/research/history.js'
 import {chapters as tower} from '../projects/empire-state/research/history.js'
@@ -9,6 +10,28 @@ import {chapters as statue} from '../projects/statue-of-liberty/construction/seq
 assert.equal(timecode(60-.000000001),'1:00')
 assert.equal(timecode(59.9),'0:59')
 assert.equal(timecode(66.7),'1:06')
+
+// Until a replacement image loads, only the original essay has the full scroll range.
+{
+  const essay={},heading={textContent:'Field notes'},back={setAttribute(){}}
+  const article={
+    firstElementChild:essay,
+    replaceChildren(child){this.firstElementChild=child},
+    querySelector(){return {focus(){}}}
+  }
+  const sheet={
+    offset:240,
+    set scrollTop(value){this.offset=article.firstElementChild===essay?value:0},
+    get scrollTop(){return this.offset}
+  }
+  const restore=rememberReading(sheet,article,heading,back)
+  article.replaceChildren({})
+  heading.textContent='Sources and credits'
+  sheet.scrollTop=0
+  restore()
+  assert.equal(heading.textContent,'Field notes')
+  assert.equal(sheet.scrollTop,240)
+}
 
 const events=new EventTarget(),node={textContent:''}
 let seen=false
