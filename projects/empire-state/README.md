@@ -149,6 +149,37 @@ Each export flag can run independently. `PORT` and `FFMPEG` override the
 local server port and encoder path. Check the [walkthrough](http://127.0.0.1:8768/empire-walkthrough.html)
 with WebGL enabled and disabled. Run `node --run test` again to remove the test page.
 
+### Guiding the July column
+
+In [the July lift](http://127.0.0.1:8768/empire-state.html#t=96.8), the
+original reach let the workers' hands disappear into the steel. S 221 anchors
+the height of the frame. The two workers, their hand positions and the pick
+from level 43 to 45 are illustrative. See the [three review frames](../../docs/rendering.md)
+for the approach, contact and release.
+
+- [frame.js](construction/frame.js) defines a 450 mm column. Its narrow edges
+  are 225 mm from center. The outer face is 227.25 mm from center, calculated
+  as `pick.width * (flange.center + flange.thickness / 2)` in metres.
+- [rigging.js](construction/rigging.js) supplies `lift(t)`. In [crew.js](models/crew.js),
+  `guideWrist` follows that moving surface and leaves 48 mm for the palm.
+  The left worker braces the narrow edges. The right worker places both hands
+  outside the rivet rows. Their hands slide as the column descends.
+- `guideElbow` bends a 320 mm upper arm and 290 mm forearm down and outward.
+  `guideGlove` aligns the palm and four fingers with the steel and turns the
+  thumb inward. Reach, contact and withdrawal have separate timing.
+
+The [regression test](../../tests/empire-state.mjs) samples 226 times starting
+July 26. It transforms the vertices of four gloves, twenty digits and four
+forearms into the moving column's coordinates. It checks clearance at the
+flanges, shoe and rivets. During the hold, the closest point of each palm
+and each non-thumb finger must be less than 1 mm from the steel. These bounds
+apply to the sampled poses. Inspect the motion between them as well.
+
+After changing this action, check chapter five, the fallback movie and both
+[homepage film crops](../../website/README.md#refresh-the-visuals). The
+[rewind check](../../docs/rendering.md#trace-the-july-lift) reproduces the
+column height independently of the camera.
+
 ### Local review · December 12, 2026
 
 Codex checked the source register, dated views and browser experience. The
@@ -181,6 +212,9 @@ the reconstruction. The design choices and estimates above remain provisional.
 
 ## Retrospective
 
+- A wrist can be in the right place while the glove still intersects the
+  load. [Target the moving surface](#guiding-the-july-column) and test the
+  visible mesh. Reuse the method with the actual thickness of the next prop.
 - The [June and October cameras](cinematography/photographs.js) fit several
   known edges at different depths. [Tests](../../tests/empire-state.mjs) check
   six projected landmarks within two percent of the corresponding image axis.

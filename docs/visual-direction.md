@@ -35,6 +35,25 @@ Backing the camera away can move it through a wall or behind another beam.
   or footage. Document illustrative actions, exact positions and any compressed
   processes. Keep concept art and archival records clearly distinguished.
 
+## Check physical contact
+
+Pause while the load is still moving. Name what should touch and what should
+stay clear. For the [July column](rendering.md), palms slide on the steel
+while thumbs clear the rivets. A dark shadow can hide either a gap or an
+intersection. Check the silhouette from the side as well as the story camera.
+
+1. Define the contact surface in the moving part's coordinates. Include the
+   thickness of gloves, boot soles and tools when placing joints.
+2. Separate reaching, holding and releasing. Allow sliding along the surface
+   where the work calls for it. Check that elbows bend and feet stay planted.
+3. Sample the transformed geometry through the whole interval. Check for
+   penetration throughout and for a small enough gap during the hold. Repeat
+   after a backward seek. Save the three review frames and the regression test.
+
+The [Empire State field note](../projects/empire-state/README.md#guiding-the-july-column)
+shows how the flange dimensions set the targets. For a fixed rail, see the
+[Golden Gate lift tests](../tests/golden-gate-lift.mjs).
+
 ## Keep one playhead
 
 Give the handoff a date interval. Extend its screen time with the

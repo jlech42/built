@@ -22,6 +22,15 @@
 | Chapter and question | Action and caption | Camera and duration | Reference ID and landmarks | Match issues and phone crop |
 | --- | --- | --- | --- | --- |
 
+## First working scene
+
+- Which dated record anchors the shot? Which actions are illustrative?
+- Record the clock unit and screen seconds for approach, contact and release.
+- Which surfaces touch, slide or stay clear? Give the tolerance and reverse-seek test.
+- Link the shared modules and assets used. Which geometry, lighting and camera choices belong to this site?
+- Save desktop and portrait frames. What changed after comparing them with the reference?
+- List the thumbnails, comparisons, fallback media and homepage exports to refresh.
+
 ## Review
 
 - First scene, comparison and unresolved questions

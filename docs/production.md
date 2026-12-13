@@ -57,7 +57,10 @@ viewpoint. Compare silhouette, scale, overlaps and shoreline with a divider.
 Save a comparison and describe unresolved mismatches. Avoid stretching the
 photograph to fit. Leave unmatched photographs available as originals.
 
-Expand the model once a viewer can explain that transition without narration.
+Use the [worked example](rendering.md#trace-the-july-lift) to connect one
+dated change to playback, geometry and camera. Record the scene modules and
+the three review times in the worksheet. Expand the model once a viewer can
+explain that transition without narration.
 
 ## 5. Construct the full experience
 
@@ -77,6 +80,10 @@ Use the [visual direction guide](visual-direction.md) to plan the camera around
 the work. Pick the moment when a joint closes or a load changes hands. Show
 where it came from, how it seats and what the crew can now do.
 
+Follow the [rendering guide](rendering.md#build-a-shot) for camera fitting,
+material scale, shadow coverage and focus. [Check contact](visual-direction.md#check-physical-contact)
+on the moving geometry. Record the expected gap and how you tested it.
+
 Review stills at the start, middle and end of each chapter. Establish believable
 material scale, wear, daylight, depth and shadows. Check clothing, traffic and
 adjacent buildings against the period. Watch for floating loads, buried feet,
@@ -88,6 +95,7 @@ fine detail that disappears on small screens.
 
 - [ ] Review the source register, units, disagreements, credits, rights and public uncertainty notes. Record the reviewer and remaining limitations.
 - [ ] Compare milestone frames against the originals. Check temporary structures and the sequence of load transfers. Review dated views with a subject expert when available.
+- [ ] [Refresh affected renders](rendering.md#after-a-visual-change) and compare chapter images, archive matches, fallback media and homepage crops with the current model.
 - [ ] Run `node --run test`. Add project-specific assertions for physical dimensions, sequence, reverse seeks and camera bounds. Confirm the previous projects still pass.
 - [ ] Run `node --run start`. In another terminal run `cp tests/browser.html tests/empire-walkthrough.html tests/liberty.html tests/player.html dist/`. Check for PASS in the [shared player](http://127.0.0.1:8768/player.html), [Golden Gate](http://127.0.0.1:8768/browser.html), [Empire State](http://127.0.0.1:8768/empire-walkthrough.html) and [Statue of Liberty](http://127.0.0.1:8768/liberty.html) walkthroughs. Each rebuild replaces these pages. Use a separate copy of the same build if other sessions are rebuilding.
 - [ ] Manually check phone portrait, landscape and desktop. Test keyboard focus, touch, scroll in both directions, paused reading, audio, archive credits, fullscreen, replay and return navigation.
@@ -106,7 +114,8 @@ decisions were confirmed, which are working assumptions and what needs follow-up
 After a reconstruction, compare one successful shot and one unresolved limitation
 against their evidence. Record the result in the project retrospective.
 Separate lessons about how to make the work from instructions for Codex.
-Put repeatable production methods here, workflow changes in the
+Put repeatable production methods here, rendering techniques in the
+[rendering guide](rendering.md), workflow changes in the
 [reconstruction skill](../.agents/skills/built-reconstruction/SKILL.md) and
 reproducible errors in regression tests. Document what changed and how it
 was verified. A project-specific exception may only need a field note.

@@ -42,23 +42,29 @@ using fixed landmarks. Show the source beside the render, or document why a
 match would mislead. Demonstrate the before, during and after states, including
 a reverse seek. Share desktop and phone views and identify what still looks wrong.
 
-Use `engine/timeline/clock.js` for the mapping between historical time and playback.
-Keep project dates and intervals in the project. Check the [repository map](../../../README.md)
-for shared rendering, audio, archive, camera and library code. Retain custom
-construction methods and art direction in the project. Refine materials, light,
-workers, sound and camera movement after the geometry and chronology hold up.
+Follow the [illustrated rendering guide](../../../docs/rendering.md) for the
+module map, worked lift and project examples. Use `engine/timeline/clock.js`
+for playback. Keep site dates, construction methods and art direction in the
+project. Record which shared modules and library assets the scene uses.
+
+For close work, [check contact](../../../docs/visual-direction.md#check-physical-contact)
+on the visible geometry through approach, hold and release. Test both penetration
+and unintended gaps. Save the review times and frames. Refine light, material
+scale, focus, sound and camera movement once the handoff works in both directions.
 
 ## Review 3 — Finished experience
 
 Add tests for the project's critical dimensions, construction dependencies,
 milestones and reverse seeking. Run `node --run test` and the
-[release checks](../../../docs/production.md#release). Extend browser coverage to
-the new page. The existing walkthrough exercises Golden Gate.
+[release checks](../../../docs/production.md#release). Extend browser coverage
+to the new page. Check the shared player and the Golden Gate, Empire State and
+Statue of Liberty walkthroughs. [Refresh affected media](../../../docs/rendering.md#after-a-visual-change)
+when a model, shot or clock changes. Compare live and fallback views.
 
-When making a second experience available, inspect the index-zero assumptions
-in `website/public/built.js`. Use explicit project URLs for availability across
-cards, filters, search, atlas and timeline. Verify preview artwork, counts, the
-return link and existing deep links. Keep unfinished entries marked coming soon.
+When opening a project, update `pages` and `covers` in `website/public/built.js`.
+Check the URL, artwork, duration, counts, return link and existing deep links.
+Verify availability across cards, filters, search, atlas and timeline. Keep
+unfinished entries marked coming soon.
 
 Show a working preview, source comparisons, test results and remaining historical
 or visual limitations. Separate creative sign-off from any request to publish or

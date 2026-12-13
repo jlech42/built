@@ -4,6 +4,10 @@ Interactive histories of how people built the world's great structures.
 
 Read the [production guide](docs/production.md) before starting a reconstruction.
 Use the [visual direction guide](docs/visual-direction.md) to plan shots and their handoffs.
+The [illustrated rendering guide](docs/rendering.md) follows an Empire State
+lift from the clock to the finished frame. Use its [module map](docs/rendering.md#shared-modules)
+to find the code and [project examples](docs/rendering.md#project-techniques)
+to decide what to reuse.
 The [Golden Gate field notes](projects/golden-gate/README.md) show how a dated
 claim, a construction sequence and a camera fit together.
 
@@ -34,6 +38,7 @@ Set `PORT` to use another loopback port.
 | [projects/statue-of-liberty](projects/statue-of-liberty/README.md) | Statue, construction in France and New York, cutaway and archive |
 | scripts | Static build, local preview server and project starter |
 | tests | Model checks, link checks and browser walkthrough |
+| docs | Production workflow, shot design, [rendering](docs/rendering.md), review notes and new project worksheet |
 
 Keep the engine independent of any one project. For example, the clock maps time
 in either direction. Golden Gate chooses the dates and how long to spend on them.

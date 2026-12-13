@@ -9,6 +9,8 @@ indices stable when changing the order of the collection.
 
 The finished clips and stills under `public/reel/` go directly into the static
 build. Regenerate them when the featured models, cameras or timelines change.
+The [rendering guide](../docs/rendering.md#after-a-visual-change) lists the
+other images and recordings that may need the same fix.
 For a normal build or deployment, run `node --run test`.
 
 The optional exporter uses a local installation of Chrome, the Node packages
@@ -41,5 +43,6 @@ project, append `--only=iron`, `--only=bridge` or `--only=copper`.
 
 Keep the portrait crop aligned with the CSS focus for each shot. Review both
 orientations, switch films while paused, and compare the image pairs near both
-edges of the divider. Repeat with reduced motion enabled. Run all three browser
-walkthroughs in the [release guide](../docs/production.md#release) before shipping.
+edges of the divider. Repeat with reduced motion enabled. Run the shared player
+and all three project walkthroughs in the [release guide](../docs/production.md#release)
+before shipping.
