@@ -9,14 +9,24 @@ export const bend=y=>.085*Math.sin(5*y)+.023*Math.cos(10*y)
 const copper=0xae6038,edge=0xdf9259,iron=0x423e38
 const ribX=-.245
 
-export function jointShot(f,portrait){
- return [portrait?.005:-.045,160.02,.14,portrait?1.73-.24*f:1.34-.32*f,-.53+.45*f,.25-.13*f]
+// Keep the exterior camera locked. Place the enlarged opaque
+// section in front of the same fold with the block and crew to its right.
+export function placeSection(study,cam,f,portrait){
+ const frame=study.userData.frame
+ if(portrait)frame.set(.026,.128,.695,.551)
+ else frame.set(.056,.108,.628,.644)
+ const extent=portrait?Math.max(3.65,1.76/cam.aspect)-.23*f:Math.max(1.94,2.56/cam.aspect)-.16*f
+ const distance=extent/(2*Math.tan(cam.fov*Math.PI/360))
+ const local=new T.Vector3((portrait?-.148:-.324)*cam.aspect*extent,(portrait?.035:.08)*extent,-distance)
+ study.position.copy(local).applyQuaternion(cam.quaternion).add(cam.position)
+ study.rotation.set(.12,.58-.29*f,0,'XYZ')
+ study.quaternion.premultiply(cam.quaternion)
 }
 
 export function saddle(map){
  const study=new T.Group()
  const {box,finish}=kit()
- const sheet=new T.PlaneGeometry(5,4,100,180),p=sheet.attributes.position
+ const sheet=new T.PlaneGeometry(4.8,4,112,160),p=sheet.attributes.position
  for(let i=0;i<p.count;i++){
    const x=p.getX(i),y=p.getY(i)
    const fall=Math.max(0,Math.abs(x-ribX)-.22)
@@ -79,5 +89,27 @@ export function saddle(map){
  })
  heads.castShadow=heads.receiveShadow=true
  study.add(heads)
+ // Clip all three materials in the same screen rectangle. Perspective
+ // moves the strap inside the frame without moving the edges or the rig.
+ const frame=study.userData.frame=new T.Vector4()
+ for(const {material} of study.children){
+   const surface=material.onBeforeCompile.bind(material)
+   const key=material.customProgramCacheKey()
+   material.customProgramCacheKey=()=>key+'-saddle-panel'
+   material.onBeforeCompile=(shader,renderer)=>{
+     surface(shader,renderer)
+     shader.uniforms.panelFrame={value:frame}
+     shader.vertexShader='varying vec4 panelClip;\n'+shader.vertexShader.replace(
+       '#include <project_vertex>','#include <project_vertex>\npanelClip=gl_Position;')
+     shader.fragmentShader='varying vec4 panelClip;uniform vec4 panelFrame;\n'+shader.fragmentShader.replace(
+       '#include <color_fragment>',`
+       #include <color_fragment>
+       vec2 paper=vec2(.5)+vec2(.5,-.5)*panelClip.xy/panelClip.w;
+       vec2 edgeDistance=min(paper-panelFrame.xy,panelFrame.zw-paper);
+       vec2 pixel=fwidth(paper);
+       if(min(edgeDistance.x,edgeDistance.y)<0.)discard;
+       if(any(lessThan(edgeDistance,1.6*pixel)))diffuseColor.rgb=vec3(.86,.65,.4);`)
+   }
+ }
  return study
 }

@@ -39,7 +39,7 @@ export function hoist(scene,values,fittings){
  const cradle=new T.Group();cradle.name='Suspended stage';group.add(cradle)
  stageDeck(cradle)
  const {man,pose}=artisan(cradle,0x849697)
- const tag=link(group,.015,hemp),tail=link(group,.015,hemp)
+ const tag=link(group,.021,0x967447),tail=link(group,.015,hemp)
  const handle=new V(.22,1.29,.56),grip=new V(-.06,1.18,.49)
  return (s,base,cut)=>{
    const {index,phase,release,offset,fastened}=liftState(s)
@@ -75,7 +75,7 @@ export function hoist(scene,values,fittings){
    }
    // A suspended stage stays beside the opening. The rigger hauls on a
    // separate tag line while the overhead tackle takes the vertical load.
-   const deck=cradle.position.set(x+width*.5+(summer?1.31:1.06),y+height-1.53,index>=8?6.15:index>=6?4.25:6)
+   const deck=cradle.position.set(x+width*.5+(summer?1.31:1.06),y+height-1.53,index>=8?6.15:index>=6?4.25:summer&&index===1?6.7:6)
    // Independent purchase above the stage. Its head stays put while
    // the sheet swings in. Keep both falls outside the sling triangle.
    stageRig.visible=summer

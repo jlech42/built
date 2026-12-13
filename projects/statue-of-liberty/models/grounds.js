@@ -45,6 +45,22 @@ function stock(){
      bar([10*s,4.65,z],[10*s,2.9,z+2],.18,0x664a35)
    }
  }
+ // A timber truck in the left-hand service lane. Stack long lengths
+ // across the foreground, leaving a path back to the shed doors.
+ for(let j=0;j<17;j++){
+   box(-15+(j%3)*.17,.13+.254*Math.floor(j/3),18+(j%3)*.33,5.4+j%4*.22,.25,.31,0x825130+j%4*0x100a04)
+ }
+ for(const z of [21.3,22.92]){
+   box(-14,.82,z,4.5,.16,.18,0x563721)
+   const point=k=>[-14+.72*Math.cos(k*Math.PI/12),.74+.72*Math.sin(k*Math.PI/12),z]
+   for(let i=0;i<24;i++){
+     bar(point(i),point(i+1),.081,0x352b22)
+     if(i%2===0)bar([-14,.74,z],point(i),.044,0x85552e)
+   }
+ }
+ box(-14,.74,22.11,.17,.17,1.95,0x372b23)
+ for(let i=0;i<6;i++)box(-14,.97,21.54+i*.226,3,.13,.216,0xad7a46)
+ for(let i=0;i<7;i++)box(-14,1.16+i*.112,22.09,2.33,.103,1.09,0x984526+i*0x060403)
  for(let i=-5;i<=5;i++){
    const x=i*4.8
    box(x,1.35,-26,4.77,2.69,.22,0x88603c)
@@ -106,28 +122,45 @@ export function fleet(count,outer){
 }
 
 export function grounds(scene,figure,grain){
- const salute=reception(scene)
+ const salute=reception(scene,figure)
  const supply=stock(),boats=fleet(29,false),parade=fleet(129,true)
  weather(supply,grain,.5,.82)
  supply.receiveShadow=supply.castShadow=true
- const yard=crowd(figure,32,j=>[(j%2?1:-1)*(2.3+4.57*Math.sin(j*2.4)**2),0,18+j%7*1.08,Math.PI+j])
- const staging=crowd(figure,20,j=>{
-   const x=[-6.96,-4.51,4.35,6.67][j%4]+.31*Math.sin(8*j)
-   return [x,6+6*Math.floor(j/4)+.07,7.14,Math.PI+.48*Math.cos(j*13)]
+ const skids=kit()
+ for(const [x,z,w] of [[-6.46,11.8,4.4],[1.62,13.34,5.2]]){
+   for(const s of [-1,1])skids.box(x+s*w*.34,.08,z,.32,.16,4,0x553823)
+   for(let j=-3;j<=3;j++)skids.box(x,.23,z+j*.53,w,.14,.49,0x885835)
+ }
+ const beds=skids.finish()
+ beds.receiveShadow=beds.castShadow=true
+ scene.add(beds)
+ const groups=[[-15.9,22,1.6],[-12,21.2,-1.18],[-8,15,2.51],[-4.6,14.1,-2.4],
+   [-1.45,17,2.34],[.12,17.6,-2.86],[5.82,19.4,1.05],[7.1,18.8,-1.29],
+   [3.5,24.4,-.92],[-5.1,27.8,2.65],[-12.5,15,-1]]
+ const yard=crowd(figure,groups.length,j=>{
+   const [x,z,turn]=groups[j]
+   return [x,.02,z,turn]
  })
+ const posts=[[-6.1,5.81],[-2.75,-1.16],[1.45,2.52],
+   [-4.22,1.74],[-2.62,-1.82],[6.33,2.63],
+   [-6.68,3.6],[1.85,1.08],[2.91,-1.61],
+   [-2.1,2.72],[4.34,1.2],[5.98,-1.6],
+   [-5.88,3.68],[-4.12,-1.94],[6.12,2.52]]
+ const staging=crowd(figure,posts.length,j=>[posts[j][0],6+6*Math.floor(j/3)+.07,7.04+.27*Math.sin(j*4),posts[j][1]])
  const guests=crowd(figure,186,j=>{
    const a=j*2.4,r=18+9*Math.sin(j*1.21)**2
    return [r*Math.cos(a),.1,r*Math.sin(a),-a-Math.PI/2]
  })
  const dock=crowd(figure,23,j=>[j%2?1.9:-1.8,.49,62+j*1.51,j*.4])
  scene.add(supply,boats,parade,yard,staging,guests,dock)
- return (s,time,intro,wide)=>{
+ return (s,time,intro,wide,portrait)=>{
    supply.visible=yard.visible=s.paris
+   beds.visible=s.paris&&s.t<1882.82
    staging.visible=s.paris&&s.scaffold>.46
-   staging.count=4*Math.floor(Math.min(30,s.t<1882.82?29:45*s.scaffold)/6)
+   staging.count=3*Math.floor(Math.min(30,s.t<1882.82?29:45*s.scaffold)/6)
    guests.visible=parade.visible=s.i===18&&!intro
    dock.visible=s.i===8||guests.visible
-   salute(wide,time)
+   salute(wide,time,portrait)
    boats.visible=s.ny&&!wide
    boats.rotation.y=time*.012
    parade.rotation.y=time*.014

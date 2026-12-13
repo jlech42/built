@@ -1,4 +1,5 @@
-import {picks,ramp,usingDerrick,jointStart,jointEnd} from '../construction/sequence.js'
+import {jointStart,jointEnd} from '../construction/studies.js'
+import {picks,ramp,usingDerrick} from '../construction/sequence.js'
 
 // Selected working bays in replica coordinates [centre x, bottom, width, height,
 // rear limit]. These are inferred seams, not a tracing of the historic sheets.

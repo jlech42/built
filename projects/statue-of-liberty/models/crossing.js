@@ -8,8 +8,8 @@ const sheer=x=>3+.62*(x/25)**4
 
 // Port and starboard strakes share the waterline. Stern is +X.
 function hull(){
- const p=[],color=[],indices=[]
- const courses=[[-2,.62,0x612e20],[.32,.94,tar],[2.42,1,paint],[2.57,1,tar],[3,1.01,oak],[3,0,oak]]
+ const p=[],color=[],indices=[],cut=[]
+ const courses=[[-2,.62,0x612e20],[.32,.94,0xece8d6],[2.61,1,tar],[2.72,1,0xece8d6],[3,1.01,oak],[3,0,oak]]
  for(let k=0;k<courses.length-1;k++)for(const side of [-1,1]){
    const base=p.length/3,c=new T.Color(courses[k][2])
    for(let j=0;j<=80;j++){
@@ -19,19 +19,65 @@ function hull(){
        color.push(c.r,c.g,c.b)
      }
      const i=base+j*2
-     if(j)indices.push(i-2,i-1,i,i,i-1,i+1)
+     // Draw the near strakes last so the section can open without
+     // disturbing the hull, rig, or pose in the water.
+     const list=k===1&&side===1&&j>28&&j<=52?cut:indices
+     if(j)list.push(i-2,i-1,i,i,i-1,i+1)
    }
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(color,3))
- geo.setIndex(indices);geo.computeVertexNormals()
+ geo.setIndex(indices.concat(cut));geo.computeVertexNormals()
+ geo.userData.closed=indices.length+cut.length
+ geo.userData.open=indices.length
  return new T.Mesh(geo,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true}))
 }
+function cargo(grain){
+ const {box,bar,finish}=kit()
+ box(0,.38,2.06,22.6,.12,4.18,0x513c2c)
+ box(0,1.5,.2,22.6,2.4,.16,0x332822)
+ for(let i=-5;i<=5;i++){
+   const x=i*2.04
+   for(const side of [-1,1]){
+     const z=side===1?3.11:1.19
+     const h=i%3===0?1.86:.9
+     for(let k=0;k<(h>1?1:2);k++){
+       const y=.44+h/2+k*.99
+       if(i===0&&side===1){
+         box(x,y,z-.91,1.94,h,.08,0x3c2518)
+         for(const s of [-1,1]){
+           box(x+s*.95,y,z,.09,h,1.78,oak)
+           box(x,y+s*.89,z,1.94,.08,1.78,oak)
+         }
+       }else{
+         box(x,y,z,1.94,h,1.76,0x98572e+(i+5)%3*0x100c08)
+         for(let n=1;n<5;n++)box(x,y+h*(n/5-.5),z+.883,1.94,.017,.015,0x5b381f)
+         bar([x-.72,y-h*.42,z+.92],[x+.72,y+h*.42,z+.92],.083,0xd39a60)
+       }
+       for(const dx of [-.85,.85])box(x+dx,y,z+.9,.115,h,.12,0xd39a60)
+     }
+   }
+ }
+ const cases=finish()
+ weather(cases,grain,.45,.67)
+ const fold=new T.PlaneGeometry(1.51,1.49,50,20),p=fold.attributes.position
+ for(let j=0;j<p.count;j++){
+   const x=p.getX(j),y=p.getY(j)
+   p.setZ(j,.27*Math.sin(6*x+2*y)+.1*Math.cos(11*x-y))
+ }
+ fold.computeVertexNormals()
+ const copper=new T.Mesh(fold,new T.MeshStandardMaterial({color:0xc46a3d,roughness:.48,metalness:.52}))
+ copper.position.set(0,1.36,3.57)
+ cases.add(copper)
+ return cases
+}
+
 export function transport(scene,grain,figure){
  const ship=new T.Group()
  scene.add(ship)
  const {box,bar,finish}=kit()
+ const ports=kit(),cases=cargo(grain)
  const sails=new T.Group()
  ship.add(sails)
  const cloth=new T.MeshStandardMaterial({color:0xe0caa3,roughness:1,side:T.DoubleSide})
@@ -47,7 +93,7 @@ export function transport(scene,grain,figure){
      const rail=(x,h)=>[x,sheer(x)+h,s*beam(x)]
      for(const h of [.1,.57,.99])bar(rail(j,h),rail(j+1,h),h===.99?.098:.055,h===.99?oak:tar)
      bar(rail(j,0),rail(j,1),.06,tar)
-     if(j%2===0)box(j,sheer(j)-1.07,s*(beam(j)+.02),.34,.32,.16,0x100f10)
+     if(j%2===0)(s===1&&Math.abs(j)<11?ports.box:box)(j,sheer(j)-1.07,s*(beam(j)+.02),.34,.32,.16,0x100f10)
    }
    for(const x of [-24,24])bar([x,sheer(x)+1,s*beam(x)],[Math.sign(x)*25,4.6,0],.084,oak)
    for(let j=0;j<14;j++)box(-4+j*.94,4.36,s*2.95,.52,.7,.09,0x302c2b)
@@ -107,7 +153,8 @@ export function transport(scene,grain,figure){
    weather(part,grain,.27,.55)
    part.castShadow=part.receiveShadow=true
  }
- ship.add(body,deck,crew)
+ const panel=ports.finish()
+ ship.add(body,deck,crew,panel,cases)
  // Soft overlapping exhaust, with each particle sampled in absolute time.
  const smoke=new T.Group()
  ship.add(smoke)
@@ -120,10 +167,14 @@ export function transport(scene,grain,figure){
    }))
    smoke.add(m)
  }
- return (s,seconds,cam)=>{
+ return (s,seconds,cam,open=false)=>{
    const sailing=s.i===7
    ship.visible=sailing||s.i===8
    if(!ship.visible)return
+   panel.visible=!open
+   cases.visible=open
+   const g=body.geometry
+   g.setDrawRange(0,open?g.userData.open:g.userData.closed)
    sails.visible=sailing
    ship.position.set(sailing?0:-15,sailing?.37*Math.sin(seconds*1.71):-2.2,sailing?0:84)
    ship.rotation.set(sailing?.046*Math.sin(seconds*1.7):0,sailing?0:Math.PI/2,sailing?.024*Math.cos(seconds*1.25):0)

@@ -4,7 +4,7 @@ import {harborYaw} from '../cinematography/work.js'
 
 // The paired side-wheel silhouettes in LOC ds.04491 inform this view.
 // No vessel identities, exact stations or synchronization with the veil.
-function steamer(paint,side){
+function steamer(paint,side,figure){
  const {box,bar,finish}=kit()
  const tar=0x262526,cream=0xdbcbae,trim=0x6d4530
  for(let i=-15;i<=15;i++){
@@ -58,14 +58,26 @@ function steamer(paint,side){
  }
  flag.geometry.computeVertexNormals()
  hull.add(flag)
+ if(figure){
+   const passengers=new T.InstancedMesh(figure,new T.MeshStandardMaterial({vertexColors:true}),26)
+   const person=new T.Object3D()
+   for(let i=0;i<26;i++){
+     const x=-16+1.24*i+.22*Math.sin(i*35)
+     person.position.set(x,6.69,3.45-.64*Math.sin(i*7)**2)
+     person.rotation.y=2.65+.85*Math.cos(i*19)
+     person.scale.setScalar(.84+.13*Math.cos(i*37)**2)
+     person.updateMatrix();passengers.setMatrixAt(i,person.matrix)
+   }
+   hull.add(passengers)
+ }
  return hull
 }
 
-export function reception(scene){
+export function reception(scene,figure){
  const group=new T.Group()
  group.rotation.y=harborYaw
- const left=steamer(0x984433,-1),right=steamer(0x374657,1)
- left.rotation.y=-.11;right.rotation.y=.16
+ const left=steamer(0x984433,-1,figure),right=steamer(0x374657,1,figure)
+ left.rotation.y=-.34;right.rotation.y=.14
  right.scale.setScalar(1.13)
  group.add(left,right)
  // A low broken bank across the island, behind the near vessels.
@@ -92,12 +104,13 @@ export function reception(scene){
  }))
  smoke.position.set(0,14,86)
  group.add(smoke);scene.add(group)
- return (visible,time)=>{
+ return (visible,time,portrait)=>{
    group.visible=visible
    if(!visible)return
    const dt=time-150
-   left.position.set(-23+.74*dt,-2.2,156)
-   right.position.set(27-.53*dt,-2.2,128)
+   left.scale.setScalar(portrait?1:.82)
+   left.position.set((portrait?-23:-16)+.61*dt,-2.2,portrait?156:113)
+   right.position.set(27-.53*dt,-2.2,portrait?128:152)
    smoke.material.uniforms.drift.value=dt
  }
 }

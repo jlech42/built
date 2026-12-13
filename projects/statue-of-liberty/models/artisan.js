@@ -24,17 +24,17 @@ export function link(parent,r,color,ratio=1){
 
 // Feet on y=0. Work in local +Z. Both poses use the tool or line as the
 // constraint so neither the hands nor their shadows lag behind a seek.
-export function artisan(parent,shirt=0xbba38a,tools=false){
+export function artisan(parent,shirt=0xbba38a,tools=false,seated=false){
  const man=new T.Group()
  parent.add(man)
  const leather=0x523324,boot=0x302622,wool=0x35383a,skin=0xa0603b,cap=0x393733
  const oval=(...args)=>shape(man,ball,...args)
  for(const side of [-1,1]){
-   const x=side*.18,z=side*.105
-   oval(boot,x,.078,z+.04,.085,.078,.165)
-   oval(boot,x,.039,z+.04,.088,.039,.17)
-   const knee=new V(x,.51,z+.076)
-   link(man,.095,wool,.8)(new V(x,.11,z),knee)
+   const x=side*.18,z=seated?.21:side*.105,lift=seated?.22:0
+   oval(boot,x,lift+.078,z+.04,.085,.078,.165)
+   oval(boot,x,lift+.039,z+.04,.088,.039,.17)
+   const knee=seated?new V(x,.77,.38):new V(x,.51,z+.076)
+   link(man,.095,wool,.8)(new V(x,lift+.11,z),knee)
    link(man,.108,wool,.93)(knee,new V(side*.095,.9,0))
    oval(wool,...knee,.098,.106,.101)
  }
