@@ -276,6 +276,7 @@ export async function bay(textures){
     eye:{value:farCam.position},zNear:{value:farCam.near},zFar:{value:farCam.far}},fog)
   const ship=shipping(scene,sun,u)
   return {sun,scene,water:target.texture,depth:target.depthTexture,mist:fogTarget.texture,
+    dispose(){target.dispose();fogTarget.dispose()},
     resize(w,h){
       target.setSize(w,h)
       fogTarget.setSize(Math.ceil(w/3),Math.ceil(h/3))

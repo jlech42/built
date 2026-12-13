@@ -22,7 +22,7 @@ const set=(selector,value)=>{
   get(selector).dispatchEvent(new Event('input'))
 }
 async function run(){
-  check(get(project),'Collection entry')
+  await until(()=>get(project),'Collection entry')
   await until(()=>get(project+' img').naturalWidth,'Artwork')
   const total=all('#cards .card').length
   const available=all('#cards a.card').length
@@ -43,7 +43,7 @@ async function run(){
   }
   const ready=new Promise(resolve=>frame.onload=resolve)
   act(project);await ready
-  check(get('h1').textContent==='Empire StateBuilding','Title')
+  check(get('h1').textContent==='Empire State Building','Title')
   act('#begin')
   check(get('#play').ariaLabel==='Pause','Play')
   await until(()=>Number(get('#seek').value)>1,'Clock starts')
@@ -63,10 +63,10 @@ async function run(){
   check(get('#date').textContent==='July 26, 1930','Date')
   check(get('#heading').textContent==='The rising frame','Chapter and lift')
   if(!video){
-    act('#levelButton')
+    act('#inspect')
     check(!get('#levels').hidden&&all('#levels div span').map(e=>e.innerText).join('/')==='Floor 43/Floor 35/Floor 29','Three trades')
     check(get('#caption').textContent.includes('14 floors'),'Recorded levels')
-    act('#levelButton')
+    act('#inspect')
     check(get('#levels').hidden&&get('#caption').textContent.includes('splice'),'Return to lift')
   }
   const position=+get('#seek').value
@@ -75,14 +75,14 @@ async function run(){
   get('#stage').dispatchEvent(new WheelEvent('wheel',{deltaY:-290,bubbles:true}))
   await until(()=>+get('#seek').value<position,'Reverse scroll')
   if(!video){
-    act('#frame')
+    act('#view');act('#frame')
     check(get('#frame').ariaPressed==='true'&&!get('#orientation').hidden,'Structural view')
     act('#turnLeft');act('#zoomIn')
     act('#view');act('[data-camera="story"]')
     check(get('#frame').ariaPressed==='false'&&get('#orientation').hidden,'Return to directed view')
     act('#detail');act('.jumpGuide')
     check(!get('#levels').hidden&&get('#date').textContent==='July 26, 1930','Floor guide from notes')
-    act('#levelButton')
+    act('#inspect')
   }
   act('#chapters')
   check(all('[data-chapter]').length===9,'Chapter list')
@@ -101,7 +101,7 @@ async function run(){
   for(let i=0;i<6;i++){
     await until(()=>get('#print').complete&&get('#print').naturalWidth,'Photograph')
     check(get('#description a').href.startsWith('https://'),'Source')
-    if(!get('#guide').hidden)await until(()=>get('#replica').complete&&get('#replica').naturalWidth,'Camera match')
+    if(!get('#guide').hidden)await until(()=>get('#replica img').complete&&get('#replica img').naturalWidth,'Camera match')
     act('#nextPrint')
   }
   act('#plans')
@@ -111,11 +111,11 @@ async function run(){
     act('#nextPrint')
   }
   act('#enlarge');act('#larger')
-  check(get('#zoom').open,'Enlargement')
+  check(!get('#zoom').hidden&&get('#imageFrame').classList.contains('zoomed'),'Enlargement')
   act('#zoom .close')
   act('#photos');act('#nextPrint');act('#nextPrint');act('#nextPrint')
   check(!get('#guide').hidden&&get('#print').src.endsWith('/october.jpg'),'Second comparison')
-  act('[data-date="1016"]')
+  act('#jump')
   check(get('#date').textContent==='October 16, 1930','Return from archive')
   act('#home')
   check(get('body').classList.contains('title'),'Return to title')

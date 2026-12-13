@@ -1,6 +1,7 @@
-import {copyFileSync, mkdirSync, readdirSync, rmSync} from 'node:fs'
+import {copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {icon} from '../engine/interface/icons.js'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 // Keep module paths intact. Each public/ subtree mounts at the site root.
@@ -24,6 +25,12 @@ rmSync(out, {recursive:true, force:true})
 for (const [dest, src] of files) {
   const path = join(out, dest)
   mkdirSync(dirname(path), {recursive:true})
-  copyFileSync(src, path)
+  if (src.endsWith('.html')) {
+    // Ship the complete player with the page, before any model code loads.
+    const html = readFileSync(src, 'utf8').replace(/<!-- player:(\w+) -->/g, (_, part) =>
+      readFileSync('engine/interface/'+part+'.html', 'utf8').trim()
+        .replace(/<i data-icon="(\w+)"><\/i>/g, (_, name) => '<i>'+icon(name)+'</i>'))
+    writeFileSync(path, html)
+  } else copyFileSync(src, path)
 }
 console.log('Built', files.size, 'files in dist/')

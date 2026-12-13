@@ -1,4 +1,5 @@
 import * as T from '../../../engine/renderer/three.js'
+import {overlayBounds} from '../../../engine/interface/ui.js'
 import {road,ft,side,span,cable,top} from '../research/survey.js'
 import {pressAt,shuttle} from '../construction/spinning.js'
 import {gathering,clear} from '../construction/ceremony.js'
@@ -13,21 +14,22 @@ const midpoint=(a,b)=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5]
 export function dimensions(parent,cam,t,mode,W,H,lift=null){
  const small=W<651||W/H<.8
  const short=H<=500
- const lower=small&&!short?H*.64:H-(short?82:128)
- const upper=short?51:Math.min(134,H*.117)
+ const {top:upper,bottom:lower,textTop,textRight}=overlayBounds()
  const at=(...v)=>{
    pt.set(...v).project(cam)
    if(pt.z< -1||pt.z>1||!Number.isFinite(pt.x+pt.y))return [Infinity,Infinity]
    return [(pt.x+1)*W*.5,(1-pt.y)*H*.5]
  }
- const inside=(p,pad=18)=>p[0]>pad&&p[0]<W-pad&&p[1]>upper-12&&p[1]<lower+21
+ const inside=([x,y],pad=18)=>x>pad&&x<W-pad&&y>upper&&y<lower&&(x>textRight||y<textTop)
  const ink='#fff0d8'
  let svg='',tags=[]
- const label=(x,y,s)=>{
+ const label=(x,y,s,free=false)=>{
    const width=Math.min(W-10,s.length*(small?7.13:7.76)+24)
+   if(free&&textTop-upper<38)x=(W+textRight)/2
+   else if(free)y=Math.min(y,textTop-18)
    x=Math.max(width*.5+5,Math.min(W-width*.5-5,x))
-   y=Math.max(upper+8,Math.min(y,lower-17))
-   if(small&&x<147&&y<141)y=148
+   y=Math.max(upper+17,Math.min(y,lower-17))
+   if(!free&&x-width*.5<textRight&&y+16>textTop)return false
    if(tags.some(p=>Math.abs(p[0]-x)<(width+p[2])*.5+4&&Math.abs(p[1]-y)<34))return false
    const h=short?27:30
    tags.push([x,y,width])
@@ -41,7 +43,7 @@ export function dimensions(parent,cam,t,mode,W,H,lift=null){
    const A=[x+dx,y+dy],B=[X+dx,Y+dy]
    if(!inside(A,10)||!inside(B,10))return false
    const [cx,cy]=midpoint(A,B)
-   if(!small&&cx<W*.392&&cy>H*.54)return false
+   if(!inside([cx,cy]))return false
    const tag=label(cx,cy,s)
    if(!tag)return false
    if(dx||dy)svg+='<path stroke="'+ink+'" stroke-opacity=".78" stroke-width="1.15" stroke-dasharray="3 3" d="M'+a+' L'+A+' M'+b+' L'+B+'"/>'
@@ -76,7 +78,7 @@ export function dimensions(parent,cam,t,mode,W,H,lift=null){
    if(view===2)measure(at(...pivot),at(q.reach,q.head,0),format(boom/ft)+' ft boom',0,-26)
    if(!svg)measure(a,b,format(length/ft)+' ft section',36,0)
    if(!svg&&view===4)callout(a,'Cell · 3½ ft wide')
-   if(!svg)svg=label(W*.5,H*.27,'Tower section · 45 ft')
+   if(!svg)svg=label(W*.5,H*.27,'Tower section · 45 ft',true)
  }else if(mode===4||(!mode&&((t>=16.22&&t<17.87)||(t>=48.58&&t<50.27)))){
    measure(at(side,65,13.7),at(side+320*ft,65,13.7),t<42.37?'Arch site · 320 ft':'320 ft arch',0,34)
  }else if(mode===2)tower(true)
@@ -93,7 +95,7 @@ export function dimensions(parent,cam,t,mode,W,H,lift=null){
    const x=pressAt(t,1)
    callout(at(x,cable(x),13.716),'61 strands per cable')
  }else if(!mode&&t>=gathering&&t<clear){
-   svg=label(W*.5,H*.25,'Midspan · 2,100 ft to each tower')
+   svg=label(W*.5,H*.25,'Midspan · 2,100 ft to each tower',true)
  }else if(!mode&&t>=41.55&&t<43.97){
    const m=-Math.max(15.24,Math.floor(arm(t)/15.24)*15.24)
    if(!measure(at(m,road(m),13.14),at(m+15.24,road(m+15.24),13.14),'50 ft',0,-37))callout(at(m,road(m)-3.7,13.14),'Truss panel · 25 ft')
@@ -114,7 +116,7 @@ export function dimensions(parent,cam,t,mode,W,H,lift=null){
    let text=t<10.2?'Access trestle · 1,100 ft':t<18.11?'Tower design · 746 ft':t<24.22?'South fender · 300 × 155 ft':t<31.04?'Tower design · 746 ft':t<33?'Main span · 4,200 ft':t<40.68?'452 wires per strand':t<41.55?'61 strands per cable':t<48.58?'Suspender spacing · 50 ft':'Roadway · 60 ft wide'
    if(mode===4)text='Fort Point arch · 320 ft'
    if(mode===2||mode===1||mode===6)text='Tower design · 746 ft'
-   svg=label(W*.5,H*.29,text)
+   svg=label(W*.5,H*.29,text,true)
  }
  parent.innerHTML=svg
 }

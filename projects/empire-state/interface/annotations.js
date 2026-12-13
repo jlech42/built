@@ -1,5 +1,5 @@
 import {projectTags} from '../cinematography/levels.js'
-import {$} from './icons.js'
+import {$,overlayBounds} from '../../../engine/interface/ui.js'
 const ns='http://www.w3.org/2000/svg'
 const overlay=$('levels')
 const groups=Array.from({length:3},()=>{
@@ -12,7 +12,7 @@ const groups=Array.from({length:3},()=>{
   return {line,node,text}
 })
 export function annotate(tags,camera,w,h){
-  const points=projectTags(tags,camera,w,h)
+  const points=projectTags(tags,camera,w,h,overlayBounds())
   for(const [i,{line,node,text}] of groups.entries()){
     const point=points[i]
     text.hidden=!point

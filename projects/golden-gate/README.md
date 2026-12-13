@@ -43,8 +43,9 @@ the ceremonial rivet, pedestrians and motor traffic.
 [the spinning wheel](http://127.0.0.1:8768/golden-gate.html?scene=cables),
 [the final beam](http://127.0.0.1:8768/golden-gate.html?scene=connection)
 and [the rivet](http://127.0.0.1:8768/golden-gate.html?scene=rivet).
-A direct link opens the main player paused. Play, rewind, change cameras or
-go to a photograph without leaving the sequence.
+A direct link opens the [shared player](../../README.md#reconstruction-player)
+paused. The camera menu holds the fixed views and Dimensions. Compare photo
+opens the archive at a related print. Closing it restores the same date and view.
 
 ### Direction and integration
 

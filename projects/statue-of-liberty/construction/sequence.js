@@ -7,20 +7,20 @@ export const chapters=[
  [1878.45,8,'Paris · 1878','Face to face','At the Paris exposition, the head alone stands taller than a house. Its seven rays stretch out over the visitors below.'],
  [1881,9,'Paris · 1881–83','Inside the robe','In the workshop yard, timber scaffolding surrounds a rising iron pylon. Gustave Eiffel’s frame carries the weight of the copper.'],
  [1883,9,'Paris · 1883–84','Fitting the skin','Curved iron bars follow the folds of the robe. Flexible connections let the copper move as it heats in the sun.'],
- [1884.51,7,'Paris · 4 July 1884','A gift, assembled','France formally presents the statue to the United States. Now the workers have to take it apart.'],
+ [1884.51,7,'Paris · July 4, 1884','A gift, assembled','France formally presents the statue to the United States. Now the workers have to take it apart.'],
  [1885.04,7,'France · 1885','Packed for sea','The workshop dismantles the figure in sections. The parts are packed into 214 wooden cases for the voyage to New York.'],
  [1885.37,7,'Atlantic Ocean · 1885','Across the Atlantic','The French ship Isère carries the dismantled monument across the Atlantic. In New York, its pedestal is still unfinished.'],
- [1885.458,8,'Bedloe’s Island · 17 June 1885','A waiting island','The Isère reaches New York. The statue must wait in storage while donations from readers of Joseph Pulitzer’s newspaper help pay for the unfinished pedestal.'],
+ [1885.458,8,'Bedloe’s Island · June 17, 1885','A waiting island','The Isère reaches New York. The statue must wait in storage while donations from readers of Joseph Pulitzer’s newspaper help pay for the unfinished pedestal.'],
  [1885.8,8,'New York · 1885–86','An anchor in stone','Inside the granite walls, two squares of iron girders sit 55 feet apart. Vertical ties connect them to the statue above. The cutaway traces this hidden connection.'],
- [1886.304,7,'New York · 22 April 1886','The last stone','As the last block swings into place, workers toss silver coins into the mortar. From ground level to the top of the pedestal measures 154 feet.'],
+ [1886.304,7,'New York · April 22, 1886','The last stone','As the last block swings into place, workers toss silver coins into the mortar. From ground level to the top of the pedestal measures 154 feet.'],
  [1886.34,10,'New York · Spring 1886','Raising the pylon','Four iron legs rise above the pedestal. Diagonal braces stiffen the tower as it climbs. Unlike the Paris crew, these workers have no enclosing scaffold.'],
  [1886.44,8,'New York · 1886','Beyond the shoulder','An iron truss branches out from the central pylon. Follow its bend up the inside of the raised arm to the point where it will support the torch.'],
  [1886.5,10,'New York · Summer 1886','The first folds','Steam-powered derricks lift the copper sections. Many of the workers who reunite the pieces here have made their own journey to America as immigrants.'],
  [1886.585,9,'New York · Summer 1886','A flexible skin','Iron bars carry the copper back to the frame. The skin can expand in the sun without pulling the whole tower out of shape. Try the cutaway to look inside.'],
  [1886.68,9,'New York · Autumn 1886','Above the harbor','The folds close around the shoulders. The head that once stood at eye level in a Paris exhibition now looks out over the shipping channel.'],
- [1886.77,8,'New York · 15 October 1886','A grip on the torch','Workers fit the remaining fingers around the handle. The torch will hold electric lights behind openings in its copper flame.'],
- [1886.80,7,'New York · 20–23 October 1886','Behind the canvas','On October 20, a heavy canvas covers the face. Three days later the statue is complete. Visitors must wait until the dedication to see her expression.'],
- [1886.82,10,'New York · 28 October 1886','Liberty unveiled','The veil falls. Hundreds of vessels pass the island in rain and fog. It will take decades for the copper to turn its familiar green.']
+ [1886.77,8,'New York · October 15, 1886','A grip on the torch','Workers fit the remaining fingers around the handle. The torch will hold electric lights behind openings in its copper flame.'],
+ [1886.80,7,'New York · October 20–23, 1886','Behind the canvas','On October 20, a heavy canvas covers the face. Three days later the statue is complete. Visitors must wait until the dedication to see her expression.'],
+ [1886.82,10,'New York · October 28, 1886','Liberty unveiled','The veil falls. Hundreds of vessels pass the island in rain and fog. It will take decades for the copper to turn its familiar green.']
 ]
 export const clock=createClock([...chapters.map(([t,s])=>[t,s]),[1886.83,0]])
 // Fractions of the shot shared by visible work and its sound.

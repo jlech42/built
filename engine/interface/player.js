@@ -1,0 +1,258 @@
+import {$,content,clamp,label} from './ui.js'
+import {icon} from './icons.js'
+import {timeline} from './timeline.js'
+import {menus,rates,cameras} from './views.js'
+import {controls} from './input.js'
+import {exhibits} from './exhibits.js'
+
+// One normalized playhead. Projects translate it into their own dates,
+// illustrations and sounds. Nothing in the transport advances the model
+// while a panel is open, a recording is buffering, or the tab is hidden.
+export function player(project){
+  const {duration,chapters,scene,sound}=project
+  const root=document.body,reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  let p=0,intro=true,playing=false,speed=1,target=null,prepared=false,failed=false
+  let raf=0,last=0,titleTime=0,notice,previousIndex=-1,previousAction
+  const menu=menus()
+  const rail=timeline(project,go)
+  const view=cameras(project,()=>{menu.close(true);paint()})
+  const panels=exhibits(project,{
+    position:()=>({p,index:rail.chapterAt(p),intro,mode:view.mode}),
+    available:()=>!failed,
+    matchReady:()=>prepared&&scene.ready!==false,
+    pause,home,refresh:paint,
+    jump(where,camera='story'){
+      view.select(camera)
+      go(where)
+      $('play').focus({preventScroll:true})
+    }
+  })
+  const scrollText=$('scroll').querySelector('span')
+  const coarse=matchMedia('(pointer:coarse)')
+  function prompt(){
+    if(!failed)content(scrollText,coarse.matches?'Swipe to explore':'Scroll to explore')
+  }
+  coarse.addEventListener('change',prompt)
+  prompt()
+  $('home').querySelector('span').textContent=document.querySelector('h1').textContent
+  function hint(text){
+    clearTimeout(notice)
+    $('hint').textContent=text
+    $('hint').hidden=false
+    notice=setTimeout(()=>{$('hint').hidden=true},2100)
+  }
+  function action(link){
+    const key=link?.id
+    if(key===previousAction)return
+    previousAction=key
+    $('compare').hidden=!link?.archive
+    $('inspect').hidden=!link||!!link.archive
+    if(!link)return
+    const b=$(link.archive?'compare':'inspect')
+    b.querySelector('i').innerHTML=icon(link.icon)
+    b.querySelector('span').textContent=link.text
+    if(link.id===project.layer.id)b.setAttribute('aria-pressed',view.layer)
+    else b.removeAttribute('aria-pressed')
+    b.onclick=()=>{
+      if(link.archive)panels.item(link.id)
+      else if(link.camera){view.select(link.camera);paint()}
+      else view.switchLayer()
+    }
+  }
+  function paint(){
+    if($('collection').open){panels.paint();return}
+    const index=rail.chapterAt(p)
+    if(index!==previousIndex){
+      if(project.resetOrbit)view.reset()
+      previousIndex=index
+    }
+    const live=prepared&&scene.live!==false
+    if(prepared)view.update(index,live)
+    else $('cameras').hidden=true
+    const info=project.describe(p,index,view.mode)
+    const heading=info.title||chapters[index].name
+    content($('date'),info.date)
+    content($('heading'),heading)
+    content($('caption'),info.caption)
+    action(live||info.action?.archive?info.action:null)
+    const command=playing?'Pause':p>=1?'Replay':'Play'
+    if($('play').getAttribute('aria-label')!==command)label($('play'),command,command.toLowerCase(),'Space')
+    rail.update(p,intro?'Title':info.date+' · '+heading)
+    const pose=view.state
+    if(prepared){
+      scene.draw({...pose,p,index,intro,titleTime,running:playing,speed})
+    }else $('loading').hidden=intro
+    sound.update(p*duration,playing&&prepared&&scene.ready!==false,project.perspective?.(pose))
+  }
+  function schedule(){
+    if(!raf&&!document.hidden&&!document.querySelector('dialog[open]'))raf=requestAnimationFrame(frame)
+  }
+  function frame(now){
+    raf=0
+    const dt=last?clamp((now-last)/1000,0,.1):0
+    last=now
+    if(intro&&scene.titleDuration&&!reduce.matches)titleTime=Math.min(scene.titleDuration,titleTime+dt)
+    if(playing&&prepared&&scene.ready!==false){
+      p=clamp(p+dt*speed/duration)
+      if(p>=1)playing=false
+    }else if(target!==null){
+      p+=(target-p)*(reduce.matches?1:1-Math.exp(-dt*17))
+      if(Math.abs(target-p)<.00002){p=target;target=null}
+    }
+    paint()
+    if(playing||target!==null||intro&&!reduce.matches&&titleTime<scene.titleDuration)schedule()
+    else last=0
+  }
+  function stop(){
+    if(raf)cancelAnimationFrame(raf)
+    raf=last=0
+    target=null
+    playing=false
+    if(!intro)sound.update(p*duration,false)
+  }
+  function pause(){
+    stop()
+    menu.close()
+    rail.leave()
+    paint()
+  }
+  function titleMode(on){
+    if(intro===on)return
+    intro=on
+    root.classList.toggle('title',on)
+    $('intro').hidden=!on
+    $('story').hidden=$('controls').hidden=$('home').hidden=on
+    $('hint').hidden=true
+    rail.leave()
+  }
+  function home(){
+    stop()
+    menu.close()
+    clean(false)
+    p=titleTime=0
+    view.home()
+    titleMode(true)
+    paint()
+    $('begin').focus({preventScroll:true})
+    if(prepared)schedule()
+  }
+  function go(where,run=false){
+    if(failed)return
+    stop()
+    menu.close()
+    titleMode(false)
+    p=clamp(where)
+    playing=run
+    paint()
+    if(run)schedule()
+  }
+  function toggle(){
+    if(failed){location.reload();return}
+    if(playing){pause();return}
+    const focus=intro
+    if(p===1)view.home()
+    go(p>=1?0:p,true)
+    if(focus)$('play').focus({preventScroll:true})
+  }
+  function shift(seconds,immediate=false){
+    if(failed||!seconds||intro&&seconds<0)return
+    const start=target??p
+    if(!start&&seconds<0){home();return}
+    const dest=clamp(start+seconds/duration)
+    if(immediate||reduce.matches)return go(dest)
+    if(playing||intro)stop()
+    titleMode(false)
+    target=dest
+    schedule()
+  }
+  function skip(dir){
+    if(intro){if(dir>0)go(0);return}
+    const chapter=dir>0?chapters.find(c=>c.p>p+.04/duration):chapters.findLast(c=>c.p<p-.85/duration)
+    if(!chapter&&dir<0)return home()
+    go(chapter?.p??1,playing)
+  }
+  function clean(on){
+    if(on&&intro)return
+    const prior=root.classList.contains('clean')
+    if(on===prior)return
+    root.classList.toggle('clean',on)
+    $('restore').hidden=!on
+    $('hint').hidden=true
+    menu.close()
+    $(on?'restore':'clean').focus({preventScroll:true})
+  }
+  $('play').onclick=$('begin').onclick=toggle
+  $('scroll').onclick=()=>{go(0);$('play').focus({preventScroll:true})}
+  $('home').onclick=home
+  $('prev').onclick=()=>skip(-1)
+  $('next').onclick=()=>skip(1)
+  $('clean').onclick=()=>clean(true)
+  $('restore').onclick=()=>clean(false)
+  rates(rate=>{speed=rate;menu.close(true);paint()})
+  controls({toggle,skip,go,home,shift,clean,menu,view})
+  $('sound').hidden=!(window.AudioContext||window.webkitAudioContext)
+  $('sound').onclick=()=>{
+    try{
+      const on=sound.toggle()
+      $('sound').setAttribute('aria-pressed',on)
+      label($('sound'),on?'Mute sound':'Enable sound',on?'volume':'mute','M')
+      if(!playing)hint(on?'Sound on during playback':'Sound off')
+    }catch{hint('Sound is unavailable in this browser.')}
+  }
+  $('full').hidden=!document.fullscreenEnabled
+  $('full').onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    }catch{hint('Fullscreen is unavailable here.')}
+  }
+  document.addEventListener('fullscreenchange',()=>{
+    const full=!!document.fullscreenElement
+    label($('full'),full?'Exit fullscreen':'Enter fullscreen',full?'exit':'full','F')
+  })
+  function resumeTitle(){
+    if(intro&&prepared&&!reduce.matches&&titleTime<scene.titleDuration)schedule()
+  }
+  document.addEventListener('visibilitychange',()=>document.hidden?pause():resumeTitle())
+  for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('close',resumeTitle)
+  reduce.addEventListener('change',resumeTitle)
+  window.addEventListener('resize',paint)
+
+  function followLink(){
+    const link=new URLSearchParams(location.hash.slice(1))
+    const sceneKey=new URLSearchParams(location.search).get('scene')
+    const shot=sceneKey&&chapters.flatMap(c=>c.shots||[]).find(s=>s.key===sceneKey)
+    const time=Number(link.get('t'))
+    if(shot||link.has('t')&&Number.isFinite(time)){
+      view.select(link.get('view'))
+      go(shot?shot.p:time/duration)
+    }
+    if(link.has('archive'))panels.item(link.get('archive'))
+    else if(link.has('compare'))panels.open('archive')
+  }
+  paint()
+  // Bind navigation immediately. Dynamic imports let the title paint while
+  // shaders, textures and the site's own fallback are being prepared.
+  scene.prepare(paint).then(()=>{
+    prepared=true
+    root.classList.remove('loading')
+    $('loading').hidden=true
+    paint()
+    resumeTitle()
+  }).catch(error=>{
+    console.error('Unable to load the reconstruction.',error)
+    failed=true
+    prepared=false
+    root.classList.remove('loading','live-title')
+    root.classList.add('unavailable')
+    $('chapters').hidden=$('sound').hidden=$('transport').hidden=true
+    $('begin').innerHTML='<i>'+icon('replay')+'</i>Reload story'
+    $('scroll').innerHTML='<i>'+icon('photos')+'</i>Open archive'
+    $('scroll').onclick=()=>panels.open('archive')
+    home()
+    $('loading').hidden=true
+    hint('The reconstruction could not load. You can still browse the archive.')
+  })
+  followLink()
+  window.addEventListener('hashchange',followLink)
+}

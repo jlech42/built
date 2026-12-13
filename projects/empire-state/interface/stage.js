@@ -3,7 +3,7 @@ import {annotate} from './annotations.js'
 import {cameraFor} from '../cinematography/director.js'
 import {clock} from '../construction/timeline.js'
 import {clamp} from '../research/survey.js'
-import {$} from './icons.js'
+import {$} from '../../../engine/interface/ui.js'
 
 export function stage(onRecorded){
   const canvas=$('model')

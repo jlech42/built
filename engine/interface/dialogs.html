@@ -1,0 +1,49 @@
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheetBar">
+    <button id="backToReading" aria-label="Back" hidden><i data-icon="arrowLeft"></i></button>
+    <h2 id="sheetTitle"></h2>
+    <button id="close" class="close" aria-label="Close" autofocus><i data-icon="close"></i></button>
+  </div>
+  <article id="sheetContent"></article>
+</dialog>
+<dialog id="collection" aria-labelledby="archiveTitle">
+  <div class="archiveBar">
+    <h2 id="archiveTitle">Archive</h2>
+    <nav id="sections" aria-label="Archive sections"></nav>
+    <button id="exitArchive" class="close" aria-label="Close archive" autofocus><i data-icon="close"></i></button>
+  </div>
+  <div id="spread">
+    <div id="showcase">
+      <div id="mount">
+        <div id="imageFrame">
+          <div id="replica"></div>
+          <div class="print"><img id="print" alt=""></div>
+          <div id="guide" hidden>
+            <span id="photoLabel">Photograph</span><span id="modelLabel">3D model</span>
+            <div class="seam"><i data-icon="drag"></i></div>
+            <input type="range" id="divider" min="0" max="100" step=".1" value="50" aria-label="Photograph and reconstruction divider">
+          </div>
+          <button id="enlarge" title="Enlarge image" aria-label="Enlarge image"><i data-icon="full"></i></button>
+        </div>
+      </div>
+      <div id="contact" role="group" aria-label="Choose an item"></div>
+    </div>
+    <div id="wallText">
+      <div class="paging">
+        <span id="count"></span>
+        <button id="previousPrint" aria-label="Previous item"><i data-icon="arrowLeft"></i></button>
+        <button id="nextPrint" aria-label="Next item"><i data-icon="arrowRight"></i></button>
+      </div>
+      <div id="description" aria-live="polite"></div>
+      <button id="gray" aria-pressed="false" hidden><i data-icon="tone"></i>Monochrome model</button>
+      <button id="jump" hidden>View in story <i data-icon="arrowRight"></i></button>
+    </div>
+  </div>
+  <div id="zoom" role="group" aria-label="Enlarged image" hidden>
+    <button id="smaller" aria-label="Zoom out"><i data-icon="minus"></i></button>
+    <button id="fit">Fit</button>
+    <button id="larger" aria-label="Zoom in"><i data-icon="plus"></i></button>
+    <span class="line"></span>
+    <button id="leaveInspect" class="close" aria-label="Return to archive" title="Return to archive"><i data-icon="exit"></i></button>
+  </div>
+</dialog>

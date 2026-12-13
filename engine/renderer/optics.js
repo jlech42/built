@@ -8,6 +8,9 @@ export function optics(renderer,{film=false}={}){
    samples:Math.min(4,renderer.capabilities.maxSamples),depthTexture:new T.DepthTexture(8,8,T.UnsignedIntType),
    generateMipmaps:true,minFilter:T.LinearMipMapLinearFilter
  })
+ // Release the old context's attachments before a later resize tries to
+ // free them on a restored context. Three recreates them on the next bind.
+ renderer.domElement.addEventListener('webglcontextlost',()=>rt.dispose())
  const u={picture:{value:rt.texture},depth:{value:rt.depthTexture},
    size:{value:new T.Vector2(8,8)},clip:{value:new T.Vector2()},focus:{value:1},plane:{value:1},archive:{value:0}}
  const shader=new T.ShaderMaterial({uniforms:u,defines:film?{FILM:1}:{},depthWrite:false,depthTest:false,

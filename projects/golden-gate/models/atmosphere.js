@@ -195,6 +195,7 @@ export function atmosphere(u){
    marineTime:u.marineTime,eye:u.eye,weather:u.weather,sunlight:u.sunlight,fromClip:u.fromClip},mistFS,T.GLSL3)
  const size=new T.Vector2()
  return {
+   dispose(){fog.dispose()},
    update(camera,seconds){
      u.eye.value.copy(camera.position)
      u.marineTime.value=seconds-cut

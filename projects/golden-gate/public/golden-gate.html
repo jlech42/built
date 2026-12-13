@@ -1,74 +1,35 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Building the Golden Gate · San Francisco, 1933–1937</title>
-<meta name="description" content="Rewind the construction of the Golden Gate Bridge in a 3D reconstruction with engineering drawings and archival photographs.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23B34428' d='M2 17L6 14V29H2ZM8 13L12 10V29H8ZM14 9L18 6V29H14ZM20 6L24 9V29H20ZM26 11L30 14V29H26Z'/%3E%3C/svg%3E">
-<link rel="preload" as="image" href="construction-1936.jpg" media="(min-aspect-ratio:4/5)">
-<link rel="preload" as="image" href="construction-portrait.jpg" media="(aspect-ratio < 4/5)">
-<link rel="preload" as="font" type="font/ttf" crossorigin href="serif.ttf">
-<link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="archive.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#192126">
+  <title>Golden Gate Bridge · San Francisco, 1933–1937 · BUILT</title>
+  <meta name="description" content="Rewind four years of work on the Golden Gate Bridge. Follow the crews from the first trestle to opening day and compare the 3D reconstruction with original photographs.">
+  <link rel="icon" href="built-mark.svg">
+  <link rel="preload" href="serif.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="italic.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="player.css">
+  <link rel="stylesheet" href="exhibits.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<main id="stage">
-<div id="world" aria-hidden="true"></div>
-<div id="poster"></div>
-<div id="vignette"></div>
-<svg id="guides" aria-hidden="true"></svg>
-<header>
-<button id="home" aria-label="Return to title" title="Return to title"><svg viewBox="0 0 90 46" fill="none" stroke="currentColor" stroke-width="1.65">
-<path d="M1 34h88M3 37h84M20 42V3h3v39M67 42V3h3v39M16 42h11m36 0h11M1 28Q13 22 21.5 6Q45 47 68.5 6Q76 21 89 28" stroke-width="2"/>
-<path d="M6 25v9m5-13v13m5-18v18m12-18v18m5-13v13m5-9v9m7-8v8m7-9v9m5-13v13m5-18v18m12-18v18m5-13v13m5-9v9" stroke-width="1.2"/></svg>
-<span>San Francisco</span></button>
-<nav><a class="built-link" href="./" aria-label="Return to BUILT collection">BUILT<span>.</span></a><button data-panel="chapters" aria-label="Chapters"><i data-i="list"></i><span>Chapters</span></button><button data-panel="archive" aria-label="Archive"><i data-i="archive"></i><span>Archive</span></button><b></b><button id="sound" aria-pressed="false" aria-label="Enable sound"><i data-i="mute"></i></button><button data-panel="about" aria-label="About this reconstruction" title="About this reconstruction"><i data-i="info"></i></button></nav>
-</header>
-<section id="title">
-<div class="kicker">1933 <em></em> 1937</div>
-<h1>Building <i>the</i><br>Golden Gate</h1>
-<button id="scroll"><i class="mouse"></i><span>Scroll to explore</span></button>
-</section>
-<section id="story" hidden>
-<div class="kicker" id="stamp"></div>
-<h2 id="heading"></h2>
-<p id="caption"></p>
-<div id="actions"><button id="detail"><i data-i="plus"></i> Engineering notes</button>
-<button id="compare" aria-label="Compare with a photograph"><i data-i="compare"></i><span>Compare photo</span></button></div>
-</section>
-<div id="tools" hidden>
-<button id="measure" aria-label="Toggle dimensions" aria-pressed="false" title="Show dimensions"><i data-i="measure"></i><span>Dimensions</span></button>
-<button id="view" title="Change camera" aria-label="Change camera" aria-expanded="false"><i data-i="cam"></i><span>Director’s view</span><i data-i="down"></i></button>
-<div id="views" class="popup" hidden></div>
-</div>
-<footer>
-<div class="transport">
-<button id="play" title="Play (Space)" aria-label="Play"><i data-i="play"></i></button>
-<button id="prev" title="Previous chapter" aria-label="Previous chapter"><i data-i="prev"></i></button>
-<button id="next" title="Next chapter" aria-label="Next chapter"><i data-i="next"></i></button>
-</div>
-<div id="timeline">
-<div id="ruler"></div><div id="line"></div><div id="marks"></div><div id="thumb"></div>
-<input id="seek" type="range" min="0" max="100000" value="0" aria-label="Construction timeline">
-<output id="tip" hidden></output>
-</div>
-<div class="options">
-<div id="speeds" class="popup" hidden></div>
-<button id="speed" title="Playback speed" aria-label="Playback speed" aria-expanded="false">1×</button>
-<button id="full" aria-label="Fullscreen" title="Fullscreen (F)"><i data-i="full"></i></button>
-</div>
-</footer>
-<button id="restore" title="Show controls" hidden><i data-i="show"></i></button>
+<body class="title loading">
+<main id="stage" aria-label="Golden Gate Bridge construction">
+  <div id="world" aria-hidden="true"></div>
+  <picture id="cover">
+    <source media="(aspect-ratio < 4/5)" srcset="construction-portrait.jpg">
+    <img src="construction-1936.jpg" alt="" fetchpriority="high">
+  </picture>
+  <svg id="guides" aria-hidden="true"></svg>
+  <!-- player:header -->
+  <section id="intro" aria-label="Introduction">
+    <div class="eyebrow">San Francisco <b>·</b> 1933–1937</div>
+    <h1>Golden Gate<br> <em>Bridge</em></h1>
+    <!-- player:actions -->
+  </section>
+  <!-- player:controls -->
 </main>
-<dialog id="panel"><button id="close" aria-label="Close"><i data-i="close"></i></button><article></article></dialog>
-<dialog id="collection" aria-label="Historical archive">
-<div class="galleryBar"><h2>Archive</h2><nav aria-label="Archive sections">
-<button data-section="photos" aria-pressed="true">Photographs</button>
-<button data-section="film" aria-pressed="false">Film</button>
-<button data-section="plans" aria-pressed="false">Drawings</button>
-</nav><button id="exitArchive" aria-label="Close archive"><i data-i="close"></i></button></div>
-<div id="exhibit"></div>
-</dialog>
-<script type="module" src="projects/golden-gate/interface/app.js?v=3"></script>
-</body></html>
+<!-- player:dialogs -->
+<script type="module" src="projects/golden-gate/interface/app.js"></script>
+</body>
+</html>

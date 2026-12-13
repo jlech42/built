@@ -205,6 +205,10 @@ export function landscape(scene,renderer,light,refresh){
    wake:{value:Array.from({length:6},()=>new T.Vector4(0,0,0,1))}
  }
  const airPass=atmosphere(u)
+ renderer.domElement.addEventListener('webglcontextlost',()=>{
+   target.dispose()
+   airPass.dispose()
+ })
  const water=ocean(scene,u,shadow)
  const mirror=new T.PerspectiveCamera(),bottom=new T.Matrix4().makeScale(1,-1,1)
  mirror.matrixAutoUpdate=false

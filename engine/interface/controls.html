@@ -1,0 +1,52 @@
+<section id="story" aria-label="Current chapter" hidden>
+  <div class="eyebrow" id="stamp"><span id="date"></span></div>
+  <h2 id="heading"></h2>
+  <p id="caption"></p>
+  <div class="storyLinks">
+    <button id="detail" data-panel="notes" aria-haspopup="dialog"><i data-icon="more"></i>Field notes</button>
+    <button id="compare" aria-haspopup="dialog" hidden><i data-icon="compare"></i><span>Compare photo</span></button>
+    <button id="inspect" hidden><i></i><span></span></button>
+  </div>
+</section>
+<div id="orientation" role="group" aria-label="Adjust camera" hidden>
+  <button id="turnLeft" aria-label="Rotate left" title="Rotate left"><i data-icon="left"></i></button>
+  <span>Orbit</span>
+  <button id="turnRight" aria-label="Rotate right" title="Rotate right"><i data-icon="right"></i></button>
+  <span class="line"></span>
+  <button id="zoomOut" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
+  <button id="zoomIn" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button>
+  <button id="reset" aria-label="Reset view" title="Reset view"><i data-icon="replay"></i></button>
+</div>
+<footer id="transport" aria-label="Playback">
+  <div id="controls" hidden>
+    <div class="player">
+      <button id="prev" aria-label="Previous chapter" title="Previous chapter"><i data-icon="prev"></i></button>
+      <button id="play" aria-label="Play" title="Play (Space)"><i data-icon="play"></i></button>
+      <button id="next" aria-label="Next chapter" title="Next chapter"><i data-icon="next"></i></button>
+      <div id="runtime"><span id="elapsed">0:00</span><span aria-hidden="true"> / </span><span id="total"></span></div>
+    </div>
+    <div id="tools">
+      <div class="menu" id="cameras">
+        <button id="view" aria-label="Change camera" aria-expanded="false" aria-controls="views" title="Change camera"><i data-icon="cam"></i><span>Story view</span><i data-icon="down"></i></button>
+        <div id="views" class="popup" role="group" aria-label="Camera and layers" hidden></div>
+      </div>
+      <div class="menu">
+        <button id="speed" aria-label="Playback speed" title="Playback speed" aria-expanded="false" aria-controls="speeds">1×</button>
+        <div id="speeds" class="popup" role="group" aria-label="Playback speed" hidden></div>
+      </div>
+      <button id="clean" aria-label="Hide controls" title="Hide controls (H)"><i data-icon="hide"></i></button>
+      <button id="full" aria-label="Enter fullscreen" title="Enter fullscreen (F)"><i data-icon="full"></i></button>
+    </div>
+  </div>
+  <div id="scrub">
+    <div id="rail" aria-hidden="true">
+      <div id="ticks"></div><div id="running"></div><div id="markers"></div><div id="pin"></div>
+      <span id="tip" hidden></span>
+    </div>
+    <input id="seek" type="range" min="0" max="100000" step="1" value="0" aria-label="Construction timeline">
+  </div>
+  <div id="months"></div>
+</footer>
+<button id="restore" aria-label="Show controls" title="Show controls (H)" hidden><i data-icon="show"></i></button>
+<div id="hint" role="status" hidden></div>
+<div id="loading" role="status" hidden>Preparing the reconstruction…</div>

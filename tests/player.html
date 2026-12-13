@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>Shared player checks</title>
+<link rel="icon" href="built-mark.svg">
+<output>Running…</output>
+<iframe title="Reconstruction" width="1100" height="720"></iframe>
+<script>
+const frame=document.querySelector('iframe')
+const output=document.querySelector('output')
+const get=selector=>frame.contentDocument.querySelector(selector)
+const all=selector=>[...frame.contentDocument.querySelectorAll(selector)]
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+const visible=selector=>{
+  const node=get(selector)
+  return node?.getClientRects().length&&frame.contentWindow.getComputedStyle(node).visibility==='visible'
+}
+const check=(ok,reason)=>{if(!ok)throw Error(reason)}
+const click=selector=>{
+  check(visible(selector),'Missing '+selector)
+  get(selector).click()
+}
+const key=key=>frame.contentDocument.activeElement.dispatchEvent(
+  new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}))
+const position=()=>Number(get('#seek').value)
+function seek(tick){
+  get('#seek').value=tick
+  get('#seek').dispatchEvent(new Event('input'))
+}
+async function test(name){
+  output.textContent='Checking '+name
+  frame.width=1100
+  frame.height=720
+  await new Promise(resolve=>{frame.onload=resolve;frame.src=name+'.html'})
+  for(let i=0;i<150&&get('body.loading');i++)await wait(80)
+  check(!get('body.loading,body.unavailable'),'Scene preparation')
+  check(visible('#begin')&&!visible('#play')&&position()===0,'Title')
+  check(get('.wordmark').getAttribute('href')==='./#collection','Return link')
+  check(get('#duration').textContent===get('#total').textContent,'Running time')
+  check(get('#sound').getAttribute('aria-pressed')==='false','Starts muted')
+  click('#begin')
+  check(get('#play').getAttribute('aria-label')==='Pause','Play')
+  click('#chapters')
+  check(get('#play').getAttribute('aria-label')==='Play','Pause for reading')
+  const chapters=all('.chapter')
+  check(chapters.length===all('#markers b').length,'Chapter markers')
+  await Promise.all(chapters.map(b=>{
+    // Some browsers defer even decode() on offscreen, lazy images.
+    const image=b.querySelector('img')
+    image.loading='eager'
+    return image.decode()
+  }))
+  const choice=chapters[Math.floor(chapters.length/2)]
+  choice.click()
+  check(!get('dialog[open]')&&frame.contentDocument.activeElement===get('#play'),'Chapter focus')
+  check(get('#elapsed').textContent===choice.querySelector('time').textContent,'Chapter time')
+  const t=position(),date=get('#date').textContent
+  click('#next')
+  check(position()>t,'Next chapter')
+  click('#prev')
+  check(position()===t&&get('#date').textContent===date,'Previous chapter')
+  click('#speed')
+  key('ArrowDown')
+  check(frame.contentDocument.activeElement.dataset.rate==='1.5','Speed keyboard focus')
+  click('[data-rate="2"]')
+  check(get('#speed').textContent==='2×'&&position()===t,'Speed preserves date')
+  click('#detail')
+  await Promise.all(all('#sheet img').map(image=>image.decode()))
+  const sheet=get('#sheet')
+  sheet.scrollTop=sheet.scrollHeight
+  const offset=sheet.scrollTop
+  click('#sheet [data-panel="sources"]')
+  check(get('#sheet a[href="sound-credits.html"]'),'Credits')
+  click('#backToReading')
+  check(get('#sheetTitle').textContent==='Field notes'&&
+    frame.contentDocument.activeElement.matches('[data-panel="sources"]'),'Return to notes')
+  check(Math.abs(sheet.scrollTop-offset)<2,'Restore reading position')
+  click('#close')
+  click('#archive')
+  check(visible('#divider')&&visible('#print'),'Archive comparison')
+  click('#enlarge')
+  click('#larger')
+  check(visible('.large .zoomed'),'Enlargement')
+  click('#leaveInspect')
+  click('#exitArchive')
+  await wait(80)
+  check(position()===t&&get('#stage > #world'),'Return from archive')
+  for(const [width,height] of [[390,844],[844,390]]){
+    frame.width=width
+    frame.height=height
+    await wait(100)
+    for(const selector of ['#speed','#view']){
+      if(selector==='#view'&&!visible('#cameras'))continue
+      click(selector)
+      const menu=get('.popup:not([hidden])')
+      const bounds=menu.getBoundingClientRect()
+      check(bounds.left>=0&&bounds.right<=width&&bounds.top>=0&&bounds.bottom<=height&&
+        menu.scrollWidth<=menu.clientWidth+1,'Menu bounds '+width+' '+selector)
+      key('Escape')
+      check(menu.hidden&&frame.contentDocument.activeElement===get(selector),'Menu focus')
+    }
+    for(const v of [0,97000,3000,100000]){
+      seek(v)
+      check(position()===v,'Timeline')
+      check(get('#story').getBoundingClientRect().bottom<=get('#controls').getBoundingClientRect().top,'Caption space')
+    }
+  }
+  check(get('#play').getAttribute('aria-label')==='Replay','End')
+  click('#play')
+  check(position()===0,'Replay')
+  click('#play')
+  click('#clean')
+  check(!visible('#transport')&&visible('#restore'),'Hide controls')
+  key('Escape')
+  click('#home')
+  check(visible('#begin')&&!visible('#story'),'Return to title')
+}
+async function run(){
+  for(const name of ['golden-gate','empire-state','statue-of-liberty']){
+    try{await test(name)}
+    catch(error){output.textContent='FAIL '+name+' · '+error.message;return}
+  }
+  output.textContent='PASS · Three players, desktop, portrait and landscape'
+}
+run()
+</script>
+</html>

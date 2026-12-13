@@ -11,6 +11,8 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 const get=s=>frame.contentDocument.querySelector(s)
 const url='a[href="statue-of-liberty.html"]'
 async function test(){
+ // A cached parent load can precede the first iframe navigation in WebKit.
+ for(let i=0;i<100&&!get(url);i++)await wait(50)
  check(get(url),'Collection')
  get('[data-filter="1"]').click()
  check(get(url)&&get('a[href="golden-gate.html"]')&&!get('.card[data-project]'),'Availability')
@@ -30,22 +32,25 @@ async function test(){
  const loaded=new Promise(resolve=>frame.onload=resolve)
  get(url).click()
  await loaded
- for(let i=0;i<100&&!get('#still').hidden&&!get('.fallback');i++)await wait(100)
- check(get('#still').hidden||get('.fallback'),'Model or fallback')
+ for(let i=0;i<100&&get('body.loading');i++)await wait(100)
+ check(!get('body.loading')&&(get('body.live-title')||get('.fallback')),'Model or fallback')
  get('#begin').click()
  check(get('#play').ariaLabel==='Pause','Playback')
  get('#play').click()
  for(const n of [99000,18000]){
    get('#seek').value=n
    get('#seek').dispatchEvent(new Event('input'))
-   check(get('h1').textContent===(n===99000?'Liberty unveiled':'Inside the robe'),'Seek')
+   check(get('#heading').textContent===(n===99000?'Liberty unveiled':'Inside the robe'),'Seek')
  }
- get('#cut').click()
- check(get('#cut').ariaPressed==='true','Cutaway')
+ if(!get('.fallback')){
+   get('#view').click()
+   get('#cut').click()
+   check(get('#cut').ariaPressed==='true','Cutaway')
+ }else check(get('#cameras').hidden,'Still fallback hides the camera tools')
  get('#archive').click()
- get('[data-compare]').click()
+ check(get('#collection').open&&!get('#guide').hidden,'Direct archive comparison')
  for(let k=0;k<3;k++){
-   const model=get('#model'), photo=get('#original')
+   const model=get('#replica img'), photo=get('#print')
    await Promise.all([model.decode(),photo.decode()])
    check(model.naturalWidth===photo.naturalWidth&&model.naturalHeight===photo.naturalHeight,'Archive dimensions')
    const slider=get('#divider')
@@ -56,14 +61,20 @@ async function test(){
      check(get('#photoLabel').hidden===(v<20)&&get('#modelLabel').hidden===(v>77),'Captions')
    }
    get('#gray').click()
-   check(model.classList.contains('mono'),'Monochrome')
-   get('[aria-label="Next comparison"]').click()
+   check(get('#replica').classList.contains('mono'),'Monochrome')
+   get('#gray').click()
+   check(get('#description a').href.startsWith('https://www.loc.gov/'),'Photograph credit')
+   get('#nextPrint').click()
  }
- get('#close').click()
+ get('#exitArchive').click()
  get('#chapters').click()
- get('[data-jump="1886.304"]').click()
- check(get('h1').textContent==='The last stone','Chapter')
- check(get('header a').href===new URL('./',location.href).href,'Return')
+ check(get('[data-chapter="3"]').ariaCurrent==='step','Highlight active chapter')
+ get('[data-chapter="10"]').click()
+ check(get('#heading').textContent==='The last stone'&&get('#date').textContent.endsWith('April 22, 1886'),'Chapter')
+ get('#detail').click()
+ check(get('#sheet').open&&get('#sheetContent a').href.includes('hh11g'),'Pedestal field notes')
+ get('#close').click()
+ check(get('header a').href===new URL('./#collection',location.href).href,'Return')
  output.textContent='PASS'
 }
 window.onload=()=>test().catch(error=>output.textContent='FAIL '+error.message)

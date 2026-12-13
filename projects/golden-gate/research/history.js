@@ -1,4 +1,5 @@
 import {liftStart,liftEnd} from '../construction/timeline.js'
+import {external} from '../../../engine/interface/ui.js'
 export const chapters=[
 [.13,'The strait','Before the bridge, ferries carried people and automobiles between San Francisco and Marin. On January 5, crews began work on the new crossing.',
 'The path across the water','The hardest part of the crossing was the shipping channel. Even after construction, large vessels had to be able to sail into the bay. A suspension bridge could carry a roadway across 4,200 feet of open water with no support in between.',
@@ -90,15 +91,14 @@ export const references=[
  ['Spinning the main cables',district+'exhibits/spinning-the-main-cables/'],['Hanging the roadway',district+'exhibits/hanging-the-roadway-deck/'],
  ['Construction chronology',sources.build],['Key dates and opening records',sources.key]
 ]
-export const link=(label,url)=>`<a target="_blank" rel="noopener noreferrer" href="${url}">${label} ↗</a>`
-export const about=`<h3>Exploring the bridge</h3><p>Play the sequence, turn the scroll wheel in either direction, or drag the timeline to a date. Use the camera menu to stay with one view. Open Chapters to jump to a close-up. In the director’s view, time slows in spring 1935 to follow one lift. Stay in a fixed view to see the rest of the bridge during that interval. The two opening days also have extra time.</p>
-<h3>How it was built</h3><p>The Three.js model uses the chief engineer’s 1937 elevation, contemporary construction reports and the dimensions published by the Bridge District. The towers, steelwork, cable equipment and approaches were checked against historic photographs.</p>
+export const link=(label,url)=>external(url,label)
+export const about=`<h3>How do you build a road over open water?</h3><p>Follow the crews from a timber trestle to a narrow catwalk and finally a steel roadway. Open Chapters to jump to a close-up. In Story view, time slows in spring 1935 to follow one lift. Choose a fixed camera to see the rest of the bridge during that interval. Turn on Dimensions to measure the work.</p>
+<h4>How it was built</h4><p>The Three.js model uses the chief engineer’s 1937 elevation, contemporary construction reports and the dimensions published by the Bridge District. The towers, steelwork, cable equipment and approaches were checked against historic photographs.</p>
 <p>In the archive, the camera positions are estimated from the locations of towers, piers and approach pylons in surviving photographs. Drag the divider to compare the same scene. Seven views have a photographic match. The early Presidio photograph stands alone because its date and camera position are less certain.</p>
-<h3>What is approximate</h3><p>The dated milestones follow the historical record. Progress between them is interpolated. The moving cranes show representative lifts. The close view of the tower crew uses the equipment and methods described in the July 1935 issue of <i>Western Construction News</i>. The particular load, crew positions and April timing are an interpretation. Their speeds and individual loads are illustrative. The District’s sources give November 18, 19 or 20 for the 1936 midspan connection. The animation uses November 18.</p>
+<h4>What is approximate</h4><p>The dated milestones follow the historical record. Progress between them is interpolated. The moving cranes show representative lifts. The close view of the tower crew uses the equipment and methods described in the July 1935 issue of <i>Western Construction News</i>. The particular load, crew positions and April timing are an interpretation. Their speeds and individual loads are illustrative. The District’s sources give November 18, 19 or 20 for the 1936 midspan connection. The animation uses November 18.</p>
 <p>The April 1937 ceremony is staged at midspan. The exact joint, its position on the railing, the people and the brief slow motion are illustrative. The District describes the gold breaking apart. Marin County’s archive records the difficulty driving it and its eventual replacement with steel.</p>
-<p>The views interpret the colors, weather, people, vessels, temporary equipment and fine details. The opening ferry is based on the paddle steamer <i>Eureka</i>. Ship movements are illustrative. Modern elevation data sets the terrain. The May 1936 aerial helped place the wharves, trace the Presidio shoreline and locate roads and groups of trees. The surrounding neighborhoods are simplified. The title shows the 3D reconstruction in autumn 1936. The photographs and film in the archive are historical records.</p>
-<h3>Keyboard controls</h3><p>Space plays or pauses. Arrow keys move through time. Hold Shift for larger steps. Home returns to the title and End shows the finished bridge. Press F for fullscreen. Press H or double-click the scene to hide or restore the controls.</p>
-<h3>Plans and records</h3>`+[
+<p>The views interpret the colors, weather, people, vessels, temporary equipment and fine details. The opening ferry is based on the paddle steamer <i>Eureka</i>. Ship movements are illustrative. Modern elevation data sets the terrain. The May 1936 aerial helped place the wharves, trace the Presidio shoreline and locate roads and groups of trees. The surrounding neighborhoods are simplified. The title shows the 3D reconstruction in autumn 1936. The photographs and film in the archive are historical records.</p>`
+export const credits=`<h4>Plans and records</h4>`+[
  ['The chief engineer’s 1937 plan',sources.drawings],
  ['Original 60-foot roadway and widening · page 128',sources.drawings.replace('#page=155','#page=128')],
  ['Fender construction · January 1935',sources.fender],
@@ -118,7 +118,7 @@ export const about=`<h3>Exploring the bridge</h3><p>Play the sequence, turn the 
  ['Steam ferry Eureka · National Park Service','https://www.nps.gov/safr/learn/historyculture/eureka.htm'],
  ['Opening reel · Prelinger Archives',sources.reel]
 ].map(a=>'<p class="source">'+link(...a)+'</p>').join('')+`
-<h3>Landscape and materials</h3><p>United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data courtesy of NOAA. Distributed through ${link('Mapzen terrain tiles','https://registry.opendata.aws/terrain-tiles/')}.</p>
+<h4>Landscape and materials</h4><p>United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data courtesy of NOAA. Distributed through ${link('Mapzen terrain tiles','https://registry.opendata.aws/terrain-tiles/')}.</p>
 <p>Cloud panorama and surface textures from ${link('Poly Haven','https://polyhaven.com/')} under CC0. The reconstruction uses Kloppenheim 06 Pure Sky, Aerial Grass Rock, Aerial Ground Rock, Coast Land Rocks 01, Rock Face 04, Concrete Wall 004, Rusty Metal 02 and Weathered Planks.</p>
-<h3>Sound</h3><p>The sounds of the strait, the crews and the opening are reconstructions made with field recordings, film effects and synthesis.</p>
+<h4>Sound</h4><p>The sounds of the strait, the crews and the opening are reconstructions made with field recordings, film effects and synthesis.</p>
 <p class="source">${link('Sound credits','sound-credits.html')}</p>`

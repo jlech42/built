@@ -232,6 +232,14 @@ for(const [w,h] of [[320,590],[393,852],[770,1000],[1024,768],[1280,800],[760,35
       assert.ok(px>0&&py>0&&py<h&&x>px+40&&x<w&&y>56&&y<h)
       if(i)assert.ok(y-points[i-1].y>=40)
     }
+    if(w===320){
+      const bounds={top:69,bottom:480,textRight:310,textTop:254}
+      const placed=projectTags(tags,camera,w,h,bounds)
+      for(const [i,p] of placed.entries()){
+        assert.ok(p.y>=bounds.top+29&&p.y<=bounds.textTop-29,'Floor labels clear the player')
+        if(i)assert.ok(p.y-placed[i-1].y>=40)
+      }
+    }
   }
 }
 // Reproject landmarks onto the uncropped scans, measured in normalized

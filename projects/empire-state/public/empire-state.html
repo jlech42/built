@@ -3,149 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#191918">
-  <title>Empire State Building · New York, 1930–1931 · BUILT</title>
-  <meta name="description" content="Follow the Empire State Building from excavation to opening day. Rewind 410 days of construction and compare a 3D reconstruction with original photographs and plans.">
-  <link rel="preload" href="empire-state/title.jpg" as="image">
+  <meta name="theme-color" content="#192126">
+  <title>Empire State Building · New York City, 1930–1931 · BUILT</title>
+  <meta name="description" content="Follow the Empire State Building from excavation to opening day. Rewind 410 days of construction and compare the 3D reconstruction with original photographs and plans.">
+  <link rel="icon" href="built-mark.svg">
   <link rel="preload" href="serif.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="italic.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="icon" href="empire-state/mark.svg">
+  <link rel="stylesheet" href="player.css">
+  <link rel="stylesheet" href="exhibits.css">
   <link rel="stylesheet" href="empire-state/film.css">
-  <link rel="stylesheet" href="empire-state/archive.css">
 </head>
-<body class="title">
+<body class="title loading">
 <main id="stage" aria-label="Empire State Building construction">
   <div id="world" aria-hidden="true"><canvas id="model"></canvas></div>
-  <div id="cover" aria-hidden="true"><img src="empire-state/title.jpg" alt="" fetchpriority="high"></div>
-  <div id="light" aria-hidden="true"></div>
-  <div id="surface" aria-hidden="true"></div>
+  <div id="cover"><img src="empire-state/title.jpg" alt="" fetchpriority="high"></div>
   <aside id="levels" aria-label="Construction levels" hidden><svg aria-hidden="true"></svg></aside>
-  <header>
-    <div class="brand">
-      <a href="./#collection" class="wordmark" aria-label="Return to BUILT collection"><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M0 35h6V17L0 21zm9 0h6V11L9 15zm9 0h6V5l-6 4zm9 0h6V9l-6-4zm9 0h4V14l-4-3z"/></svg>BUILT</a>
-      <span class="line"></span><a href="./#collection" id="back"><i data-icon="left"></i>Collection</a>
-      <button id="home" aria-label="Return to title" title="Return to title"><i data-icon="left"></i><span>Empire State Building</span></button>
-    </div>
-    <nav aria-label="Explore">
-      <button id="chapters" aria-label="Chapters" data-panel="chapters"><i data-icon="chapters"></i><span>Chapters</span></button>
-      <button id="archive" aria-label="Archive" data-panel="archive"><i data-icon="archive"></i><span>Archive</span></button>
-      <span class="line"></span>
-      <button id="sound" class="square" aria-pressed="false" aria-label="Enable sound" title="Enable sound"><i data-icon="mute"></i></button>
-      <button id="about" class="square" data-panel="about" aria-label="About this reconstruction" title="About this reconstruction"><i data-icon="info"></i></button>
-    </nav>
-  </header>
+  <!-- player:header -->
   <section id="intro" aria-label="Introduction">
-    <div class="eyebrow"><span></span>New York City <b>·</b> 1930 — 1931</div>
-    <h1>Empire State<br><em>Building</em></h1>
-    <div class="actions">
-      <button id="begin"><i data-icon="play"></i><span>Play story</span><small id="duration">3:18</small></button>
-      <span class="line"></span>
-      <button id="scroll"><i class="mouse" aria-hidden="true"></i><span>Scroll to explore</span></button>
-    </div>
-    <noscript>Enable JavaScript to play this reconstruction.</noscript>
+    <div class="eyebrow">New York City <b>·</b> 1930–1931</div>
+    <h1>Empire State<br> <em>Building</em></h1>
+    <!-- player:actions -->
   </section>
-  <section id="story" aria-label="Current chapter" hidden>
-    <div class="eyebrow"><span></span><div id="stamp"></div></div>
-    <h2 id="heading"></h2>
-    <p id="caption"></p>
-    <div class="storyLinks">
-      <button id="detail" data-panel="notes"><i data-icon="plus"></i>Field notes</button>
-      <button id="levelButton" hidden><i data-icon="level"></i><span>Floor guide</span></button>
-      <button id="compare"><i data-icon="compare"></i>Compare photo</button>
-    </div>
-  </section>
-  <div id="orientation" hidden>
-    <button id="turnLeft" class="square" aria-label="Rotate camera left" title="Rotate left"><i data-icon="left"></i></button>
-    <span>Orbit</span>
-    <button id="turnRight" class="square" aria-label="Rotate camera right" title="Rotate right"><i data-icon="right"></i></button>
-    <span class="line"></span>
-    <button id="zoomOut" class="square" aria-label="Zoom out"><i data-icon="minus"></i></button>
-    <button id="zoomIn" class="square" aria-label="Zoom in"><i data-icon="add"></i></button>
-  </div>
-  <div id="hint" role="status" hidden></div>
-  <footer id="transport">
-    <div id="controls" hidden>
-      <div class="player">
-        <button id="prev" class="square skip" aria-label="Previous chapter" title="Previous chapter"><i data-icon="prev"></i></button>
-        <button id="play" class="square" aria-label="Play" title="Play"><i data-icon="play"></i></button>
-        <button id="next" class="square skip" aria-label="Next chapter" title="Next chapter"><i data-icon="next"></i></button>
-        <span class="line"></span><time id="date"></time>
-      </div>
-      <div id="tools">
-        <button id="frame" aria-label="Show steel frame" title="Show steel frame" aria-pressed="false"><i data-icon="frame"></i><span>Steel frame</span></button>
-        <div id="cameras">
-          <button id="view" aria-label="Change camera" aria-expanded="false" aria-controls="angles" title="Change camera"><i data-icon="camera"></i><span>Story view</span><i data-icon="down"></i></button>
-          <div id="angles" hidden>
-            <button data-camera="story">Story view</button>
-            <button data-camera="guide">Floor guide</button>
-            <button data-camera="wide">Whole building</button>
-            <button data-camera="work">Working floor</button>
-          </div>
-        </div>
-        <span class="line"></span>
-        <button id="speed" aria-label="Playback speed" title="Playback speed">1×</button>
-        <button id="clean" class="square" aria-pressed="false" aria-label="Hide controls" title="Hide controls (H)"><i data-icon="hide"></i></button>
-        <button id="full" class="square" aria-label="Enter fullscreen" title="Enter fullscreen"><i data-icon="expand"></i></button>
-      </div>
-    </div>
-    <div id="scrub">
-      <div id="rail" aria-hidden="true">
-        <div id="ticks"></div>
-        <div id="running"></div>
-        <div id="markers"></div>
-        <div id="pin"></div>
-        <span id="tip" hidden></span>
-      </div>
-      <input id="seek" type="range" aria-label="Construction timeline" min="0" max="100000" step="1" value="0">
-    </div>
-    <div id="months" aria-hidden="true"></div>
-  </footer>
-  <button id="restore" aria-label="Show controls" title="Show controls" hidden><i data-icon="show"></i></button>
-  <div id="loading" role="status" hidden>Preparing the reconstruction</div>
+  <!-- player:controls -->
 </main>
-<dialog id="sheet" aria-labelledby="sheetTitle">
-  <div class="sheetBar"><h2 id="sheetTitle"></h2><button class="close" aria-label="Close"><i data-icon="close"></i></button></div>
-  <article id="sheetContent"></article>
-</dialog>
-<dialog id="collection" aria-label="Photographs and drawings">
-  <div class="archiveBar">
-    <h2>Archive</h2>
-    <div class="tabs"><button id="photos" aria-pressed="true">Photographs</button><button id="plans" aria-pressed="false">Drawings</button></div>
-    <button class="close" aria-label="Close archive"><i data-icon="close"></i></button>
-  </div>
-  <div id="spread">
-    <div id="mount">
-      <div id="imageFrame">
-        <img id="replica" alt="">
-        <img id="print" alt="">
-        <div id="guide" hidden>
-          <span id="photoLabel">Photograph</span><span id="modelLabel">Model</span>
-          <div class="cursor"><i data-icon="both"></i></div>
-          <input type="range" id="divider" min="0" max="100" value="50" step=".1" aria-label="Photograph and reconstruction divider">
-        </div>
-      </div>
-      <button id="enlarge" aria-label="Enlarge original" title="Enlarge original"><i data-icon="zoom"></i></button>
-    </div>
-    <div id="wallText">
-      <div class="paging">
-        <span id="count"></span>
-        <button id="previousPrint" aria-label="Previous item"><i data-icon="left"></i></button>
-        <button id="nextPrint" aria-label="Next item"><i data-icon="right"></i></button>
-      </div>
-      <div id="description"></div>
-    </div>
-  </div>
-</dialog>
-<dialog id="zoom" aria-label="Enlarged archival image">
-  <div id="paper"><img alt=""></div>
-  <div class="zoomBar">
-    <button id="smaller" aria-label="Reduce magnification"><i data-icon="minus"></i></button>
-    <button id="fit" aria-label="Fit image to screen">Fit</button>
-    <button id="larger" aria-label="Increase magnification"><i data-icon="add"></i></button>
-    <span class="line"></span>
-    <button class="close" aria-label="Close enlargement"><i data-icon="close"></i></button>
-  </div>
-</dialog>
+<!-- player:dialogs -->
 <script type="module" src="projects/empire-state/interface/app.js"></script>
 </body>
 </html>

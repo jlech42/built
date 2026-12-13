@@ -6,13 +6,14 @@ the first assembly inside the scaffold at the Paris workshop.
 
 [Open locally](http://127.0.0.1:8768/statue-of-liberty.html) after running
 `node --run start`. The shared clock maps 156 seconds to 19 chapters.
-The slider, scroll wheel and keyboard all seek the same sequence. Drag the
-canvas horizontally to orbit or vertically to change framing. Cutaway removes
-a sector of copper. The [sound cues](interface/audio.js) follow the work from
+The [shared player](../../README.md#reconstruction-player) supports seeking
+by timeline, wheel, swipe or keyboard. In the camera menu, choose Orbit view
+to rotate by dragging sideways. Use the zoom controls to change framing.
+Cutaway removes a sector of copper during assembly. The [sound cues](interface/audio.js) follow the work from
 hammering in Paris to the unveiling in the rain. The [mix](../../library/audio/README.md)
 starts muted.
 The final 94 seconds cover the arrival in New York, installation and unveiling.
-Use Compare to drag between each historical photograph and a render made with
+Open Archive to drag between each historical photograph and a render made with
 its own camera. Arrow keys adjust the split. Home and End show either side.
 The comparison images are fixed renders so the divider also works without WebGL.
 

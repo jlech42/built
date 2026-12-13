@@ -206,6 +206,10 @@ export async function createScene(canvas,shared){
     type:half?T.HalfFloatType:T.UnsignedByteType,
     depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)
   })
+  canvas.addEventListener('webglcontextlost',()=>{
+    frame.dispose()
+    env.dispose()
+  })
   const u={frame:{value:frame.texture},depth:{value:frame.depthTexture},farColor:{value:env.water},farDepth:{value:env.depth},
     mist:{value:env.mist},viewRay:{value:new T.Matrix4()},direction:{value:new T.Vector3()},
     pixel:{value:new T.Vector2()},exposure:{value:1.06},soft:{value:0}}

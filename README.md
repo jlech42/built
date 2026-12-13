@@ -27,17 +27,37 @@ Set `PORT` to use another loopback port.
 | Area | Owns |
 | --- | --- |
 | website/public | Collection, atlas, search, previews and navigation |
-| engine | Renderer and Three.js, clock, camera interpolation, comparison divider, audio mixer and icons |
+| engine | [Shared player](engine/interface/player.js), [archive](engine/archive/gallery.js), renderer and Three.js, clock, camera interpolation, audio mixer and icons |
 | library | Fonts, [sound recordings and credits](library/audio/README.md), 1930s vehicle geometry and pedestrian models |
 | projects/golden-gate | Survey, evidence, model, temporary works, camera direction, archive, interface and soundscape |
-| [projects/empire-state](projects/empire-state/README.md) | Tower and city, dated trades, lifts, floor guide, matched prints, player and offline renders |
-| [projects/statue-of-liberty](projects/statue-of-liberty/README.md) | Statue, construction in France and New York, cutaway, archive and player |
+| [projects/empire-state](projects/empire-state/README.md) | Tower and city, dated trades, lifts, floor guide, matched prints and offline renders |
+| [projects/statue-of-liberty](projects/statue-of-liberty/README.md) | Statue, construction in France and New York, cutaway and archive |
 | scripts | Static build, local preview server and project starter |
 | tests | Model checks, link checks and browser walkthrough |
 
 Keep the engine independent of any one project. For example, the clock maps time
 in either direction. Golden Gate chooses the dates and how long to spend on them.
 The library models cars. The project decides where and when they drive.
+
+### Reconstruction player
+
+The three stories share a title screen, playback controls, chapters, field
+notes and archive. Edit the HTML fragments in `engine/interface/` and styles
+in `engine/interface/public/` once. The build inserts the fragments and icons
+at `<!-- player:header -->`, `<!-- player:actions -->`, `<!-- player:controls -->`
+and `<!-- player:dialogs -->` in each project page.
+
+Each project's `interface/app.js` gives the player its clock, chapters,
+historical labels, camera options and scene. Its `interface/archive.js` supplies
+the exhibits and sources. The archive can pair a print with a saved render
+or the live model. See the [player checks](tests/player.html) and
+[local review](docs/player-review.md) for the interactions shared by all three stories.
+
+To refresh chapter thumbnails after a model or camera change, copy
+[`tests/chapter-frames.html`](tests/chapter-frames.html) into a temporary
+local build. Open it in Chrome with WebGL2 and save each set under
+`projects/<slug>/public/<slug>/chapters/`. Empire State uses its own
+[offline renderer](projects/empire-state/references/render.mjs) for these images.
 
 ## Start another project
 

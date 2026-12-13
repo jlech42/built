@@ -58,20 +58,22 @@ export function guideCaption(t){
 }
 // Place labels in reading order. Leader lines absorb any additional offset
 // needed to keep neighboring labels distinct on narrow screens.
-export function projectTags(tags,camera,width,height){
+export function projectTags(tags,camera,width,height,bounds){
   const v=camera.position.clone()
   const phone=width/height<1.1
   const x=width-clamp(width*(phone?.306:.194),phone?109:126,342)
-  const minY=Math.max(81,height*.157)
-  const maxY=height-(phone?height*.49:Math.max(78,height*.21))
+  const pad=height<540?20:29
+  const minY=Math.max(81,height*.157,bounds?bounds.top+pad:0)
+  const limit=bounds?(x<bounds.textRight?bounds.textTop:bounds.bottom)-pad:height
+  const maxY=Math.min(limit,height-(phone?height*.49:Math.max(78,height*.21)))
   const gap=Math.min(clamp(height*.088,42,88),(maxY-minY)/Math.max(1,tags.length-1))
   let bottom=minY-gap
-  const points=tags.map(tag=>{
+  return tags.map((tag,i)=>{
     v.fromArray(tag.position).project(camera)
     const px=(v.x+1)*width/2,py=(1-v.y)*height/2
-    const y=bottom=clamp(py,bottom+gap,Math.max(bottom+gap,maxY))
+    // Reserve space for lower labels before placing this one. Shifting the
+    // whole column afterward can push a high floor above the header.
+    const y=bottom=clamp(py,bottom+gap,maxY-gap*(tags.length-1-i))
     return {...tag,px,py,x,y}
   })
-  if(bottom>maxY)for(const p of points)p.y-=bottom-maxY
-  return points
 }

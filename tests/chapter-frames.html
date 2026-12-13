@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>BUILT chapter thumbnails</title>
+<style>
+  body{font:16px/1.4 system-ui;margin:2rem}
+  #world,canvas{position:absolute;left:-1000px;width:460px;height:240px}
+  a{display:inline-block;margin:0 12px 12px 0}img{display:block;width:228px}
+</style>
+<div id="world"></div><svg id="guides" hidden></svg>
+<canvas id="statue"></canvas>
+<h1>Chapter thumbnails</h1>
+<p>Save each set in its project’s public folder under the project slug and then chapters.</p>
+<h2>Golden Gate Bridge</h2>
+<section id="bridge"></section>
+<h2>Statue of Liberty</h2>
+<section id="liberty"></section>
+<output>Rendering…</output>
+<script type="module">
+import {ready,draw,accelerated} from './projects/golden-gate/models/world.js'
+import {world} from './projects/statue-of-liberty/models/world.js'
+import {chapters,clock} from './projects/statue-of-liberty/construction/sequence.js'
+
+// Render at a landscape aspect ratio first so the camera can use the
+// same composition as the story. Crop around the work for the drawer.
+function save(id,canvas,focal){
+  const section=document.getElementById(id),small=document.createElement('canvas')
+  small.width=304
+  small.height=195
+  const w=canvas.height*small.width/small.height
+  const x=Math.max(0,Math.min(canvas.width-w,canvas.width*focal-w/2))
+  small.getContext('2d').drawImage(canvas,x,0,w,canvas.height,0,0,small.width,small.height)
+  const link=document.createElement('a'),image=new Image()
+  link.href=image.src=small.toDataURL('image/webp',.87)
+  if(!image.src.startsWith('data:image/webp'))throw Error('WebP encoding unavailable')
+  link.textContent=link.download=(section.children.length+1)+'.webp'
+  link.append(image)
+  section.append(link)
+}
+const out=document.querySelector('output')
+try{
+  if(!accelerated)throw Error('Use a browser with WebGL2')
+  await ready
+  const canvas=document.querySelector('#world canvas')
+  for(const [t,focus] of [[.57,.63],[4.6,.64],[28.4,.65],[32.2,.50],[36.72,.62],[44.55,.55],[50.5,.6],[52.858,.58]]){
+    draw(t,0,false)
+    save('bridge',canvas,focus)
+  }
+  const statue=document.querySelector('#statue'),render=await world(statue)
+  for(const [i,[year,seconds]] of chapters.entries()){
+    const fraction=i===chapters.length-1?.975:.53
+    render(clock.pos(year)+seconds*fraction/clock.duration,false,0,false)
+    save('liberty',statue,.665)
+  }
+  out.textContent='Ready'
+}catch(error){
+  out.textContent=error.message
+  throw error
+}
+</script>
+</html>

@@ -108,8 +108,9 @@ The caption describes the operation shown. Its apparent duration is compressed.
 | The mast | 138–169 | Compare B. Drop to the entrance for the eagle, then return to the steel tower. |
 | The final months | 169–198 | At 171.5 seconds an airship passes. See the entrance at street level and the original silhouette at dusk. |
 
-In Story view, scrub vertically or along the timeline. In Whole building and
-Working floor, drag sideways to orbit. The steel control hides slabs, cladding
+In the [shared player](../../README.md#reconstruction-player), scrub vertically
+or along the timeline. Choose Whole building or Working floor in the camera
+menu and drag sideways to orbit. Steel frame hides slabs, cladding
 and finishes. Floor guide projects the dated leading levels onto the model.
 On narrow screens its separate lens reserves room for the labels and caption.
 Field notes for chapters five and six jump to the recorded July and September levels.
