@@ -73,7 +73,7 @@ export function dimensions(parent,cam,t,mode,W,H,lift=null){
    }
  }
  if(lift!==null){
-   const q=liftAt(lift),view=directedView(lift)
+   const q=liftAt(lift),view=mode||directedView(lift)
    const a=at(q.x,q.clearance,q.z),b=at(q.x,q.clearance+length,q.z)
    if(view===2)measure(at(...pivot),at(q.reach,q.head,0),format(boom/ft)+' ft boom',0,-26)
    if(!svg)measure(a,b,format(length/ft)+' ft section',36,0)

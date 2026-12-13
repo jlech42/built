@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import {statSync} from 'node:fs'
+import {runInNewContext} from 'node:vm'
+import {statSync,existsSync,readFileSync} from 'node:fs'
 import * as T from '../engine/renderer/three.js'
 import {ft} from '../projects/golden-gate/research/survey.js'
 import {
@@ -7,7 +8,7 @@ import {
 } from '../projects/golden-gate/lift/motion.js'
 import {steel} from '../projects/golden-gate/lift/steel.js'
 import {crew} from '../projects/golden-gate/lift/crew.js'
-import {concepts} from '../projects/golden-gate/lift/gallery.js'
+import {onScreen,liftStart,liftTime,month,duration as storyDuration} from '../projects/golden-gate/construction/timeline.js'
 
 assert.equal(duration,38)
 assert.deepEqual([0,11.99,12,25.99,26,35.99,36,duration].map(phaseAt),[0,0,1,1,2,2,3,3])
@@ -15,10 +16,28 @@ assert.equal(length,45*ft)
 assert.equal(jump,35*ft)
 assert.equal(boom,90*ft)
 assert.equal(cell,3.5*ft)
-assert.equal(concepts.length,5)
-for(const [file,,,,ref] of concepts){
-  assert.ok(statSync('dist/lift/concepts/'+file+'.jpg').size>100000)
-  assert.equal(new URL(ref).protocol,'https:')
+assert.deepEqual(cameras.slice(1),['Staging','Derricks','Rigging','Joint','Below','Mast'])
+for(const path of ['lift/concepts','lift.css','projects/golden-gate/lift/player.js','projects/golden-gate/lift/gallery.js']){
+  assert.ok(!existsSync('dist/'+path),path)
+}
+const redirect=readFileSync('dist/lift.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1]
+function destination(search){
+  let result
+  runInNewContext(redirect,{URLSearchParams,location:{search,replace:url=>{result=url}}})
+  return result
+}
+assert.equal(destination(''),'golden-gate.html?scene=lift')
+assert.equal(destination('?at=17&view=6'),'golden-gate.html#t=121.15&view=lift-6')
+assert.equal(destination('?at=0'),'golden-gate.html#t='+onScreen(liftStart))
+for(let i=1;i<cameras.length;i++){
+  for(const at of [0,17.25,duration,12]){
+    const url=new URL(destination('?at='+at+'&view='+i),'https://example.org/')
+    assert.equal(url.pathname+url.search,'/golden-gate.html')
+    const hash=new URLSearchParams(url.hash.slice(1))
+    assert.equal(hash.get('view'),'lift-'+i)
+    const time=liftTime(month(Number(hash.get('t'))/storyDuration))
+    assert.ok(time!==null&&Math.abs(time-at)<.002)
+  }
 }
 assert.ok(statSync('dist/lift/film.mp4').size>1000000)
 

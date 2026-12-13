@@ -59,8 +59,8 @@ The landscape and portrait title images come from that same camera.
   integer tick. This matters on May 27 and May 28, only a day apart.
 - [The main renderer](models/world.js) hands the canvas to the local tower
   scene for 38 seconds in spring 1935. It keeps one WebGL context, one set of
-  controls and one playhead. A fixed view shows the corresponding lift in
-  bridge coordinates. The standalone study retains its six additional views.
+  controls and one playhead. The camera menu switches to the six lift
+  angles during that shot and returns to the bridge views at either cut.
 - The [bay](models/bay.js) combines terrain, low clouds, wakes and breaking
   water. [Instance batches](models/batches.js) retain stationary geometry
   between installation or removal dates. The CPU fallback draws simpler
@@ -116,24 +116,24 @@ crowd choreography and the approximate staging of individual jobs.
 ## The lift · spring 1935
 
 **How do you set a 45-foot steel section on another one high above the strait?**
-This study follows one pick at the San Francisco tower. The main sequence
-includes the directed shot. To hold one of its six views, use these links after
-`node --run start`.
+After `node --run start`, open [the lift](http://127.0.0.1:8768/golden-gate.html?scene=lift)
+in the Golden Gate player. Story view follows the pick at the San Francisco
+tower. The camera menu offers Staging, Derricks, Rigging, Joint, Below and
+Mast during the 38-second shot. Choose one to hold it while playing or
+scrubbing in either direction. Crossing either boundary returns to Story
+view. Without live 3D, the seekable film follows the directed cuts.
 
-- [Play the study](http://127.0.0.1:8768/lift.html) · [Concept frames](http://127.0.0.1:8768/lift.html#concepts) · [Field notes](http://127.0.0.1:8768/lift.html#notes)
-- Pause at [the mast](http://127.0.0.1:8768/lift.html?at=17&view=6),
-  [the receiving crew](http://127.0.0.1:8768/lift.html?at=20&view=1)
-  or [the joint](http://127.0.0.1:8768/lift.html?at=34&view=4).
-  Scroll or drag in either direction. The directed camera visits six positions.
-  Picking any of them holds that view throughout the sequence.
+Old `lift.html` links redirect to that shot. Timed links add the lift's
+104.15-second start to `at` and map `view` numbers 1–6 in menu order.
+For example, `lift.html?at=17&view=6` opens [the mast](http://127.0.0.1:8768/golden-gate.html#t=121.15&view=lift-6).
+Compare [the receiving crew](http://127.0.0.1:8768/golden-gate.html#t=124.15&view=lift-1)
+and [the joint](http://127.0.0.1:8768/golden-gate.html#t=138.15&view=lift-4).
 
 ### Evidence and interpretation
 
-Reviewed on December 12, 2026. The five illustrations in
-[the gallery](lift/gallery.js) are AI-generated studies. Only the gallery uses
-them. The film, opening stills and the interactive view all use the same 3D
-geometry. The study reuses the bridge project’s survey, landscape data, textures
-and ferry. The study and the main timeline share a [hoist sequence](lift/sound.js).
+Reviewed on December 12, 2026. The film, poster and interactive lift use
+the same 3D geometry, bridge survey, landscape data, textures and ferry.
+The main timeline and film exporter share a [hoist sequence](lift/sound.js).
 Its [mix](../../library/audio/README.md) combines recorded rigging and waves
 with a synthesized motor and a layered steel contact. Sound starts muted.
 
@@ -143,7 +143,7 @@ with a synthesized motor and a layered steel contact. Sound starts muted.
 | [Western Construction News, July 1935, pp. 181–183](https://www.usmodernist.org/WCN/WCN-1935-07.pdf#page=42) | The section drawing and erection photographs inform the open cells, steps in the tower, temporary platform and landing. The drawing describes 3½-foot cells. A large shop unit used two by three cells and 126-inch plates. |
 | [Erection account and photograph, p. 184](https://www.usmodernist.org/WCN/WCN-1935-07.pdf#page=44) | The 28 × 79 × 33-foot traveler carried two 85-ton derricks with 90-foot booms. A typical climb was 35 feet. The text also gives an 8 × 12-foot handling size. For the walls we use the explicit six-cell arrangement, 7 × 10½ feet before projecting steelwork. The section length is 45 feet. |
 | [Signals and riveting, p. 185](https://www.usmodernist.org/WCN/WCN-1935-07.pdf#page=45) | Each mast carried a signalman. Electric lights relayed instructions to the operator below. The ironworker on the timber staging belongs to the receiving crew. The arrangement of the controls and the gestures are inferred. |
-| [Archive records](research/history.js) 1, 3 and 4 | Fort Point, the May 1936 aerial and the November gap inform the other three concepts. See each illustration’s source link for the specific holding. The early trestle date is approximate. |
+| [Archive records](research/history.js) 1, 3 and 4 | The records show Fort Point, the May 1936 aerial and the November gap. The early trestle date is approximate. |
 
 The engineering scan was consulted for research and is linked only. No new
 reproduction rights for the scan are assumed. The column-top photograph on
@@ -180,7 +180,7 @@ step cleared it. Extending the boards brought both boots onto the staging.
 Solving the shoulder and elbow from a fixed wrist stopped the glove from
 moving through the rail.
 
-To regenerate the two posters and the 720p fallback, serve a fresh build and
+To regenerate the poster and the 720p fallback, serve a fresh build and
 run the optional [exporter](lift/export.mjs) from the repo root in another
 terminal. It uses Chrome, the Playwright Node package and an FFmpeg build with
 H.264 and AAC. Those tools are only for exporting. Set `PORT` for an alternate
@@ -191,28 +191,6 @@ also creates a 1080p review copy outside the site.
 node projects/golden-gate/lift/export.mjs /tmp/The-Lift-1935.mp4
 node --run test
 ```
-
-### Original standalone study checks · December 12, 2026
-
-The study passed local checks alongside the original bridge timeline and in an
-isolated build of the Golden Gate changes. Specialist review and creative sign-off
-remain open. GitHub and ChatGPT Sites have separate release histories.
-
-- Chrome 159 on an Apple M4 Pro at 1440 × 900 completed the 38-second run at
-  about 59 fps. A short sample of the existing tower chapter averaged 60 fps.
-  Local loads of the study took roughly 0.4–0.5 s in successful clean runs.
-  A transient local connection reset cleared on retry. The study made no
-  missing asset requests. The original timeline still requests a default favicon.
-- A forward and reverse render produced identical pixels at 21 and 36 seconds.
-  Checked all camera modes, wheel, keyboard, touch emulation, replay, fullscreen,
-  sound, source navigation, gallery, deep links and return to the bridge.
-  Inspected 390 × 844, 320 × 568 and rotated layouts. Physical phones and
-  Safari remain unverified.
-- Tested 4× CPU throttling and loss of WebGL during playback. The recorded
-  view restored the same time and accepted a backward seek. Without WebGL the
-  film has a single directed view. It loads as a blob so preview servers
-  without byte-range support still allow scrubbing. The 3D player skips the
-  film download on supported devices.
 
 ## Retrospective
 

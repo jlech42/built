@@ -1,7 +1,7 @@
 import {clock, duration} from './motion.js'
 import {score} from '../../../engine/audio/soundtrack.js'
 
-// One pick, whether the camera is on the main timeline or in the study.
+// One pick, whether the camera is on the main timeline or in the offline film.
 // Leave the winch idle as the clearance closes, then let the joint ring.
 export function hoist({layer, bed, cue}, start = 0) {
   const draw = start + clock.onScreen(1), lower = start + clock.onScreen(2)

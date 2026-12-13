@@ -112,8 +112,8 @@ or new editorial material.
 The original collection and bridge credits at commits 0faded7 and 1c4a15d
 identify generated illustrations. These include cover.jpg, history.jpg,
 bay.jpg and the earlier bridge title. The Empire State
-title and five Lift concept frames are also AI-generated studies. They do
-not document historical events. The current bridge titles, Lift film and posters,
+title is also an AI-generated study. These illustrations do
+not document historical events. The current bridge titles, Lift film and poster,
 chapter views, model comparisons, rendering guide figures, playable cards,
 reels and fallback footage derive from the project scenes.
 

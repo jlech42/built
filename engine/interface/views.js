@@ -68,6 +68,21 @@ export function cameras({views,layer},change){
     '<button data-camera="'+id+'">'+name+'<i>'+icon('check')+'</i></button>'
   ).join('')+'<button id="'+layer.id+'" class="layer"><i>'+icon(layer.icon)+'</i>'+layer.name+'<i>'+icon('check')+'</i></button>'
   const toggle=$(layer.id)
+  const buttons=list.querySelectorAll('[data-camera]')
+  // A shot can offer a subset of the registered cameras. Keep every ID
+  // selectable for deep links, which arrive before the first scene draw.
+  let visible
+  function setViews(subset){
+    if(visible!==subset){
+      visible=subset
+      buttons.forEach((item,i)=>{
+        const hide=i!==0&&!subset.includes(options[i])
+        if(hide&&item===document.activeElement)buttons[0].focus()
+        item.hidden=hide
+      })
+    }
+    if(selected.id!=='story'&&!subset.includes(selected))select('story')
+  }
   function reset(){angle=0;zoom=1}
   function select(id){
     selected=options.find(v=>v.id===id)??options[0]
@@ -76,7 +91,7 @@ export function cameras({views,layer},change){
     sync()
   }
   function sync(){
-    for(const item of list.querySelectorAll('[data-camera]')){
+    for(const item of buttons){
       item.setAttribute('aria-pressed',selected.id===item.dataset.camera)
     }
     toggle.setAttribute('aria-pressed',enabled)
@@ -126,6 +141,6 @@ export function cameras({views,layer},change){
     get manual(){return !!selected.orbit},
     get layer(){return enabled},
     get mode(){return selected.id},
-    get state(){return {mode:selected.id,angle,zoom,layer:enabled}}
+    get state(){return {mode:selected.id,angle,zoom,layer:enabled,setViews}}
   }
 }

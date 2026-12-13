@@ -140,14 +140,18 @@ function webgl(gl){
  }
  return Promise.all([env.ready,import('../lift/render.js')]).then(async ([,mod])=>{
    const close=await mod.createScene(canvas,{renderer:r,textures:env.uniforms})
-   const paint=insert(r,close)
-   detail=seconds=>{shadowKey=null;return paint(seconds,W,H)}
+   // The shared insert calls draw with mode zero. Forward this shot's
+   // camera along with its time while retaining renderer state restoration.
+   const paint=insert(r,{...close,draw:({seconds,view})=>close.draw(seconds,view)})
+   detail=(seconds,view)=>{shadowKey=null;return paint({seconds,view},W,H)}
+   liveLift=true
  }).catch(error=>{
    console.warn('Using the recorded tower lift.',error)
    recording=recordedInsert(world,'lift/film.mp4')
  })
 }
 const gl=canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance'})
+export let liveLift=false
 export const accelerated=!!gl
 export const ready=gl?webgl(gl):import('./software.js').then(async module=>{
    const fallback=await module.software(canvas,cam,parts,transform)
@@ -163,8 +167,8 @@ export function draw(t,mode,labels,match=null){
  const key=[t,mode,labels,width,height,match?.eye,match?.aim,match?.fov,match?.tilt,match?.offX,match?.offY].join('/')
  if(paused||last===key)return
  if(W!==width||H!==height){W=width;H=height;resize()}
- const time=!mode&&!match?liftTime(t):null
- const local=time!==null&&detail?detail(time):null
+ const time=mode!=='title'&&!match?liftTime(t):null
+ const local=time!==null&&detail?detail(time,mode):null
  const film=recording?.(time)
  if(film){
    const view=directedView(time)

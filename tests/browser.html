@@ -111,18 +111,44 @@ async function test(){
   jump('lift')
   check(get('#stamp').textContent==='Spring 1935 · Hoist'&&get('#heading').textContent==='The lift','Inline lift')
   const start=+seek.value
-  const {duration}=await import('./projects/golden-gate/construction/timeline.js')
+  const {duration,liftEnd,pos}=await import('./projects/golden-gate/construction/timeline.js')
   get('#view').click()
   get('#measure').click()
   check(get('#guides text')?.textContent.includes('ft'),'Lift dimensions')
-  for(const [offset,step] of [[37,'On the seat'],[15,'Draw in'],[0,'Hoist']]){
-    seek.value=start+Math.round(offset*100000/duration)
-    seek.dispatchEvent(new Event('input'))
-    check(get('#stamp').textContent.endsWith(step),'Reverse detail · '+step)
+  const cameras=()=>[...doc.querySelectorAll('#views [data-camera]:not([hidden])')].map(b=>b.textContent)
+  const choose=id=>{
+    get('#view').click()
+    get('[data-camera="'+id+'"]').click()
   }
-  get('#view').click()
-  get('[data-camera="wide"]').click()
-  check(get('#heading').textContent==='Raising the towers','Same event in a fixed view')
+  const scrub=tick=>{
+    seek.value=tick
+    seek.dispatchEvent(new Event('input'))
+  }
+  const bridge=['Story view','Fixed panorama','Marin tower','Roadway','Fort Point','Aerial view','Water level']
+  const lift=['Story view','Staging','Derricks','Rigging','Joint','Below','Mast']
+  check(!get('#cameras').hidden&&cameras().join()===lift.join(),'Lift cameras at first tick')
+  const stills=new Set()
+  for(let i=1;i<lift.length;i++){
+    choose('lift-'+i)
+    stills.add(get('#world canvas').toDataURL())
+    check(get('#view span').textContent===lift[i]&&+seek.value===start,'Choose '+lift[i])
+  }
+  check(stills.size===6,'Distinct lift angles')
+  for(const [offset,step] of [[37,'On the seat'],[15,'Draw in'],[0,'Hoist']]){
+    scrub(start+Math.round(offset*100000/duration))
+    check(get('#stamp').textContent.endsWith(step)&&get('#view span').textContent==='Mast','Reverse detail · '+step)
+  }
+  check(get('#world canvas').toDataURL()===[...stills].at(-1),'Reverse seek restores Mast pixels')
+  scrub(start-1)
+  check(cameras().join()===bridge.join()&&get('#view span').textContent==='Story view','Leave lift backwards')
+  choose('wide')
+  check(get('#heading').textContent==='Raising the towers','Fixed bridge camera')
+  const end=Math.round(pos(liftEnd)*100000)
+  scrub(end-1)
+  check(cameras().join()===lift.join()&&get('#view span').textContent==='Story view','Enter lift from bridge camera')
+  choose('lift-4')
+  scrub(end)
+  check(cameras().join()===bridge.join()&&get('#view span').textContent==='Story view','Leave lift forwards')
   jump('cables')
   check(get('#heading').textContent==='Spinning the cables','Return to direction')
   jump('press')
@@ -155,26 +181,18 @@ async function test(){
   jump('fender')
   check(+seek.value<start&&frame.contentWindow===before&&frame.contentDocument===doc,'Rewind in the main player')
   get('[data-panel="chapters"]').click()
-  const liftLoaded=new Promise(resolve=>frame.onload=resolve)
-  get('a[href="lift.html"]').click()
-  await liftLoaded
-  const lift=selector=>frame.contentDocument.querySelector(selector)
-  for(let i=0;i<150&&lift('#start').disabled;i++) await wait(100)
-  check(lift('#begin').textContent==='Play the lift','Load the lift')
-  lift('#start').click()
-  check(lift('#play').ariaLabel==='Pause','Lift playback')
-  lift('#play').click()
-  for(const [time,label] of [[37,'On the seat'],[20,'Draw in'],[6,'Hoist']]){
-    lift('#seek').value=time
-    lift('#seek').dispatchEvent(new Event('input'))
-    for(let i=0;i<20&&lift('#action').textContent!==label;i++) await wait(50)
-    check(lift('#action').textContent===label,'Lift scrubbing · '+label)
+  check(!get('a[href="lift.html"]'),'No separate lift study')
+  frame.src='lift.html?at=17&view=6'
+  for(let i=0;i<150;i++){
+    const redirected=frame.contentDocument
+    if(redirected.URL.endsWith('golden-gate.html#t=121.15&view=lift-6')&&
+       redirected.querySelector('#view span')?.textContent==='Mast'&&!redirected.body.classList.contains('loading'))break
+    await wait(100)
   }
-  lift('#concepts').click()
-  lift('#next').click()
-  check(lift('#gallery').open && lift('#name').textContent==='The traveler','Lift concepts')
-  lift('#gallery .close').click()
-  check(lift('.return').href===new URL('golden-gate.html',location.href).href,'Back to Golden Gate')
+  const target=frame.contentDocument
+  check(target.URL.endsWith('golden-gate.html#t=121.15&view=lift-6')&&
+    target.querySelector('#view span')?.textContent==='Mast'&&target.querySelector('#play').ariaLabel==='Play'&&
+    +target.querySelector('#seek').value===Math.round(121.15/duration*100000),'Legacy link opens paused at Mast')
   const navigate=action=>new Promise(resolve=>{
     frame.addEventListener('load',()=>resolve(frame.contentDocument),{once:true})
     action()

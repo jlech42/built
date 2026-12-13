@@ -27,15 +27,12 @@ try{
     window.canvas=document.querySelector('canvas')
     window.scene=await createScene(canvas)
   },duration)
-  const sizes=[[1440,810,'poster.jpg'],[490,1030,'portrait.jpg']]
-  for(const [w,h,file] of sizes){
-    const data=await page.evaluate(({w,h,titleTime})=>{
-      scene.resize(w,h,1)
-      scene.draw(titleTime,1)
-      return canvas.toDataURL('image/jpeg',.84).split(',')[1]
-    },{w,h,titleTime})
-    await writeFile(join(work,file),Buffer.from(data,'base64'))
-  }
+  const poster=await page.evaluate(titleTime=>{
+    scene.resize(1440,810,1)
+    scene.draw(titleTime,1)
+    return canvas.toDataURL('image/jpeg',.84).split(',')[1]
+  },titleTime)
+  await writeFile(join(work,'poster.jpg'),Buffer.from(poster,'base64'))
   const samples=await page.evaluate(async ({hz,duration})=>{
     const {study}=await import('./projects/golden-gate/lift/sound.js')
     const {createTrack}=await import('./engine/audio/soundtrack.js')
@@ -87,8 +84,8 @@ try{
     if(code!==0)throw Error('FFmpeg failed with exit code '+code)
   }
   if(master)await copyFile(join(work,'master.mp4'),master)
-  for(const file of ['film.mp4','poster.jpg','portrait.jpg'])await copyFile(join(work,file),new URL(file,dir))
-  console.log('Exported',duration*fps,'frames and two posters. Rebuild to include them in dist.')
+  for(const file of ['film.mp4','poster.jpg'])await copyFile(join(work,file),new URL(file,dir))
+  console.log('Exported',duration*fps,'frames and poster. Rebuild to include them in dist.')
 }finally{
   await browser.close()
   await rm(work,{recursive:true,force:true})
