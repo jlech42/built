@@ -136,6 +136,15 @@ from the module. Keep private material outside the repo. JavaScript and public
 assets ship to browsers.
 
 Run the [release checks](docs/production.md#release) before publishing.
-The existing hosting configuration serves `dist/`. Build in the publishing
-checkout before packaging it, including on a fresh clone. A Git commit alone
-does not generate or deploy the site.
+Cloudflare Workers Builds watches `main` on GitHub for
+[builtbyhumans.world](https://builtbyhumans.world/). The production Worker
+`builtbyhumans-hello` runs `node --run test` from the repository root, then
+`npx --yes cf@1.1.0 deploy dist` on success. Preview builds are disabled.
+Check **Settings → Build** for the Git connection and **Deployments** for
+the live version. GitHub Actions checks tests independently. ChatGPT Sites
+publishing is separate.
+
+To check the package locally without publishing, run `node --run test` and
+`npx --yes cf@1.1.0 deploy dist --dry-run`. Keep the root rewrite in
+`website/public/_redirects` together with the literal HTML paths configured
+in `cloudflare.config.ts`.
