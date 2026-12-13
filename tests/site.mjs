@@ -17,6 +17,8 @@ assert.throws(()=>createClock([[10,2],[10,0]]), RangeError)
 assert.ok(Object.keys(garage()).length)
 assert.ok(Object.keys(wardrobe()).length)
 const root = resolve('dist')
+assert.deepEqual(readdirSync(root,{recursive:true}).filter(path =>
+  path.split(sep).some(part => /^eiffel-tower(?:$|[.-])/.test(part))), [], 'Eiffel research must stay unpublished')
 function check(dir, file) {
   const path = resolve(dir, file)
   assert.ok(path.startsWith(root+sep) && statSync(path).isFile(), path)
