@@ -15,6 +15,7 @@
 <script defer src="home.js"></script>
 </head>
 <body id="top">
+<a class="skip" href="#content">Skip to content</a>
 <header>
   <a class="logo wordmark" href="./" aria-label="Built by Humans home"><!-- built:mark -->Built by Humans</a>
   <nav id="links" aria-label="Main">
@@ -27,7 +28,7 @@
     <button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false"></button>
   </div>
 </header>
-<main>
+<main id="content" tabindex="-1">
 <section id="hero" aria-labelledby="headline">
   <div class="reel" aria-hidden="true">
     <div class="shot active" data-film="bridge"><picture><source media="(max-width: 560px) and (orientation: portrait)" srcset="reel/bridge-phone.webp" width="800" height="880"><img src="reel/bridge.webp" width="1870" height="880" fetchpriority="high" alt=""></picture><video muted playsinline preload="none"></video></div>
@@ -61,15 +62,19 @@
   </div>
   <figure>
     <div id="compare">
-      <img id="model" src="reel/span-small.webp" alt="Golden Gate Bridge reconstruction">
-      <img id="print" src="reel/cables-small.webp" alt="Golden Gate Bridge, May 19, 1936">
+      <img id="model" hidden data-src="reel/span-small.webp" alt="">
+      <img id="print" hidden data-src="reel/cables-small.webp" alt="">
+      <noscript>
+        <img loading="lazy" src="reel/span-small.webp" alt="Golden Gate Bridge reconstruction">
+        <img class="original-print" loading="lazy" src="reel/cables-small.webp" alt="Golden Gate Bridge, May 19, 1936">
+      </noscript>
       <span class="tag original">Photograph</span><span class="tag rendering">3D model</span>
       <div class="seam" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg></span></div>
       <input type="range" id="divider" disabled min="0" max="100" value="54" aria-label="Photograph coverage" aria-describedby="note">
     </div>
     <figcaption><span id="note">Follow the straight trestle to the near tower. Where do the cables curve away?</span>
       <a id="credit" href="https://catalog.archives.gov/id/7455640" target="_blank" rel="noopener">National Archives</a>
-      <a id="record" href="golden-gate-cables.html">Full record and photograph →</a></figcaption>
+      <a id="record" aria-label="Full record and photograph of the Golden Gate Bridge, May 19, 1936" href="golden-gate-cables.html">Full record and photograph →</a></figcaption>
   </figure>
 </section>
 <section class="discovery" aria-labelledby="discovery-title">
@@ -83,6 +88,11 @@
     <a href="golden-gate-strait.html"><img src="golden-gate/ppmsca-18302.jpg" width="1024" height="353" loading="lazy" alt="The Golden Gate and Mt. Tamalpais before the bridge, circa 1900"></a>
     <figcaption><a href="golden-gate-strait.html">The Golden Gate, c. 1900 ↗</a><span>Detroit Photographic Co. / Library of Congress</span></figcaption>
   </figure>
+  <ul class="more-stories" aria-label="More archive stories">
+    <li><a href="golden-gate-open-channel.html"><small>Golden Gate Bridge</small>Who had the right of way?</a></li>
+    <li><a href="empire-state-upstairs.html"><small>Empire State Building</small>A railway on the 85th floor</a></li>
+    <li><a href="statue-of-liberty-inside-out.html"><small>Statue of Liberty</small>How do you hammer out a dent in Liberty?</a></li>
+  </ul>
 </section>
 <section id="development" aria-labelledby="development-title">
   <h2 id="development-title">In development</h2>
