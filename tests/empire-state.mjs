@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {statSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {PerspectiveCamera,Vector3} from '../engine/renderer/three.js'
+import {Matrix4,PerspectiveCamera,Vector3} from '../engine/renderer/three.js'
 import {clock,cues,end,opening,day,dateLabel,state,timeAt} from '../projects/empire-state/construction/timeline.js'
 import {ft,lot,deck,summit,level,plates,plate} from '../projects/empire-state/research/survey.js'
 import {chapters,chapterAt,beats,captionAt} from '../projects/empire-state/research/history.js'
@@ -9,7 +9,8 @@ import {prints,sources} from '../projects/empire-state/research/archive.js'
 import {lift,load,boomTip,basementLift,bearing} from '../projects/empire-state/construction/rigging.js'
 import {carvedStone} from '../projects/empire-state/construction/avenue.js'
 import {footings} from '../projects/empire-state/construction/site.js'
-import {axes,lineZ,pick,tower} from '../projects/empire-state/construction/frame.js'
+import {axes,lineZ,pick,flange,tower} from '../projects/empire-state/construction/frame.js'
+import {crew,workwear} from '../projects/empire-state/models/crew.js'
 import {action} from '../projects/empire-state/models/world.js'
 import {flight} from '../projects/empire-state/models/flyby.js'
 import {Batch,stride} from '../projects/empire-state/models/kit.js'
@@ -145,6 +146,43 @@ close(lift(day(726)+.88).y,level(43))
 close(load(day(806)).y,level(25)+.54)
 close(load(day(827)).y,level(52)+.54)
 
+// July splice. Project the actual glove meshes through each instance matrix,
+// including the fingers. Check the full approach and release as well as the
+// period when the crew should be touching the moving steel.
+const arms=new Batch(),garments=workwear()
+const handPlane=pick.width*(flange.center+flange.thickness/2)
+const v=new Vector3(),matrix=new Matrix4()
+for(let tick=0;tick<=225;tick++){
+  const t=day(726)+tick/200,load=lift(t)
+  arms.reset()
+  crew(arms,state(t))
+  const held=load.approach>=.997&&t<=day(726)+.85
+  for(const [part,count] of [['glove',4],['finger',20],['forearm',4]]){
+    const mesh=garments[part].attributes.position,stream=arms.streams[part]
+    assert.equal(stream.count,count)
+    const a=stream.data
+    for(let i=0;i<count;i++){
+      const j=i*stride,edge=i<count/2
+      matrix.set(a[j],a[j+4],a[j+8],a[j+3]-load.x,
+        a[j+1],a[j+5],a[j+9],a[j+7]-load.y,
+        a[j+2],a[j+6],a[j+10],a[j+11]-load.z,0,0,0,1)
+      let gap=Infinity
+      for(let k=0;k<mesh.count;k++){
+        v.fromBufferAttribute(mesh,k).applyMatrix4(matrix)
+        // Check the flange, widened shoe and projecting rivets independently.
+        const face=edge?-v.x-pick.width/2:v.z-handPlane
+        gap=Math.min(gap,face)
+        assert.ok(v.y>.275||Math.abs(v.x)>.245||Math.abs(v.z)>.2425)
+        assert.ok(Math.abs(Math.abs(v.x)-.068)>.022||v.z>pick.width/2+.016)
+      }
+      assert.ok(gap>=0,part+' penetrates steel at '+tick)
+      if(part==='forearm')close(Math.hypot(a[j+4],a[j+5],a[j+6]),.29)
+      // Thumbs turn inward to avoid the rivets.
+      else if(held&&(part==='glove'||i%5!==4))assert.ok(gap<.001,part+' loses contact at '+tick)
+    }
+  }
+}
+
 // Sample both directions using the same reusable instance buffers. The hash
 // includes transforms, actor poses, line endpoints, material IDs and colors.
 const moving=new Batch()
@@ -223,4 +261,4 @@ for(const p of prints){
 assert.ok(sources.every(s=>new URL(s[3]).protocol==='https:'))
 assert.ok(statSync('dist/empire-state/fallback.mp4').size>100000)
 assert.match(readFileSync('dist/built.js','utf8'),/['"]Empire State\|Building['"],\s*['"]empire-state\.html['"]/)
-console.log('Passed Empire State dimensions, trade sequence, hoist clearance, reverse playback, floor guides, camera fits and archive')
+console.log('Passed Empire State dimensions, trade sequence, hoist clearance, glove contact, reverse playback, floor guides, camera fits and archive')

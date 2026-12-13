@@ -234,7 +234,7 @@ function hoist(b,s,time){
 
 function specialColumn(b,t){
   const {x,y,z,release,hook}=lift(t)
-  const w=.45,h=pick.height
+  const w=pick.width,h=pick.height
   column(b,x,z,y,y+h,w,true)
   if(release<1)for(const k of both)b.cable([x+k*.17,y+h,z],hook,.035,rope)
   if(t>day(730))return
@@ -248,7 +248,7 @@ function specialColumn(b,t){
         if(visible)b.part('round').block(pick.x+side*.14,pick.y+at,pick.z+k*.278,.044,.047,.038,0x83705d,M.metal)
       }
       for(let i=0;i<42;i++){
-        b.part('round').block(x+side*.068,y+i*.173+.18,z+k*.225,.044,.044,.032,0x7c7162,M.metal)
+        b.part('round').block(x+side*.068,y+i*.173+.18,z+k*w/2,.044,.044,.032,0x7c7162,M.metal)
       }
     }
   }

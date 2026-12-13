@@ -1,8 +1,8 @@
 import * as T from '../../../engine/renderer/three.js'
-import {rng,during,mix,clamp,level,plate} from '../research/survey.js'
+import {rng,during,mix,level,plate} from '../research/survey.js'
 import {surface as M,tone} from './kit.js'
 import {day,clock} from '../construction/timeline.js'
-import {pick} from '../construction/frame.js'
+import {pick,flange} from '../construction/frame.js'
 import {carvedStone} from '../construction/avenue.js'
 import {lift,bearing} from '../construction/rigging.js'
 
@@ -33,14 +33,69 @@ export function workwear(){
     trousers:loft([[-.5,.085,.081],[-.45,.111,.102],[-.3,.102,.096],[-.08,.097,.093],[.1,.1,.095],[.28,.09,.09],[.41,.105,.094],[.5,.09,.091]],.063),
     sleeve:loft([[-.5,.091,.094],[-.4,.091,.096],[-.24,.086,.083],[0,.078,.078],[.12,.082,.082],[.21,.079,.079],[.31,.067,.069],[.38,.079,.079],[.5,.077,.079]],.062),
     forearm:loft([[-.5,.058,.059],[-.31,.065,.062],[-.18,.062,.063],[.17,.052,.052],[.5,.035,.038]],.009),
+    // Wrist at the origin, fingers up. The contact plane is 48 mm forward.
+    glove:loft([[-.025,.032,.04,-.004],[-.008,.035,.04,.004],[.027,.03,.046,.018],[.063,.025,.054,.023],[.086,.022,.052,.026],[.1,.016,.041,.025]]),
+    finger:loft([[-.5,.009,.009],[-.39,.013,.013],[-.1,.012,.012],[.06,.013,.013],[.34,.011,.011],[.46,.008,.008],[.5,.002,.002]]),
     palm:loft([[-.5,.036,.033],[-.32,.054,.036],[.2,.055,.038],[.44,.046,.03],[.5,.033,.02]]),
     cap:loft([[-.5,.099,.108],[-.42,.116,.116],[-.21,.152,.12,.013],[.17,.15,.114,.016],[.4,.112,.101],[.5,.069,.069]],.031),
     face:loft([[-.5,.071,.053,.025],[-.38,.085,.066,.022],[-.28,.088,.078,.017],[-.06,.103,.088],[.19,.107,.087,-.002],[.33,.094,.078,-.008],[.47,.079,.066,-.012],[.50,.046,.041,-.012]]),
     boot:loft([[-.5,.153,.063,.04],[-.43,.16,.065,.04],[-.11,.159,.065,.04],[.11,.103,.068],[.5,.079,.069,-.013]]),
   }
 }
+// In each worker's local frame +X faces the load and +Z points right.
+// The first man braces the two narrow edges. The second presses the outer
+// face, keeping his palms outside the rows of rivets. Both slide as it lands.
+const palmDepth=.048
+function guideWrist({edges,stance,delta,across,land,contact},s,reach){
+  const radius=edges?pick.width/2:pick.width*(flange.center+flange.thickness/2)
+  const target=edges?pick.width*flange.center:.151
+  const height=edges?1.32+.08*s:1.13+.09*s
+  const standOff=.08
+  return [
+    mix(.29,stance-radius-palmDepth-standOff,reach)+(standOff+delta)*contact,
+    mix(1.045+.045*s,height-land*.24,reach),
+    s*mix(.245,target,reach)+across*contact
+  ]
+}
+
+// Solve two fixed-length arm segments around the line from shoulder to
+// wrist. The pole points down and outward so the elbows stay on their own side.
+function guideElbow(base,wrist,s){
+  const shoulder=new T.Vector3(...base)
+  const axis=new T.Vector3(...wrist).sub(shoulder)
+  const d=axis.length(),upper=.32,lower=.29
+  axis.normalize()
+  const along=(upper*upper-lower*lower+d*d)/(2*d)
+  const out=new T.Vector3(0,-1,s*.64)
+  out.addScaledVector(axis,-out.dot(axis)).normalize()
+  return shoulder.addScaledVector(axis,along)
+    .addScaledVector(out,Math.sqrt(Math.max(0,upper*upper-along*along))).toArray()
+}
+
+function guideGlove(b,at,yaw,hand,elbow,s,reach){
+  // Extend the wrist before contact. Rest the heel and fingertips against
+  // the same plane, leaving the thumb turned in and clear of the fasteners.
+  const tilt=.82*(1-reach),a=Math.cos(tilt),h=Math.sin(tilt)
+  const co=Math.cos(yaw),si=Math.sin(yaw)
+  const normal=new T.Vector3(a*co,-h,-a*si)
+  const up=new T.Vector3(h*co,a,-h*si).applyAxisAngle(normal,.10*s+.034)
+  const side=new T.Vector3().crossVectors(normal,up)
+  const wrist=new T.Vector3(...at(...hand))
+  const local=(x,y,z)=>wrist.clone().addScaledVector(normal,x)
+    .addScaledVector(up,y).addScaledVector(side,s*z).toArray()
+  const leather=0xb58a5b,shade=0x795233
+  b.part('glove').append(...wrist,...normal,...up,...side,leather)
+  const cuff=hand.map((v,i)=>mix(v,elbow[i],.19))
+  b.part('rod').between(...at(...cuff),...at(...hand),.09,.09,shade)
+  for(const [i,length] of [.092,.101,.093,.076].entries()){
+    const z=(i-1.5)*.025
+    b.part('finger').between(...local(.035,.081,z),...local(.035,.081+length,z*(1.05+.14*reach)),1,1,leather)
+  }
+  b.part('finger').between(...local(.013,.023,-.03),...local(.014,.108,-.071),1.32,1.32,0xa57a4f)
+}
+
 const tar=0x2c2825
-function ironworker(b,x,y,z,yaw,shirt,pants,phase,toneId,reach,guide,walking=false){
+function ironworker(b,x,y,z,yaw,shirt,pants,phase,toneId,reach,guide,walking=false,splice=null){
   const co=Math.cos(yaw),si=Math.sin(yaw)
   const at=(dx,dy,dz)=>[x+dx*co+dz*si,y+dy,z+dz*co-dx*si]
   const skin=[0xbd7953,0x9d6240,0xc29372][toneId]
@@ -48,7 +103,7 @@ function ironworker(b,x,y,z,yaw,shirt,pants,phase,toneId,reach,guide,walking=fal
   const part=(name,a,w,h,d,c)=>b.part(name).block(...at(...a),w,h,d,c,0,0,0,yaw)
   const limb=(name,a,d,w,c)=>b.part(name).between(...at(...a),...at(...d),w,w,c)
   const lean=.1+reach*.136+.025*Math.cos(phase*.87)
-  const bend=reach*.2+.024*Math.sin(phase*.74)
+  const bend=reach*(.2+.108*(splice?.land??0))+.024*Math.sin(phase*.74)
   const hip=[-.049,.89-bend,0]
   const neck=[lean,1.485-bend*1.09,.021*Math.sin(phase*.54)]
   const shoulder=[lean*.8,neck[1]-.082,neck[2]]
@@ -64,16 +119,19 @@ function ironworker(b,x,y,z,yaw,shirt,pants,phase,toneId,reach,guide,walking=fal
     part('boot',foot,1,.187,1,0x422c1c)
     if(!walking)oval([step+.04,.018,s*.151],.341,.047,.149,tar)
     const base=[shoulder[0],shoulder[1],shoulder[2]+s*.185]
-    const hand=[mix(.28,.66,reach),mix(hip[1]+.15,neck[1]+guide+.07*s,reach),s*(.227-.115*reach)]
-    const elbow=[mix(.055,.341,reach),shoulder[1]-.285+.176*reach+guide*.27,s*(.269+.034*Math.cos(phase))]
+    const hand=splice?guideWrist(splice,s,reach):[mix(.28,.66,reach),mix(hip[1]+.15,neck[1]+guide+.07*s,reach),s*(.227-.115*reach)]
+    const elbow=splice?guideElbow(base,hand,s):[mix(.055,.341,reach),shoulder[1]-.285+.176*reach+guide*.27,s*(.269+.034*Math.cos(phase))]
     oval(base,.199,.196,.199,shirt)
     limb('sleeve',base,elbow,1.02,shirt)
     oval(elbow,.135,.135,.135,skin)
     limb('forearm',elbow,hand,1,skin)
     const cuff=base.map((v,i)=>mix(v,elbow[i],.8))
     limb('sleeve',cuff,elbow,1.13,tone(shirt,1.13))
-    limb('palm',hand,[hand[0]+.042+.05*reach,hand[1]-.142*(1-reach),hand[2]],1.14,0x966e47)
-    oval([hand[0]+.041,hand[1]-.039,hand[2]-.032*s],.057,.089,.062,0x815337)
+    if(splice)guideGlove(b,at,yaw,hand,elbow,s,reach)
+    else{
+      limb('palm',hand,[hand[0]+.042+.05*reach,hand[1]-.142*(1-reach),hand[2]],1.14,0x966e47)
+      oval([hand[0]+.041,hand[1]-.039,hand[2]-.032*s],.057,.089,.062,0x815337)
+    }
     for(const front of [-1,1]){
       const a=at(hip[0]+front*.131,hip[1]+.093,s*.096)
       const mid=at(lean*.47+front*.122,shoulder[1]-.123,s*.122)
@@ -119,11 +177,14 @@ export function crew(b,s){
       b.box(x-i*.277+.34,y-.066,z+1.79,.27,.1,3.03,0x91714d,M.timber)
     }
     b.box(x-1.59,pick.y-.182,z,3.1,.27,.34,0x665849,M.steel)
-    const {approach,land}=lift(t)
-    const reach=clamp(approach*1.38)*(1-during(t-day(726),.81,1.25))
-    const guide=.23-.38*land
-    ironworker(b,x-.863,y,z,0,0x94a0a0,0x3b4042,time,0,reach,guide)
-    ironworker(b,x,y,z+.945,Math.PI/2,0xb8aa8d,0x59483d,time*.72,1,reach,guide-.23)
+    const {x:cx,z:cz,approach,land}=lift(t)
+    const hold=1-during(t-day(726),.85,1.11)
+    const reach=during(approach,.06,.93)*hold
+    const contact=during(approach,.946,.997)*hold
+    const left={edges:true,stance:.863,delta:cx-x,across:cz-z,land,contact}
+    const right={edges:false,stance:.945,delta:z-cz,across:cx-x,land,contact}
+    ironworker(b,x-left.stance,y,z,0,0x94a0a0,0x3b4042,time,0,reach,0,false,left)
+    ironworker(b,x,y,z+right.stance,Math.PI/2,0xb8aa8d,0x59483d,time*.72,1,reach,0,false,right)
   }
   if(t>=day(1027)&&t<day(1029)){
     const {reach}=carvedStone(t)

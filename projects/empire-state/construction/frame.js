@@ -19,13 +19,14 @@ export function lineZ(p,x){
   const z=[-25,-20,-14.3,-8.6,-2.85,2.85,8.6,14.3,20,25].filter(v=>Math.abs(v)<h-1)
   return [-h,...z,h]
 }
-export const pick = {x:plate(43).w-.41,z:-plate(43).h+.41,y:level(43),height:level(45)-level(43)}
+export const flange={center:.44,thickness:.13}
+export const pick = {width:.45,x:plate(43).w-.41,z:-plate(43).h+.41,y:level(43),height:level(45)-level(43)}
 export function column(b,x,z,low,high,width,detail=false,mat=C.steel){
   if(high<=low)return
   const y=(low+high)/2,h=high-low
   if(!detail){b.box(x,y,z,width,h,width,mat,M.steel);return}
   b.box(x,y,z,width*.2,h,width*.92,mat,M.steel)
-  for(const side of signs)b.box(x,y,z+side*width*.44,width,h,width*.13,C.edge,M.steel)
+  for(const side of signs)b.box(x,y,z+side*width*flange.center,width,h,width*flange.thickness,C.edge,M.steel)
   b.box(x,low+.14,z,width+.04,.27,width+.035,C.web,M.steel)
 }
 

@@ -20,6 +20,13 @@ function check(dir, file) {
 }
 for (const file of ['index.html','golden-gate.html','land.json','cover.jpg','more.jpg','previews.jpg',
   'film.jpg','opening.mp4','strauss.jpg','bay/clouds.jpg']) check(root,file)
+for (const key of ['iron','bridge','copper']){
+  for (const suffix of ['.mp4','.webp','-phone.mp4','-phone.webp','-card.webp']){
+    check(root,'reel/'+key+suffix)
+  }
+}
+for (const file of ['archive3.jpg','reel/span.webp','empire-state/archive/june.jpg',
+  'empire-state/archive/june-model.webp','statue-of-liberty/14921.jpg','statue-of-liberty/view14921.webp']) check(root,file)
 for (const file of readdirSync(root,{recursive:true})) {
   if (!/\.(js|css|html)$/.test(file) || /^(topo|three)\.js$/.test(file.split(sep).pop())) continue
   const src = readFileSync(resolve(root,file),'utf8')

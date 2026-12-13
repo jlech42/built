@@ -1,32 +1,91 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BUILT. — Watch history take shape</title>
-<meta name="description" content="Explore the construction of historic structures through interactive reconstructions, original photographs and engineering drawings.">
-<link rel="preload" as="image" href="steelworker.jpg">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUILT — Watch history take shape</title>
+<meta name="description" content="Explore how the world’s great landmarks were built. Play and rewind interactive 3D reconstructions and compare them with original photographs.">
+<link rel="preload" as="image" href="reel/iron-phone.webp" media="(max-width: 560px) and (orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="image" href="reel/iron.webp" media="not all and (max-width: 560px) and (orientation: portrait)" fetchpriority="high">
+<link rel="preload" as="font" type="font/ttf" href="serif.ttf" crossorigin>
+<link rel="preload" as="font" type="font/ttf" href="italic.ttf" crossorigin>
 <link rel="stylesheet" href="built.css">
-</head><body>
-<header><a class="logo" href="./" aria-label="BUILT home"><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M0 35h6V17L0 21zm9 0h6V11L9 15zm9 0h6V5l-6 4zm9 0h6V9l-6-4zm9 0h4V14l-4-3z"/></svg>BUILT</a>
-<nav id="links"><a href="#collection">Collection</a><button data-page="atlas">Atlas</button><button data-page="timeline">Timeline</button><button data-page="about">About</button></nav>
-<div class="right"><button data-page="search" aria-label="Search projects" id="search"></button><button id="menu" aria-label="Toggle navigation" aria-expanded="false"></button></div></header>
+</head>
+<body id="top">
+<svg class="symbols" aria-hidden="true"><symbol viewBox="0 0 40 40" id="mark"><path d="M0 35h6V17L0 21zm9 0h6V11L9 15zm9 0h6V5l-6 4zm9 0h6V9l-6-4zm9 0h4V14l-4-3z"/></symbol></svg>
+<header>
+  <a class="logo" href="./" aria-label="BUILT home"><svg aria-hidden="true"><use href="#mark"/></svg>BUILT</a>
+  <nav id="links" aria-label="Main">
+    <a href="#collection">Collection</a>
+    <a href="#archive">Archive</a>
+    <button data-page="atlas">Atlas</button>
+    <button data-page="timeline">Timeline</button>
+    <button data-page="about">About</button>
+  </nav>
+  <div class="right">
+    <button data-page="search" aria-label="Search projects" id="search"></button>
+    <button id="menu" aria-label="Toggle navigation" aria-controls="links" aria-expanded="false"></button>
+  </div>
+</header>
 <main>
-<section id="hero">
-<figure>
-<img src="steelworker.jpg" fetchpriority="high" alt="A steelworker perched on a girder high above Manhattan, the Chrysler Building in the distance.">
-<figcaption><a href="https://commons.wikimedia.org/wiki/File:Old_timer_structural_worker.jpg" target="_blank" rel="noopener"><cite>Empire State Building, 1930</cite> · Lewis Hine</a></figcaption>
-</figure>
-<div class="intro">
-<h1>Watch history<br><em>take shape.</em></h1>
-<p>Discover how people built what once seemed impossible.</p>
-<a class="browse" href="#collection">Explore the collection <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
-</div>
+<section id="hero" aria-labelledby="headline">
+  <div class="reel" aria-hidden="true">
+    <div class="shot active" data-film="iron"><picture><source media="(max-width: 560px) and (orientation: portrait)" srcset="reel/iron-phone.webp"><img src="reel/iron.webp" fetchpriority="high" alt=""></picture><video muted playsinline preload="none"></video></div>
+    <div class="shot" data-film="bridge"><video muted playsinline preload="none"></video></div>
+    <div class="shot" data-film="copper"><video muted playsinline preload="none"></video></div>
+  </div>
+  <div class="intro">
+    <h1 id="headline">Watch history<br><em>take shape.</em></h1>
+    <p>Follow the crews who built the world’s great landmarks. Replay years of work in minutes.</p>
+    <a class="browse" href="#collection">Explore the collection</a>
+  </div>
+  <div class="player" role="group" aria-label="Highlights from the reconstructions">
+    <button id="toggle" aria-label="Play highlights"></button>
+    <div id="reel-nav"></div>
+    <a id="scene" href="empire-state.html"><cite>Empire State Building</cite><span>1930</span></a>
+  </div>
 </section>
-<section id="collection">
-<div class="bar"><h2>The collection</h2>
-<div class="tools"><button id="filter" aria-expanded="false"></button><div id="choices" hidden></div><div class="switch"><button id="grid" aria-label="Grid view" aria-pressed="true"></button><button id="list" aria-label="List view" aria-pressed="false"></button></div></div></div>
-<div id="cards"></div>
-</section></main>
-<footer><a class="logo" href="./"><svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor"><path d="M0 35h6V17L0 21zm9 0h6V11L9 15zm9 0h6V5l-6 4zm9 0h6V9l-6-4zm9 0h4V14l-4-3z"/></svg>BUILT</a>Watch history take shape.</footer>
+<section id="collection" aria-label="The collection">
+  <div class="bar">
+    <h2 id="first-group"></h2>
+    <div class="tools">
+      <button id="filter" aria-controls="choices" aria-expanded="false"></button>
+      <div id="choices" hidden></div>
+      <div class="switch">
+        <button id="grid" aria-label="Grid view" aria-pressed="true"></button>
+        <button id="list" aria-label="List view" aria-pressed="false"></button>
+      </div>
+    </div>
+  </div>
+  <div id="cards" aria-live="polite"></div>
+</section>
+<section id="archive" aria-labelledby="archive-title">
+  <div class="archive-intro">
+    <h2 id="archive-title">From the <em>archive</em></h2>
+    <p>Drag the divider to compare an original photograph with the same view in 3D.</p>
+    <div id="plates" role="group" aria-label="Choose a photograph"></div>
+  </div>
+  <figure>
+    <div id="compare">
+      <img id="model" alt="" loading="lazy" decoding="async">
+      <img id="print" alt="" loading="lazy" decoding="async">
+      <span class="tag original">Photograph</span><span class="tag rendering">3D model</span>
+      <div class="seam" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg></span></div>
+      <input type="range" id="divider" min="0" max="100" value="48" aria-label="Photograph coverage" aria-describedby="note">
+    </div>
+    <figcaption><span id="note"></span> <a id="credit" target="_blank" rel="noopener"></a></figcaption>
+  </figure>
+</section>
+</main>
+<footer>
+  <a class="logo" href="#top" aria-label="BUILT home"><svg aria-hidden="true"><use href="#mark"/></svg>BUILT</a>
+  <span>Watch history take shape.</span>
+  <button data-page="about">About &amp; credits</button>
+  <a href="#top">Back to top</a>
+</footer>
 <dialog><button id="close" aria-label="Close"></button><article></article></dialog>
-<script src="topo.js"></script><script src="built.js"></script>
-</body></html>
+<script src="topo.js"></script>
+<script src="built.js"></script>
+<script src="home.js"></script>
+</body>
+</html>
