@@ -57,6 +57,37 @@ for(const id of ['golden-gate','empire-state','statue-of-liberty']){
   else assert.doesNotMatch(html,/id="records"|The record behind this scene|Full record and sources/)
 }
 const encoded=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const statue=projects.find(p=>p.id==='statue-of-liberty')
+assert.ok(statue,'Discover the Liberty research collection')
+const statuePlayer=read('statue-of-liberty.html')
+const statueRegister=readFileSync('projects/statue-of-liberty/research/README.md','utf8')
+for(const item of [...statue.records,...statue.stories]){
+  const page='statue-of-liberty-'+item.id+'.html'
+  assert.ok(index.includes('href="'+page+'"'),page)
+  const html=read(page)
+  assert.ok(html.includes('<h1>'+encoded(item.title)+'</h1>'),page)
+  if(item.sections){
+    for(const [id] of item.sections){
+      const source='statue-of-liberty-'+id+'.html'
+      assert.ok(html.includes('href="'+source+'"'),source)
+      assert.ok(read(source).includes('href="'+page+'"'),page)
+    }
+    continue
+  }
+  assert.ok(html.includes('href="'+encoded(item.url)+'"'),page)
+  for(const id of item.related)assert.ok(html.includes('href="statue-of-liberty-'+id+'.html"'),id)
+  if(item.plate){
+    assert.ok(statuePlayer.includes('id="plate-'+item.plate+'" href="'+page+'"'),page)
+    assert.ok(html.includes('href="statue-of-liberty.html#archive='+item.plate+'"'),page)
+    assert.ok(html.includes('src="'+item.image+'"'),page)
+    const digest=createHash('sha256').update(readFileSync('dist/'+item.image)).digest('hex')
+    assert.ok(statueRegister.split('\n').some(line=>line.startsWith('| '+item.id+' |') &&
+      line.includes(item.url) && line.includes(digest)),item.id)
+  }else{
+    assert.match(html,/Link only/)
+    assert.doesNotMatch(html,/#archive=/)
+  }
+}
 const links=read('golden-gate.html').match(/<template id="records">(.*?)<\/template>/s)[1]
 const linkedShots=new Set()
 for(const r of bridge.records){

@@ -19,7 +19,14 @@ The comparison images are fixed renders so the divider also works without WebGL.
 
 ## Evidence and credit
 
-Sources reviewed December 12, 2026. Text is original. NPS and Foundation links
+The [source register](research/README.md) and [catalogue](research/collection.mjs)
+were reviewed December 13, 2026. Read [How to make a fold stand up](http://127.0.0.1:8768/statue-of-liberty-workshop.html)
+and [Who paid for Liberty?](http://127.0.0.1:8768/statue-of-liberty-pedestal.html)
+in the local build. The first follows the copper from bench to frame. The
+second follows public appeals through the suffragists' protest and two Black
+newspapers' different responses to the torch. Only P1–P3 link to the player.
+
+Text is original. NPS and Foundation links
 are research references. The three album photographs are local copies of
 Library of Congress service JPEGs. The album was published in 1883. That
 publication date does not establish the exact date of each exposure.
@@ -34,10 +41,10 @@ publication date does not establish the exact date of each exposure.
 | F | [Statue of Liberty–Ellis Island Foundation, history](https://www.statueofliberty.org/statue-of-liberty/overview-history/) | Iron support, movement of the skin and financing |
 | G | [NPS, Liberty Island chronology](https://www.nps.gov/stli/learn/historyculture/liberty-island-a-chronology.htm) | Funding, pylon, immigrant crews, October 15 fingers, October 20 covering, October 23 completion and October 28 dedication |
 | H | [NPS historical handbook, pedestal](https://www.npshistory.com/handbooks/historical/11/hh11g.htm) | 29 and 84 ft girder levels, stone setting and coins on April 22 |
-| P1 | [Pierre Petit, Paris assembly, Library of Congress, ds.14921](https://www.loc.gov/pictures/item/2020634765/) | 1881–83, public-domain historic photograph. Match lower robe, staging and exposed pylon |
-| P2 | [Library of Congress, ds.14922](https://www.loc.gov/resource/ds.14922/) | 1881–83, public-domain workshop view. Detached head and torch positions estimated |
-| P3 | [Library of Congress, ds.14924](https://www.loc.gov/pictures/item/97502744/) | 1878 head exhibit. No known publication restrictions |
-| P4 | [Pierre Petit, workmen hammering copper, Library of Congress](https://www.loc.gov/item/97502750/) | 1881–83. Research reference for the technique. The opening is a demonstration set within the design chapter. The later photograph cannot establish the shop layout in 1875 |
+| P1 | [Pierre Petit, Paris assembly, Library of Congress, ds.14921](https://www.loc.gov/pictures/item/2020634765/) | 1881–83. Match lower robe, staging and exposed pylon. No known publication restrictions |
+| P2 | [Albert Fernique, Library of Congress, ds.14922](https://www.loc.gov/resource/ds.14922/) | 1881–83. Detached head and torch positions estimated. No known publication restrictions |
+| P3 | [Unidentified photographer, Library of Congress, ds.14924](https://www.loc.gov/pictures/item/97502744/) | 1878 head exhibit. No known publication restrictions |
+| P4 | [Pierre Petit, workmen hammering copper, Library of Congress](https://www.loc.gov/pictures/item/97502750/) | 1881–83. Research reference for the technique. The opening is a demonstration set within the design chapter. The later photograph cannot establish the shop layout in 1875 |
 | I | [Académie des Arts et Sciences de la Mer, Sillages 51, p. 23](https://www.academie-arts-sciences-mer.fr/sillages/Sillages51.pdf#page=23) | Research reference for steam power and the three-masted barque rig. Hull lines, sails carried, wakes and weather are illustrative |
 | M | [gomeasure3d, Statue of Liberty 3D Scan, 2019](https://zenodo.org/records/10307962), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Replica mesh cropped, rotated, scaled, simplified, shaded, partitioned and rendered for this adaptation. Applies to copper.bin and its stills |
 
@@ -47,7 +54,7 @@ publication date does not establish the exact date of each exposure.
 | --- | --- | --- |
 | 1875–78 | Repoussé demonstration, torch arm, then head | A, B, E, P3, P4. The workbench introduces the thin skin. The exhibition displays and people indicate scale |
 | 1881–84 | First fitting inside timber staging | A, P1, P2. Approximate camera, scaffold extent and intermediate lifts. The robe fills from below |
-| July 1884–June 1885 | Presentation, disassembly, crates, Isère crossing | A, E, I. Ship and cargo are illustrative. Crate count on screen is representative |
+| July 1884–June 1885 | Presentation, disassembly, crates, Isère crossing | A, E, I. June 17 anchorage and June 19 reception are separate. Ship and cargo are illustrative. Crate count on screen is representative |
 | June 1885–April 1886 | Fort Wood and rising pedestal | C, D, G, H. Foundation work began in 1883. The timeline rejoins construction in progress at the shipment's arrival |
 | Spring–October 1886 | Iron first, then copper, then dedication | A, B, F, G. The rig, bracing, stairs, connections and order of lifts are schematic. Rain and fog are documented. Shoreline, crowd, individual vessels and flag movement are illustrative |
 
