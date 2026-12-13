@@ -32,7 +32,10 @@ export function surface(data){
    const x=(a[0]+b[0]+c[0])/3,y=(a[1]+b[1]+c[1])/3,z=(a[2]+b[2]+c[2])/3
    const angle=Math.atan2(x,z),row=Math.floor(y/1.65),sector=Math.floor(angle*3+row%2*.5)
    const order=Math.max(.001,(row+Math.abs(sector+.5)*.088)/28)
-   const piece=x< -3.35&&y>28?1:x>=-3.35&&y>28.8&&(x> -1.94||y>32)?2:0
+   // Separate the two left crown points from the adjacent forearm.
+   const ray=y>32.2&&y<33.42&&z<-.73||y>33.8&&y<34.6&&x> -4.1&&z<.8
+   const arm=x< -3.35&&y>28&&!ray
+   const piece=arm?1:y>28.8&&(x> -1.94||y>32)?2:0
    const tone=.95+.06*Math.sin(row*372+sector*17)
    if(id>=0)patches[id].push([a,b,c])
    for(const p of [a,b,c]){

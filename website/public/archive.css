@@ -44,9 +44,12 @@ figcaption em{font:italic 1.43em var(--serif);color:var(--ink)}
 .story p,.note{color:var(--faded);font-size:clamp(16px,1.2vw,21px)}
 #records .project:not(:has([data-type]:not([hidden]))){display:none}
 #records{scroll-margin-top:12px}
-form:not([hidden]){display:flex;gap:20px;align-items:center;margin:26px 0 30px}
+form{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:26px 0 30px}
+form input{flex:1 1 285px;min-width:0}
+form select{width:min(25%,280px);min-width:0;text-overflow:ellipsis}
+form output{font-variant-numeric:tabular-nums;white-space:nowrap}
 input,select,button{font:inherit;color:inherit;background:transparent;min-height:46px;border:1px solid #b8b6ab;border-radius:2px;padding:10px 14px}
-input{width:min(420px,50%)}
+
 select,button{cursor:pointer}
 button{border:none;padding-inline:2px;text-decoration:underline;text-underline-offset:4px}
 output{margin-left:auto;color:var(--faded)}
@@ -64,20 +67,27 @@ output{margin-left:auto;color:var(--faded)}
 .actions{display:flex;flex-direction:column;align-items:start;gap:16px;color:var(--accent);margin:27px 0}
 dl>div{display:grid;grid-template-columns:6em 1fr;border-top:1px solid var(--line);padding:13px 0;font-size:16px}
 .read{display:block;font-size:clamp(27px,3vw,52px);padding-top:30px;border-top:1px solid var(--line);margin-top:42px}
-.essay{max-width:950px;margin:22px auto}
+.essay{max-width:950px;margin:22px auto;font-size:clamp(18px,1.45vw,22px);display:grid;grid-template-columns:1fr min(60ch,690px,100%) 1fr}
+.essay>*{grid-column:1/-1;min-width:0}
 .essay h1{font-size:clamp(56px,7.3vw,118px)}
-.essay .lead{font:italic clamp(29px,2.55vw,44px)/1.25 var(--serif);margin:24px 0 50px;color:var(--faded)}
-.essay figure{margin:48px auto 30px}
+.essay .lead{font:italic clamp(29px,2.55vw,44px)/1.25 var(--serif);margin:24px 0 0;color:var(--faded)}
+.essay figure{margin:2.5em 0 0}
+.essay figcaption,.detail figcaption{font-size:clamp(14px,1vw,16px);line-height:1.45;gap:4px 16px}
+.essay figcaption a{font-weight:500;color:var(--ink)}
+.essay figcaption a:hover{color:var(--accent)}
+.detail .description p{max-width:65ch;line-height:1.56}
+.essay figcaption{align-items:baseline}
 .essay img{max-height:76vh;object-fit:contain;background:#eae8df}
-.essay h2,.essay p:not(.lead),.citation{display:block;max-width:690px;margin-inline:auto}
-.essay h2{font-size:clamp(37px,3.7vw,60px);margin:50px auto 18px}
-.essay p{font-size:clamp(18px,1.52vw,24px);line-height:1.65}
+.essay h2,.essay p:not(.lead),.citation{grid-column:2;margin-inline:0}
+.essay h2{font-size:clamp(37px,3.7vw,60px);margin:46px 0 15px}
+.essay figure+h2{margin-top:30px}
+.essay p{line-height:1.62}
 .citation{margin-top:18px;color:var(--accent);font-size:16px}
 @media(max-width:900px){
  .mast{display:block}.mast p{width:100%;max-width:550px;margin-top:20px}
  .record{grid-template-columns:80px 1fr 22px}.holder{display:none}
  .detail,.text-only{grid-template-columns:1fr}.detail figure{grid-row:auto}
- .stories{column-gap:20px}form:not([hidden]){gap:12px}
+ .stories{column-gap:20px}form{gap:12px}form input{flex-basis:100%}form select{width:32%}
 }
 @media(max-width:700px){
  body{width:90%;font-size:16px}header .wordmark{font-size:21px;gap:6px}header .wordmark>svg{width:19px}nav{font-size:14px;gap:13px}
@@ -87,9 +97,21 @@ dl>div{display:grid;grid-template-columns:6em 1fr;border-top:1px solid var(--lin
  h3{margin:17px 0 8px;font-size:36px}h2{margin-bottom:22px}
  .record{grid-template-columns:58px 1fr 15px;gap:13px;padding-block:15px}
  .record img,.blank{height:52px}small{font-size:11px;letter-spacing:.055em}
- form:not([hidden]){flex-wrap:wrap}input{width:100%}select{width:50%}
- .detail h1{font-size:50px}.crumb{padding-block:24px}
- .essay{margin-top:8px}footer{font-size:14px}
+ form{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto auto;gap:10px 6px}
+ form input{grid-column:1/-1;width:100%}
+ form select{width:100%;padding-inline:3px}
+ form select,form button,form output{font-size:14px}
+ form output:empty{display:none}
+ form:has(output:empty) button{grid-column:3/-1}
+ .detail h1{font-size:50px;margin-bottom:16px}.crumb{padding-block:24px}
+ .essay{margin-top:8px}
+ .essay figure{margin-top:34px}
+ .essay figure+h2{margin-top:23px}
+ .essay .lead{margin-top:18px}
+ .essay h1{font-size:clamp(45px,12.7vw,56px)}
+ .essay p:not(.lead),.detail .description>p,.detail aside{padding-inline:3px}
+ .detail:not(.gap-record){gap:24px}
+ footer{font-size:14px}
 }
 .rights{max-width:850px;margin:var(--space) auto}
 .rights h1{font-size:clamp(48px,7vw,96px);margin-bottom:32px}
@@ -125,13 +147,17 @@ dl>div{display:grid;grid-template-columns:6em 1fr;border-top:1px solid var(--lin
 .gap-record .note{margin-top:6px;color:var(--ink)}
 .gap-record .actions{margin-bottom:0}
 @media(max-width:900px){
- .gap-record{display:flex;flex-direction:column;align-items:stretch;gap:20px}
+ .gap-record{display:flex;flex-direction:column;align-items:stretch;gap:15px}
  .gap-views,.gap-record .description{display:contents}
- .gap-record .heading{order:-1}
+ .gap-record .heading{order:-2}
+ .gap-record .description>p{display:contents}
+ .gap-record .description>p span:first-child{order:-1}
+ .gap-record .description>p span:last-child{order:2}
+ .crumb:has(+.gap-record){padding-block:16px}
  .gap-record h1{margin:7px 0 0}
- .gap-record .description>p{order:1}
- .gap-record .enlargement{order:2;margin:0}
- .gap-record aside,.gap-record .actions,.gap-record dl{order:3;margin:0}
+ .gap-record .enlargement{margin:0}
+ .gap-record aside{order:1;margin:0}
+ .gap-record .actions,.gap-record dl{order:3;margin:0}
  .gap-record figcaption{margin-top:7px}
 }
 .mast h1{margin:0}
@@ -157,4 +183,14 @@ dl>div{display:grid;grid-template-columns:6em 1fr;border-top:1px solid var(--lin
  .mast nav a{justify-content:space-between;min-height:34px}
  .mast .browse{margin-top:13px}
  .mast+.features{padding-top:16px}
+}
+
+@media(min-width:901px){
+ .mast{margin-block:clamp(32px,3vw,56px) clamp(25px,2.3vw,42px)}
+ .mast+.features{padding-top:24px}
+ .mast+.features h2{margin-bottom:23px}
+ .story h3{margin-top:10px}
+}
+@media(min-width:701px){
+ .story:nth-child(n+4)>a:first-child{margin-top:36px}
 }

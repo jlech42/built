@@ -66,7 +66,8 @@ export function exhibits(project,actions){
     if(panel==='chapters')article.innerHTML=chapterList(project,state)
     else{
       let text
-      if(panel==='about')text=about+sources+help
+      if(panel==='about')text=about+sources+help+
+        '<button class="backLink" data-keys>Single-key shortcuts '+($('stage').hasAttribute('data-quiet')?'off':'on')+'</button>'
       if(panel==='sources')text=project.sources
       if(panel==='notes')text='<small>Chapter '+pad(i+1)+' &nbsp; / &nbsp; '+chapters[i].name+'</small>'+
         recordLink('scene-'+currentShot(chapters[i],state)?.key)+notes(i)+sources
@@ -89,6 +90,10 @@ export function exhibits(project,actions){
     const b=e.target.closest('button')
     if(!b)return
     const {chapter,scene,panel,print,location,camera}=b.dataset
+    if(b.hasAttribute('data-keys')){
+      b.textContent='Single-key shortcuts '+($('stage').toggleAttribute('data-quiet')?'off':'on')
+      return
+    }
     if(print)return archive.show(print)
     if(panel)return open(panel)
     sheet.close()

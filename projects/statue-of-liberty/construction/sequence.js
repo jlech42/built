@@ -11,7 +11,7 @@ export const chapters=[
  [1885.04,7,'France · 1885','Packed for sea','The workshop dismantles the figure in sections. The parts are packed into 214 wooden cases for the voyage to New York.'],
  [1885.37,7,'Atlantic Ocean · 1885','Across the Atlantic','The French ship Isère carries the dismantled monument across the Atlantic. In New York, its pedestal is still unfinished.'],
  [1885.458,8,'Bedloe’s Island · June 17, 1885','A waiting island','The Isère reaches New York. The statue must wait in storage while donations from readers of Joseph Pulitzer’s newspaper help pay for the unfinished pedestal.'],
- [1885.8,8,'New York · 1885–86','An anchor in stone','Inside the granite walls, two squares of iron girders sit 55 feet apart. Vertical ties connect them to the statue above. The cutaway traces this hidden connection.'],
+ [1885.8,8,'New York · 1885–86','An anchor in stone','This section shows both anchorage levels together. Follow the vertical ties from the lower square of girders to the upper one, 55 feet above it.'],
  [1886.304,7,'New York · April 22, 1886','The last stone','As the last block swings into place, workers toss silver coins into the mortar. From ground level to the top of the pedestal measures 154 feet.'],
  [1886.34,10,'New York · Spring 1886','Raising the pylon','Four iron legs rise above the pedestal. Diagonal braces stiffen the tower as it climbs. Unlike the Paris crew, these workers have no enclosing scaffold.'],
  [1886.44,8,'New York · 1886','Beyond the shoulder','An iron truss branches out from the central pylon. Follow its bend up the inside of the raised arm to the point where it will support the torch.'],
@@ -25,11 +25,6 @@ export const chapters=[
 export const clock=createClock([...chapters.map(([t,s])=>[t,s]),[1886.83,0]])
 // The opening blows use seconds. Later contacts use fractions of a chapter.
 export const blows=[1.29,1.76,2.15,4.16,4.54,4.89,5.35,5.64]
-// Hold the exterior while the camera studies the connection.
-export const jointStart=116.55,jointEnd=118.2
-export const jointProgress=p=>(p*clock.duration-jointStart)/(jointEnd-jointStart)
-export const jointStudy=(p,story=true,cut=false)=>story&&!cut&&jointProgress(p)>=0&&jointProgress(p)<1
-export const jointCaption='Schematic detail · A copper saddle holds the curved bar. A flat tie connects it to the frame.'
 export const stoneSeat=.79, unveil=.32
 export const picks=i=>i===13?2:3
 export const usingDerrick=s=>s.i>=13&&(s.i<16||s.i===16&&s.u<2/3)

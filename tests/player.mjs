@@ -120,8 +120,9 @@ for(const [slug,chapters] of [
   const ending=page.match(/<section id="ending"[^>]* hidden>([\s\S]*?)<\/section>/)?.[1]
   assert.match(ending,/data-panel="archive"[^>]*>.*Explore the archive/)
   assert.match(ending,/href="\.\/#collection">Watch another reconstruction/)
+  assert.match(page,/id="recovery"[^>]* hidden>.*id="retry".*data-panel="archive".*Open archive/)
   assert.match(ending,/id="replay">.*Replay/)
-  for(const id of ['stage','back','chapters','archive','begin','play','speed','view','seek','when','rewind','sheet','collection','divider','attribution','jump']){
+  for(const id of ['stage','back','chapters','archive','begin','play','speed','view','seek','when','rewind','motion','recovery','sheet','collection','divider','attribution','jump']){
     assert.ok(ids.includes(id),slug+' lacks '+id)
   }
   for(const [,id] of page.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g)){
@@ -132,3 +133,176 @@ for(const [slug,chapters] of [
   }
 }
 console.log('Passed shared player markup, chapter images and timestamps')
+
+// Drive the real player with a controllable clock and a scene whose setup
+// can stall. No GPU, network, real timers or browser required.
+async function playerChecks(){
+  const {player}=await import('../engine/interface/player.js')
+  const nodes=new Map(),frames=new Map(),timers=new Map(),listeners=new Map()
+  let serial=0,time=100,focus,draw,wake,resolve,reloads=0
+  const prepared=new Promise(done=>{resolve=done})
+  const get=id=>{
+    if(nodes.has(id))return nodes.get(id)
+    const attrs=new Map(),classes=new Set()
+    const node=Object.assign(new EventTarget(),{
+      id,hidden:['ending','motion','recovery'].includes(id),textContent:'',children:[],
+      classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),
+        toggle(k,on){if(on)classes.add(k);else classes.delete(k)}},
+      style:{setProperty(){}},before(){},append(child){this.children.push(child)},
+      setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k),hasAttribute:k=>attrs.has(k),
+      querySelectorAll:()=>[],contains:()=>false,
+      querySelector:s=>s.includes('#stage :focus')?focus:s==='i'||s==='span'?get(id+s):null,
+      closest:s=>s.includes('textarea')&&id!=='body'?node:null,
+      focus(){focus=node},blur(){focus=null},click(){this.onclick?.()},
+      getBoundingClientRect:()=>({left:0,width:1000}),offsetWidth:44
+    })
+    nodes.set(id,node)
+    return node
+  }
+  const doc={
+    body:get('body'),get activeElement(){return focus||this.body},
+    getElementById:get,createElement:()=>get('button'+serial++),
+    querySelector:()=>null,querySelectorAll:()=>[],fonts:{ready:Promise.resolve()},
+    addEventListener(key,fn){if(!listeners.has(key))listeners.set(key,[]);listeners.get(key).push(fn)}
+  }
+  function send(type,props={}){
+    let prevented=false
+    const e={target:doc.activeElement,preventDefault(){prevented=true},...props}
+    for(const fn of listeners.get(type)||[])fn(e)
+    return prevented
+  }
+  const key=(key,shiftKey=false)=>send('keydown',{key,shiftKey})
+  const reduce=new EventTarget()
+  const globals={
+    document:doc,window:new EventTarget(),location:{hash:'',search:'',reload(){reloads++}},
+    ResizeObserver:class{observe(){}},matchMedia:q=>q.includes('reduced-motion')?reduce:new EventTarget(),
+    requestAnimationFrame(fn){frames.set(++serial,fn);return serial},
+    cancelAnimationFrame:id=>frames.delete(id),
+    setTimeout(fn,delay){timers.set(++serial,{fn,delay});return serial},
+    clearTimeout:id=>timers.delete(id)
+  }
+  const old=new Map(Object.keys(globals).map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]))
+  function run(delay){
+    for(const [id,t] of [...timers])if(t.delay===delay){timers.delete(id);t.fn()}
+  }
+  function tick(){
+    assert.equal(frames.size,1,'Exactly one pending frame')
+    const [id,fn]=frames.entries().next().value
+    frames.delete(id)
+    fn(time+=50)
+  }
+  const world=get('world'),seek=get('seek'),motion=get('motion')
+  seek.max=100000
+  seek.parentElement=get('scrub')
+  get('divider').parentElement=get('guide')
+  const lose=()=>{
+    const e=new Event('webglcontextlost',{cancelable:true})
+    world.dispatchEvent(e)
+    assert.ok(e.defaultPrevented,'Loss handler installed before prepare')
+    run(0)
+  }
+  const restore=()=>{world.dispatchEvent(new Event('webglcontextrestored'));run(0)}
+  const scene={
+    titleDuration:16,ready:true,
+    prepare(refresh){wake=refresh;lose();return prepared},
+    draw(state){draw=state}
+  }
+  try{
+    Object.assign(globalThis,globals)
+    player({scene,duration:100,sound:{update(){}},archive:{items:[]},views:[],layer:{id:'layer',icon:'frame'},
+      chapters:[{p:0,name:'Start'},{p:.5,name:'Middle'}],marks:[[0,'A'],[.5,'B'],[1,'C']],
+      describe:()=>({date:'March 1937',caption:'Caption'})})
+    assert.equal(frames.size,0)
+    assert.ok(get('recovery').hidden)
+    assert.equal([...timers.values()].filter(t=>t.delay===10000).length,1)
+    run(10000)
+    assert.ok(!get('recovery').hidden)
+    get('retry').click()
+    assert.equal(reloads,1)
+    resolve()
+    await prepared
+    assert.equal(frames.size,0,'Preparation cannot override context loss')
+    assert.ok(motion.hidden)
+    restore()
+    assert.ok(get('recovery').hidden&&!motion.hidden)
+    assert.equal(motion.textContent,'Pause motion')
+    tick();tick()
+    assert.ok(draw.titleTime>0)
+    const held=draw.titleTime
+    motion.click()
+    assert.equal(motion.textContent,'Resume motion')
+    if(frames.size)tick()
+    assert.equal(draw.titleTime,held)
+    assert.equal(frames.size,0)
+    motion.click()
+    tick();tick()
+    assert.ok(draw.titleTime>held)
+    reduce.matches=true
+    reduce.dispatchEvent(new Event('change'))
+    assert.ok(motion.hidden)
+    assert.equal(frames.size,0)
+    get('begin').click()
+    tick();tick()
+    send('pointermove',{movementX:2})
+    run(2400)
+    assert.equal(focus,get('play'))
+    assert.ok(!doc.body.classList.contains('watching'))
+    focus=null
+    send('pointermove',{movementX:2})
+    run(2400)
+    assert.ok(doc.body.classList.contains('watching'),'Unfocused playback can still hide the controls')
+    send('keydown',{key:'Tab'})
+    assert.ok(!doc.body.classList.contains('watching'))
+    const heldAt=draw.p
+    lose()
+    assert.equal(frames.size,0)
+    run(10000)
+    assert.ok(!get('recovery').hidden)
+    restore();wake()
+    tick()
+    assert.equal(draw.p,heldAt,'No jump after restore')
+    scene.ready=false
+    tick()
+    assert.equal(frames.size,0,'No buffering poll')
+    scene.ready=true
+    wake();wake()
+    tick()
+    seek.value=40000
+    seek.oninput()
+    assert.equal(draw.p,.4)
+    assert.equal(frames.size,0)
+    for(const node of [get('play'),get('textarea'),seek]){
+      node.focus()
+      for(const letter of ' kmhfac')assert.equal(key(letter),false)
+    }
+    key('Home')
+    assert.equal(draw.p,0)
+    key('ArrowLeft')
+    assert.equal(draw.intro,false)
+    key('ArrowRight')
+    assert.equal(draw.p,.005)
+    key('ArrowRight',true)
+    assert.equal(draw.p,.5)
+    key('End')
+    assert.equal(draw.p,1)
+    const mark=get('months').children[1]
+    mark.focus();mark.click()
+    assert.equal(focus,seek)
+    assert.equal(draw.p,.5)
+    seek.blur()
+    get('stage').setAttribute('data-quiet','')
+    assert.equal(key('k'),false)
+  }finally{
+    for(const [k,v] of old)if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k]
+  }
+}
+const styles=readFileSync('dist/player.css','utf8')
+const exhibitsCSS=readFileSync('dist/exhibits.css','utf8')
+assert.match(styles,/@media\(any-pointer:coarse\)\s*\{\s*button,a\{min-width:44px!important;min-height:44px!important/)
+assert.doesNotMatch(styles,/#stage\{[^}]*touch-action:none/)
+assert.match(styles,/#surface\{[^}]*pinch-zoom/)
+assert.match(styles,/#story,#ending\{[^}]*overflow:auto;overflow-wrap:anywhere/)
+assert.match(styles,/prefers-reduced-motion:reduce[^}]+animation:none!important;transition:none!important/)
+assert.match(exhibitsCSS,/#guide\{height:calc\(100% - 56px\)/)
+await playerChecks()
+console.log('Passed context loss, stalled load, title motion, focus and slider keyboard checks')

@@ -5,6 +5,12 @@ import {kit} from './site.js'
 const rays=[[-3.83,32.91,-1.46],[-3.42,34.04,.27],[-1.24,35.07,.99],
  [.81,35.43,1.31],[3.01,34.93,.36],[4.56,34.04,-.83],[4.96,32.9,-2.3]]
 export function refine(x,y,z){
+ // The low left ray extends beyond the old forearm exclusion. Taper
+ // by distance along its axis so the tip cannot fold back on itself.
+ if(x< -2.48&&y>32.2&&y<33.42&&z<-.73){
+   const u=Math.min(1,(-x-2.48)/2.04)
+   return [x-.44*u, y+(33.08-y)*u, z+(-1.26-z)*u]
+ }
  if(y>32.2&&y<36&&x> -4.16){
    for(const [tx,ty,tz] of rays){
      const d=Math.hypot(x-tx,y-ty,z-tz)

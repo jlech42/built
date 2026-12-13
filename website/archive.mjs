@@ -75,7 +75,8 @@ function playerRecords({records,path}){
   ).join('')+'</template>\n'
 }
 
-function page(title,description,content){
+function page(title,description,content,extraHead=''){
+  const rights=content.startsWith('<article class="rights">')
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -84,12 +85,13 @@ function page(title,description,content){
 <title>${esc(title)} · Built by Humans</title>
 <meta name="description" content="${esc(description)}">
 <!-- built:head -->
-<link rel="stylesheet" href="archive.css">
+<link rel="stylesheet" href="archive.css">${extraHead}
 </head>
 <body>
+<a class="skip" href="${rights?'rights.html':''}#content">Skip to content</a>
 <header><a class="wordmark" href="./"><!-- built:mark -->Built by Humans</a>
 <nav aria-label="Main"><a href="./#collection">Reconstructions</a><a href="archive.html">Archive</a><a href="./#about">About</a></nav></header>
-<main>${content}</main>
+${rights?'<div id="content" tabindex="-1"></div><main>':'<main id="content" tabindex="-1">'}${content}</main>
 <footer><a href="archive.html#records">Browse the archive</a><a href="rights.html">Rights and credits</a></footer>
 </body></html>`
 }
@@ -100,8 +102,15 @@ export function archivePages(projects){
   const multi=projects.length>1
   const {title,intro}=multi?{title:'Construction archive',intro:projects.map(p=>p.title).join(' · ')}:projects[0]
   const records=projects.flatMap(p=>p.records)
-  const sections=projects.map(data=>projectPages(data,pages,multi))
   const types=[...new Set(records.map(r=>r.type))].sort()
+  const sections=projects.map(data=>projectPages(data,pages,multi,types))
+  // Native selects also work offline without scripts. Use numeric format keys
+  // in selectors so free-form catalogue labels never become CSS.
+  const fallback=`<noscript><style>
+    ${projects.map(p=>`#records:has(option[value="${p.id}"]:checked) .project:not([data-project="${p.id}"]){display:none}`).join('\n')}
+    ${types.map((_,i)=>`#records:has(option.kind-${i}:checked) .register>div:not(.kind-${i}){display:none}
+    #records:has(option.kind-${i}:checked) .register:not(:has(.kind-${i}))::after{content:"No records in this format."}`).join('\n')}
+  </style></noscript>`
   pages.set('archive.html',page(multi?title:title+' archive',intro,`
     <section class="mast">
       <div><h1>${esc(title)}</h1>
@@ -113,17 +122,18 @@ export function archivePages(projects){
     </section>
     ${sections.map(s=>s.feature).join('')}
     <section id="records"><h2>The records</h2>
-      <form hidden role="search"><input type="search" name="q" placeholder="Search people, places and records" aria-label="Search records">
-      <select name="type" aria-label="Record type"><option value="">All formats</option>${types.map(t=>'<option>'+esc(t)+'</option>').join('')}</select>
+      <form role="search"><input hidden type="search" name="q" placeholder="Search people, places and records" aria-label="Search records">
+      <select name="project" aria-label="Structure"><option value="">All structures</option>${projects.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select>
+      <select name="type" aria-label="Record type"><option value="">All formats</option>${types.map((t,i)=>`<option class="kind-${i}">${esc(t)}</option>`).join('')}</select>
       <button type="reset">Clear</button><output aria-live="polite"></output></form>
       ${sections.map(s=>s.register).join('')}
       <p hidden id="empty">No records match. Try a different name or clear the filters.</p>
-    </section><script src="archive-filter.js" defer></script>`))
+    </section><script src="archive-filter.js" defer></script>`,fallback))
 
   return {pages,players}
 }
 
-function projectPages(data,pages,multi){
+function projectPages(data,pages,multi,types){
   const {id,title,records,stories,byId,path}=data
   for(const item of [...records,...stories])if(pages.has(path(item)))throw Error('Duplicate output '+path(item))
   const image=(r,lazy=true)=>`<img ${lazy?'loading="lazy" ':''}src="${esc(r.image)}" alt="${esc(r.alt||r.title)}">`
@@ -135,7 +145,7 @@ function projectPages(data,pages,multi){
   // A cover can date the subject or the publication rather than the exposure.
   const dateLabels={
     'empire-state-june':'Work shown', 'golden-gate-pier':'Copyright',
-    'statue-of-liberty-yard':'Work shown', 'statue-of-liberty-head':'Display'
+    'statue-of-liberty-robe':'Work shown', 'statue-of-liberty-yard':'Work shown', 'statue-of-liberty-head':'Display'
   }
   function storyLink(s){
     const r=byId.get(s.cover)
@@ -152,11 +162,13 @@ function projectPages(data,pages,multi){
   const crumb=`<a class="crumb" href="archive.html">← &nbsp; ${esc(title)} archive</a>`
   const credit=r=>r.creator===r.holder?r.holder:r.creator+' / '+r.holder
   for(const r of records){
+    const frenchReference=id==='statue-of-liberty'&&['dedication','sand','lighters'].includes(r.id)
     const storiesHere=stories.filter(s=>s.sections.some(([key])=>key===r.id))
     const visual=r.video?`<video controls playsinline preload="none" aria-label="${esc(r.alt)}" poster="${r.image}" src="${r.video}"></video>`:
-      r.image?`<a href="${r.image}" aria-label="Open full image">${image(r,false)}</a>`:''
+      r.image?`<a href="${r.image}" aria-label="Open full image of ${esc(r.alt||r.title)}">${image(r,false)}</a>`:''
     // NH 51386, 1500 × 1186. The facing derricks bracket x=340 near y=770.
     const gap=id==='golden-gate'&&r.id==='gap'&&r.image==='archive4.jpg'
+    const description=gap?esc(r.text).replace(/^(.+?\.) (.+)$/,'<span>$1</span> <span>$2</span>'):esc(r.text)
     const plate=visual?`<figure>${visual}<figcaption>${esc(credit(r))}</figcaption></figure>`:''
     const illustrations=gap?`<div class="gap-views">${plate}
       <figure class="enlargement"><a class="gap-detail" href="${r.image}"><img src="${r.image}" alt="Two derricks facing each other above the open water"></a>
@@ -167,13 +179,13 @@ function projectPages(data,pages,multi){
     pages.set(path(r),page(r.title+' · '+title,r.text,`
       ${crumb}<article class="detail ${gap?'gap-record':visual?'':'text-only'}">
       ${illustrations}
-      <div class="description"><div class="heading"><small>${label(r)}</small><h1>${esc(r.title)}</h1></div><p>${esc(r.text)}</p>
+      <div class="description"><div class="heading"><small>${label(r)}</small><h1>${esc(r.title)}</h1></div><p>${description}</p>
       ${gap?`<aside><small>Dating the reconstruction</small>${note}</aside>`:''}
       <div class="actions"><a href="${esc(r.url)}">${r.image?'Original source':'Open at source'} ↗</a>
       ${r.context?`<a href="${esc(r.context)}">Historical context ↗</a>`:''}${link}</div>
       ${gap?'':note}</div>
       <dl>${[['Creator',r.creator],['Collection',r.holder],['Reference',r.locator],['Use',r.rights||'Link only. Consult the source for reuse terms.'],['Reviewed',r.reviewed]]
-        .map(([term,value])=>`<div><dt>${term}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></article>
+        .map(([term,value])=>`<div><dt>${term}</dt><dd${term==='Reference'&&frenchReference?' lang="fr"':''}>${esc(value)}</dd></div>`).join('')}</dl></article>
       ${storiesHere.map(s=>`<a class="read" href="${path(s)}">Read the story &nbsp; <em>${esc(s.title)}</em> →</a>`).join('')}
       <section class="related"><h2>Related records</h2>${r.related.map(k=>itemLink(byId.get(k))).join('')}</section>`))
   }
@@ -183,7 +195,7 @@ function projectPages(data,pages,multi){
       <h1>${esc(s.title)}</h1><p class="lead">${esc(s.intro)}</p>
       ${s.sections.map(([key,heading,body])=>{
         const r=byId.get(key)
-        return `${r.image?`<figure><a href="${path(r)}">${image(r)}</a><figcaption>${esc(credit(r))}</figcaption></figure>`:''}
+        return `${r.image?`<figure><a href="${path(r)}">${image(r)}</a><figcaption><a href="${path(r)}">${esc(r.title)} ↗</a><span>${esc(credit(r))}</span></figcaption></figure>`:''}
           <h2>${esc(heading)}</h2><p>${esc(body)}</p>
           <a class="citation" href="${path(r)}">${esc(r.title)} · ${esc(r.date)} →</a>`
       }).join('')}</article>
@@ -193,11 +205,15 @@ function projectPages(data,pages,multi){
       <figcaption><a href="${path(cover)}"><em>${esc(cover.title)}</em>, ${esc(cover.date)} ↗</a>
       <span>${esc(cover.creator)} / ${esc(cover.holder)}</span></figcaption>
     </figure>`
-  const feature=`<section class="features" id="stories-${id}"><h2>${multi?esc(title):'Stories from the archive'}</h2><div class="stories">${stories.map(storyLink).join('')}</div></section>`
-  const register=`<div class="register">${records.map(r=>`<div data-type="${esc(r.type)}" data-search="${esc([r.creator,r.locator,r.text,r.note].join(' '))}">${itemLink(r)}</div>`).join('')}</div>`
+  // The three home features have their own entry point. Lead here with
+  // the other essays, keeping the repeated June photograph out of row one.
+  const featured=new Set(['open-channel','upstairs','inside-out'])
+  const ordered=[...stories].sort((a,b)=>Number(featured.has(a.id))-Number(featured.has(b.id)))
+  const feature=`<section class="features" id="stories-${id}"><h2>${multi?esc(title):'Stories from the archive'}</h2><div class="stories">${ordered.map(storyLink).join('')}</div></section>`
+  const register=`<div class="register">${records.map(r=>`<div class="kind-${types.indexOf(r.type)}" data-project="${id}" data-type="${esc(r.type)}" data-search="${esc([r.creator,r.locator,r.text,r.note].join(' '))}">${itemLink(r)}</div>`).join('')}</div>`
   return {
     feature:(multi?'':panorama+'\n    ')+(stories.length?feature:''),
-    register:multi?`<section class="project"><h3>${esc(title)}</h3>${register}</section>`:register
+    register:multi?`<section class="project" data-project="${id}"><h3>${esc(title)}</h3>${register}</section>`:register
   }
 }
 

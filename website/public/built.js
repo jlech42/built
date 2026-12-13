@@ -41,7 +41,12 @@ function cards(indices,search=false){
    if(!page)return `<div class="planned">${details(i)}</div>`
    const {key,duration,question,story,title}=covers.get(page)
    const yard=key==='copper'?'<source srcset="statue-of-liberty/still4.webp">':''
-   const art=`<span class="art"><picture><source media="(max-width: 560px)" srcset="reel/${key}-small.webp">${yard}<img src="reel/${key}-card.webp" alt="" decoding="async"></picture><span class="duration">${play}${duration}</span></span>`
+   const picture=`<picture><source media="(max-width: 560px)" srcset="reel/${key}-small.webp">${yard}<img src="reel/${key}-card.webp" alt="" decoding="async"></picture>`
+   // Keep a real static cover without scripting. The template is inert until
+   // its reserved frame approaches the viewport.
+   const cover=search||key==='bridge'?picture:
+     `<template>${picture}</template><noscript><img loading="lazy" src="reel/${key}-small.webp" alt=""></noscript>`
+   const art=`<span class="art">${cover}<span class="duration">${play}${duration}</span></span>`
    const copy=`<div class="copy"><h3>${name(i)}</h3><small>${data[i][1]} <i class="when"><span>·</span> ${data[i][2]}</i></small>${search?'':'<p>'+question+'</p>'}</div>`
    const related=suggest?`<a class="suggestion" href="${story}"><span>Archive story</span>${title} →</a>`:''
    return `<a class="card" href="${page}">${art}${copy}</a>${related}`
@@ -82,7 +87,7 @@ function show(key){
  <p>The opening film and the three playable covers come from our 3D reconstructions. Archival photographs are credited beside each image.</p>
  <p>The Statue of Liberty model adapts <a href="https://zenodo.org/records/10307962" target="_blank" rel="noopener"><cite>Statue of Liberty 3D Scan</cite></a> by gomeasure3d (2019) under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We cropped, simplified and divided the mesh, scaled it and added a copper finish.</p>
  <p><a href="rights.html">Full rights and credits →</a></p></div>`
- else if(key==='search')body='<h2>Search projects</h2><input type="search" id="query" aria-label="Search by name, city or date" placeholder="Name, city or year"><div class="rows" id="results">'+cards(ids,true)+'</div>'
+ else if(key==='search')body='<h2>Search projects</h2><input type="search" id="query" aria-label="Search by name, city or date" placeholder="Name, city or year"><output for="query" aria-live="polite" aria-atomic="true" id="count">'+ids.length+' projects</output><div class="rows" id="results">'+cards(ids,true)+'</div>'
  article.className=key==='about'?'about':''
  article.innerHTML=body;dialog.setAttribute('aria-label',article.querySelector('h2').textContent)
  if(!dialog.open)dialog.showModal()
@@ -93,6 +98,7 @@ function show(key){
      const term=e.target.value.trim().toLowerCase()
      const matches=ids.filter(i=>data[i].join(' ').replace('|',' ').toLowerCase().includes(term))
      $('results').innerHTML=cards(matches,true)
+     $('count').textContent=matches.length+(matches.length===1?' project':' projects')
    }
  }
 }

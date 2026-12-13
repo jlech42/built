@@ -57,6 +57,17 @@ export function pylon(){
      box(.67*Math.cos(a),y+k*3/16,-.04*y+.67*Math.sin(a),1.34,.07,.31,dark,-a)
    }
  }
+ // An inferred contour cage carries the unfinished head above the neck.
+ const rings=[[26,1.04],[28,1.12],[29.8,1.62],[31.4,1.55],[32.6,.88]]
+ const point=([h,r],i)=>[.32+r*Math.cos(i*Math.PI/6),h,-1.44+r*Math.sin(i*Math.PI/6)]
+ rings.forEach((ring,j)=>{
+   for(let i=0;i<12;i++){
+     const a=point(ring,i)
+     bar(a,point(ring,i+1),.071,iron)
+     if(j)bar(a,point(rings[j-1],i),.068,dark)
+     if(j===2&&i%3===0)bar(a,[0,29.8,-1.2],.092,dark)
+   }
+ })
  const path=[[0,21,-1],[-4.9,26,-1],[-5,31,0],[-5.55,36,3],[-6,41,4.5]]
  for(let i=1;i<path.length;i++)for(const s of [-.26,.26]){
    const shift=([x,y,z],k)=>[x+k,y,z+s]
@@ -86,6 +97,12 @@ export function scaffold(){
    for(let h=0;h<=36;h+=3){
      const deck=h%6===0
      const span=deck?(h===18||h===30?11.5:10.1):9
+     // Intermediate access on the returns keeps the central folds clear.
+     if(!deck&&i===0)for(const sign of [-1,1]){
+       const inner=sign*6,b=sign*9
+       bar(pos(inner,h-3,9),pos(b,h,9),.12,oak)
+       for(let j=0;j<4;j++)box(...pos(sign*7.5,h,7.84+j*.356),3.35,.14,.344,0x996339,a)
+     }
      const split=i===0&&h===30
      if(!split&&(i!==0||deck))bar(pos(-span,h,9),pos(span,h,9),deck?.21:.15,dark)
      if(deck&&!split){
@@ -109,6 +126,22 @@ export function scaffold(){
      }
      if(i!==0&&h>=18&&h<36)bar(pos(-3,h,9),pos(3,h+3,9),.115,oak)
    }
+ }
+ // Ladders land on alternate side decks clear of the central lift.
+ for(let h=6;h<=24;h+=6){
+   const sign=h%12?1:-1
+   box(sign*6.74,h,9.82,1.05,.14,1.24,oak)
+   bar([sign*6,h-1.45,9],[sign*6.74,h,10.36],.12,dark)
+   for(const dx of [-.31,.31])
+     bar([sign*(6.74+dx),h,10.31],[sign*(6.74+dx),h+6.84,9.11],.086,oak)
+   for(let j=1;j<18;j++){
+     const z=10.31-j*.06
+     bar([sign*6.43,h+j*.342,z],[sign*7.05,h+j*.342,z],.07,0xc28651)
+   }
+ }
+ for(const h of [6,12,18,24]){
+   const x=h%12?-4.9:3.9
+   for(let i=0;i<4;i++)box(x,h+.14+i*.142,8.12+i*.04,3.6-i*.13,.136,.58,oak+i*0x090805)
  }
  // Narrow staging around the arm with bearing planks on each return.
  for(let y=36;y<45;y+=3){
@@ -333,20 +366,56 @@ export function workshop(){
  return finish()
 }
 
-// Two levels of anchorage described in the NPS historical handbook.
+// Two adjoining faces removed. Keep backing and granite facing
+// separate so the shaft and the ends of the girders read in depth.
+export function cutStone(){
+ const {box,finish}=kit()
+ for(let j=0;j<24;j++){
+   const w=24-j*.31,h=foundation/24
+   box(0,h*(j+.5),0,w,h,w,0x927e69)
+ }
+ const h=(plinth-foundation)/45
+ for(let j=0;j<45;j++){
+   const y=foundation+(j+.5)*h
+   const outer=(j<6?15-j*.32:j<26?13-j*.1:j<34?10:j<37?12.8:j<43?10.5:12)*.5
+   const core=outer-.67,thick=core-3.45
+   box(-core+thick/2,y,0,thick,h,2*core,0x756959)
+   box(thick/2,y,-core+thick/2,core+3.45,h,thick,0x756959)
+   const count=Math.round(2*outer/1.42),w=2*outer/count
+   for(let i=0;i<count;i++){
+     const u=(i+.5)*w-outer,c=0xb29e87+(i*3+j)%4*0x060505
+     box(u,y,-outer+.335,w-.017,h-.012,.67,c)
+     box(-outer+.335,y,u+.335,.67,h-.012,w-.017,c)
+   }
+ }
+ return finish()
+}
+
+export const levels=[29,84].map(ft=>foundation+ft*.3048)
 export function anchors(){
  const {box,finish}=kit()
- for(const y of [29,84].map(ft=>foundation+ft*.3048)){
-   for(const sign of [-1,1]){
-     for(const offset of [-.26,0,.26]){
-       const w=offset?.48:.15,h=offset?.09:.52
-       box(sign*2.05,y+offset,0,w,h,8.6,iron)
-       box(0,y+offset,sign*2.05,8.6,h,w,iron)
+ const [low,high]=levels
+ for(const x of [-2.05,2.05])for(const z of [-2.05,2.05]){
+   box(x,(low+high)/2,z,.24,high-low,.24,iron)
+   box(x,(high+plinth)/2,z,.34,plinth-high,.34,iron)
+   for(const y of levels){
+     box(x,y,z,.79,.87,.79,0x402e26)
+     for(const dy of [-.46,.46]){
+       box(x,y+dy,z,.86,.084,.86,0x805337)
+       for(const dx of [-.31,.31])for(const dz of [-.31,.31])
+         box(x+dx,y+dy,z+dz,.072,.18,.072,0x453727)
      }
-     for(const k of [-1,1]){
-       box(sign*2.05,y,k*2.05,.72,.76,.72,0x312726)
-       box(sign*2.05,foundation+18,k*2.05,.29,18.3,.29,iron)
-     }
+   }
+ }
+ for(const y of levels)for(const sign of [-1,1]){
+   for(const offset of [-.29,0,.29]){
+     const w=offset?.49:.14,h=offset?.08:.58,c=offset?0x865338:0x442c21
+     box(sign*2.05,y+offset,0,w,h,8.6,c)
+     box(0,y+offset,sign*2.05,8.6,h,w,c)
+   }
+   for(let j=-4;j<=4;j++){
+     box(sign*2.05,y,j*.87,.4,.56,.06,0x72412a)
+     box(j*.87,y,sign*2.05,.06,.56,.4,0x72412a)
    }
  }
  return finish()

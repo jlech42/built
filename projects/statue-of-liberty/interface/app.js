@@ -1,10 +1,10 @@
 import {player} from '../../../engine/interface/player.js'
 import {sound} from './audio.js'
-import {chapters,clock,jointStudy,jointCaption} from '../construction/sequence.js'
+import {chapters,clock} from '../construction/sequence.js'
 import {archive,about,notes,sources} from './archive.js'
 
 const canvas=document.getElementById('model'),still=document.getElementById('still')
-let draw
+let draw,study
 const scene={
   async prepare(refresh){
     const fallback=()=>{
@@ -17,8 +17,9 @@ const scene={
     canvas.addEventListener('webglcontextlost',fallback,{once:true})
     try{
       if(!canvas.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true}))return fallback()
-      const {world}=await import('../models/world.js')
+      const {world,studyCaption}=await import('../models/world.js')
       const paint=await world(canvas)
+      study=studyCaption
       if(!canvas.hidden)draw=paint
     }catch(error){
       console.warn('Using chapter stills',error)
@@ -54,12 +55,7 @@ player({
     let action
     if(i>=2&&i<=5)action={id:archive.first({index:i}),archive:true,icon:'compare',text:'Compare photo'}
     else if(cutaway(i))action={id:'cut',icon:'frame',text:'Cutaway'}
-    // The player updates the layer toggle before describing each frame.
-    if(i===14&&scene.live){
-      const cut=document.getElementById('cut').getAttribute('aria-pressed')==='true'
-      if(jointStudy(p,mode==='story',cut))return {date,caption:jointCaption,action}
-      if(cut)return {date,caption:'The cutaway exposes the bars that follow the robe. Short ties carry the load back to the iron frame.',action}
-    }
-    return {date,caption,action}
+    const cut=document.getElementById('cut')?.getAttribute('aria-pressed')==='true'
+    return {date,caption:draw&&study(p,i,mode==='story',cut,canvas.clientWidth<.9*canvas.clientHeight)||caption,action}
   }
 })
