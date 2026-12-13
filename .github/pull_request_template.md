@@ -14,4 +14,4 @@ List tests run and anything unverified. For a visual change, include desktop
 and phone views and a date to seek to from both directions. For a docs-only
 change, checking links and instructions is enough.
 
-- [ ] I can share my contribution under the applicable terms in [CONTRIBUTING.md](https://github.com/jlech42/built/blob/main/CONTRIBUTING.md).
+- [ ] I can share my contribution under the applicable terms in [CONTRIBUTING.md](https://github.com/jlech42/builtbyhumans/blob/main/CONTRIBUTING.md).

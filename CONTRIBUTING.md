@@ -1,15 +1,15 @@
 # Contribute to Built by Humans
 
 The most useful contribution can be a single sentence with a source.
-[Search existing issues](https://github.com/jlech42/built/issues) first.
+[Search existing issues](https://github.com/jlech42/builtbyhumans/issues) first.
 If someone is already investigating, add your evidence there.
 
 ## Without writing code
 
-- [Share research](https://github.com/jlech42/built/issues/new?template=submit-research.yml) with a catalog link, creator, date and the detail you noticed.
-- [Correct a historical detail](https://github.com/jlech42/built/issues/new?template=historical-correction.yml) by identifying the exact scene and what the record supports.
-- [Report a bug](https://github.com/jlech42/built/issues/new?template=bug-report.yml) with steps, device and browser. For timeline problems, include the direction you were moving.
-- [Propose a structure](https://github.com/jlech42/built/issues/new?template=propose-structure.yml) with a location and one question a visitor could answer by rewinding.
+- [Share research](https://github.com/jlech42/builtbyhumans/issues/new?template=submit-research.yml) with a catalog link, creator, date and the detail you noticed.
+- [Correct a historical detail](https://github.com/jlech42/builtbyhumans/issues/new?template=historical-correction.yml) by identifying the exact scene and what the record supports.
+- [Report a bug](https://github.com/jlech42/builtbyhumans/issues/new?template=bug-report.yml) with steps, device and browser. For timeline problems, include the direction you were moving.
+- [Propose a structure](https://github.com/jlech42/builtbyhumans/issues/new?template=propose-structure.yml) with a location and one question a visitor could answer by rewinding.
 
 For example, [Navy photograph NH 51386](https://commons.wikimedia.org/wiki/File:US_Navy_aircraft_carriers_passing_under_the_Golden_Gate_Bridge_in_November_1936.jpg)
 shows a gap in the Golden Gate roadway on November 12, 1936. That helps us

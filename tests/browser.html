@@ -37,8 +37,8 @@ async function exploreProjects(doc){
   for(const [name,url] of [
     ['Statue of Liberty 3D Scan','https://zenodo.org/records/10307962'],
     ['jlech','https://jlech.com'],
-    ['Correct a detail','https://github.com/jlech42/built/issues/new?template=historical-correction.yml'],
-    ['Suggest a structure','https://github.com/jlech42/built/issues/new?template=propose-structure.yml']
+    ['Correct a detail','https://github.com/jlech42/builtbyhumans/issues/new?template=historical-correction.yml'],
+    ['Suggest a structure','https://github.com/jlech42/builtbyhumans/issues/new?template=propose-structure.yml']
   ])check(dialog.querySelector(`a[href="${url}"][target="_blank"][rel="noopener"]`)?.textContent===name,name)
   check(dialog.querySelector('.contribute a:nth-child(3)[href="mailto:hello@builtbyhumans.world?subject=Helping%20with%20Built%20by%20Humans"]')?.textContent==='Get in touch','About contact link')
   const browse=dialog.querySelector('a.cta[data-browse][href="#collection"]')

@@ -68,8 +68,8 @@ function show(key){
  <p><strong>Who builds it.</strong> Built by Humans is made by <a href="https://jlech.com" target="_blank" rel="noopener">jlech</a>, who reviews and publishes every change today. The software, writing and models are openly licensed. If you know a structure better than we do, a catalogue link and one sentence are enough to correct us.</p>
  <a class="cta" data-browse href="#collection">${play}Explore the reconstructions</a>
  <div class="contribute">
-  <a href="https://github.com/jlech42/built/issues/new?template=historical-correction.yml" target="_blank" rel="noopener">Correct a detail</a>
-  <a href="https://github.com/jlech42/built/issues/new?template=propose-structure.yml" target="_blank" rel="noopener">Suggest a structure</a>
+  <a href="https://github.com/jlech42/builtbyhumans/issues/new?template=historical-correction.yml" target="_blank" rel="noopener">Correct a detail</a>
+  <a href="https://github.com/jlech42/builtbyhumans/issues/new?template=propose-structure.yml" target="_blank" rel="noopener">Suggest a structure</a>
   <a href="mailto:hello@builtbyhumans.world?subject=Helping%20with%20Built%20by%20Humans">Get in touch</a>
  </div>
  <div class="credits"><h3>Image credits</h3>

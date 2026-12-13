@@ -4,13 +4,13 @@ Copyright © 2026 Justin Lechner and Built by Humans contributors.
 These terms apply only to rights the contributors control.
 
 - **Software** including procedural model code, scripts, styles and tests uses
-  the [MIT License](https://github.com/jlech42/built/blob/main/LICENSE).
+  the [MIT License](https://github.com/jlech42/builtbyhumans/blob/main/LICENSE).
   Keep the copyright and permission notice. Site copies include LICENSE.txt.
 - **Original content** including prose, captions embedded in code, artwork,
   renderings, sound design and standalone 3D assets uses
   [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
   Credit the creators, link the source and license, and identify changes.
-  For example, “Adapted from [Built by Humans](https://github.com/jlech42/built)
+  For example, “Adapted from [Built by Humans](https://github.com/jlech42/builtbyhumans)
   by Justin Lechner and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   Cropped and annotated.” Preserve additional credits below where applicable.
 - **Brand**. The name, arch logo, wordmark, favicons and touch icons are
@@ -128,7 +128,7 @@ Liberty credit and keep the brand exclusion in mind when adapting these cards.
   Keep anton-license.txt, sans-license.txt and serif-license.txt from
   library/fonts/public with their font files.
 - The 47 MP3s and Lift sound mix use synthesis and recordings documented in
-  the [audio register](https://github.com/jlech42/built/blob/main/library/audio/README.md).
+  the [audio register](https://github.com/jlech42/builtbyhumans/blob/main/library/audio/README.md).
   The 39 Freesound sources are CC0. See sound-credits.html for creators and links.
 
 ## Adding material

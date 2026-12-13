@@ -9,7 +9,7 @@
 
 ## First contributions
 
-Pick a question and [share a source](https://github.com/jlech42/built/issues/new?template=submit-research.yml).
+Pick a question and [share a source](https://github.com/jlech42/builtbyhumans/issues/new?template=submit-research.yml).
 Each row describes a useful result even if the question remains open.
 
 | Project | Question | What to bring back |

@@ -19,10 +19,10 @@ The photo is dated November 12, 1936. Accounts disagree about when the two
 sides met. Can you find a contemporary report that says exactly what work
 was completed that day or in the following week?
 
-[Share research](https://github.com/jlech42/built/issues/new?template=submit-research.yml) ·
-[Correct a detail](https://github.com/jlech42/built/issues/new?template=historical-correction.yml) ·
-[Report a bug](https://github.com/jlech42/built/issues/new?template=bug-report.yml) ·
-[Suggest a structure](https://github.com/jlech42/built/issues/new?template=propose-structure.yml)
+[Share research](https://github.com/jlech42/builtbyhumans/issues/new?template=submit-research.yml) ·
+[Correct a detail](https://github.com/jlech42/builtbyhumans/issues/new?template=historical-correction.yml) ·
+[Report a bug](https://github.com/jlech42/builtbyhumans/issues/new?template=bug-report.yml) ·
+[Suggest a structure](https://github.com/jlech42/builtbyhumans/issues/new?template=propose-structure.yml)
 
 A catalog link and one sentence about what you noticed are enough.
 See [how to contribute](CONTRIBUTING.md), [open work](ROADMAP.md),
