@@ -2,6 +2,7 @@ import {copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {icon} from '../engine/interface/icons.js'
+import {sharedHead} from '../website/shared-head.mjs'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 // The favicon and inline wordmarks share one drawing. Keep both earlier icon URLs working.
@@ -36,7 +37,9 @@ for (const [dest, src] of files) {
     const html = readFileSync(src, 'utf8').replace(/<!-- player:(\w+) -->/g, (_, part) =>
       readFileSync('engine/interface/'+part+'.html', 'utf8').trim()
         .replace(/<i data-icon="(\w+)"><\/i>/g, (_, name) => '<i>'+icon(name)+'</i>'))
-    writeFileSync(path, html.replaceAll('<!-- built:mark -->', inlineMark))
+    writeFileSync(path, html
+      .replace('<!-- built:head -->', () => sharedHead(dest, html))
+      .replaceAll('<!-- built:mark -->', inlineMark))
   } else copyFileSync(src, path)
 }
 console.log('Built', files.size, 'files in dist/')

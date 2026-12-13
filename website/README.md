@@ -5,6 +5,18 @@ the archive comparisons live in `public/home.js`. Only entries in `pages` are
 playable. The remaining projects open previews. Keep the original contact-sheet
 indices stable when changing the order of the collection.
 
+## Link previews and icons
+
+Each page supplies its own title and description. During the build,
+[`shared-head.mjs`](shared-head.mjs) adds the public URL, icons and social
+tags. Set the origin there if the canonical domain changes.
+
+Run `node website/render-share.mjs` with Chrome, Playwright and Sharp to
+refresh the 1200 × 630 JPEGs and PNG icons from the existing stills, Instrument
+Serif and the [arch](public/built-by-humans-mark.svg). Check the centered
+square crop and the full image. The two Liberty exports carry the scan
+credit in their JPEG metadata. Commit the outputs with any source changes.
+
 ## Refresh the visuals
 
 The finished clips and stills under `public/reel/` go directly into the static

@@ -85,9 +85,9 @@ async function map(){
 }
 function show(key){
  let body=''
- if(key==='about')body=`<div class="label">About BUILT</div>
+ if(key==='about')body=`<div class="label">About Built by Humans</div>
  <h2>Watch history <em>take shape.</em></h2>
- <p>How do you hang a road over open water? How does a 46-meter statue cross an ocean? BUILT lets you follow the work, from the first foundations to opening day.</p>
+ <p>How do you hang a road over open water? How does a 46-meter statue cross an ocean? Built by Humans lets you follow the work, from the first foundations to opening day.</p>
  <p>Play each construction sequence or move through it at your own pace. Compare the 3D views with the photographs and drawings that informed them. The dates follow historical records. Viewpoints and individual movements are estimates.</p>
  <a class="cta" data-browse href="#collection">${play}Explore available projects</a>
  <div class="credits"><h3>Image credits</h3>

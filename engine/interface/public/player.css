@@ -1,7 +1,6 @@
 @font-face{font-family:DM;src:url(sans.ttf);font-display:swap}
 @font-face{font-family:Instrument;src:url(serif.ttf);font-display:swap}
 @font-face{font-family:Instrument;src:url(italic.ttf);font-style:italic;font-display:swap}
-@font-face{font-family:Anton;src:url(anton.ttf);font-display:swap}
 :root{
   --paper:#f8f7f2;--ink:#22231f;--coal:#1d211f;--rust:#a04020;--hair:#d3d2c8;
   --orange:#ed774c;--accent:#ffae87;--serif:Instrument,'Times New Roman',serif;
@@ -61,8 +60,6 @@ header{
   top:0;height:var(--head);padding-top:env(safe-area-inset-top);justify-content:space-between;
   font-size:clamp(15px,1.13vw,20px);z-index:2;border-bottom:1px solid #fff4
 }
-.wordmark{font:clamp(34px,2.9vw,52px)/1 Anton,Impact,sans-serif;letter-spacing:-.018em;gap:.21em;min-height:44px}
-.wordmark>svg{width:1.1em;height:1.1em;margin-inline:-.17em;translate:0 -.04em;flex:none}
 #back,#home{font:400 clamp(14px,1.08vw,20px)/1.2 DM,sans-serif;letter-spacing:0;gap:.55em}
 #back::before,#home::before{content:'';height:1.3em;width:1px;margin:0 1em 0 1.45em;background:#fff6}
 #back::before{margin-left:.95em}
@@ -224,7 +221,6 @@ h1 em{font-weight:400;letter-spacing:-.042em}
   header nav .line{margin-inline:6px}
   header nav svg{width:21px;height:21px}
   #about,#sound{margin-left:0}
-  .wordmark{font-size:31px}
   #home::before{display:none}
   #home svg{width:21px;height:21px}
   #controls{font-size:.91rem}
@@ -263,16 +259,22 @@ h1 em{font-weight:400;letter-spacing:-.042em}
   #orientation button{min-width:40px;min-height:40px}
   #tools{margin-right:-9px}
 }
+@media(max-width:450px){
+  body:not(.title) .brand-name{display:none}
+  body:not(.title) .wordmark{min-width:44px;justify-content:flex-start}
+}
 @media(max-width:400px){
   .actions{gap:13px;font-size:.94rem}
   #begin i{width:45px}
   header nav{gap:1px}
+  a.wordmark{font-size:21px;gap:7px}
   #months{font-size:.66rem}
 }
 @media(max-width:370px){
   header nav{gap:0}
   header nav .line,#duration{display:none}
-  .wordmark{font-size:27px}
+  a.wordmark{font-size:clamp(18px,5.5vw,20px);gap:5px}
+  a.wordmark>svg{width:21px;height:21px}
   .player button,#tools button,header nav button,#home{min-width:40px}
   .storyLinks{font-size:.84rem;gap:15px}
   #story #heading{font-size:10.9vw}
@@ -294,7 +296,6 @@ h1 em{font-weight:400;letter-spacing:-.042em}
     linear-gradient(180deg,#081016b3,transparent 24%,transparent 55%,#060e1724 66%,#040c13f2),
     radial-gradient(ellipse 67% 71% at 1% 62%,#07111ade,#0a141d94 57%,transparent 94%)}
   header{font-size:.9rem}
-  .wordmark{font-size:29px}
   h1{font-size:min(10.8vw,16.6vh)}
   #begin i{width:47px}
   .actions{gap:16px;font-size:.94rem}
@@ -309,7 +310,6 @@ h1 em{font-weight:400;letter-spacing:-.042em}
 }
 @media(max-height:500px) and (min-aspect-ratio:11/10){
   :root{--pad:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right));--head:calc(51px + env(safe-area-inset-top));--base:calc(8px + env(safe-area-inset-bottom))}
-  .wordmark{font-size:24px}
   #home span,#back,#home::before,#duration,#ticks,body:not(.title) #months{display:none}
   header nav{gap:10px}
   header nav button{min-width:38px}

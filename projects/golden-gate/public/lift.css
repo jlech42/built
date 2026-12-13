@@ -1,7 +1,6 @@
 @font-face{font-family:Instrument;src:url(serif.ttf);font-display:swap}
 @font-face{font-family:Instrument;font-style:italic;src:url(italic.ttf);font-display:swap}
 @font-face{font-family:DM;src:url(sans.ttf);font-display:swap}
-@font-face{font-family:Anton;src:url(anton.ttf);font-display:swap}
 :root{--paper:#fff9ef;--ink:#181917;--coal:#171a19;--accent:#ef794c;--edge:clamp(24px,4.2vw,86px);color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -29,8 +28,6 @@ nav svg{width:20px;height:20px}
 .return svg{transition:transform .2s}
 .return:hover svg{transform:translateX(-4px)}
 footer{bottom:max(env(safe-area-inset-bottom),3.7vh);gap:24px}
-#top{font:clamp(26px,2.2vw,44px)/1 Anton,sans-serif;letter-spacing:-.025em;gap:.21em}
-#top svg{width:1.1em;height:1.1em;margin-inline:-.17em;translate:0 -.04em;flex:none}
 body:not(.opening) #top{display:none}
 button:hover,a:hover{color:#ffc09f}
 #title{position:absolute;left:64%;top:61%;transform:translateY(-48%);text-shadow:0 2px 24px #100b0744}

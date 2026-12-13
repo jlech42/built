@@ -1,0 +1,12 @@
+a.wordmark{
+  font:normal clamp(23px,1.75vw,28px)/1 Instrument,Georgia,serif;
+  letter-spacing:-.02em;white-space:nowrap;gap:11px;min-height:44px;
+  transition:color .2s
+}
+.wordmark>svg{width:24px;height:24px;flex:none;transform:translateY(-1px)}
+@media(hover:hover){
+  a.wordmark:hover{color:#a64324}
+}
+@media(prefers-reduced-motion:reduce){
+  a.wordmark{transition:none}
+}

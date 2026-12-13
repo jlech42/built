@@ -26,10 +26,36 @@ for (const alias of ['built-mark.svg','empire-state/mark.svg']) {
   assert.equal(readFileSync(resolve(root,alias),'utf8'),mark,alias)
 }
 check(root,'favicon.ico')
+for (const [file, size] of [['favicon-96x96.png',96],['apple-touch-icon.png',180]]) {
+  const png = readFileSync(resolve(root,file))
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [size,size], file)
+}
 for (const page of ['index','golden-gate','empire-state','statue-of-liberty','lift','sound-credits']) {
   const html = readFileSync(resolve(root,page+'.html'),'utf8')
+  assert.doesNotMatch(html,/<!-- built:|\bBUILT\b/,page)
   assert.match(html,/<link rel="icon" [^>]*href="built-by-humans-mark\.svg"/,page)
+  assert.match(html,/<link rel="icon" [^>]*href="favicon-96x96.png"/,page)
+  assert.match(html,/<link rel="apple-touch-icon" [^>]*href="apple-touch-icon.png"/,page)
   assert.equal(html.split(pathData+' fill="currentColor"').length-1,page==='index'?2:1,page)
+  const meta = Object.fromEntries([...html.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)"/g)].map(([,key,value])=>[key,value]))
+  const title = html.match(/<title>([^<]+)<\/title>/)[1]
+  assert.ok(title.includes('Built by Humans'),page)
+  assert.equal(meta['og:site_name'],'Built by Humans')
+  assert.equal(meta['twitter:card'],'summary_large_image')
+  assert.equal(meta['og:title'],title)
+  assert.equal(meta['og:description'],meta.description)
+  assert.ok(meta['og:image:alt'])
+  for (const key of ['title','description','image','image:alt']) assert.equal(meta['twitter:'+key],meta['og:'+key],page+' '+key)
+  const url = new URL(meta['og:url'])
+  assert.equal(url.protocol,'https:')
+  assert.equal(url.pathname,page==='index'?'/':'/'+page+'.html')
+  assert.ok(html.includes('<link rel="canonical" href="'+url+'">'),page)
+  const image = new URL(meta['og:image'])
+  assert.equal(image.origin,url.origin)
+  assert.equal(image.pathname,'/share/'+(['index','sound-credits'].includes(page)?'collection':page)+'.jpg')
+  check(root,image.pathname.slice(1))
+  assert.equal(meta['og:image:width'],'1200')
+  assert.equal(meta['og:image:height'],'630')
 }
 for (const file of ['index.html','golden-gate.html','land.json','cover.jpg','more.jpg','previews.jpg',
   'film.jpg','opening.mp4','strauss.jpg','bay/clouds.jpg']) check(root,file)
