@@ -87,9 +87,9 @@ function show(key){
  let body=''
  if(key==='about')body=`<div class="label">About Built by Humans</div>
  <h2>Watch history <em>take shape.</em></h2>
- <p>Built by Humans brings together the scattered historical record of humanity’s greatest construction projects so anyone can experience how they came to be.</p>
- <p>Explore <a href="archive.html">the Golden Gate archive</a> through the eyes of the people who designed, opposed, built and photographed the crossing. Each record takes you back to its source.</p>
- <p>Play each construction sequence or move through it at your own pace. Compare the 3D views with the photographs and drawings that informed them. The dates follow historical records. Viewpoints and individual movements are estimates.</p>
+ <p>Watch crews raise a bridge, a skyscraper and a statue in 3D. Rewind the work to see what had to happen first.</p>
+ <p>Play each reconstruction at your own pace. Compare the 3D views with the original photographs and drawings. The dates follow historical records. Viewpoints and individual movements are estimates.</p>
+ <p>Explore <a href="archive.html">the Golden Gate archive</a> to see the evidence behind the reconstruction. Meet the people who designed, opposed, built and photographed the crossing. Each record takes you back to its source.</p>
  <a class="cta" data-browse href="#collection">${play}Explore available projects</a>
  <div class="credits"><h3>Image credits</h3>
  <p>The opening film and all three playable covers come from our 3D reconstructions. Upcoming projects use AI-generated illustrations. Each project credits its archival sources.</p>

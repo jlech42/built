@@ -1,6 +1,6 @@
 # Built by Humans
 
-**Our mission is to bring together the scattered historical record of humanity’s greatest construction projects and make it possible for anyone to experience how they came to be.**
+**Our mission is to let anyone experience how great construction projects came to be. We bring together the scattered historical record so every scene can be checked against its sources.**
 
 A photograph of a bridge in pieces might sit in a national collection. The drawing that explains it might be on page 184 of a trade journal. The person who remembers the climb to work might turn up in an interview recorded fifty years later. Finding those records, keeping track of where they came from and bringing them into conversation is the work of Built by Humans.
 
@@ -8,11 +8,11 @@ A photograph of a bridge in pieces might sit in a national collection. The drawi
 
 | | What the visitor comes for | A Golden Gate example |
 | --- | --- | --- |
-| **The Archive** | Discover what survives. Follow a record from its original institution to related people, places and events. | Start with [Hiller’s 1934 photograph](https://www.loc.gov/item/90713569/). Find two other views of the same stretch of water. |
 | **The Reconstruction** | Experience how work unfolded. Pause at a handoff, move backward and see what had to happen first. | Watch the steel section land, then return to the erection account to find out who signaled the operator. |
+| **The Archive** | See the evidence each scene rests on or explore the archive on its own. Follow a record from its original institution to related people, places and events. | Start with [Hiller’s 1934 photograph](https://www.loc.gov/item/90713569/). Find two other views of the same stretch of water. |
 | **The Story** | Understand why it mattered, who made decisions and who lived with them. | Read about the 46,954 votes against the bond issue. Ask what was at stake for a family in the Depression. |
 
-Each is worth a visit on its own. Someone should be able to spend an hour here without pressing Play. Someone else should be able to watch a whole reconstruction without interruption. Both should be able to trace an observation back to a source.
+Most visitors come for the reconstruction. The archive lets them check what they see. They can watch the work unfold without interruption or pause to check a detail. Every observation should trace back to a source.
 
 ## What we collect
 
@@ -30,6 +30,6 @@ Give the original room to breathe. A researcher needs a durable citation, a teac
 
 ## The test
 
-Can a visitor discover something surprising, explain why it matters, find the evidence and tell us what we still do not know? Try this separately with a photograph, a story and a moving scene. Watch where the visitor stops exploring. Improve the connection at that point.
+Start with a moving scene. Can a visitor discover something surprising, explain why it matters, find the evidence and tell us what we still do not know? Try the same test with a photograph and a story. Watch where the visitor stops exploring. Improve the connection at that point.
 
 See [the visitor experience](experience-design.md), [archival standards](archival-research.md), [system design](architecture.md) and [Golden Gate research register](../projects/golden-gate/research/README.md).

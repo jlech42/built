@@ -1,10 +1,10 @@
 # Built by Humans
 
-We bring together the scattered historical record of humanity’s greatest
-construction projects so anyone can experience how they came to be.
-Explore the archive, read a story or rewind a reconstruction.
+Rewind a 3D reconstruction and pause on a day to see what the crews had built
+and what still lay ahead. Each scene rests on an archive of original records
+traced to their sources.
 
-Start with the [Golden Gate research register](projects/golden-gate/research/README.md)
+Open the [Golden Gate research register](projects/golden-gate/research/README.md)
 or [browse the archive locally](http://127.0.0.1:8768/archive.html) after starting the site.
 
 | [Golden Gate Bridge](projects/golden-gate/README.md) | [Empire State Building](projects/empire-state/README.md) | [Statue of Liberty](projects/statue-of-liberty/README.md) |
