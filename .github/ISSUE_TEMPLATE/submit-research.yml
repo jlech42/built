@@ -1,0 +1,27 @@
+name: Share research
+description: Point us to a photograph, drawing, document or recording.
+body:
+  - type: markdown
+    attributes:
+      value: "Search existing issues first. Link to sources instead of uploading scans. Keep private details and credentials out of issues."
+  - type: textarea
+    id: record
+    attributes:
+      label: "Where can we find the original?"
+      description: "Provide a stable link or an institution, collection and catalog number."
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: "What does it tell us?"
+      description: "Name the project, date and detail we should look for."
+    validations:
+      required: true
+  - type: textarea
+    id: credit
+    attributes:
+      label: "Creator and reuse terms"
+      description: "Include the creator and a rights statement link if known. Unknown is fine for a lead."
+    validations:
+      required: false

@@ -1,0 +1,27 @@
+name: Propose a structure
+description: Suggest a construction story for the collection.
+body:
+  - type: markdown
+    attributes:
+      value: "Search existing issues first. Link to sources instead of uploading scans. Keep private details and credentials out of issues."
+  - type: textarea
+    id: structure
+    attributes:
+      label: "Structure and location"
+      description: "Name the structure, place and approximate construction years."
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: "What should we be able to see by rewinding?"
+      description: "Describe one moment of construction and the people or equipment involved."
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: "A starting point"
+      description: "Link a dated photo, plan or account if you have one."
+    validations:
+      required: false

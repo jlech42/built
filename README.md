@@ -1,6 +1,32 @@
-# BUILT
+# Built by Humans
 
-Interactive histories of how people built the world's great structures.
+Rewind the construction of a bridge, a skyscraper or a statue. Stop on a
+particular day and compare the scene with the photograph that informed it.
+
+| [Golden Gate Bridge](projects/golden-gate/README.md) | [Empire State Building](projects/empire-state/README.md) | [Statue of Liberty](projects/statue-of-liberty/README.md) |
+| --- | --- | --- |
+| ![Golden Gate Bridge reconstruction](website/public/reel/bridge-card.webp) | ![Empire State Building reconstruction](website/public/reel/iron-card.webp) | ![Statue of Liberty reconstruction](website/public/reel/copper-card.webp) |
+| What held up the first cable path? | How did a beam get from the street to the steelworkers? | What held the copper skin in place? |
+
+## Make your first contribution
+
+**Have a few minutes?** Look at [the gap between the bridge spans](projects/golden-gate/references/public/archive4.jpg).
+The photo is dated November 12, 1936. Accounts disagree about when the two
+sides met. Can you find a contemporary report that says exactly what work
+was completed that day or in the following week?
+
+[Share research](https://github.com/jlech42/built/issues/new?template=submit-research.yml) ·
+[Correct a detail](https://github.com/jlech42/built/issues/new?template=historical-correction.yml) ·
+[Report a bug](https://github.com/jlech42/built/issues/new?template=bug-report.yml) ·
+[Suggest a structure](https://github.com/jlech42/built/issues/new?template=propose-structure.yml)
+
+A catalog link and one sentence about what you noticed are enough.
+See [how to contribute](CONTRIBUTING.md), [open work](ROADMAP.md),
+[contributors](CONTRIBUTORS.md) and [how decisions are made](GOVERNANCE.md).
+Please follow our [code of conduct](CODE_OF_CONDUCT.md) and check
+[reuse terms and credits](docs/rights.md) before sharing material.
+
+## How we build a reconstruction
 
 Read the [production guide](docs/production.md) before starting a reconstruction.
 Use the [visual direction guide](docs/visual-direction.md) to plan shots and their handoffs.
@@ -67,7 +93,7 @@ local build. Open it in Chrome with WebGL2 and save each set under
 ## Start another project
 
 In a Codex session opened in this repo, try “Let's build the Eiffel Tower next.”
-[AGENTS.md](AGENTS.md) points Codex to the [BUILT reconstruction skill](.agents/skills/built-reconstruction/SKILL.md).
+[AGENTS.md](AGENTS.md) points Codex to the [Built by Humans reconstruction skill](.agents/skills/built-reconstruction/SKILL.md).
 You can also ask explicitly with `$built-reconstruction`.
 
 - “Plan the Hoover Dam reconstruction without changing files.”

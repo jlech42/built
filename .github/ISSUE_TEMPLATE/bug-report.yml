@@ -1,0 +1,27 @@
+name: Report a bug
+description: Report a playback, accessibility, layout or build problem.
+body:
+  - type: markdown
+    attributes:
+      value: "Search existing issues first. Link to sources instead of uploading scans. Keep private details and credentials out of issues."
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How can we reproduce it?"
+      description: "Include the page, controls used, playback direction and date if relevant."
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "What did you expect and what happened?"
+      description: "Describe what went wrong. Remove personal information from logs."
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Where did you try it?"
+      description: "Device, browser and version, or Node version for build problems."
+    validations:
+      required: false

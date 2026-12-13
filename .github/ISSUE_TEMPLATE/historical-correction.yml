@@ -1,0 +1,27 @@
+name: Correct a historical detail
+description: Flag a date, caption or construction detail that looks wrong.
+body:
+  - type: markdown
+    attributes:
+      value: "Search existing issues first. Link to sources instead of uploading scans. Keep private details and credentials out of issues."
+  - type: textarea
+    id: where
+    attributes:
+      label: "Where did you see it?"
+      description: "Give the project, chapter, date or archive item."
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: "What needs checking?"
+      description: "Describe the current claim and what you think happened. Note any uncertainty."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "Evidence"
+      description: "A catalog link, page number or firsthand observation helps us check this."
+    validations:
+      required: false
