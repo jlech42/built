@@ -1,5 +1,5 @@
 import {score, soundtrack} from '../../../engine/audio/soundtrack.js'
-import {chapters, clock, picks, stage, stoneSeat, unveil, usingDerrick} from '../construction/sequence.js'
+import {blows, chapters, clock, picks, stage, stoneSeat, unveil, usingDerrick} from '../construction/sequence.js'
 
 const at = (i, u = 0) => clock.onScreen(chapters[i][0]) + chapters[i][1] * u
 
@@ -20,8 +20,8 @@ export const liberty = score(({layer, bed, cue}) => {
     [island,.17],[iron,.23],[at(12),.34],[copper,.21],[canvas,.42],[reveal,.24],[end,0]
   ], {cutoff:420, side:-.32})
   bed('shop', -.4, at(1)+2.1, .44)
-  taps(1.29,-.24,.81,[0,.47,.86])
-  taps(4.16,.21,.94,[0,.38,.73,1.19,1.48])
+  taps(0,-.24,.81,blows.slice(0,3))
+  taps(0,.21,.94,blows.slice(3))
   taps(at(1)+.26,-.14,1.1,[0,.3,.71])
   bed('crowd', at(1)-.37, yard+.18, .41, {offset:1.4})
   bed('steps', at(1)+1.9, at(2)+1.34, .24, {side:.48, to:-.42, rate:.87})

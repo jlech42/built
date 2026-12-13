@@ -2,7 +2,7 @@ import * as T from '../../../engine/renderer/three.js'
 
 export const foundation=19.81,plinth=46.94
 // Batch timber, iron and masonry into one draw call per assembly.
-function kit(){
+export function kit(){
  const list=[], up=new T.Vector3(0,1,0)
  function box(x,y,z,w,h,d,c,rot=0){
    const o=new T.Object3D()
@@ -43,7 +43,7 @@ export function pylon(){
      if(y<24){
        let prev
        for(let k=0;k<=6;k++){
-         const angle=(i+k/6)*Math.PI/2+.78,r=4.35-y*.053
+         const angle=(i+k/6)*Math.PI/2+.78,r=3.67-y*.049
          const pt=[r*Math.cos(angle),y,r*Math.sin(angle)-.04*y]
          if(y<21)bar(pt,[pt[0]*.96,y+3,pt[2]*.96-.12],.052,iron)
          if(prev)bar(prev,pt,.065,iron)
@@ -143,6 +143,17 @@ export function fort(){
  points.forEach((p,i)=>{
    const q=points[(i+1)%22]
    bar(p,q,6,0x90735c)
+   const dx=q[0]-p[0],dz=q[2]-p[2],a=Math.atan2(-dz,dx)
+   for(const side of [-1,1]){
+     const at=(u,y,r)=>[p[0]+dx*u+Math.sin(a)*r*side,y,p[2]+dz*u+Math.cos(a)*r*side]
+     for(let k=0;k<7;k++){
+       const u=(k+.5)/7
+       box(...at(u,3.58,3.03),.84,1.24,.14,0x352f2c,a)
+       box(...at(u,4.28,3.1),1.21,.22,.28,0xb39a79,a)
+       box(...at(u,2.86,3.1),1.18,.2,.28,0x75604d,a)
+     }
+     for(const y of [1,5.4,8.98])bar(at(0,y,3.08),at(1,y,3.08),.36,0xb9a286)
+   }
    for(let j=0;j<8;j++){
      const u=(j+.5)/8
      box(1.08*(p[0]*(1-u)+q[0]*u),5,1.08*(p[2]*(1-u)+q[2]*u),.6,1.55,.6,0x3e3024)
@@ -163,6 +174,11 @@ export function yard(){
    wall(x,h,z,12,.38,11,0xd7c6ad)
    wall(x,h+1,z,11,2,9,0x514f4e)
    wall(x+3,h+2,z,1,3,1,0x795e4b)
+   for(let i=-4;i<=4;i+=4){
+     wall(x+i,h+1,z+4.5,1.49,1.89,.82,0xb19c80)
+     wall(x+i,h+1,z+5,.94,1.35,.11,0x403d39)
+     wall(x+i,h+2,z+4.5,1.83,.16,1.21,0x342d28)
+   }
    for(let b=2;b<h-1;b+=3.3)for(let u=-4;u<=4;u+=2)wall(x+u,b,z+5,1,1.9,.15,0x4d4440)
  }
  return finish()
@@ -176,35 +192,6 @@ export function crates(){
  }
  return finish()
 }
-export function ship(){
- const {box,bar,finish}=kit()
- for(let i=-24;i<=24;i++){
-   let width=10*Math.sqrt(1-(i/25)**2)
-   box(i,1,0,1.02,4,width,0x292929);box(i,2.7,0,1.02,.16,width+.04,0xe2cfb7)
-   box(i,3,0,1,.2,width,oak)
- }
- for(const x of [-16,0,15]){
-   box(x,12,0,.29,20,.29,oak)
-   for(let y=10;y<=20;y+=3)box(x,y,0,14-y/3,.14,.14,dark)
-   for(let k of [-1,1]){
-     bar([x,21,0],[x+8*k,3,0],.05,dark)
-     for(let i=-2;i<=2;i++)bar([x,19,0],[x+i,3,3*k],.036,dark)
-   }
- }
- box(6,6,0,2,7,2,dark);box(6,8,0,2.1,.63,2.1,0xc79c67)
- for(const side of [-1,1]){
-   for(let j=-23;j<24;j++){
-     const point=i=>[i,3.87,side*5*Math.sqrt(1-(i/25)**2)]
-     bar(point(j),point(j+1),.058,dark)
-     bar([j,3,point(j)[2]],point(j),.057,iron)
-     box(j,1.72,side*5.05*Math.sqrt(1-(j/25)**2),.35,.34,.1,0x121211)
-   }
-   for(let i=-8;i<9;i++)box(i,4.28,side*3.04,.55,.68,.08,dark)
- }
- box(0,5,0,19,.2,6.6,oak)
- box(0,4,0,18,2,6,0xebe0cc);bar([-22,3,0],[-31,7,0],.25,oak)
- return finish()
-}
 export function harbor(){
  const {box,bar,finish}=kit()
  // A low, pre-skyscraper waterfront in the haze.
@@ -213,21 +200,23 @@ export function harbor(){
    let x=r*Math.cos(a),z=r*Math.sin(a)
    box(x,h/2-3,z,9,h,24,0x332b25,a)
    if(i%7===0)box(x,h,z,1.1,h,1.1,0x625449)
-   if(i%37===0){
+   if(i%107===0){
      box(x,12,z,7,26,7,0x645a51)
      for(let j=0;j<15;j++)box(x,25+j,z,5-j*.32,1.5,5-j*.32,0x484443)
    }
  }
- for(let k=0;k<34;k++){
-   let a=k*2.4,r=124+(k*17)%120
-   const x=r*Math.cos(a),z=r*Math.sin(a)
-   box(x,-2,z,12,1.5,3,0x352720)
-   box(x,-1,z,7,.6,2,0xf1d1b4)
-   box(x,4,z,.17,13,.17,0x3b2f22)
-   bar([x,10,z],[x-5,-1,z],.08,dark)
-   for(let j=0;j<16;j++){
-     const w=(j+1)*.29
-     box(x+w*.5,9-j*.6,z,w,.62,.09,0xf1ddbd)
+ // Warehouse piers and taller civic silhouettes clustered at the Battery.
+ for(let j=-55;j<=55;j++){
+   const a=j*.019+.52,r=637+21*Math.sin(j*.81)
+   const facade=(x,y,z,w,h,d,c)=>box(x*Math.cos(a)-(r+z)*Math.sin(a),y,-x*Math.sin(a)-(r+z)*Math.cos(a),w,h,d,c,a)
+   const h=(8+18*Math.sin(j*1.46)**4)*(.76+.28*Math.cos(j*.24))
+   facade(0,h/2-2,0,10.7,h,17,0x785646)
+   facade(0,h-2,0,11.5,.78,18,0x493e39)
+   facade(0,0,-17,12,4,32,0x5f4940)
+   if(j%3===0)facade(3,h,0,1.4,12,1.4,0x5f4034)
+   if([4,15,49,-17].includes(j)){
+     facade(0,13,13,7,34,8,0x56483d)
+     for(let k=0;k<13;k++)facade(0,30+k*1.33,13,7-k*.5,1.46,7-k*.5,0x343339)
    }
  }
  return finish()
@@ -258,6 +247,23 @@ export function workshop(){
  for(let i of [-1,1]){
    const x=i*15
    box(x,3,-4,10,6,33,0x846350)
+   for(let k=-9;k<=9;k++){
+     const h=2.65-Math.abs(k)*.268
+     box(x+k*.54,6+h*.5,12.34,.56,h,.34,0x755345)
+     box(x+k*.54,2.88,12.59,.08,5.78,.14,dark)
+   }
+   box(x,2.32,12.68,5.28,4.6,.13,0x322722)
+   for(const dx of [-1,1]){
+     box(x+dx*2.76,2.54,12.8,.18,5.08,.21,oak)
+     box(x+dx*3.82,3.9,12.76,1.38,2.32,.06,0x423c39)
+     box(x+dx*3.82,3.9,12.83,.077,2.32,.07,oak)
+     box(x+dx*3.82,3.9,12.83,1.38,.08,.07,oak)
+     bar([x+dx*5,5.89,12.91],[x,8.48,12.91],.24,dark)
+   }
+   box(x,4.72,12.77,6,.28,.27,oak)
+   box(x,5.89,12.86,10,.34,.27,dark)
+   box(x,6.95,12.89,2.78,1.1,.11,0x45403b)
+   for(let j=-2;j<=2;j++)box(x+j*.52,6.95,12.99,.077,1.1,.1,oak)
    for(let j=-19;j<13;j+=2){
      box(x-i*5,3.8,j,.2,3,1.6,0x433e3d)
      box(x-i*5,3.8,j,.3,3,.08,0x937f65)
@@ -319,6 +325,21 @@ export function pier(){
 
 export function exhibition(){
  const {box,bar,finish}=kit()
+ for(let k=-1;k<=1;k+=2){
+   for(let j=0;j<7;j++){
+     const x=k*(13+j*2.6)
+     box(x,.19,-9,2.59,.36,.73,0xa79884)
+     box(x,.94,-9,.064,1.56,.064,0x392e26)
+     box(x,1.64,-9,2.6,.085,.09,0x392e26)
+   }
+   const x=k*12
+   box(x,3,-6,.12,6,.12,0x4d3627)
+   for(let s=0;s<3;s++)box(x+.34+s*.67,5.21,-6,.68,1.39,.045,[0x284066,0xf0e0bc,0xac3925][s])
+   for(let i=0;i<7;i++){
+     box(x,2.08+i*.234,-13,6-i*.84,.25,6-i*.84,0x463c35)
+   }
+   for(const s of [-1,1])for(const t of [-1,1])box(x+s*2.46,1,-13+t*2.46,.135,2,.135,oak)
+ }
  for(let i=0;i<16;i++){
    const a=i*Math.PI/8
    box(4.92*Math.sin(a),1.2,4.92*Math.cos(a),.22,2.2,.23,0xdab995)
@@ -354,8 +375,15 @@ export function capstan(){
    bar([3+k*2,0,-3],[3,7,-3],.22,oak)
    bar([3,7,-3],[3+k*6,0,-6],.04,dark)
  }
- bar([3,0,-3],[0,6,5.4],.26,oak)
- bar([3,7,-3],[0,6,5.4],.05,iron)
+ bar([3,0,-3],[.6875,6,5.5],.26,oak)
+ bar([3,7,-3],[.6875,6,5.5],.05,iron)
+ for(const s of [-1,1]){
+   bar([3,7,-3],[.6875+s*.16,6,5.5],.043,iron)
+   box(.6875+s*.115,6,5.5,.078,.42,.34,dark)
+   for(let j=0;j<5;j++)box(3+j*.068*s,.62,-1.87,.061,.56,.55,iron)
+   box(3+s*.5,.52,-1.87,.14,1,.14,oak)
+ }
+ bar([3,.89,-1.9],[3,7,-3],.054,dark)
  for(let j=0;j<14;j++)box(0,-.075,-4.5+j*.65,9,.15,.635,0x805331)
  return finish()
 }

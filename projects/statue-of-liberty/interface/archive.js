@@ -23,12 +23,12 @@ export const archive={
   })
 }
 export const about=`
-  <h3>What keeps a copper shell upright in the harbor wind?</h3>
-  <p>Watch the figure go up twice. In Paris, workers fit the copper around an iron pylon inside a timber scaffold. In New York, they climb the pylon to assemble the statue again.</p>
+  <h3>The statue they built twice</h3>
+  <p>How can a hollow copper figure stand up to a harbor wind? In Paris, workers fit the copper around an iron pylon inside a timber scaffold. In New York, they climb the pylon to assemble the statue again.</p>
   <h4>Exploring the model</h4>
   <p>Choose <b>Orbit view</b> to rotate the figure by dragging sideways. Use <b>Cutaway</b> during either assembly to uncover the iron support. Without WebGL2 the story uses a still for each chapter.</p>
   <h4>Reading the evidence</h4>
-  <p>The milestones follow the National Park Service. Intermediate dates, lifts, dismantling, color, vessel, scenery, sound and weather are interpretations. The opening study shows the proposed figure. Work on the foundation began in 1883 and overlapped the Paris assembly. The story rejoins it in 1885.</p>
+  <p>The milestones follow the National Park Service. Intermediate dates, lifts, dismantling, color, vessel, scenery, sound and weather are interpretations. The opening workshop demonstrates the copper-forming method. The arrangement of tools and the pattern of seams are illustrative. Work on the foundation began in 1883 and overlapped the Paris assembly. The story rejoins it in 1885.</p>
   <p>The figure uses a scaled, cropped and simplified scan of a replica. Fine details, including the torch, differ from the 1886 original. The iron and stonework are schematic. The Library of Congress photographs guide the Paris comparisons.</p>`
 const records=[
   ['https://www.nps.gov/stli/learn/historyculture/places_creating_statue.htm','National Park Service · Construction history'],
@@ -37,6 +37,8 @@ const records=[
   ['https://www.npshistory.com/handbooks/historical/11/hh11g.htm','Historical handbook · The pedestal'],
   ['https://npgallery.nps.gov/pdfhost/docs/NRHP/Text/66000058.pdf#page=9','National Register · Pedestal'],
   ['https://www.nps.gov/articles/liberty.htm','National Park Service · The voyage'],
+  ['https://www.loc.gov/item/97502750/','Library of Congress · Working the copper'],
+  ['https://www.academie-arts-sciences-mer.fr/sillages/Sillages51.pdf#page=23','Académie des Arts et Sciences de la Mer · Isère'],
   ['https://www.statueofliberty.org/statue-of-liberty/overview-history/','Statue of Liberty–Ellis Island Foundation · History']
 ]
 export const sources='<h4>Construction records</h4>'+records.map(pair=>external(...pair)).join('')+
@@ -55,7 +57,7 @@ const studies=[
     'The arm went on display in Philadelphia in 1876 and the head in Paris in 1878. The visitors in the reconstruction give a sense of scale. Their positions are illustrative.',0,2],
   [5,'What holds up the folds?',
     'Follow the folds of the robe up through the wooden staging. The central iron pylon stands above the copper while the workers fit the lower sections.',
-    'Flexible connections allow the copper to move as its temperature changes. The Paris photographs help locate the scaffold and pylon. The order of individual lifts is an estimate.',6,0],
+    'Flexible connections allow the copper to move as its temperature changes. The Paris photographs help locate the scaffold and pylon. The order of individual lifts is an estimate.',8,0],
   [8,'Why build the figure twice?',
     'Fitting the pieces together in Paris let the builders see the whole figure before its voyage. They took it apart and packed the sections into 214 cases.',
     'The Isère reached New York on June 17, 1885. The pedestal was still unfinished. The ship and the arrangement of crates in this view are illustrative.',5,1],

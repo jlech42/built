@@ -1,0 +1,56 @@
+import {picks,ramp,usingDerrick} from '../construction/sequence.js'
+
+// Selected working bays in replica coordinates [centre x, bottom, width, height,
+// rear limit]. These are inferred seams, not a tracing of the historic sheets.
+export const bays=[
+ [-.85,2,2.5,2.6,2.65],[-.3,7.1,2.65,2.7,3],
+ [.8,11,2.6,2.4,3],[-.6,15,2.7,2.4,3.15],[.5,19,2.5,2.3,2.9],
+ [.1,22,2.2,2,2],[-4.9,26,1.7,2.2,1.2],[-5.14,31,1.26,2.4,1.25],
+ [-5.57,34.8,1.02,1.65,2.9],[-6.02,37.86,1.52,2.06,4.88]
+]
+const smooth=x=>x*x*(3-2*x)
+
+// The other shop sections advance in compressed time behind the featured pick.
+// Only the travelling bay is missing from the fixed skin during its approach.
+export function liftState(s){
+ // A block on the Paris staging serves the same openings on the first fit.
+ const paris=s.paris&&s.i<=4&&s.skin>.035&&s.skin<.975
+ if(!usingDerrick(s)&&!paris)return {index:-1,offset:[0,0,0],release:1}
+ const step=paris?(s.skin-.035)*bays.length/.94:s.u*picks(s.i)
+ const pick=Math.floor(step)
+ const index=paris?pick:[0,2,5,8][s.i-13]+pick
+ const phase=step-pick,hand=index===9
+ const rise=1-smooth(ramp(phase,0,.62)),out=1-smooth(ramp(phase,.46,.89))
+ const release=smooth(ramp(phase,.89,1))
+ const travel=hand?2.6:Math.min(paris?2.2:7,bays[index][1]-.13)
+ return {index,phase,release,offset:[
+   Math.sin(phase*7)*.17*out,
+   -travel*rise,
+   (hand?1.9:paris?1.47:3.5)*out
+ ]}
+}
+
+// Clip just the triangles that cross the four edges. Interpolate the original
+// normal and occlusion as well as position, so a seated patch has no cracks.
+export function splitBay(triangle,[x,y,w,h,z]){
+ const outside=[]
+ let inner=triangle
+ for(const [axis,bound,sign] of [[0,x-w/2,1],[0,x+w/2,-1],[1,y,1],[1,y+h,-1],[2,z,1]]){
+   const keep=[],off=[]
+   let a=inner.at(-1)
+   for(const b of inner){
+     const da=sign*(a[axis]-bound),db=sign*(b[axis]-bound)
+     if(da*db<0){
+       const p=a.map((v,k)=>v+(b[k]-v)*da/(da-db))
+       keep.push(p);off.push(p)
+     }
+     if(db>=0)keep.push(b)
+     if(db<=0)off.push(b)
+     a=b
+   }
+   if(off.length>=3)outside.push(off)
+   inner=keep
+   if(inner.length<3)return {outside:[triangle],inner:[]}
+ }
+ return {outside,inner}
+}

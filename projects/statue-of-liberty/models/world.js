@@ -1,16 +1,22 @@
 import {optics} from '../../../engine/renderer/optics.js'
 import {grove} from './grove.js'
-import {weather,curtain,rig} from './finish.js'
+import {weather,curtain,shower} from './finish.js'
 import {wardrobe} from '../../../library/workers/people.js'
 import * as T from '../../../engine/renderer/three.js'
 import * as site from './site.js'
+import {grounds} from './grounds.js'
+import {ocean} from './water.js'
+import {transport} from './crossing.js'
+import {gallery} from './ornament.js'
+import {atelier} from './atelier.js'
+import {masonry} from './masonry.js'
+import {hoist} from './hoist.js'
 import {surface} from './surface.js'
 import {stage,ramp,stoneSeat} from '../construction/sequence.js'
 
 export async function world(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
  const post=renderer.capabilities.isWebGL2?optics(renderer,{film:true}):null
- const paper=new T.Color(0x465361)
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.16,1800)
  const [buf,sky,stoneTex,grain,grass]=await Promise.all([
    fetch('statue-of-liberty/copper.bin').then(r=>r.arrayBuffer()),
@@ -36,21 +42,22 @@ export async function world(canvas){
  Object.assign(sun.shadow.camera,{left:-38,right:38,top:42,bottom:-42,near:1,far:164})
  sun.shadow.normalBias=.035
  sun.shadow.bias=-.00024
+ const shop=atelier(scene,grain)
  const clothes=wardrobe()
  const people=site.visitors(clothes.coat)
- const animateLift=rig(scene,clothes.coat)
- const trees=grove(),brush=grove(true),park=site.exhibition(),pier=site.pier(),anchors=site.anchors(),veil=curtain()
+ const trees=grove(),brush=grove(true),park=site.exhibition(),pier=site.pier(),anchors=site.anchors(),veil=curtain(),rain=shower(scene)
  const crane=site.traveler()
  scene.add(brush,trees,park,pier,anchors,veil,crane)
  const apron=new T.Mesh(new T.BoxGeometry(11.9,.26,11.9),new T.MeshStandardMaterial({color:0x978673}))
  scene.add(apron)
  const winch=site.capstan()
+ const mason=masonry(scene)
  const block=new T.Mesh(new T.BoxGeometry(1.36,.60,.99),new T.MeshStandardMaterial({color:0xc1b29c}))
  const winchCable=new T.Mesh(new T.CylinderGeometry(.04,.04,1,8),new T.MeshStandardMaterial({color:0x302c29}))
  const crew=new T.InstancedMesh(clothes.coat,new T.MeshStandardMaterial({vertexColors:true}),5)
  const posture=new T.Object3D()
  for(let k=0;k<5;k++){
-   posture.position.set(k%2?1.55:-1.7,.1,4.75-k*1.8)
+   posture.position.set(k%2?1.55:-1.7,.02,3.05-k*1.55)
    posture.rotation.y=k%2?Math.PI:0
    posture.updateMatrix();crew.setMatrixAt(k,posture.matrix)
  }
@@ -61,10 +68,16 @@ export async function world(canvas){
  const sheds=site.workshop()
  sheds.castShadow=sheds.receiveShadow=true
  scene.add(sheds)
- const harbor=site.harbor()
+ const harbor=site.harbor(),surroundings=grounds(scene,clothes.coat,grain)
  scene.add(harbor)
- const {mesh,values}=surface(buf)
+ const {mesh,values,fittings,armature}=surface(buf)
+ scene.add(armature)
+ const ribs=new T.Plane(new T.Vector3(0,-1,0),0)
+ armature.material.clippingPlanes=[ribs]
+ const animateLift=hoist(scene,values,fittings)
  const surfaceProgram=mesh.material.onBeforeCompile
+ const ornaments=[gallery(true),gallery()]
+ mesh.add(...ornaments)
  const waiting=[1,2].map(part=>{
    const spare=new T.Mesh(mesh.geometry,mesh.material.clone())
    spare.material.onBeforeCompile=shader=>{
@@ -72,51 +85,36 @@ export async function world(canvas){
      shader.uniforms.part={value:part}
    }
    spare.material.customProgramCacheKey=()=> 'spare'
-   scene.add(spare);return spare
+   spare.add(ornaments[part-1].clone());scene.add(spare);return spare
  })
- const pylon=site.pylon(),scaffold=site.scaffold(),pedestal=site.pedestal(),fort=site.fort(),yard=site.yard(),ship=site.ship(),crates=site.crates()
- for(const m of [yard,fort,scaffold,ship,pedestal,crates,pylon])m.castShadow=m.receiveShadow=true
+ const pylon=site.pylon(),scaffold=site.scaffold(),pedestal=site.pedestal(),fort=site.fort(),yard=site.yard(),sail=transport(scene,grain,clothes.coat),crates=site.crates()
+ for(const m of [yard,fort,scaffold,pedestal,crates,pylon])m.castShadow=m.receiveShadow=true
  mesh.receiveShadow=true
  const island=new T.Mesh(new T.CylinderGeometry(78,84,5,55),new T.MeshStandardMaterial({color:0x716846}))
  island.scale.z=.8; island.position.y=-2.4
  island.receiveShadow=true
  weather(island,grass,.042,1.2)
  for(const obj of [pedestal,fort,yard,apron,park])weather(obj,stoneTex,.16,.98)
- for(const obj of [sheds,pier,crates,ship,scaffold])weather(obj,grain,.25,.88)
+ for(const obj of [sheds,pier,crates,scaffold])weather(obj,grain,.25,.88)
  for(const m of [pedestal,pylon,scaffold])m.material.clipShadows=true
  // Atmospheric horizon joins the water to the sky panorama.
  const haze=new T.Mesh(new T.SphereGeometry(980,40,20),new T.ShaderMaterial({
-   transparent:true,side:T.BackSide,depthWrite:false,
+   transparent:true,side:T.BackSide,depthWrite:false,uniforms:{mist:values.wet},
    vertexShader:`varying float h;void main(){h=position.y/980.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-   fragmentShader:`varying float h;void main(){gl_FragColor=vec4(.67,.66,.65,1.-smoothstep(0.,.18,h));}`
+   fragmentShader:`varying float h;uniform float mist;void main(){
+     vec3 sky=mix(vec3(.68,.67,.645),vec3(.59,.625,.64),mist);
+     float fade=smoothstep(0.,.26,h);
+     gl_FragColor=vec4(sky,1.-fade*(.8-mist*.67));}`
  }))
  scene.add(haze)
- const sea=new T.Mesh(new T.PlaneGeometry(2600,2600),new T.ShaderMaterial({
- uniforms:{time:{value:0},sunset:{value:sky}},
- vertexShader:`varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
- fragmentShader:`varying vec3 p;uniform float time;uniform sampler2D sunset;
- float noise(vec2 p){return fract(sin(dot(p,vec2(43.32,121.12)))*1513.3);}
- float n(vec2 p){vec2 i=floor(p),f=smoothstep(0.,1.,fract(p));return mix(mix(noise(i),noise(i+vec2(1,0)),f.x),mix(noise(i+vec2(0,1)),noise(i+1.),f.x),f.y);}
- void main(){
- vec3 v=normalize(cameraPosition-p);float d=distance(p,cameraPosition);
- vec2 q=p.xz*vec2(.42,2.4);
- float a=n(q+time*.35)*.64+n(q*.28-time*.19)*.36;
- float b=n(q*3.+time)*.25+a;
- float spark=pow(max(0.,1.-abs(v.x-.32)*1.4),9.)*smoothstep(.65,1.,b);
- vec3 c=mix(vec3(.11,.21,.245),vec3(.51,.61,.63),a*.67+.24*(1.-v.y))+spark*vec3(1.,.78,.45);
- vec2 uv=vec2(.5+atan(-v.z,-v.x)*.15915,.5+asin(clamp(v.y,0.,1.))*.3183);
- vec3 reflection=texture2D(sunset,uv+vec2(a-.5,b-.625)*.045).rgb;
- c=mix(c,reflection,.25+.23*pow(1.-v.y,3.));
- c+=vec3(.91,.69,.43)*smoothstep(.78,.95,b)*exp(-abs(v.x-.05)*7.);
- gl_FragColor=vec4(mix(c,vec3(.67,.66,.65),smoothstep(90.,700.,d)),1.);}`
- }))
- sea.rotation.x=-Math.PI/2
+ const sea=ocean(sky)
  const stand=new T.Mesh(new T.CylinderGeometry(5,5.4,2,32),new T.MeshStandardMaterial({color:0x967b62}))
  const iron=new T.Plane(new T.Vector3(0,-1,0),0),stone=iron.clone(),staging=iron.clone()
  renderer.localClippingEnabled=true
  pylon.material.clippingPlanes=[iron];pedestal.material.clippingPlanes=[stone]
  const section=new T.Plane(new T.Vector3(0,0,-1),-2.65)
- scene.add(sea,mesh,pylon,scaffold,pedestal,fort,island,yard,ship,crates,stand)
+ weather(stand,stoneTex,.24,.88)
+ scene.add(sea,mesh,pylon,scaffold,pedestal,fort,island,yard,crates,stand)
  // The shared film pass expects display-like intensities in its color buffer.
  // Lift linear mesh midtones before the pass, leaving water and sky separate.
  if(post){
@@ -143,39 +141,48 @@ export async function world(canvas){
    const s=stage(intro?1:p),{i,ny,paris,t}=s
    const base=ny?site.plinth:0
    const isolated=i===1||i===2,seaTrip=i===7
-   mesh.visible=i===0||isolated||paris||i>=13
+   values.wet.value=i===18&&!intro?1:0
+   shop(i===0,s.u*7)
+   mesh.visible=isolated||paris||i>=13
    mesh.position.set(0,base,0)
    if(paris)mesh.position.y=.18
-   values.skin.value=i===0?1:s.skin
+   values.skin.value=s.skin
    values.cut.value=cut&&i>=3?1:0
+   ornaments.forEach((part,j)=>part.visible=isolated?i===j+1:!cut&&values.skin.value>(j?.75:.94))
    values.part.value=i===1?1:i===2?2:0
    pylon.visible=s.frame>0&&(s.skin<.97||cut)
    pylon.position.y=base
+   armature.visible=pylon.visible&&s.skin>0
+   armature.position.y=mesh.position.y
+   ribs.constant=mesh.position.y+Math.min(s.frame*41.5,46*s.skin+1.4)
    iron.constant=base+s.frame*41.5
    pier.visible=brush.visible=ny
    winch.visible=winchCable.visible=i===10
    block.visible=i>=10
    crew.visible=i===10||i===11
    crew.position.y=winch.position.y=site.plinth
-   const drop=i===10?3.3*(1-ramp(s.u,.03,stoneSeat))**2:0
+   const drop=i===10?3.3*(1-ramp(s.u,.03,stoneSeat)**1.45):0
    block.position.set(.6875,site.plinth-.30+drop,5.5)
+   mason(s,drop)
    winchCable.scale.y=6-drop
    winchCable.position.set(.68,site.plinth+3+drop/2,5.5)
-   park.visible=trees.visible=i===2
-   veil.visible=s.veil>0
-   veil.position.y=base+34.5-3.4*s.veil
-   veil.scale.y=s.veil
+   park.visible=i===2
+   trees.visible=isolated
+   veil.drape(s,base,p*156)
    anchors.visible=i===9
    pedestal.material.clippingPlanes=i===9?[stone,section]:[stone]
    apron.visible=ny&&i!==9&&i!==10
    apron.position.y=base*s.base-.12
    for(const part of waiting)part.visible=paris&&t<1882.82
-   waiting[0].rotation.z=.1
-   waiting[0].position.set(1.5,-26.4,11)
-   waiting[1].position.set(-5,-28.5,14)
+   waiting[0].rotation.z=.19
+   waiting[0].position.set(2.6,-26.6,6.1)
+   waiting[1].position.set(-3.85,-28.5,14)
    waiting[1].rotation.y=.8
-   scene.fog.density=i===18?.0031:i===2?.012:paris||i===1?.0045:.0018
-   sun.intensity=i===18?1.26:3.1
+   scene.fog.density=values.wet.value?.00275:i===2?.012:paris||i===1?.0068:.0022
+   sun.intensity=values.wet.value?1.6:3.1
+   sun.color.setHex(values.wet.value?0xeaf4ff:0xffdfac)
+   rim.color.setHex(values.wet.value?0xcce4f5:0xffe6cb)
+   scene.fog.color.setHex(values.wet.value?0x979fa4:0xaba5a0)
    scene.backgroundBlurriness=i===18?.15:0
    scaffold.visible=s.scaffold>.01
    scaffold.material.clippingPlanes=[staging];staging.constant=45*s.scaffold
@@ -193,46 +200,51 @@ export async function world(canvas){
    sea.visible=ny||seaTrip
    sea.position.y=seaTrip?0:-2.2
    sea.material.uniforms.time.value=p*156
-   harbor.rotation.y=p*.38
+   surroundings(s,p*156,intro)
    people.visible=stand.visible=isolated
    if(isolated){
      mesh.position.set(...(i===2?[0,-26.85,0]:[5.7,-26,-2.7]))
      stand.position.y=1.1
    }
-   ship.visible=seaTrip||i===8
-   ship.position.set(seaTrip?0:-93,sea.position.y,seaTrip?0:-22)
-   crates.visible=seaTrip||i===6||i===8
-   crates.position.set(...(seaTrip?[0,3.1,1]:ny?[0,.2,52]:[0,0,11]))
-   animateLift(s,base)
+   sea.material.uniforms.sailing.value=Number(seaTrip)
+   sea.material.uniforms.rain.value=values.wet.value
+   crates.visible=i===6||i===8
+   crates.position.set(...(ny?[0,.5,52]:[0,0,11]))
+   animateLift(s,base,cut)
    // Focus point, vertical extent, azimuth and camera elevation relative to focus.
    let shot
-   scene.background=i===0?paper:sky
+   scene.background=sky
    haze.visible=i!==0
-   mesh.material.color.setHex(i===0?0xe5dabf:0xd78854)
-   mesh.material.metalness=i===0?.05:.51
-   if(intro)shot=[-.4,base+31,0,portrait?56:45,-.33,-6]
-   else if(i===0)shot=[0,23,0,62,-.26+ramp(t,1875,1876.5)*.58,-1]
-   else if(i===1)shot=[0,10,0,28,-.58+p*4,1]
+   if(intro)shot=[-.6,base+31,0,portrait?53:44,-.33,-6]
+   else if(i===0)shot=[.12-.14*s.u,1.23+.04*s.u,-.14,1.34+s.u*.79,-.76+s.u*.61,.24+s.u*.23]
+   else if(i===1)shot=[0,10,0,26,-.68+.75*s.u,-5]
    else if(i===2)shot=[0,5,0,portrait?19:14,-.45+ramp(t,1878.45,1881)*.68,0]
    else if(paris){
      shot=[0,21,0,62,.28-ramp(t,1881,1885)*.7,4]
-     if(i===6)shot=[0,14,0,51,.15,4]
-     if(i===4)shot=[0,24,0,55,-.43+ramp(t,1883,1884.51)*.43,6]
+     if(i===3&&s.u<.54&&!cut)shot=[-4.25+3*s.u,3.48+6*s.u,13,portrait?15+s.u*20:11.7+s.u*25,.48-.73*s.u,-2.1]
+     if(i===3&&s.u>=.54)shot=[0,17,3,46+s.u*5,.26-s.u*.36,-9]
+     if(i===5)shot=[0,22,0,55,-.39+.56*s.u,-13]
+     if(i===6)shot=s.u<.54?[0,16,1,47,.15,5]:[0,4,13,17,.32+s.u*.17,4]
+     if(i===4)shot=[0,24,0,51,-.43+ramp(t,1883,1884.51)*.43,6]
    }
-   else if(seaTrip)shot=[0,8,0,portrait?90:55,.48-ramp(t,1885.37,1885.458)*.9,9]
-   else if(i===8)shot=[0,18,0,84,.6-ramp(t,1885.458,1886.28)*.37,36]
+   else if(seaTrip)shot=[-6+s.u*9,10.5+s.u*1.3,0,portrait?61:36+s.u*13,-.95+s.u*.83,-5+12*s.u]
+   else if(i===8)shot=[0,12,35-25*s.u,110,.84-.42*s.u,62]
    else if(i===9)shot=[0,32,0,45,-.26+s.u*.42,4]
-   else if(i===10)shot=[0,47,2,17,.58-s.u*.46,6]
+   else if(i===10)shot=[.54,48,4.6,11-5.2*s.u,.68-s.u*.46,3]
    else if(i===11)shot=[0,49+16*s.u,0,29,-.46+s.u*.78,5]
    else if(i===12)shot=[-3.2,72+8*s.u,1,26,.98-s.u*.55,1]
-   else if(i===13)shot=[0,50+43*s.skin,3,37,-.85+s.u*.36,2]
-   else if(i===14)shot=[0,54+43*s.skin,2,44,-.46+s.u*.92,7]
+   else if(i===13&&!cut&&s.u<.5)shot=[-.2,base+2.6,5.1,8.5+s.u*8,-.84+s.u*.55,1.8]
+   else if(i===13)shot=[0,base+6.3,2,23,-.85+s.u*.36,4]
+   else if(i===14&&!cut&&s.u>=1/3&&s.u<2/3)shot=[-.1,base+15,4.8,10,-.8+s.u*.7,2]
+   else if(i===14)shot=[0,base+15,2,29,-.46+s.u*.92,7]
    else if(i===15)shot=[-1,53+39*s.skin,1,39,.49-s.u*.75,4]
-   else if(i===16)shot=[-4.3,85,3,24,-.63+s.u*.53,-3]
-   else if(i===17)shot=[0,78,0,21,.42-s.u*.49,-1]
+   else if(i===16&&!cut&&s.u<1/3)shot=[-5,82,3,13,-.6+s.u*.9,-2]
+   else if(i===16&&!cut&&s.u<2/3)shot=[-5.47,84.9+s.u*1.65,5.3,portrait?5.4:4.7,.69-s.u*.94,.52]
+   else if(i===16)shot=[-2,80.5,1,31,-.63+s.u*.53,-3]
+   else if(i===17)shot=[0,78,0,portrait?16:14,.42-s.u*.49,-1]
    else{
-     const retreat=ramp(s.u,.28,.96),v=retreat*retreat*(3-2*retreat)
-     shot=[0,78-32*v,0,21+116*v,-.07-.37*s.u,-1+12*v]
+     const retreat=ramp(s.u,.32,.98),v=retreat*retreat*(3-2*retreat)
+     shot=[0,78-32*v,0,(portrait?17:13)+116*v,-.07-.49*s.u,-1+38*v]
    }
    if(match)shot=match.shot
    const [x,y,z,extent,az,dy]=shot
@@ -245,9 +257,22 @@ export async function world(canvas){
    trees.rotation.y=yaw
    cam.position.set(x+Math.sin(yaw)*dist,y+dy,z+Math.cos(yaw)*dist)
    cam.lookAt(x,y,z)
+   sail(s,p*156,cam)
+   rain(cam,p*156,values.wet.value>0)
    cam.setViewOffset(w,h,match?w*match.offset:portrait?0:-w*.165,match?0:portrait?h*.115:h*.015,w,h)
    cam.updateProjectionMatrix()
    sun.position.set(-42,y+28,26);sun.target.position.set(0,y,0)
+   if(i===0)sun.position.set(-4,7,-5)
+   const frustum=i===0?3:i===16&&!match&&s.u<2/3?10:42
+   if(sun.shadow.camera.top!==frustum){
+     Object.assign(sun.shadow.camera,{left:-frustum,right:frustum,top:frustum,bottom:-frustum})
+     sun.shadow.camera.updateProjectionMatrix()
+     sun.shadow.normalBias=frustum*.00081
+   }
+   if(frustum<42){
+     sun.target.position.set(x,y,z)
+     sun.position.x+=x;sun.position.z+=z
+   }
    haze.position.copy(cam.position);haze.position.y=-2
    cam.focus=Math.hypot(dist,dy)
    post?.capture(cam,!!match)

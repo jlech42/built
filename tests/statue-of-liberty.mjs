@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
-import {clock,stage,chapters,usingDerrick} from '../projects/statue-of-liberty/construction/sequence.js'
+import {blows,clock,stage,chapters,usingDerrick} from '../projects/statue-of-liberty/construction/sequence.js'
 import {frameCount,shot} from '../website/reel-shots.mjs'
 import * as site from '../projects/statue-of-liberty/models/site.js'
+import * as T from '../engine/renderer/three.js'
+import {transport} from '../projects/statue-of-liberty/models/crossing.js'
+import {hoist} from '../projects/statue-of-liberty/models/hoist.js'
+import {hammerAngle} from '../projects/statue-of-liberty/models/atelier.js'
+import {fleet} from '../projects/statue-of-liberty/models/grounds.js'
+import {bays,liftState,splitBay} from '../projects/statue-of-liberty/models/panels.js'
 import {surface} from '../projects/statue-of-liberty/models/surface.js'
 
 const at=t=>stage(clock.pos(t))
@@ -41,14 +47,80 @@ for(let i=0;i<frames;i++){
  assert.ok(s.i===16&&s.skin>=.97&&!usingDerrick(s)&&!s.veil,'Liberty reel changes stage at frame '+i)
  assert.ok(match.shot.every(Number.isFinite))
 }
-for(const make of [site.scaffold,site.pylon,site.fort,site.pedestal,site.ship,site.yard,site.crates,site.workshop,site.harbor,site.pier,site.anchors,site.exhibition,site.capstan,site.traveler]){
+for(const make of [site.scaffold,site.pylon,site.fort,site.pedestal,site.yard,site.crates,site.workshop,site.harbor,site.pier,site.anchors,site.exhibition,site.capstan,site.traveler]){
  const m=make()
  assert.ok(m.instanceMatrix.array.every(Number.isFinite),make.name)
  assert.ok(Number.isFinite(m.boundingSphere.radius))
 }
 const bytes=readFileSync(base+'copper.bin')
-const {mesh}=surface(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))
+const {mesh,fittings,armature,values}=surface(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))
 mesh.geometry.computeBoundingBox()
 assert.ok(Math.abs(mesh.geometry.boundingBox.max.y+site.plinth-92.99)<.04)
 assert.ok(mesh.geometry.attributes.panelData.array.every(Number.isFinite))
-console.log('Passed Liberty chronology, site geometry, mesh scale and reversible staging')
+for(const m of [armature,fleet(29,false),fleet(129,true)])assert.ok(m.instanceMatrix.array.every(Number.isFinite))
+for(const t of blows){
+ assert.equal(hammerAngle(t),0)
+ assert.ok(hammerAngle(t-.09)>0&&hammerAngle(t+.09)>0)
+}
+// The clips partition a triangle without removing or duplicating material.
+const triangle=[[0,0,3],[4,0,3],[0,4,3]]
+const {inner,outside}=splitBay(triangle,[1.5,1,1,1,2])
+const area=poly=>Math.abs(poly.reduce((sum,[x,y],i)=>{
+ const next=poly[(i+1)%poly.length]
+ return sum+x*next[1]-y*next[0]
+},0))/2
+assert.equal(area(inner),1)
+assert.equal([inner,...outside].reduce((a,p)=>a+area(p),0),area(triangle))
+assert.equal(fittings.length,bays.length)
+const data=mesh.geometry.attributes.panelData
+const groups=Array.from(bays,()=>0)
+for(let j=0;j<data.count;j++){
+ const id=data.getW(j)
+ if(id>=0)groups[id]++
+}
+for(const [i,[left,right]] of fittings.entries()){
+ assert.ok(groups[i]>6&&left[0]<right[0])
+ for(const p of [left,right]){
+   assert.ok(p.every(Number.isFinite))
+   assert.ok(Math.abs(p[1]-bays[i][1]-bays[i][3])<.001,'Dog seated on top edge')
+ }
+}
+for(const [start,end] of [[23,41],[103,139]]){
+ const times=Array.from({length:Math.round((end-start)*60)},(_,k)=>(start+k/60)/clock.duration)
+ const poses=times.map(t=>liftState(stage(t)))
+ const seen=new Set()
+ for(let k=times.length-1;k>=0;k--){
+   const state=liftState(stage(times[k]))
+   assert.deepEqual(state,poses[k])
+   assert.ok(state.offset.every(Number.isFinite))
+   if(state.index<0)continue
+   if(state.release>0){
+     seen.add(state.index)
+     assert.ok(state.offset.every(x=>x===0),'Rig released an unseated bay')
+   }
+ }
+ assert.equal(seen.size,bays.length,'Every featured section seats and releases in both cities')
+}
+// Pose the actual ship and hanging stage in both directions, including the
+// instant the last pick gives way to the pullback.
+const scene=new T.Scene(),camera=new T.PerspectiveCamera()
+const ship=transport(scene,null,new T.BoxGeometry()),rig=hoist(scene,values,fittings)
+function snapshot(seconds){
+ const state=stage(seconds/clock.duration)
+ ship(state,seconds,camera)
+ rig(state,state.ny?site.plinth:0,false)
+ scene.updateMatrixWorld(true)
+ const pose=[]
+ scene.traverseVisible(o=>{
+   assert.ok(o.matrixWorld.elements.every(Number.isFinite))
+   pose.push(...o.matrixWorld.elements)
+   if(o.isInstancedMesh)assert.ok(o.instanceMatrix.array.every(Number.isFinite))
+ })
+ return pose
+}
+const review=[26,57,61,64,106,134,135.2,136,131+16/3,137.8]
+const forward=review.map(snapshot)
+for(let i=review.length-1;i>=0;i--)assert.deepEqual(snapshot(review[i]),forward[i])
+assert.equal(liftState(stage(135/156)).index,9)
+assert.equal(liftState(stage(137.8/156)).index,-1)
+console.log('Passed Liberty chronology, contact, ten copper fits in each city, mesh scale and reverse staging')
