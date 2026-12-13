@@ -47,6 +47,11 @@ A source can inform a model even if we cannot redistribute the source.
 
 ## Permission and credit
 
+By submitting original work for inclusion you agree to license your software
+under [MIT](LICENSE) and your writing, artwork and standalone models under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You retain your
+copyright. This applies only to rights you control.
+
 Read the [rights register](docs/rights.md) before submitting files.
 Identify what you made and what came from elsewhere. For each external item
 include its source URL, creator, terms, required notice and changes.

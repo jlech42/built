@@ -26,6 +26,13 @@ See [how to contribute](CONTRIBUTING.md), [open work](ROADMAP.md),
 Please follow our [code of conduct](CODE_OF_CONDUCT.md) and check
 [reuse terms and credits](docs/rights.md) before sharing material.
 
+## Licenses
+
+Original software is available under the [MIT License](LICENSE). Original writing,
+artwork and standalone models are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+See the [rights register](docs/rights.md) for attribution, third-party material
+and brand exclusions. Keep those notices with the files you reuse.
+
 ## How we build a reconstruction
 
 Read the [production guide](docs/production.md) before starting a reconstruction.

@@ -26,6 +26,12 @@ for (const alias of ['built-mark.svg','empire-state/mark.svg']) {
   assert.equal(readFileSync(resolve(root,alias),'utf8'),mark,alias)
 }
 check(root,'favicon.ico')
+for (const [dest,src] of [
+  ['LICENSE.txt','LICENSE'], ['rights.md','docs/rights.md'],
+  ['world-atlas-license.txt','website/public/world-atlas-license.txt'],
+  ['topo-license.txt','website/public/topo-license.txt'],
+  ['engine/renderer/three-license.txt','engine/renderer/three-license.txt']
+]) assert.deepEqual(readFileSync(resolve(root,dest)),readFileSync(src),dest)
 for (const [file, size] of [['favicon-96x96.png',96],['apple-touch-icon.png',180]]) {
   const png = readFileSync(resolve(root,file))
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [size,size], file)

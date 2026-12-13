@@ -1,10 +1,10 @@
 # Built by Humans roadmap
 
-## Before opening the repository
+## Launch checklist
 
-- [ ] Resolve or replace the items marked for review in the [rights register](docs/rights.md).
-- [ ] Confirm licenses, review the history and check the repository's hosting configuration.
-- [ ] Verify the issue forms on the default branch, run the Tests workflow and review publishing access.
+- [x] Resolve or replace the items marked for review in the [rights register](docs/rights.md).
+- [x] Confirm licenses, review the history and check the repository's hosting configuration.
+- [x] Verify the issue forms on the default branch, run the Tests workflow and review publishing access.
 - [ ] Try the [contribution guide](CONTRIBUTING.md) with a first-time contributor.
 
 ## First contributions

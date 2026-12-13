@@ -26,6 +26,9 @@ function collect(dir, mount) {
     }
   }
 }
+// Include the software license and asset credits in standalone site copies.
+files.set('LICENSE.txt', 'LICENSE')
+files.set('rights.md', 'docs/rights.md')
 for (const root of ['website','engine','library','projects']) collect(root)
 const out = resolve('dist')
 rmSync(out, {recursive:true, force:true})

@@ -1,42 +1,129 @@
-# Built by Humans rights register
+# Built by Humans licenses and credits
 
-## Project terms
+Copyright © 2026 Justin Lechner and Built by Humans contributors.
+These terms apply only to rights the contributors control.
 
-**Draft for maintainer review. No new license is granted by this proposal.**
-The proposed split is [MIT](https://opensource.org/license/mit) for original
-software and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for
-original writing, illustrations, renders and standalone 3D assets.
-Procedural model source is code. Captions embedded in that code are writing.
-The name, arch mark and favicon are outside the proposed grants. Third-party
-material keeps its own terms. A composite can contain several people's work.
+- **Software** including procedural model code, scripts, styles and tests uses
+  the [MIT License](https://github.com/jlech42/built/blob/main/LICENSE).
+  Keep the copyright and permission notice. Site copies include LICENSE.txt.
+- **Original content** including prose, captions embedded in code, artwork,
+  renderings, sound design and standalone 3D assets uses
+  [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+  Credit the creators, link the source and license, and identify changes.
+  For example, “Adapted from [Built by Humans](https://github.com/jlech42/built)
+  by Justin Lechner and contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Cropped and annotated.” Preserve additional credits below where applicable.
+- **Brand**. The name, arch logo, wordmark, favicons and touch icons are
+  excluded from the grants. No endorsement or trademark license is implied.
+- **Third-party material** retains the terms below, including when cropped,
+  remixed or embedded in a render. The licenses above do not claim ownership
+  of public-domain material, facts or purely generated output.
 
-## Inventory at b4ee7ef
+This register follows the US sources and rights statements available at the
+December 2026 review. “No known restrictions” records an institution's
+assessment, not a CC0 dedication or a guarantee in every jurisdiction.
 
-This is a review of the tracked collection. “Recorded” means a source or
-notice is on file. It does not clear every derivative for distribution.
+## Golden Gate Bridge
 
-| Material | Evidence and action |
+The numbers below correspond to archive1.jpg through archive8.jpg in
+projects/golden-gate/references/public. Retain the source credit for each
+resized or cropped photograph and any comparisons made from it.
+
+| File | Creator and source | Basis for inclusion |
+| --- | --- | --- |
+| 1 | National Park Service, [Fort Point and Golden Gate Bridge construction](https://commons.wikimedia.org/wiki/File:Fort_Point_and_Golden_Gate_Bridge_construction.jpg) | US federal work, public domain per Commons |
+| 2 | Charles M. Hiller, [Golden Gate Bridge E4](https://www.loc.gov/item/99403559/) | Library of Congress reports no known publication restrictions and no renewal |
+| 3 | War Department, Army Air Forces series, [National Archives 7455640](https://catalog.archives.gov/id/7455640) | Catalog use restriction is unrestricted |
+| 4 | US Navy, [NH 51386](https://commons.wikimedia.org/wiki/File:US_Navy_aircraft_carriers_passing_under_the_Golden_Gate_Bridge_in_November_1936.jpg) | US federal work, public domain per Commons |
+| 5 | P. M. Bruner, [Golden Gate Bridge from southwest](https://www.loc.gov/resource/cph.3b46162/) | Library of Congress reports no known publication restrictions |
+| 6 | War Department, Army Air Forces series, [National Archives 23935579](https://catalog.archives.gov/id/23935579) | Catalog use restriction is unrestricted |
+| 7 | War Department, Army Air Forces series, [National Archives 23935583](https://catalog.archives.gov/id/23935583) | Catalog use restriction is unrestricted |
+| 8 | Roger Sturtevant, [Historic American Buildings Survey, Fort Point](https://www.loc.gov/pictures/item/ca0649/), May 31, 1934 | Original survey view. The Library of Congress advisory covers government images and cautions that copied material can differ |
+
+- strauss.jpg reproduces Joseph Strauss's [US patent 2,054,995](https://patents.google.com/patent/US2054995A/en)
+  from the [archived patent](https://www.historicbridges.org/california/goldengate/patent.pdf).
+  No separate copyright claim identified on the drawing. See [USPTO guidance](https://www.uspto.gov/terms-use-uspto-websites).
+- opening.mp4 and film.jpg are an excerpt and still from the
+  [Prelinger Archives opening reel](https://archive.org/details/GoldenGa1936),
+  marked public domain. The catalog year differs from the May 1937 opening.
+- The bay uses [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/).
+  Credit USGS 3DEP, GMTED2010 and SRTM, and NOAA ETOPO1 under the
+  [terrain attribution guidance](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+  ridges.bin stores the local elevation grid and shading. shore.bin is a
+  1200 × 960 shoreline mask. swell.bin is a 512 × 512 RGBA wave texture.
+  These last two are rendering inputs. Their original generation scripts are
+  unavailable. Preserve the terrain credit for the whole bay.
+- Cloud and surface maps adapt [Poly Haven](https://polyhaven.com/license)
+  CC0 assets Kloppenheim 06 Pure Sky, Aerial Grass Rock, Aerial Ground Rock,
+  Coast Land Rocks 01, Rock Face 04, Concrete Wall 004, Rusty Metal 02 and
+  Weathered Planks.
+
+## Empire State Building
+
+The following crops reproduce pages of *The Architectural Forum* published
+in the United States in 1930. The [US Copyright Office](https://www.copyright.gov/what-is-copyright/)
+places works published before 1931 in the US public domain as of 2026.
+This assessment covers the historical plates, not the hosting site's design
+or new editorial material.
+
+| Files | Source |
 | --- | --- |
-| Three.js and TopoJSON client | Recorded. Preserve the [Three.js MIT notice](../engine/renderer/three-license.txt) and [TopoJSON notice](../website/public/topo-license.txt) with copies. Verify the origin of `website/public/land.json` separately. |
-| Four font files | Recorded. Keep SIL OFL 1.1 notices for [Anton](../library/fonts/public/anton-license.txt), [DM Sans](../library/fonts/public/sans-license.txt) and [Instrument Serif](../library/fonts/public/serif-license.txt), including italic. |
-| 47 MP3 files and film mixes | [Recording register](../library/audio/README.md) documents 39 CC0 sources. Retain [individual credits](../library/audio/public/sound-credits.html). Check the mixes against the register when replacing clips. |
-| Liberty mesh, stills and reel | [gomeasure3d, Statue of Liberty 3D Scan, 2019](https://zenodo.org/records/10307962), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cropped, rotated, scaled, simplified, partitioned and shaded. Carry this attribution into exports of `copper.bin` and its renders. |
-| Liberty photographs | [P1–P3](../projects/statue-of-liberty/README.md) identify Library of Congress items 14921, 14922 and 14924. Retain the individual statements. P3 is recorded as having no known publication restrictions. |
-| Golden Gate landscape | [Project credits](../projects/golden-gate/research/history.js) list Poly Haven CC0 textures and USGS and NOAA data via Mapzen. Check the source and modifications for each terrain binary, including `shore.bin` and `swell.bin`. |
-| Golden Gate archive | Match `archive1.jpg` through `archive8.jpg` by ID in [photos](../projects/golden-gate/research/history.js). Record item-level reuse evidence for each and for [the Strauss patent drawing](../projects/golden-gate/interface/archive.js). The [Prelinger opening reel](https://archive.org/details/GoldenGa1936) is marked public domain. Keep its credit with the silent excerpt and poster. |
-| Empire State archive | [Sources A–C and H](../projects/empire-state/README.md#sources-and-rights) and [archive entries](../projects/empire-state/research/archive.js) identify magazine plates, plans and Hine studies. Check scan terms and each Preus and Met record separately. Preserve the distinction between CC0 and “no known copyright restrictions.” |
-| Covers, studies and previews | [Site credits](../website/public/built.js) distinguish model renders and generated illustrations. Trace `website/public/*.jpg`, project title art, Golden Gate concept art and thumbnails to their originals. Check especially `steelworker.jpg` and `icarus.jpg` before sharing. Keep source credits with crops, reels and documentation figures. |
+| april.jpg, june.jpg | Knickerbocker, August 1930, [p. 241](https://www.usmodernist.org/AF/AF-1930-08-2.pdf#page=49) and [p. 245](https://www.usmodernist.org/AF/AF-1930-08-2.pdf#page=53) |
+| october.jpg | Knickerbocker, [November 1930, p. 644](https://www.usmodernist.org/AF/AF-1930-11.pdf#page=124) |
+| elevation.jpg | Shreve, Lamb & Harmon, [July 1930, p. 98](https://www.usmodernist.org/AF/AF-1930-07.pdf#page=108) |
+| ground.jpg, 7th.jpg, 30th.jpg, 61st.jpg | Shreve, Lamb & Harmon, June 1930, p. 788 via Commons. [Ground](https://commons.wikimedia.org/wiki/File:Empire_State_Building_ground_floor_plan.png), [7th](https://commons.wikimedia.org/wiki/File:Empire_State_Building_7th_floor_plan.png), [30th](https://commons.wikimedia.org/wiki/File:Empire_State_Building_30th_floor_plan.png), [61st](https://commons.wikimedia.org/wiki/File:Empire_State_Building_61st_floor_plan.png) |
 
-## Before changing visibility
+### Lewis Hine photographs
 
-- Resolve the open checks above. Record a source, rights link, creator,
-  edits and credit for each unresolved item. Replace or omit files lacking
-  adequate evidence. Check older versions in history too.
-- The initial local review covered 18 commits across local refs, including
-  earlier generated files under `dist/`. A pattern scan of 498 non-media
-  blobs found no matching private keys, common token formats or assigned
-  passwords. This excludes binary metadata and is not a full secret scan.
-  Review commit author contact details, media metadata, the project ID in
-  `.openai/hosting.json`, remote refs and private issue history before launch.
-- Confirm the license split with contributors and review publishing permissions.
-  Run the tests from a fresh checkout. Keep publication a separate decision.
+| Files | Credit and terms |
+| --- | --- |
+| iron.jpg, derrick.jpg | Preus Museum, [NMFF.003711](https://www.flickr.com/photos/preusmuseum/6620241865/) and [NMFF.000835](https://www.flickr.com/photos/preusmuseum/6620250731/), via Wikimedia Commons. No known copyright restrictions |
+| rest.jpg, icarus.jpg | The Metropolitan Museum of Art, [1987.1100.325](https://www.metmuseum.org/art/collection/search/265382) and [1987.1100.119](https://www.metmuseum.org/art/collection/search/265154), [CC0](https://creativecommons.org/publicdomain/zero/1.0/) via Commons |
+| steelworker.jpg | Earlier homepage image, [Old Timer Structural Worker](https://commons.wikimedia.org/wiki/File:Old_timer_structural_worker.jpg), marked public domain by Commons |
+
+## Statue of Liberty
+
+- **Model and all views of it**, including copper.bin, stills, chapter frames,
+  reel, README preview and social cards, adapt gomeasure3d's
+  [Statue of Liberty 3D Scan, 2019](https://zenodo.org/records/10307962),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The replica
+  was cropped, rotated, scaled, simplified, partitioned, shaded and rendered.
+- The Library of Congress reports no known publication restrictions for
+  Pierre Petit's Paris assembly views [14921](https://www.loc.gov/pictures/item/2020634765/)
+  and [14922](https://www.loc.gov/resource/ds.14922/), and the
+  [1878 head exhibit, 14924](https://www.loc.gov/item/97502744/).
+  The matching model views are reconstructions.
+
+## Illustrations and exports
+
+The original collection and bridge credits at commits 0faded7 and 1c4a15d
+identify generated illustrations. These include cover.jpg, history.jpg,
+bay.jpg, previews.jpg, more.jpg and the earlier bridge title. The Empire State
+title and five Lift concept frames are also AI-generated studies. They do
+not document historical events. The current bridge titles, Lift film and posters,
+chapter views, model comparisons, rendering guide figures, playable cards,
+reels and fallback footage derive from the project scenes.
+
+The share images use the Empire State title, bridge and Liberty reel stills
+and Lift poster. The collection card combines the first three. Preserve the
+Liberty credit and keep the brand exclusion in mind when adapting these cards.
+
+## Dependencies and recordings
+
+- Three.js, MIT, see engine/renderer/three-license.txt.
+- TopoJSON client and [world-atlas](https://github.com/topojson/world-atlas)
+  use separate ISC notices, topo-license.txt and world-atlas-license.txt
+  in website/public. land.json matches [land-110m.json](https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json)
+  byte for byte.
+- Anton, DM Sans and Instrument Serif including italic use SIL OFL 1.1.
+  Keep anton-license.txt, sans-license.txt and serif-license.txt from
+  library/fonts/public with their font files.
+- The 47 MP3s and Lift sound mix use synthesis and recordings documented in
+  the [audio register](https://github.com/jlech42/built/blob/main/library/audio/README.md).
+  The 39 Freesound sources are CC0. See sound-credits.html for creators and links.
+
+## Adding material
+
+Record the file, creator, record URL, reuse basis, edits and required credit
+here or in a linked project register. Keep study-only material outside Git.
+If permission is uncertain, link the source or use an original reconstruction.
