@@ -1,3 +1,4 @@
+import {liftStart,liftEnd} from '../construction/timeline.js'
 export const chapters=[
 [.13,'The strait','Before the bridge, ferries carried people and automobiles between San Francisco and Marin. On January 5, crews began work on the new crossing.',
 'The path across the water','The hardest part of the crossing was the shipping channel. Even after construction, large vessels had to be able to sail into the bay. A suspension bridge could carry a roadway across 4,200 feet of open water with no support in between.',
@@ -33,11 +34,13 @@ export const events=[
 [15.05,'A hoist raises another section. Hollow steel cells form each leg, stepping back as the tower climbs.'],
 [16.22,'Above Fort Point, huge concrete pylons take shape on either side of the future roadway. The brick fort will stay in place beneath the approach.'],
 [17.87,'The Marin tower reaches its full height, 746 feet above the water.'],
-[18.11,'The first two sections of the south fender break the surface. The wall will stand 15 feet above the water and surround the pier.'],
-[21.74,'The concrete fender is complete. Pumps begin emptying the enclosure so crews can finish the San Francisco pier.'],
-[22.84,'Crews have pumped out about 9.4 million gallons of water. The concrete pier rises inside the protective wall.'],
+[18.11,'The first two sections of the south fender surfaced in July. Section by section, the wall rises 15 feet above the water.'],
+[21.74,'The wall is complete. As pumps empty the enclosure, the concrete floor emerges 35 feet below the water outside.'],
+[22.84,'Pumps have removed 9.4 million gallons of water. Crews can now build the concrete pier inside the wall.'],
 [24.22,'The San Francisco pier is ready. Steelworkers have just under six months of work ahead to match the height of the Marin tower.'],
 [26.2,'The erection crew works from a platform called a traveler. Riveters follow below, working from scaffolds wrapped around the steel legs.'],
+[liftStart,'A derrick swings a 45-foot section of steel over the open cells of the San Francisco tower.'],
+[liftEnd,'Once the joint is secure, the traveler can climb again. The crew repeats this work all the way to the top.'],
 [29.74,'The south tower is complete. The two towers stand 4,200 feet apart, ready for the first line across the strait.'],
 [32.84,'The catwalks are ready. Cable workers can now walk the route from shore to shore.'],
 [36,'Each main cable needs 61 strands of 452 parallel wires. The spinning wheels carry loops of wire from one anchorage to the other.'],
@@ -49,13 +52,13 @@ export const events=[
 [43.97,'A safety net now stretches below the steelwork. Over the course of construction, it will catch 19 men.'],
 [44.7,'The steel floor is still an open grid. Barges bring more beams as the gap narrows.'],
 [45.65,'A traveling derrick overturns on October 21. Kermit Moore becomes the first worker to lose his life on the bridge.'],
-[46.34,'The two traveling derricks approach the middle of the channel.'],
+[46.34,'The two derricks face each other over the channel. Between them, one last floor beam rises from the water.'],
 [47.42,'The steel floor now crosses the strait. The roadway still needs concrete, railings and lights.'],
 [48.58,'Crews begin paving the roadway. The steel skeleton will carry a concrete road 60 feet wide between the sidewalks.'],
 [49.52,'On February 17, a scaffold falls through the safety net. Ten workers die. Eleven men lost their lives building the bridge.'],
 [50.48,'Work continues across the suspended span as crews finish the concrete roadway and install railings and lights.'],
 [51.58,'Paving is complete. With the road in place, the bridge stands just weeks from its public opening.'],
-[51.84,'At the last rivet ceremony, the ceremonial gold rivet shatters as it is driven. The bridge will open in a month.'],
+[51.84,'Hundreds gather at midspan for the last rivet. The ceremonial gold breaks apart under the hammer. Steel takes its place.'],
 [52.87,'At noon on May 28, the bridge opens to vehicles. Whistles and foghorns sound across the bay as cars roll onto the span.']
 ]
 
@@ -88,11 +91,12 @@ export const references=[
  ['Construction chronology',sources.build],['Key dates and opening records',sources.key]
 ]
 export const link=(label,url)=>`<a target="_blank" rel="noopener noreferrer" href="${url}">${label} ↗</a>`
-export const about=`<h3>Exploring the bridge</h3><p>Play the sequence, turn the scroll wheel in either direction, or drag the timeline to a date. Use the camera menu to stay with one view. The timeline gives extra time to brief events, including each opening day.</p>
+export const about=`<h3>Exploring the bridge</h3><p>Play the sequence, turn the scroll wheel in either direction, or drag the timeline to a date. Use the camera menu to stay with one view. Open Chapters to jump to a close-up. In the director’s view, time slows in spring 1935 to follow one lift. Stay in a fixed view to see the rest of the bridge during that interval. The two opening days also have extra time.</p>
 <h3>How it was built</h3><p>The Three.js model uses the chief engineer’s 1937 elevation, contemporary construction reports and the dimensions published by the Bridge District. The towers, steelwork, cable equipment and approaches were checked against historic photographs.</p>
 <p>In the archive, the camera positions are estimated from the locations of towers, piers and approach pylons in surviving photographs. Drag the divider to compare the same scene. Seven views have a photographic match. The early Presidio photograph stands alone because its date and camera position are less certain.</p>
-<h3>What is approximate</h3><p>The dated milestones follow the historical record. Progress between them is interpolated. The moving cranes show representative lifts. Their speeds and individual loads are illustrative. The District’s sources give November 18, 19 or 20 for the 1936 midspan connection. The animation uses November 18.</p>
-<p>The views interpret the colors, weather, people, vessels, temporary equipment and fine details. The opening ferry is based on the paddle steamer <i>Eureka</i>. Ship movements are illustrative. Modern elevation data sets the terrain. The May 1936 aerial helped place the wharves, trace the Presidio shoreline and locate roads and groups of trees. The surrounding neighborhoods are simplified. The title image is an AI-generated illustration. The photographs and film in the archive are historical records.</p>
+<h3>What is approximate</h3><p>The dated milestones follow the historical record. Progress between them is interpolated. The moving cranes show representative lifts. The close view of the tower crew uses the equipment and methods described in the July 1935 issue of <i>Western Construction News</i>. The particular load, crew positions and April timing are an interpretation. Their speeds and individual loads are illustrative. The District’s sources give November 18, 19 or 20 for the 1936 midspan connection. The animation uses November 18.</p>
+<p>The April 1937 ceremony is staged at midspan. The exact joint, its position on the railing, the people and the brief slow motion are illustrative. The District describes the gold breaking apart. Marin County’s archive records the difficulty driving it and its eventual replacement with steel.</p>
+<p>The views interpret the colors, weather, people, vessels, temporary equipment and fine details. The opening ferry is based on the paddle steamer <i>Eureka</i>. Ship movements are illustrative. Modern elevation data sets the terrain. The May 1936 aerial helped place the wharves, trace the Presidio shoreline and locate roads and groups of trees. The surrounding neighborhoods are simplified. The title shows the 3D reconstruction in autumn 1936. The photographs and film in the archive are historical records.</p>
 <h3>Keyboard controls</h3><p>Space plays or pauses. Arrow keys move through time. Hold Shift for larger steps. Home returns to the title and End shows the finished bridge. Press F for fullscreen. Press H or double-click the scene to hide or restore the controls.</p>
 <h3>Plans and records</h3>`+[
  ['The chief engineer’s 1937 plan',sources.drawings],
@@ -101,6 +105,8 @@ export const about=`<h3>Exploring the bridge</h3><p>Play the sequence, turn the 
  ['Tower erection · July 1935',sources.tower],
  ['Joseph Strauss’s 1936 tower patent',sources.patent],
  ['Historic American Engineering Record',loc+'ca1355/'],
+ ['Last rivet ceremony · Marin County Free Library','https://contentdm.marinlibrary.org/digital/collection/ggb/id/0/'],
+ ['April 27 ceremony · photographs and witness account','https://medium.com/anne-t-kent-california-room-community-newsletter/the-last-rivet-symbolizes-the-completion-of-the-golden-gate-bridge-e0bfbd75e073'],
  ['Bridge District key dates',sources.key],['Construction chronology',sources.build],
  ['Design and construction statistics',sources.stats],
  ['Steel towers and original construction film',district+'exhibits/worlds-tallest-bridge-towers/'],

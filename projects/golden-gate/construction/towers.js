@@ -1,6 +1,9 @@
-import {colors as C,progress,mix,piers,top,halfWidth,sides,ft} from '../research/survey.js'
+import {seat,jump} from '../lift/motion.js'
+import {liftStart,liftEnd} from './timeline.js'
+import {receivingCourse,travelingFrame,forge,courseClosed} from './traveler.js'
+import {colors as C,progress,ease,mix,piers,top,halfWidth,sides,ft} from '../research/survey.js'
 import {liftingGang} from './hoist.js'
-const {red,lip,iron,dark,steel,coal,tar,rope,timber,planks,wood,primer}=C
+const {red,lip,iron,dark,steel,coal,tar,timber,primer}=C
 // Column sections step back at the struts. Constant 90 ft cable and leg centers.
 // WCN July 1935, pp.181–185 and Strauss's patent 2,054,995, figures 1–3.
 export const struts=[116.2,156.3,189.8,219.12]
@@ -25,7 +28,8 @@ export function steelHeight(t,north){
  return y
 }
 export function towers(kit){
- const {phase,near,place,box,pipe,beam,line,ball,derrick,platform,person,random}=kit
+ const {phase,near,box,pipe,beam,line,ball,derrick,platform,person}=kit
+ receivingCourse(kit)
  for(let x of piers){
    const north=x<0,{begin,topped,finish,date}=schedule(north)
    for(let side of sides){
@@ -36,7 +40,9 @@ export function towers(kit){
        const lo=breaks[i],hi=breaks[i+1],mid=(lo+hi)*.5,h=hi-lo
        const [w,d,t,f]=profile(mid)
        const c=i%4===1?primer:red
-       const start=date(lo)+.057*(side+1)
+       // In the spring 1935 study the east gang is still bringing its
+       // 134.5 m pick home. Marin's west gang takes the later turn.
+       const start=!north&&side===-1&&lo===seat?courseClosed:date(lo)+.057*((north?side:-side)+1)
        // Central spine and two diminishing shoulders on each side.
        phase(start)
        box(c,x,mid,z,w,h+.009,Math.max(2.11,d-4.27))
@@ -77,6 +83,20 @@ export function towers(kit){
            pipe(tar,x+bx,hi+.121,z+bz,.54,.024)
          }
        })
+       // Short exposed connecting plates at the top of the columns in
+       // NARA 23935579. They disappear as the adjoining course arrives.
+       if(north&&hi===70.6){
+         phase(start+.084,date(hi)+.057*(side+1))
+         for(let k of sides){
+           const px=x+2.688*k
+           for(let dz of [-.864,.864]){
+             box(iron,px,hi+1.316,z+dz,.217,2.707,.336)
+             box(steel,px,hi+.42,z+dz,.429,1.138,.394)
+           }
+           box(steel,px,hi+1.356,z,.231,.168,1.774)
+           box(coal,x+5.241*k,hi+.976,z,.265,2.072,.312)
+         }
+       }
        // External man hoist and the temporary wire guides.
        phase(start,45.9+(north?0:.78))
        for(let j of sides)box(steel,x+1.9*j,mid,z+side*5.61,.136,h,.151)
@@ -119,6 +139,7 @@ export function towers(kit){
        let delay=(j+1)*(north?.58:.42)
        phase(begin+delay,Math.min(topped+delay,finish),t=>[0,Math.min(219.6,lift(t-delay)+3.4),0])
        platform(x,0,z,16.63-j*1.08,10.3-j*.32,2,1.375)
+       if(j===0)forge(kit,x-4.249,z+side*5.132,.117)
        for(let k of sides){
          for(let n of [-6,0,6])line(coal,x+n,0,z+k*5.36,x+n,13.55,z+k*4.48,.073)
          for(let i=0;i<4;i++)person(x-5.72+i*3.24,.15,z+k*(5.12-j*.15),i+j*3,k*1.58)
@@ -188,24 +209,18 @@ export function towers(kit){
        let u=progress(t,a,a+.095),v=progress(t,a+.156,a+.214)
        h=mix(h,breaks[i+1]-4.38,u*u*(3-2*u))+2.63*v*v*(3-2*v)
      }
+     // During the real-time study hold at the 35-foot working jump.
+     if(!north){
+       const u=ease(progress(t,liftStart-.142,liftStart))*(1-ease(progress(t,liftEnd,liftEnd+.092)))
+       h=mix(h,seat+jump,u)
+     }
      return [x,h,0]
    }
+   phase(begin,clear,traveler)
+   travelingFrame(kit)
    for(let k of sides){
      phase(begin,clear,traveler)
-     const y=k===1?-8.61:0
-     box(timber,0,y,0,8.63,.49,23.75)
-     for(let j of sides){
-       box(coal,j*4.07,y-.46,0,.43,.84,24.09)
-       box(tar,j*4.08,-5.26,k*10.23,.45,11.57,.52)
-       box(steel,j*4.12,.89,0,.1,.1,23.87)
-       for(let i=0;i<=8;i++)box(steel,j*4.12,.43,-11.7+2.92*i,.1,1.1,.117)
-       for(let m=0;m<4;m++){
-         let z=-11.8+m*5.9
-         beam(coal,j*4,-8.66,z,j*4,-.45,z+5.9,.335)
-         beam(coal,j*4,-8.66,z+5.9,j*4,-.45,z,.352)
-       }
-     }
-     for(let j=0;j<6;j++)person(3.63,.266,k*(1.8+1.24*j),j,k+.48)
+     for(let j=0;j<5;j++)person(3.51,.266,k*(1.8+1.24*j),j,k+.48,false,false,0,j%2?'brace':'stand')
      liftingGang(kit,{x,k,begin,clear,date,breaks,traveler})
    }
    phase(30.46,47.47)

@@ -7,10 +7,11 @@ button,a{color:inherit}button{cursor:pointer;background:none;border:none;font:in
 i[data-i]{display:inline-flex;pointer-events:none}i svg{width:22px;height:22px;display:block}
 #stage,#world,#poster,#vignette,#guides{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 #stage{isolation:isolate;user-select:none;touch-action:none}
-#world{background:center/cover url(bay.jpg)}#world canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+#world{isolation:isolate;background:center/cover url(bay.jpg)}#world video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}#world canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 #poster{background:url(construction-1936.jpg) center 23%/cover;transition:opacity .65s}
 #vignette{background:linear-gradient(180deg,#08151f88,transparent 21%,transparent 55%,#07111847 71%,#050e15ed 100%),linear-gradient(90deg,#08172099 0%,#0b182147 33%,transparent 66%);transition:opacity .4s}
-.running #poster{opacity:0}.running #vignette{background:linear-gradient(180deg,#06101d99,transparent 18%,transparent 54%,#030d1436 65%,#051015ed 100%),radial-gradient(ellipse 63% 51% at 4% 86%,#08151eeb,transparent)}
+.live-title #poster,.running #poster{opacity:0}
+.live-title:not(.running) #vignette{background:linear-gradient(180deg,#07131fb3,transparent 23%,transparent 57%,#030d15d9 100%),linear-gradient(90deg,#071725ab 0%,#09182958 33%,transparent 64%)}.running #vignette{background:linear-gradient(180deg,#06101d99,transparent 18%,transparent 54%,#030d1436 65%,#051015ed 100%),radial-gradient(ellipse 63% 51% at 4% 86%,#08151eeb,transparent)}
 #guides{pointer-events:none;filter:drop-shadow(0 1px 3px #17262b)}
 header,footer{position:absolute;left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between}
 header{top:clamp(16px,3.4vh,45px)}
@@ -44,7 +45,7 @@ footer{bottom:0;height:var(--foot);gap:3vw;padding-bottom:1vh}
 #marks button{position:absolute;transform:translateX(-50%);top:9px;font-size:.86rem;min-height:30px;letter-spacing:.08em;color:#fff9eecc;padding:0 5px}#marks button:hover,#marks button.current{color:#fff}
 #seek{top:0;height:45px;opacity:0;cursor:ew-resize;margin:0}#timeline:has(#seek:focus-visible){outline:1px dashed #fffc;outline-offset:6px}
 #tip,.popup,#tools>button,#restore{background:#0c1b22d9;backdrop-filter:blur(16px);border:1px solid #fff3}
-#tip{position:absolute;bottom:80px;font-size:.88rem;left:clamp(58px,var(--at),100% - 58px);transform:translateX(-50%);padding:7px 14px;white-space:nowrap;border-radius:5px;pointer-events:none}
+#tip{position:absolute;bottom:80px;font-size:.88rem;left:clamp(103px,var(--at),100% - 103px);transform:translateX(-50%);padding:7px 14px;white-space:nowrap;border-radius:5px;pointer-events:none}
 .options{position:relative}#tools{position:absolute;right:var(--edge);bottom:calc(var(--foot) + 4vh);gap:12px}#tools>button,#restore{padding:0 15px;border-radius:25px;font-size:.89rem}#tools svg{width:19px}#tools i[data-i=down] svg{width:14px}
 #tools>button[aria-pressed=true]{color:#172027;background:var(--ink)}#sound[aria-pressed=true]{color:#ffc09b}
 .popup{position:absolute;right:0;bottom:calc(100% + 10px);border-radius:12px;padding:6px;min-width:106px;z-index:2}
@@ -56,7 +57,12 @@ dialog{background:#132127f7;backdrop-filter:blur(22px);color:var(--ink);border:n
 dialog[open]{animation:slide .3s ease-out}dialog::backdrop{background:#07141c55}
 @keyframes slide{from{opacity:0;transform:translateX(30px)}}
 #close{position:sticky;float:right;top:22px;right:25px;width:42px;border-radius:50%;background:#203238;border:1px solid #fff3;z-index:1}
-article{padding:65px 8% 50px}article h2{font-size:3.7rem;margin-bottom:28px}article h3{font-size:2rem;margin:1.4rem 0 .5rem}article p,figcaption{color:#dae0dd}article a{color:#ffc09e;text-underline-offset:.2rem}article .kicker{font-size:.8rem}article .row{width:100%;display:grid;grid-template-columns:1fr auto;gap:3px;text-align:left;padding:15px 0;border-top:1px solid #fff3}article .row strong{font:1.86rem Instrument}article small{font-size:.8rem;text-transform:uppercase;letter-spacing:.11em;color:#ffaf8c}article .row i{grid-column:2;grid-row:1/3}.row.active strong{color:#ffad88}
+article{padding:65px 8% 50px}article h2{font-size:3.7rem;margin-bottom:28px}article h3{font-size:2rem;margin:1.4rem 0 .5rem}article p,figcaption{color:#dae0dd}article a{color:#ffc09e;text-underline-offset:.2rem}article .kicker{font-size:.8rem}article .row{width:100%;display:grid;grid-template-columns:1fr auto;gap:3px;text-align:left;padding:15px 0;border-top:1px solid #fff3}article .row strong{font:1.86rem Instrument}article small{font-size:.8rem;text-transform:uppercase;letter-spacing:.11em;color:#ffaf8c}article time{justify-self:end;font-size:.88rem;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#e2e7e7b8}
+article .row time{grid-column:2;grid-row:1/3}.row.active strong,.close-shot.active{color:#ffad88}
+article .close-shot{display:flex;gap:10px;width:100%;text-align:left;justify-content:flex-start;color:#e5e7e5;min-height:38px;padding-left:.35em}
+.close-shot i{color:#ffad88;display:inline-flex}.close-shot svg{width:13px;height:13px}.close-shot time{margin-left:auto}
+.close-shot:has(+.row),.close-shot:has(+p){margin-bottom:.88rem}
+article .close-shot.active,article .close-shot:hover{color:#ffb28e}
 figure{margin:1.6rem 0 2rem}figure img{width:100%;margin:8px 0}figcaption{line-height:1.5}figcaption a{font-size:.86rem}article .jump{background:var(--ink);color:#172227;border-radius:30px;padding:0 18px;font-size:.93rem;margin-top:15px}
 .diagram{margin:10px 0 15px;width:100%;background-color:#213940;background-image:linear-gradient(#acc3c712 1px,transparent 1px),linear-gradient(90deg,#acc3c712 1px,transparent 1px);background-size:18px 18px;border-radius:8px}
 @media(max-aspect-ratio:1.52){#poster{background-position:63% 25%}}
@@ -136,4 +142,13 @@ footer{display:grid;grid-template-columns:auto auto;grid-template-rows:69px 62px
 }
 @font-face{font-family:Anton;src:url(anton.ttf)}
 .built-link{font:26px Anton;text-decoration:none}.built-link span{display:inline;color:#fb5c30}
+@media (aspect-ratio < 4/5){
+ #poster{background-image:url(construction-portrait.jpg);background-position:center top;background-size:cover}
+ /* The fallback is wide film. Keep the signalman and lifting gear in the
+    top of the frame and leave the lower portion to the caption. */
+ #world:has(video:not([hidden])){background:#0b1a22}
+ #world:has(video:not([hidden])) canvas{visibility:hidden}
+ #world video{height:68%;object-position:var(--subject,50%) center;mask-image:linear-gradient(black 75%,transparent)}
+ .clean #world video{height:100%;object-fit:contain;mask-image:none}
+}
 @media(max-width:510px){.built-link{font-size:20px}nav{gap:3vw}#home svg{width:49px}}

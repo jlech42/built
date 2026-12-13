@@ -1,22 +1,28 @@
-import {onScreen} from '../construction/timeline.js'
+import {directedView} from '../lift/motion.js'
+import {onScreen,liftTime} from '../construction/timeline.js'
 import * as T from '../../../engine/renderer/three.js'
+import {insert,recordedInsert} from '../../../engine/renderer/insert.js'
 import {landscape,daylight} from './bay.js'
 import {build,progress,mix,clamp,ease} from './model.js?v=2'
 import {dimensions} from '../interface/dimensions.js'
 import {compose} from '../cinematography/cinematography.js'
-import {garage} from '../../../library/vehicles/cars.js'
-import {wardrobe,walking} from '../../../library/workers/people.js'
+import {garage} from '../construction/coachwork.js'
+import {wardrobe,walking} from '../construction/figures.js'
+import {animateBatch} from './batches.js'
 import {masonry} from './fort.js'
 const world=document.querySelector('#world'),guides=document.querySelector('#guides')
 const cam=new T.PerspectiveCamera(34,1,.65,31500),scene=new T.Scene(),canvas=document.createElement('canvas')
 const project=(x,y,z=0)=>{let p=new T.Vector3(x,y,z).project(cam);return [(p.x+1)*W/2,(1-p.y)*H/2]}
 const {parts,movers,boats=[],steam}=build()
-let W,H,last,render,resize,paused=false
+const focus=new T.Vector3(),morning=new T.Vector3(.164,.413,-.94).normalize()
+let W,H,last,render,resize,detail,recording,paused=false
 
 function position(t,mode,match){
+ cam.userData.title=mode==='title'
  cam.clearViewOffset()
- cam.fov=34
+ cam.fov=34;cam.near=.65
  if(match){
+   focus.fromArray(match.aim)
    cam.position.fromArray(match.eye)
    cam.lookAt(...match.aim);cam.rotateZ(match.tilt||0)
    cam.fov=match.fov
@@ -25,8 +31,10 @@ function position(t,mode,match){
    return [Math.min(.55,project(-1280,0)[1]/H),0,match.aim[0],cam.position.distanceTo(new T.Vector3(...match.aim)),match.aim[1]]
  }
  let [x,y,d,theta,h,sx,sy,z,fov]=compose(t,mode,W/H)
- cam.fov=fov
+ cam.fov=fov;cam.near=d<2?.041:d<45?.16:.65
+ cam.focus=Math.hypot(d,h-y)
  cam.position.set(x+d*Math.cos(theta),h,z+d*Math.sin(theta))
+ focus.set(x,y,z)
  cam.lookAt(x,y,z);cam.setViewOffset(W,H,(.5-sx)*W,(.5-sy)*H,W,H)
  cam.updateMatrixWorld()
  // Keep the distant waterline behind the foot of the Marin pier.
@@ -51,11 +59,12 @@ function webgl(gl){
  const r=new T.WebGLRenderer({canvas,context:gl,antialias:false,alpha:false,powerPreference:'high-performance'})
  r.autoClear=false
  r.shadowMap.enabled=true;r.shadowMap.autoUpdate=false;r.shadowMap.type=T.PCFSoftShadowMap
- const sun=new T.DirectionalLight(0xffe2bc,3.6)
- const bounce=new T.HemisphereLight(0xd4e4ff,0xe1ae94,1.08)
- scene.add(sun,bounce,sun.target)
+ const sun=new T.DirectionalLight(0xffedd1,4.6)
+ const bounce=new T.HemisphereLight(0xc1d6fa,0xe4ab81,.89)
+ const fill=new T.DirectionalLight(0xffe4c8,.38)
+ fill.position.set(-.39,.47,-.8)
+ scene.add(sun,bounce,fill,sun.target)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
- sun.shadow.normalBias=.078;sun.shadow.bias=-.000078
  const env=landscape(scene,r,sun,()=>{last=null})
  const crown=new T.IcosahedronGeometry(.5,1)
  const p=crown.getAttribute('position')
@@ -87,9 +96,12 @@ function webgl(gl){
      m.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
      m.customDepthMaterial.onBeforeCompile=shader=>walking(shader,env.walk,false)
    }
-   m.frustumCulled=false;m.receiveShadow=b.kind!=='net';m.castShadow=b.kind!=='net'
+   m.frustumCulled=false
+   m.receiveShadow=m.castShadow=b.kind!=='net'&&b.kind!=='contact'
    m.setColorAt(0,new T.Color())
    m.instanceColor.setUsage(T.DynamicDrawUsage);m.instanceMatrix.setUsage(T.DynamicDrawUsage)
+   b.update=animateBatch(m,b.parts,transform)
+   b.parts=null
    scene.add(m)
  }
  resize=()=>{
@@ -102,60 +114,68 @@ function webgl(gl){
  canvas.addEventListener('webglcontextrestored',()=>{shadowKey=null})
  render=(t,line,theta,x,d,y=94,match)=>{
    // High sun in the May 1936 photograph casts shadows almost along the crossing.
-   const activeSun=match?.sun?new T.Vector3(...match.sun).normalize():daylight
+   const activeSun=match?.sun?new T.Vector3(...match.sun).normalize():
+     !match&&(t>=26.2&&t<29.74||t>=38.58&&t<39.42||t>=51.84&&t<52.84)?morning:daylight
    env.uniforms.sunlight.value=activeSun
-   if(match?.sun)x=-532
-   const length=match?.sun?1004:Math.max(51,Math.min(690,d*.66))
-   const center=Math.min(199,Math.max(31,y))
-   const stamp=[x,center,length,t,match?.sun].join(',')
-   const sc=sun.shadow.camera
-   sun.target.position.set(x,center,0);sun.position.copy(sun.target.position).addScaledVector(activeSun,1300)
-   Object.assign(sc,{left:-length,right:length,top:length,bottom:-length,near:210,far:2400})
+   sun.color.setHex(cam.userData.title?0xffd6a2:0xffedd1)
+   // Keep the map centred on the action, including work away from the
+   // bridge axis. At eye level, favour the people closest to the camera.
+   const close=!match&&t>=52.84&&t<52.889&&d<135
+   if(close)focus.lerp(cam.position,.78)
+   if(match?.sun)focus.set(-532,102,0)
+   const reach=match?.sun?1004:close?42:d<2?1.24:Math.max(6,Math.min(740,d*.76))
+   const stamp=[focus.x,focus.y,focus.z,reach,t,match?.sun].join(',')
+   const sc=sun.shadow.camera,range=reach<3?18:reach<70?362:1440
+   sun.target.position.copy(focus);sun.position.copy(focus).addScaledVector(activeSun,range)
+   sun.shadow.normalBias=reach<3?.00046:Math.min(.131,.0032+reach*.00071)
+   sun.shadow.bias=-Math.max(.000009,Math.min(.000063,reach*.00000065))
+   Object.assign(sc,{left:-reach,right:reach,top:reach,bottom:-reach,near:10,far:range*2})
    sc.updateProjectionMatrix()
 
-   for(const {mesh:m,parts:list} of batches.values()){
-     let n=0,ma=m.instanceMatrix.array,ca=m.instanceColor.array
-     for(let p of list){
-       if(t<p.start||t>=p.end||match&&p.motion?.vessel)continue
-       if(p.radius){
-          const dx=p.m[12]+(p.motion?p.motion.v[0]:0)-cam.position.x
-          if(Math.abs(dx)>p.radius||Math.abs(cam.position.z-p.m[14]-(p.motion?p.motion.v[2]:0))>p.radius)continue
-       }
-       ma.set(p.m,n*16);ca.set(p.rgb,n*3)
-       if(p.motion)transform(ma,n*16,p.motion.v)
-       n++
-     }
-     m.count=n;m.visible=n>0
-     if(n){
-       m.instanceMatrix.clearUpdateRanges();m.instanceColor.clearUpdateRanges()
-       m.instanceMatrix.addUpdateRange(0,n*16);m.instanceColor.addUpdateRange(0,n*3)
-       m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true
-     }
-   }
+   for(const batch of batches.values())batch.update(t,cam.position,match)
    r.shadowMap.needsUpdate=stamp!==shadowKey
    shadowKey=stamp
    const elapsed=onScreen(t)
    env.view(cam,t,elapsed,boats,match,steam)
  }
- return env.ready
+ return Promise.all([env.ready,import('../lift/render.js')]).then(async ([,mod])=>{
+   const close=await mod.createScene(canvas,{renderer:r,textures:env.uniforms})
+   const paint=insert(r,close)
+   detail=seconds=>{shadowKey=null;return paint(seconds,W,H)}
+ }).catch(error=>{
+   console.warn('Using the recorded tower lift.',error)
+   recording=recordedInsert(world,'lift/film.mp4')
+ })
 }
 const gl=canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance'})
+export const accelerated=!!gl
 export const ready=gl?webgl(gl):import('./software.js').then(async module=>{
    const fallback=await module.software(canvas,cam,parts,transform)
    resize=()=>fallback.resize(W,H)
    render=fallback.render
+   recording=recordedInsert(world,'lift/film.mp4')
 })
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();paused=true;last=null})
 canvas.addEventListener('webglcontextrestored',()=>{paused=false;last=null;W=0})
 world.append(canvas)
 export function draw(t,mode,labels,match=null){
  const width=world.clientWidth||innerWidth,height=world.clientHeight||innerHeight
- const key=[t,mode,labels,width,height,match?.eye].join('/')
+ const key=[t,mode,labels,width,height,match?.eye,match?.aim,match?.fov,match?.tilt,match?.offX,match?.offY].join('/')
  if(paused||last===key)return
  if(W!==width||H!==height){W=width;H=height;resize()}
- const pose=position(t,mode,match)
- for(let f of movers)if(t>=f.first&&t<f.last)f.v=f(t)
- render(t,...pose,match)
- if(labels)dimensions(guides,cam,t,mode,W,H);else if(guides.firstChild)guides.innerHTML=''
+ const time=!mode&&!match?liftTime(t):null
+ const local=time!==null&&detail?detail(time):null
+ const film=recording?.(time)
+ if(film){
+   const view=directedView(time)
+   world.style.setProperty('--subject',view===1?'23%':view===6?'41%':'50%')
+ }
+ if(!local&&!film){
+   const pose=position(t,mode,match)
+   for(let f of movers)if(t>=f.first&&t<f.last)f.v=f(t)
+   render(t,...pose,match)
+ }
+ if(labels&&!film)dimensions(guides,local||cam,t,mode,W,H,local?time:null)
+ else if(guides.firstChild)guides.innerHTML=''
  last=key
 }

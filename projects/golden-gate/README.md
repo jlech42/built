@@ -28,11 +28,95 @@ geometry before closure. It cannot settle the exact date of closure.
 - **Cinematography** separates matched photographic views from directed timeline shots.
 - **Interface** connects the clock, chapters, archive, measurements and sound. The page and styles live under public.
 
+## The complete crossing · December 12, 2026
+
+**How did crews build a road over deep water before there was a bridge to
+stand on?** Follow the temporary works from a timber trestle to a climbing
+platform, a narrow catwalk and traveling derricks. The last floor beam
+finally joins two arms of steel. Return to street level for the paving,
+the ceremonial rivet, pedestrians and motor traffic.
+
+[Play from the beginning](http://127.0.0.1:8768/golden-gate.html) after
+`node --run start`. Open Chapters for eleven individual shots, including
+[the fender](http://127.0.0.1:8768/golden-gate.html?scene=fender),
+[the tower hoist](http://127.0.0.1:8768/golden-gate.html?scene=lift),
+[the spinning wheel](http://127.0.0.1:8768/golden-gate.html?scene=cables),
+[the final beam](http://127.0.0.1:8768/golden-gate.html?scene=connection)
+and [the rivet](http://127.0.0.1:8768/golden-gate.html?scene=rivet).
+A direct link opens the main player paused. Play, rewind, change cameras or
+go to a photograph without leaving the sequence.
+
+### Direction and integration
+
+The [calendar](construction/timeline.js) maps 42 reading intervals to
+308.52 seconds. Details borrow time within those intervals. The title moves
+through a separate autumn 1936 view before the visitor starts the clock.
+The landscape and portrait title images come from that same camera.
+
+- [Shot links](cinematography/moments.js) use fractional months and derive
+  timestamps from the calendar. Restore the exact cut at the range control's
+  integer tick. This matters on May 27 and May 28, only a day apart.
+- [The main renderer](models/world.js) hands the canvas to the local tower
+  scene for 38 seconds in spring 1935. It keeps one WebGL context, one set of
+  controls and one playhead. A fixed view shows the corresponding lift in
+  bridge coordinates. The standalone study retains its six additional views.
+- The [bay](models/bay.js) combines terrain, low clouds, wakes and breaking
+  water. [Instance batches](models/batches.js) retain stationary geometry
+  between installation or removal dates. The CPU fallback draws simpler
+  surfaces, detailed nearby silhouettes and a seekable recording of the lift.
+- [Engineering notes and credits](research/history.js) distinguish historical
+  evidence from illustrative decisions. Archive camera 6 was refit to the
+  January 1934 print using the pier, legs, headland, shoreline and island.
+  The scale and position of work platforms remain approximate.
+
+### Sources for the wider reconstruction
+
+| Evidence | How it affected the scene |
+| --- | --- |
+| [Bridge District dates](https://www.goldengate.org/bridge/history-research/moments-events/key-dates/) and [design statistics](https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/) | Trestle damage, pier and tower milestones, 250 pairs of suspender ropes at 50-foot spacing, concrete work and the two opening days. The 1937 structure excludes the later lower lateral bracing. |
+| [Western Construction News, January 1935, pp. 4–8](https://www.usmodernist.org/WCN/WCN-1935-01.pdf#page=39) | The track turns onto a work deck 25 feet above the water. The protective wall has 22 sections. Eight wells remain in the floor after drawdown. The model interpolates individual pour dates, pipe routes and jet shapes. |
+| [January 5, 1934 photograph](https://catalog.archives.gov/id/23935579) and [Lime Point history](https://www.history.uscg.mil/Browse-by-Topic/Assets/Land/All/Article/1955926/lime-point-light/) | Temporary platforms, stores, exposed steel at the Marin pier and the shape of the nearby light station. The June and July views also show the track staging at the south pier. |
+| [1937 plan and elevation](https://www.goldengate.org/assets/1/6/suicide-deterrent-historic-resources-evaluation-report.pdf#page=156) and [deck erection](https://www.goldengate.org/exhibits/hanging-the-roadway-deck/) | The tower openings, profile, 60-foot road and spacing of the steel floor. Individual lifts show the method. The documents do not identify each modeled load. |
+| [April ceremony photographs](https://contentdm.marinlibrary.org/digital/collection/ggb/id/0/) and [the local history account](https://medium.com/anne-t-kent-california-room-community-newsletter/the-last-rivet-symbolizes-the-completion-of-the-golden-gate-bridge-e0bfbd75e073) | An assembled crowd, the gold and its steel replacement. Exact location on the railing, particles, hammer motion and the number of people visible are interpretations. |
+| [Opening reel](https://archive.org/details/GoldenGa1936), [Ford reference](https://www.thehenryford.org/collections/explore/artifact/97094) and [California plates](https://www.dmv.ca.gov/portal/uploads/2020/05/VR-Manual-Appendix-1E.pdf#page=3) | Street-level camera height, coats, hats, children, lane markings, motorcar profiles and license plate colors. The figures, placement, gestures and weather are illustrative. |
+
+Additional reference photographs and scans were consulted for study only.
+No new copies of them are bundled with this release. The in-player archive
+retains its existing originals and credits. The close-ups are 3D reconstructions.
+
+### Review record
+
+The user selected the lift as the visual standard for the full story. The
+working direction was to alternate wide views with the mechanics of individual
+operations, keeping all shots on the main timeline. A second review of the
+archive changed the tower staging, offshore deck and north camera. Creative
+sign-off and independent historical review are still open. The current
+limitations include the reconstructed shoreline, interpolated progress, period
+crowd choreography and the approximate staging of individual jobs.
+
+- Run `node --run test` for the complete build. The
+  [direction checks](../../tests/golden-gate-direction.mjs) cover cut boundaries,
+  reverse lift timing, the rivet trajectory, the Marin fit and camera clearance.
+  [Steelwork tests](../../tests/golden-gate-structure.mjs) compare the suspender
+  stations with the beams and check the exact instant a six-cell load seats.
+- Desktop Chrome 159 on Apple M4 Pro at 1440 × 900 reached the interactive
+  scene in about 0.8 s locally, versus 0.6 s for the earlier model on a local
+  intercepted build. Production load times depend on the network. Eight short, warm playback samples measured 60 fps. At 4×
+  CPU throttling they measured 59–60 fps after caching stationary geometry.
+- Two 124-view passes in Chrome at 960 × 540 and 390 × 844 matched the raw
+  pixel hashes on every reverse seek. The tower lift and opening traffic also
+  matched after simulated WebGL context loss. Checked the software fallback
+  with WebGL disabled, including backward seeks in the recorded tower shot.
+- Tested mouse, keyboard, sound toggle, archive, fullscreen and replay, plus
+  touch emulation at 390 × 844, 320 × 568 and 844 × 390. Physical phones,
+  Safari and long-run performance under thermal load remain unverified.
+  Publication and GitHub synchronization are separate operations.
+
 ## The lift · spring 1935
 
 **How do you set a 45-foot steel section on another one high above the strait?**
-This companion to *Raising the towers* follows one pick at the San Francisco
-tower. Open Chapters in the original player, or use these links after
+This study follows one pick at the San Francisco tower. The main sequence
+includes the directed shot. To hold one of its six views, use these links after
 `node --run start`.
 
 - [Play the study](http://127.0.0.1:8768/lift.html) · [Concept frames](http://127.0.0.1:8768/lift.html#concepts) · [Field notes](http://127.0.0.1:8768/lift.html#notes)
@@ -105,7 +189,7 @@ node projects/golden-gate/lift/export.mjs /tmp/The-Lift-1935.mp4
 node --run test
 ```
 
-### Review status · December 12, 2026
+### Original standalone study checks · December 12, 2026
 
 The study passed local checks alongside the original bridge timeline and in an
 isolated build of the Golden Gate changes. Specialist review and creative sign-off
@@ -132,11 +216,19 @@ remain open. GitHub and ChatGPT Sites have separate release histories.
 - Seven views have estimated camera matches. Archive ID 1 remains a standalone
   image because its date and viewpoint are less certain. Keep this option for
   future projects when the evidence cannot support a convincing match.
-- The split between pedestrian geometry and the opening-day parade let us
-  reuse the models while keeping route and timing specific to this crossing.
-  See [people.js](../../library/workers/people.js) and [crowd.js](construction/crowd.js).
-- [Model checks](../../tests/golden-gate.mjs) replay each sampled motion in
-  reverse. Reuse that check for lifting and temporary supports on the next site.
-- The collection still treats its first card as the only live project. When
-  the second reconstruction is ready, drive availability from project URLs and
-  test each entry point. The skill flags this at the final review.
+- The 1934 photographs exposed a missing temporary deck at the seaward end
+  of the trestle and a bare pier at the north tower. Compare temporary works
+  as closely as permanent landmarks when matching an intermediate year.
+- The tower study was initially hard to find. Embedding the full shot in the
+  main clock and linking it in Chapters kept it discoverable and reversible.
+  The [direction guide](../../docs/visual-direction.md) describes the handoff.
+- A native range thumb overrode pointer input during a real touch drag. A
+  97% gesture landed at 99.5% in a phone viewport. Capturing touch on the
+  two custom ranges preserved the intended value at both edges. The scripted
+  value checks alone had passed.
+- Stationary geometry used to be uploaded again on every frame. Keeping it
+  until the next installation or removal improved the CPU-limited opening-day
+  sample from about 38 to 59 fps. Reversing time must invalidate this cache
+  on the earlier boundary too.
+- The collection now opens Golden Gate, Liberty and Empire State from explicit
+  project URLs. Keep all three browser walkthroughs in the release checks.

@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict'
+import * as Three from '../engine/renderer/three.js'
+import {duration,beats,pos,onScreen,month,fromTick,liftStart,liftEnd,liftTime} from '../projects/golden-gate/construction/timeline.js'
+import {duration as liftLength,phaseAt} from '../projects/golden-gate/lift/motion.js'
+import {moments,momentAt,stamp} from '../projects/golden-gate/cinematography/moments.js'
+import {animateBatch} from '../projects/golden-gate/models/batches.js'
+import {compose} from '../projects/golden-gate/cinematography/cinematography.js'
+import {cameras} from '../projects/golden-gate/cinematography/cameras.js'
+import {fracture,scatter,riveter} from '../projects/golden-gate/construction/ceremony.js'
+import {steelHeight} from '../projects/golden-gate/construction/towers.js'
+import {span,halfWidth} from '../projects/golden-gate/research/survey.js'
+import {photos} from '../projects/golden-gate/research/history.js'
+
+// The chapter list, URL, range control and film must all land on the
+// same side of a cut. A fraction of a tick is visible at a close-up.
+const tick=t=>month(fromTick(Math.round(pos(t)*100000)))
+for(const [t] of beats)assert.equal(tick(t),t)
+assert.equal(new Set(moments.map(m=>m.key)).size,moments.length)
+for(const [i,m] of moments.entries()){
+ assert.ok(m.start>=(moments[i-1]?.end??0)&&m.end>m.start)
+ assert.equal(tick(m.start),m.start)
+ assert.equal(momentAt(tick(m.start)),m)
+ assert.notEqual(momentAt(m.end),m)
+ assert.ok(onScreen(m.end)-onScreen(m.start)>=3,m.name)
+}
+assert.equal(stamp(liftStart),'1:44')
+assert.equal(stamp(month(1)),'5:09')
+assert.ok(Math.abs(onScreen(liftEnd)-onScreen(liftStart)-liftLength)<1e-8)
+assert.equal(liftTime(liftEnd),null)
+assert.equal(liftTime(liftStart-.00001),null)
+const after=(t,s)=>month((onScreen(t)+s)/duration)
+for(let i=liftLength*24-1;i>=0;i--){
+ const time=liftTime(after(liftStart,i/24))
+ assert.ok(Math.abs(time-i/24)<.00001)
+}
+for(const [s,index] of [[0,0],[13,1],[27,2],[37,3]])assert.equal(phaseAt(liftTime(after(liftStart,s))),index)
+
+// Constant downward acceleration after impact, in the slowed shot's clock.
+const piece=s=>scatter(after(fracture,s),7)
+const [a,b,c]=[0,.1,.2].map(piece)
+assert.ok(Math.abs(c[1]-2*b[1]+a[1]+9.81*(.1*.55)**2)<.000001)
+assert.deepEqual(piece(.1),b)
+assert.ok(riveter(fracture)>riveter(fracture+.2))
+
+// On the January 1934 print align the pier and both unfinished legs.
+// The limits allow for the uncertain height of the working platforms.
+const print=photos.find(p=>p.id===6),match=cameras[print.id]
+const aspect=print.ratio*print.crop[2]/print.crop[3]
+const cam=new Three.PerspectiveCamera(match.fov,aspect,.65,31500)
+cam.position.fromArray(match.eye)
+cam.lookAt(...match.aim)
+cam.rotateZ(match.tilt)
+cam.setViewOffset(aspect,1,aspect*match.offX,match.offY,aspect,1)
+cam.updateMatrixWorld()
+const h=steelHeight(print.t,true)
+for(const [y,z,u,v] of [[0,0,.603,.566],[h,-halfWidth,.618,.35],[h,halfWidth,.583,.362]]){
+ const p=new Three.Vector3(-span,y,z).project(cam)
+ assert.ok(Math.abs((1+p.x)*.5-u)<.018&&Math.abs((1-p.y)*.5-v)<.028)
+}
+
+// A previously cached course must disappear on rewind. The moving suffix
+// must never overwrite a stationary instance or escape a survey exclusion.
+{
+ const group=new Three.InstancedMesh(new Three.BoxGeometry(),new Three.MeshBasicMaterial(),4)
+ group.setColorAt(0,new Three.Color())
+ const part=(x,start,end,extra={})=>({
+   m:new Three.Matrix4().makeTranslation(x,0,0).elements,rgb:[1,0,0],start,end,...extra
+ })
+ const load={v:[1],vessel:true}
+ const parts=[part(1,0,4),part(2,2,6),part(9,0,6,{radius:1}),part(21,0,6,{motion:load})]
+ const animate=animateBatch(group,parts,(a,i,v)=>a[i+12]+=v[0])
+ const visible=(t,x=0,archive=false)=>{
+   animate(t,{x,z:0},archive)
+   return Array.from({length:group.count},(_,i)=>group.instanceMatrix.array[i*16+12])
+ }
+ assert.deepEqual(visible(0),[1,22])
+ assert.deepEqual(visible(2),[1,2,22])
+ assert.deepEqual(visible(4,9),[2,9,22])
+ assert.deepEqual(visible(6),[])
+ assert.equal(group.visible,false)
+ load.v[0]=5
+ assert.deepEqual(visible(4.5),[2,26])
+ assert.deepEqual(visible(3,9,true),[1,2,9])
+ assert.deepEqual(visible(1.99),[1,26])
+}
+
+// Compare the directed camera to the terrain used by the renderer,
+// including the portrait compositions that move away from the bridge.
+export function verifyCameras(bytes,nx,nz){
+ const array=(start,n)=>new Int16Array(bytes.buffer,bytes.byteOffset+start,n)
+ const xs=array(4,nx),zs=array(4+2*nx,nz),elevation=array(4+2*(nx+nz),nx*nz)
+ function interval(a,x){
+   let i=0,j=a.length-1
+   assert.ok(x>=a[i]&&x<=a[j])
+   while(j-i>1){
+     const k=(i+j)>>1
+     if(x<a[k])j=k
+     else i=k
+   }
+   return [i,(x-a[i])/(a[j]-a[i])]
+ }
+ function ground(x,z){
+   const [i,a]=interval(xs,x),[j,b]=interval(zs,z)
+   const row=k=>elevation[k]*(1-a)+elevation[k+1]*a
+   const k=j*nx+i
+   return (row(k)*(1-b)+row(k+nx)*b)/32
+ }
+ for(const aspect of [390/844,1,16/9,844/390]){
+   const frames=Math.ceil(duration*24)
+   for(let frame=0;frame<=frames;frame++){
+     const t=month(frame/frames)
+     if(liftTime(t)!==null)continue // The insert has its own local-space rig tests.
+     const [x,,distance,angle,y,,,z]=compose(t,0,aspect)
+     const terrain=ground(x+distance*Math.cos(angle),z+distance*Math.sin(angle))
+     assert.ok(y>Math.max(terrain,0)+2,'Low camera at '+t+' for aspect '+aspect)
+   }
+ }
+ console.log('Passed shot cues, reversible insert, rivet, archive registration and camera clearance.')
+}

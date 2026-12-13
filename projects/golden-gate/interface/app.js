@@ -1,12 +1,16 @@
 import './sound.js'
-import {month,pos,years,duration} from '../construction/timeline.js'
+import {month,pos,years,duration,liftTime,fromTick} from '../construction/timeline.js'
+import {moments,momentAt,stamp} from '../cinematography/moments.js'
+import {phaseAt,phases} from '../lift/motion.js'
 import {chapters,events,about,references,link} from '../research/history.js?v=2'
+import {titleStart,titleEnd} from '../cinematography/cinematography.js'
 import {archive} from './archive.js'
 import {plate} from './plates.js?v=2'
 const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s)
 import {icon} from '../../../engine/interface/icons.js'
 $$('[data-i]').forEach(i=>i.innerHTML=icon(i.dataset.i))
-let draw,failed=false
+let draw,failed=false,animatedTitle=false,titleTime=0
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const callout=$('scroll').querySelector('span')
 callout.setAttribute('aria-live','polite')
 document.body.classList.add('loading')
@@ -14,9 +18,9 @@ const collection=archive({draw:(...args)=>draw?.(...args),jump:t=>seek(pos(t)),p
 import('../models/world.js?v=2').then(async m=>{
  await m.ready
  draw=m.draw
+ animatedTitle=m.accelerated
  document.body.classList.remove('loading')
  painted=null;prevKey=''
- if(intro&&!$('collection').open)draw(.13,0,false)
  update()
 }).catch(error=>{
  console.error('Unable to load the reconstruction.',error)
@@ -27,7 +31,10 @@ import('../models/world.js?v=2').then(async m=>{
 })
 const range=$('seek'),dialog=$('panel'),article=dialog.querySelector('article')
 const dates=Array.from({length:53},(_,i)=>new Date(1933,i,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}))
-const fmt=t=>t>=52.87?'May 28, 1937':t>=52.84?'May 27, 1937':dates[Math.floor(t)]
+const fmt=t=>t>=52.87?'May 28, 1937':t>=52.84?'May 27, 1937':t>=51.84?'April 27, 1937':dates[Math.floor(t)]
+const chapterDate=t=>liftTime(t)!==null?'The lift · Spring 1935':fmt(t)
+const sceneKey=new URLSearchParams(location.search).get('scene')
+const namedScene=moments.find(({key})=>key===sceneKey)
 let painted,playing=false,p=0,goal=0,intro=true,speed=1,mode=0,labels=false,index=0,prevKey='',start=performance.now()
 const limit=x=>Math.max(0,Math.min(x,1))
 const set=(el,k,v)=>el.setAttribute('aria-'+k,v)
@@ -49,44 +56,51 @@ function nearest(t){
 }
 function update(){
  if($('collection').open){collection.paint();return}
- const t=month(p)
+ if(intro&&animatedTitle){
+   draw(titleStart+(titleEnd-titleStart)*(titleTime/16),'title',false)
+   if(!document.body.classList.contains('live-title'))document.body.classList.add('live-title')
+ }
+ const t=month(p),lift=mode===0?liftTime(t):null,phase=lift===null?-1:phaseAt(lift)
  const uiKey=[p,playing,intro,mode,labels].join(',')
  if(painted===uiKey){if(draw&&!intro)draw(t,mode,labels);return}
  painted=uiKey
  index=Math.max(0,current(t))
  $('timeline').style.setProperty('--p',p*100+'%')
  range.value=Math.round(p*100000)
- const state=playing?'pause':p>=1?'replay':'play',key=[intro,state,index,fmt(t),events.findLastIndex(e=>e[0]<=t)].join('_')
+ const state=playing?'pause':p>=1?'replay':'play',key=[intro,state,index,phase,fmt(t),events.findLastIndex(e=>e[0]<=t)].join('_')
  if(key!==prevKey){
  const showPoster=intro||!draw
  document.body.classList.toggle('running',!showPoster)
  $('title').hidden=!showPoster;$('story').hidden=$('tools').hidden=showPoster
  $('guides').style.visibility=showPoster?'hidden':'visible'
  $('scroll').classList.toggle('wait',!intro&&!draw&&!failed)
- callout.textContent=failed?'Reload the scene':!intro&&!draw?'Loading the 3D scene…':'Scroll to explore'
+ callout.textContent=failed?'Reload the scene':!intro&&!draw?'Loading the 3D scene…':matchMedia('(pointer: coarse)').matches?'Swipe to explore':'Scroll to explore'
  const c=chapters[index],event=events.findLast(([d])=>d<=t&&d>c[0])
- $('stamp').textContent=index===0&&t<1?'January 5, 1933':fmt(t)
+ document.body.classList.toggle('lifting',phase!==-1&&!showPoster)
+ $('stamp').textContent=phase!==-1?'Spring 1935 · '+phases[phase][0]:index===0&&t<1?'January 5, 1933':fmt(t)
  const opening=t>=52.84
  $('compare').querySelector('span').textContent=opening?'Opening film':'Compare photo'
  set($('compare'),'label',opening?'Opening film':'Compare with a photograph')
  $('compare').querySelector('i').innerHTML=icon(opening?'film':'compare')
- $('heading').textContent=c[1];$('caption').textContent=event?.[1]||c[2]
+ $('heading').textContent=phase!==-1?'The lift':t>=51.84&&t<52.84?'The last rivet':c[1]
+ $('caption').textContent=phase!==-1?phases[phase][1]:event?.[1]||c[2]
  $('play').innerHTML=icon(state);let title=state[0].toUpperCase()+state.slice(1);$('play').title=title+' (Space)';set($('play'),'label',title)
- set(range,'valuetext',intro?'Title':fmt(t)+' · '+c[1])
+ set(range,'valuetext',intro?'Title':phase!==-1?chapterDate(t)+' · '+phases[phase][0]:fmt(t)+' · '+c[1])
  $$('#marks b').forEach((b,i)=>b.classList.toggle('done',i<=index&&!intro))
  $$('#marks button').forEach((b,i)=>b.classList.toggle('current',Math.floor(t/12)===i))
  prevKey=key
  }
- window.soundscape.update((t-.13)/52.78,Boolean(playing&&draw))
+ window.soundscape.update(t,Boolean(playing&&draw),lift)
  if(draw&&!intro)draw(t,mode,labels)
 }
 function frame(now){
  let delta=Math.min(.1,(now-start)/1000);start=now
+ if(intro&&animatedTitle&&!reduced.matches&&!document.hidden&&!dialog.open&&!$('collection').open)titleTime=Math.min(16,titleTime+delta)
  if(playing&&draw&&!document.hidden){p=goal=limit(p+delta*speed/duration);if(p===1)playing=false}
  else if(p!==goal){p+=(goal-p)*(1-Math.exp(-delta*15));if(Math.abs(p-goal)<.00003)p=goal}
  update();requestAnimationFrame(frame)
 }
-function seek(x,title=false){playing=false;intro=title;p=goal=limit(x);if(title)hide(false);update()}
+function seek(x,title=false){playing=false;intro=title;p=goal=limit(x);if(title){titleTime=0;hide(false)}update()}
 function play(){if(failed)return location.reload();if(playing)playing=false;else{if(p===1)p=0;intro=false;playing=true}goal=p;update()}
 function scrollByTime(delta){
  if(!delta)return
@@ -99,10 +113,14 @@ document.addEventListener('click',e=>{if(!e.target.closest('#speed,#view'))close
 $('play').onclick=play;$('scroll').onclick=()=>failed?location.reload():seek(0);$('home').onclick=()=>seek(0,true)
 $('prev').onclick=()=>{if(intro)return seek(0);let i=index-(p-pos(chapters[index][0])<.005?1:0);if(i<0)seek(0,true);else seek(pos(chapters[i][0]))}
 $('next').onclick=()=>{if(intro)return seek(0);seek(chapters[index+1]?pos(chapters[index+1][0]):1)}
-range.oninput=()=>seek(+range.value/100000)
+// On touch devices the invisible native thumb can move a second time
+// after pointermove. Let pointer capture own the whole width of the track.
+for(const type of ['touchstart','touchmove'])range.addEventListener(type,e=>e.preventDefault(),{passive:false})
+range.oninput=()=>seek(fromTick(+range.value))
 function tip(e){
  let r=range.getBoundingClientRect(),u=limit((e.clientX-r.left)/r.width)
- $('tip').hidden=false;$('timeline').style.setProperty('--at',u*100+'%');$('tip').textContent=fmt(month(u))
+ $('tip').hidden=false;$('timeline').style.setProperty('--at',u*100+'%');const t=month(u),shot=!mode&&momentAt(t)
+ $('tip').textContent=stamp(t)+'  ·  '+(shot?.name||chapterDate(t))
 }
 function scrub(e){
  const rect=range.getBoundingClientRect()
@@ -160,18 +178,26 @@ function panel(name){
  playing=false;goal=p;closeMenus();update()
  const c=chapters[index]
  const head=(s,k='Building the Golden Gate')=>'<div class="kicker">'+k+'</div><h2>'+s+'</h2>'
- if(name==='chapters')article.innerHTML=head('Chapters')+chapters.map(([t,s],i)=>`<button class="row ${index===i&&!intro?'active':''}" data-jump="${t}"><small>${fmt(t)}</small><strong>${s}</strong><i>${icon('play')}</i></button>`).join('')
- const study='<p><a href="lift.html">The lift · A closer look at the 1935 tower crew →</a></p>'
+ const study='<p><a href="lift.html">The lift · Explore six camera angles and the concept art ↗</a></p>'
+ if(name==='chapters'){
+   const active=!mode&&momentAt(month(p))
+   article.innerHTML=head('Chapters','Building the Golden Gate · '+stamp(52.91))+chapters.map(([t,s],i)=>{
+     const row=`<button class="row ${index===i&&!intro&&!active?'active':''}" data-jump="${t}"><small>${fmt(t)}</small><strong>${s}</strong><time>${stamp(t)}</time></button>`
+     return row+moments.filter(m=>m.start>=t&&m.start<(chapters[i+1]?.[0]||Infinity)).map(m=>
+       `<button class="close-shot ${m===active?'active':''}" data-scene="${m.key}" data-jump="${m.start}"><i>${icon('play')}</i>${m.name}<time>${stamp(m.start)}</time></button>`
+     ).join('')
+   }).join('')+study
+ }
  if(name==='about')article.innerHTML=head('The reconstruction')+about
  if(name==='detail')article.innerHTML=head(c[3],'Engineering notes')+plate(index)+'<p>'+c[4]+'</p><p>'+c[5]+'</p><p class="reference">'+link(...references[index])+'</p><button class="jump" data-close>Back to the bridge</button>'
- if(name==='chapters'||name==='detail'&&index===2)article.querySelector('h2').insertAdjacentHTML('afterend',study)
+ if(name==='detail'&&index===2)article.querySelector('h2').insertAdjacentHTML('afterend',study)
  dialog.setAttribute("aria-label",article.querySelector("h2").textContent);dialog.showModal();dialog.scrollTop=0
 }
 $$('[data-panel]').forEach(b=>b.onclick=()=>panel(b.dataset.panel))
 $('detail').onclick=()=>panel('detail')
 $('compare').onclick=()=>collection.open(index===7?'film':'photos',nearest(month(p)))
 $('close').onclick=()=>dialog.close()
-dialog.onclick=e=>{let b=e.target.closest('[data-jump]');if(b){dialog.close();seek(pos(+b.dataset.jump))}else if(e.target.closest('[data-close]')||e.clientX<dialog.getBoundingClientRect().left)dialog.close()}
+dialog.onclick=e=>{let b=e.target.closest('[data-jump]');if(b){dialog.close();if(b.dataset.scene)$('views').firstElementChild.click();seek(pos(+b.dataset.jump))}else if(e.target.closest('[data-close]')||e.clientX<dialog.getBoundingClientRect().left)dialog.close()}
 // Keep native button activation for visitors navigating with Tab. After a
 // pointer selection, Space always controls playback, including on year markers.
 let keyboardFocus=false
@@ -190,4 +216,5 @@ document.addEventListener('keydown',e=>{
  if(e.key.toLowerCase()==='f')$('full').click()
  if(e.key.toLowerCase()==='h')hide(!document.body.classList.contains('clean'))
 })
+if(namedScene)seek(pos(namedScene.start))
 update();requestAnimationFrame(frame)

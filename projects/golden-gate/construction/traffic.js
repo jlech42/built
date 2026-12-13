@@ -117,7 +117,15 @@ export function marine(kit){
        }
      }
      hut(-16,2.54,-1.8,crane?6.42:3.95,2.97,4.12,planks)
-     for(let i=0;i<9;i++)near(480,()=>person(i*2.31-8.56,2.56,4.78,i,i))
+     // Leave the beam skids and rigging clear. Two small groups look in
+     // toward the lift from the gunwales. The signalman faces the hook.
+     const hands=[[-9.7,1,'brace'],[-8.4,1,'stand'],[-2.9,-1,'lean'],
+       [-1.9,-1,'brace'],[.9,1,'signal'],[2.55,1,'stand'],
+       [6.7,-1,'stand'],[9.4,-1,'lean'],[9.3,1,'brace']]
+     near(480,()=>hands.forEach(([x,k,pose],i)=>{
+       const angle=half*k+.27*Math.sin(i*2.1)
+       person(x,2.515,k*(5.53+.23*Math.sin(2*x)),i,angle,false,false,0,pose)
+     }))
    })
  }
  barge(t=>[-41+Math.sin(t)*3.12,0,-35],5.8,9.7,-2.43)
@@ -127,9 +135,10 @@ export function marine(kit){
  barge(t=>[-span+bargeAt(t),0,1],41.55,46.475,-Math.PI*.5,.95,false)
 }
 
-import {parade} from './crowd.js'
+import {ceremony,parade} from './crowd.js'
 import {motorcade} from './coachwork.js'
 export function opening(kit){
+ ceremony(kit)
  parade(kit)
  motorcade(kit)
 }

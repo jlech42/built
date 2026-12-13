@@ -1,3 +1,4 @@
+import './renderer.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync, readdirSync, statSync} from 'node:fs'
 import {dirname, resolve, sep} from 'node:path'
@@ -28,4 +29,4 @@ for (const file of readdirSync(root,{recursive:true})) {
   for (const [,name] of src.matchAll(/(?:src=|href=|url\(|fetch\()['"]?([\w./-]+\.(?:js|css|ttf|html|mp4|jpg|bin|json))\b/g))
     check(file.endsWith('.css') ? dirname(resolve(root,file)) : root,name)
 }
-console.log('Passed build paths, clock bounds, vehicles and people')
+console.log('Passed build paths, renderer state, clock bounds, vehicles and people')

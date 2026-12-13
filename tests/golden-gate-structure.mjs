@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import {ft,span,road,cable,halfWidth,ends} from '../projects/golden-gate/research/survey.js'
+import {liftAt,seat,cell,centre,length} from '../projects/golden-gate/lift/motion.js'
+import {liftStart,liftEnd,liftTime} from '../projects/golden-gate/construction/timeline.js'
+import {perimeterAt,pours,bents,dismount,returnToSite,floor,stage,crest,wall,radius,straight} from '../projects/golden-gate/construction/fender.js'
+import {housing,bay,frame,stations,marinGrade,northLength} from '../projects/golden-gate/construction/marin.js'
+import {shuttle,pressAt,pressDate,compressionChord,ropeDiameter} from '../projects/golden-gate/construction/spinning.js'
+import {webCenter,cradle,pavingAt,pavedAt} from '../projects/golden-gate/construction/floor.js'
+import {arm} from '../projects/golden-gate/construction/span.js'
+
+const close=(a,b)=>Math.abs(a-b)<1e-6
+const same=(a,b)=>assert.ok(close(a,b),`${a} differs from ${b}`)
+const size=(p,i=0)=>Math.hypot(p.m[i],p.m[i+1],p.m[i+2])
+
+export function verifyStructure(parts){
+ // The opening for the abandoned caisson remains into October 1934.
+ assert.equal(pours.length,22)
+ assert.equal(pours.filter(t=>t<=20.2).length,14)
+ assert.equal(pours.at(-1),21.74)
+ assert.equal(bents.length,pours.length)
+ assert.ok(bents.every((t,i)=>t<pours[i]))
+ assert.equal(bents.filter(t=>t<15.8).length,2)
+ assert.ok(Math.max(...bents)<=19.52)
+ assert.ok(dismount<returnToSite&&returnToSite<pours[14])
+ assert.equal(parts.filter(p=>p.end===dismount&&close(size(p,8),.352)&&close(size(p),wall)).length,8*3)
+ same((radius+wall/2)*2/ft,155)
+ same((straight+radius+wall/2)*2/ft,300)
+ same(floor/ft,-35)
+ same(crest/ft,15)
+ same(stage/ft,25)
+ assert.deepEqual(perimeterAt(0),perimeterAt(1))
+ assert.equal(parts.filter(p=>p.start===21.74&&p.end===22.84&&p.shape==='pipe'&&close(size(p),.912)).length,8)
+
+ // A live east-leg shop unit matches the study's true pose all the way
+ // through the cut, including backward seeks and the seat instant.
+ const webs=parts.filter(p=>p.motion&&p.end===liftEnd&&close(size(p,4),length)&&close(size(p,8),2*cell))
+ assert.equal(webs.length,4)
+ const seated=parts.filter(p=>!p.motion&&p.start===liftEnd&&close(size(p,4),length)&&close(size(p,8),2*cell))
+ assert.equal(seated.length,4)
+ for(const [i,p] of seated.entries()){
+   same(p.m[12],webs[i].m[12])
+   same(p.m[13],seat+length/2)
+   same(p.m[14],centre)
+ }
+ for(const t of [liftStart,liftStart+.092,liftEnd-.000001,liftStart+.013,liftEnd-.000001]){
+   const [x,y,z,,,,yaw]=webs[0].motion(t),q=liftAt(liftTime(t))
+   same(x,q.z);same(z,centre-q.x);same(y,seat+q.hook);same(yaw,q.yaw)
+   same(y+webs[0].m[13]-length/2,seat+q.clearance)
+ }
+
+ // The press grips the cable continuously, not at the nearest panel line.
+ assert.ok(shuttle(36.44)>-400*ft&&shuttle(36.86)<-400*ft)
+ for(const k of [-1,1]){
+   const a=-span/2+k*465,b=a+50*ft,cut=compressionChord(a,b,halfWidth)
+   for(const u of [.91,.26,.75,.26]){
+     const t=cut.begin+(cut.end-cut.begin)*u,x=pressAt(t,k)
+     same(pressDate(x),t)
+     const round=cut.round(t),loose=cut.loose(t)
+     same(round[0]+k*Math.cos(round[4])*round[5]/2,x)
+     same(loose[0]-k*Math.cos(loose[4])*loose[5]/2,x)
+     same(round[5]+loose[5],Math.hypot(b-a,cable(b)-cable(a)))
+   }
+ }
+ const bands=parts.filter(p=>p.shape==='rod'&&close(size(p),1.104))
+ const legs=parts.filter(p=>p.shape==='rod'&&!p.radius&&close(size(p),ropeDiameter))
+ assert.equal(bands.length,250)
+ assert.equal(legs.length,bands.length*4)
+ for(const p of bands)assert.ok(p.start>pressDate(p.m[12]))
+
+ // Only one center girder. Its installed web takes over at the exact
+ // elevation and plan position of the moving one.
+ const girders=parts.filter(p=>close(size(p,8),27.42)&&close(size(p),.243))
+ for(const band of bands){
+   const x=band.m[12]
+   const support=girders.find(g=>!g.motion&&close(g.m[12],x))
+   const ropes=legs.filter(p=>Math.abs(p.m[12]-x)<.4&&Math.sign(p.m[14])===Math.sign(band.m[14]))
+   assert.ok(support)
+   assert.equal(ropes.length,4)
+   assert.ok(ropes.every(p=>p.start<=support.start))
+ }
+ const final=girders.filter(p=>!p.motion&&close(p.m[12],-span/2))
+ const lift=girders.filter(p=>p.motion&&p.end===46.568)
+ assert.equal(final.length,1)
+ assert.equal(lift.length,1)
+ const beam=lift[0]
+ same(beam.motion(beam.start)[1],cradle)
+ same(beam.end,final[0].start)
+ same(final[0].m[13],webCenter(-span/2))
+ for(const t of [46.458,46.566,46.51,46.568]){
+   const [x,y]=beam.motion(t)
+   same(x+beam.m[12],-arm(t))
+   assert.ok(y<=road(x+beam.m[12]))
+   if(t===beam.end)same(y,final[0].m[13])
+ }
+
+ // The concrete is continuous across each panel handoff.
+ const slabs=parts.filter(p=>p.motion&&p.start>=48.58&&close(size(p,8),60*ft))
+ assert.equal(slabs.length,130)
+ same(slabs[0].start,pavedAt(ends[0]))
+ same(slabs.at(-1).end,pavedAt(ends[1]))
+ for(const [i,p] of slabs.entries()){
+   if(i)same(p.start,slabs[i-1].end)
+   const [x,,,,slope,length]=p.motion(p.end)
+   same(x+Math.cos(slope)*length/2,pavingAt(p.end))
+ }
+
+ // N2, five clear spans and four braced tower footprints. The remainder
+ // is the bearing allowance at the abutment on the 1937 developed length.
+ same(marinGrade(housing)/ft,216.97)
+ assert.equal(stations.length,4)
+ same(stations[0]-frame/2-housing,bay)
+ for(let i=1;i<stations.length;i++)same(stations[i]-stations[i-1]-frame,bay)
+ same((northLength-housing-5*bay-4*frame)/ft,7.43)
+ console.log('Passed Golden Gate fender, east hoist, compression, suspenders, Marin bearings, center girder and paving.')
+}

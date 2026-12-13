@@ -238,10 +238,11 @@ export function fullPass(uniforms,fragmentShader){
   quad.frustumCulled=false
   return quad
 }
-export async function bay(){
+export async function bay(textures){
   const scene=new T.Scene()
   const loader=new T.TextureLoader()
   async function texture(name) {
+    if(textures?.[name]?.value)return textures[name].value
     const t=await loader.loadAsync('bay/'+name+'.jpg')
     t.wrapS=t.wrapT=T.RepeatWrapping
     return t
@@ -259,12 +260,12 @@ export async function bay(){
     return t
   }
   const [dem,wave,shore,clouds,scrub,rock,cliffs]=await Promise.all([
-    binary('ridges'),binary('swell'),binary('shore'),...['clouds','scrub','outcrop','bluff'].map(texture)])
+    binary('ridges'),textures?.waves?.value||binary('swell'),textures?.shore?.value||binary('shore'),...['clouds','scrub','outcrop','bluff'].map(texture)])
   const sun=new T.Vector3(.94,.413,.164).normalize()
   const u={viewRay:{value:new T.Matrix4()},sec:{value:0},datum:{value:seat},
     sun:{value:sun},boat:{value:new T.Vector3()},clouds:{value:clouds},scrub:{value:scrub},
-    rock:{value:rock},cliffs:{value:cliffs},swell:{value:data(wave,512,512,T.RGBAFormat,true)},
-    shore:{value:data(shore,1200,960,T.RedFormat,false)}}
+    rock:{value:rock},cliffs:{value:cliffs},swell:{value:wave.isTexture?wave:data(wave,512,512,T.RGBAFormat,true)},
+    shore:{value:shore.isTexture?shore:data(shore,1200,960,T.RedFormat,false)}}
   const sky=fullPass(u,sea)
   sky.renderOrder=-1000
   scene.add(sky,new T.Mesh(headlands(dem),new T.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:landscape})))
@@ -283,6 +284,7 @@ export async function bay(){
       farCam.position.copy(cam.position)
       farCam.quaternion.copy(cam.quaternion)
       farCam.fov=cam.fov;farCam.aspect=cam.aspect
+      farCam.view=cam.view
       farCam.updateProjectionMatrix()
       farCam.updateMatrixWorld()
       u.viewRay.value.copy(farCam.matrixWorld).setPosition(0,0,0).multiply(farCam.projectionMatrixInverse)

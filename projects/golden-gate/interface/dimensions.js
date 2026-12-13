@@ -1,13 +1,16 @@
 import * as T from '../../../engine/renderer/three.js'
 import {road,ft,side,span,cable,top} from '../research/survey.js'
+import {pressAt,shuttle} from '../construction/spinning.js'
+import {gathering,clear} from '../construction/ceremony.js'
 import {arm} from '../construction/span.js'
+import {directedView,liftAt,pivot,length,boom} from '../lift/motion.js'
 import {steelHeight} from '../construction/towers.js'
 const format=h=>h.toLocaleString('en-US',{maximumFractionDigits:0})
 const pt=new T.Vector3()
 const midpoint=(a,b)=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5]
 // Ticks terminate at projected endpoints. The numbers on unfinished steel
 // describe the model at the playhead, rounded and explicitly approximate.
-export function dimensions(parent,cam,t,mode,W,H){
+export function dimensions(parent,cam,t,mode,W,H,lift=null){
  const small=W<651||W/H<.8
  const short=H<=500
  const lower=small&&!short?H*.64:H-(short?82:128)
@@ -67,17 +70,30 @@ export function dimensions(parent,cam,t,mode,W,H){
      if(h<top)callout(at(x,h,13.716),'Steel · '+text)
    }
  }
- if(mode===4||(!mode&&((t>=16.22&&t<17.87)||(t>=48.58&&t<50.27)))){
+ if(lift!==null){
+   const q=liftAt(lift),view=directedView(lift)
+   const a=at(q.x,q.clearance,q.z),b=at(q.x,q.clearance+length,q.z)
+   if(view===2)measure(at(...pivot),at(q.reach,q.head,0),format(boom/ft)+' ft boom',0,-26)
+   if(!svg)measure(a,b,format(length/ft)+' ft section',36,0)
+   if(!svg&&view===4)callout(a,'Cell · 3½ ft wide')
+   if(!svg)svg=label(W*.5,H*.27,'Tower section · 45 ft')
+ }else if(mode===4||(!mode&&((t>=16.22&&t<17.87)||(t>=48.58&&t<50.27)))){
    measure(at(side,65,13.7),at(side+320*ft,65,13.7),t<42.37?'Arch site · 320 ft':'320 ft arch',0,34)
  }else if(mode===2)tower(true)
  else if(mode===5){if(t>=24.22)bridge()}
  else if(!mode&&((t>=14&&t<16.22)||(t>=26.6&&t<28.62))){
    let x=t<16.22?-span:0,h=steelHeight(t,x<0)
    callout(at(x,h-.81,13.716),'Steel · ≈ '+format(h/ft)+' ft')
- }else if(!mode&&t>=19.23&&t<24.22){
+ }else if(!mode&&t>=18.11&&t<24.22){
    measure(at(0,4.57,-150*ft),at(0,4.57,150*ft),'300 ft fender')
- }else if(!mode&&t>=35.62&&t<37.91){
-   callout(at(-121.92,cable(-121.92),13.716),'Wrapped cable · 36⅜ in')
+ }else if(!mode&&t>=35.62&&t<36.86){
+   const x=t<36.44?shuttle(t):-121.92
+   callout(at(x,cable(x),13.716),'452 wires per strand')
+ }else if(!mode&&t>=41.264&&t<41.298){
+   const x=pressAt(t,1)
+   callout(at(x,cable(x),13.716),'61 strands per cable')
+ }else if(!mode&&t>=gathering&&t<clear){
+   svg=label(W*.5,H*.25,'Midspan · 2,100 ft to each tower')
  }else if(!mode&&t>=41.55&&t<43.97){
    const m=-Math.max(15.24,Math.floor(arm(t)/15.24)*15.24)
    if(!measure(at(m,road(m),13.14),at(m+15.24,road(m+15.24),13.14),'50 ft',0,-37))callout(at(m,road(m)-3.7,13.14),'Truss panel · 25 ft')
@@ -95,7 +111,7 @@ export function dimensions(parent,cam,t,mode,W,H){
    tower(!mode&&t<19.23)
  }
  if(!svg){
-   let text=t<10.2?'Access trestle · 1,100 ft':t<19.23?'Tower design · 746 ft':t<24.22?'South fender · 300 × 155 ft':t<31.04?'Tower design · 746 ft':t<33?'Main span · 4,200 ft':t<41.55?'Wrapped cable · 36⅜ in':t<48.58?'Suspender spacing · 50 ft':'Roadway · 60 ft wide'
+   let text=t<10.2?'Access trestle · 1,100 ft':t<18.11?'Tower design · 746 ft':t<24.22?'South fender · 300 × 155 ft':t<31.04?'Tower design · 746 ft':t<33?'Main span · 4,200 ft':t<40.68?'452 wires per strand':t<41.55?'61 strands per cable':t<48.58?'Suspender spacing · 50 ft':'Roadway · 60 ft wide'
    if(mode===4)text='Fort Point arch · 320 ft'
    if(mode===2||mode===1||mode===6)text='Tower design · 746 ft'
    svg=label(W*.5,H*.29,text)

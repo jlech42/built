@@ -2,6 +2,7 @@
 // The timeline is reversible. Each part has an interval and an optional motion
 // function of t (months since 1 January 1933). No animation state is integrated.
 import * as T from '../../../engine/renderer/three.js'
+import {lastRivet} from '../construction/ceremony.js'
 import {foundations} from '../construction/foundations.js'
 import {towers} from '../construction/towers.js'
 import {approaches} from '../construction/approaches.js'
@@ -72,5 +73,6 @@ export function build(){
  marine(kit)
  opening(kit)
  landmarks(kit)
+ lastRivet(kit)
  return {parts,movers,boats,steam}
 }

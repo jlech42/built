@@ -73,6 +73,10 @@ shared behavior into the engine with a test that does not depend on bridge dates
 
 ## 6. Direct the finished scene
 
+Use the [visual direction guide](visual-direction.md) to plan the camera around
+the work. Pick the moment when a joint closes or a load changes hands. Show
+where it came from, how it seats and what the crew can now do.
+
 Review stills at the start, middle and end of each chapter. Establish believable
 material scale, wear, daylight, depth and shadows. Check clothing, traffic and
 adjacent buildings against the period. Watch for floating loads, buried feet,

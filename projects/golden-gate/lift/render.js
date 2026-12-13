@@ -5,9 +5,10 @@ import {shot,seat} from './motion.js'
 import {bay, fullPass} from './bay.js'
 
 // Instance-space metres keep surface wear attached to a moving section.
-async function surfaces(){
+async function surfaces(textures){
   const loader=new T.TextureLoader()
   const [rust,grain]=await Promise.all(['steel','timber'].map(async id=>{
+    if(textures?.[id]?.value)return textures[id].value
     const t=await loader.loadAsync('bay/'+id+'.jpg')
     t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4
     return t
@@ -180,12 +181,13 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }
 `
-export async function createScene(canvas){
+// The chapter and the standalone player share the same model and motion.
+export async function createScene(canvas,shared){
   const gl=canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance'})
   if(!gl)throw Error('WebGL 2 unavailable')
-  const renderer=new T.WebGLRenderer({canvas,context:gl,powerPreference:'high-performance'})
+  const renderer=shared?.renderer||new T.WebGLRenderer({canvas,context:gl,powerPreference:'high-performance'})
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.2,320)
-  const [m,env]=await Promise.all([surfaces(),bay()])
+  const [m,env]=await Promise.all([surfaces(shared?.textures),bay(shared?.textures)])
   const move=steel(scene,m), pose=crew(scene,m)
   const key=new T.DirectionalLight(0xffedce,6.41)
   const bounce=new T.HemisphereLight(0xcbdffb,0xd6a87a,.713)
@@ -209,19 +211,30 @@ export async function createScene(canvas){
     pixel:{value:new T.Vector2()},exposure:{value:1.06},soft:{value:0}}
   const post=fullPass(u,grade)
   let W,H
-  function resize(w,h,quality){
+  function resize(w,h,quality=1){
     const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(3100000/(w*h)))*quality
-    W=Math.max(1,Math.round(w*ratio));H=Math.max(1,Math.round(h*ratio))
+    W=shared?canvas.width:Math.max(1,Math.round(w*ratio))
+    H=shared?canvas.height:Math.max(1,Math.round(h*ratio))
     cam.aspect=w/h
     u.pixel.value.set(1/W,1/H)
-    renderer.setSize(W,H,false);frame.setSize(W,H)
+    if(!shared)renderer.setSize(W,H,false)
+    frame.setSize(W,H)
     env.resize(W,H)
   }
   function draw(t,mode){
     const {eye,aim,fov,view}=shot(t,mode,cam.aspect)
     u.soft.value=(view===1?1.32:view===4?1.62:view===3?.75:.41)*Math.min(W/1180,1.85)
     cam.position.fromArray(eye);cam.lookAt(...aim)
-    cam.fov=fov;cam.updateProjectionMatrix()
+    cam.clearViewOffset()
+    cam.fov=fov
+    // Leave room for the main playhead's caption, especially when the
+    // signalman is standing at the left end of the landing stage.
+    if(shared){
+      const phone=cam.aspect<.82,shiftX=phone?0:view===1?.164:view===6?.111:view===4?.104:.065
+      const shiftY=phone?(view===1?.064:.098):view===1?.078:.036
+      cam.setViewOffset(W,H,-W*shiftX,H*shiftY,W,H)
+    }
+    cam.updateProjectionMatrix()
     move(t);pose(t)
     const size=view===2?41:view===5?21:view===3?15:view===4?2.95:view===6?5.2:9.4
     const shadow=key.shadow.camera
@@ -230,10 +243,25 @@ export async function createScene(canvas){
     Object.assign(shadow,{left:-size,right:size,bottom:-size,top:size,near:18,far:188})
     shadow.updateProjectionMatrix()
     env.render(renderer,cam,t)
+    renderer.shadowMap.needsUpdate=true
     renderer.setRenderTarget(frame);renderer.render(scene,cam)
     u.viewRay.value.copy(cam.matrixWorld).setPosition(0,0,0).multiply(cam.projectionMatrixInverse)
     u.direction.value.set(0,seat+cam.position.y,0)
     renderer.setRenderTarget(null);renderer.render(post,cam)
   }
-  return {resize,draw}
+  // On browsers with parallel compilation, queue the shaders during an
+  // idle frame. Direct links may have rendered the shot already.
+  if(shared&&window.requestIdleCallback&&gl.getExtension('KHR_parallel_shader_compile')){
+    requestIdleCallback(()=>{
+      if(W||gl.isContextLost())return
+      const previous=renderer.getRenderTarget()
+      try{
+        renderer.setRenderTarget(frame)
+        renderer.compile(scene,cam)
+        renderer.compile(env.scene,cam)
+      }finally{renderer.setRenderTarget(previous)}
+      renderer.compile(post,cam)
+    })
+  }
+  return {resize,draw,cam}
 }

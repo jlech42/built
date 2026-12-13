@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import './golden-gate-lift.mjs'
+import {verifyStructure} from './golden-gate-structure.mjs'
+import {verifyCameras} from './golden-gate-direction.mjs'
+import {verifyCrowds} from './golden-gate-crowds.mjs'
 import * as fs from 'node:fs'
 import {build} from '../projects/golden-gate/models/model.js'
 import {photos,chapters,events,sources,references} from '../projects/golden-gate/research/history.js'
@@ -11,10 +14,12 @@ import {cameras} from '../projects/golden-gate/cinematography/cameras.js'
 import {month,pos,duration,beats} from '../projects/golden-gate/construction/timeline.js'
 const dir='dist/'
 const {parts,movers,boats,steam}=build()
+verifyCrowds(parts)
+verifyStructure(parts)
 assert.ok(parts.every(p=>Number.isFinite(p.c)&&p.m.length===16&&p.m.every(Number.isFinite)&&p.end>p.start))
 assert.equal(chapters.length,8)
 assert.equal(references.length,chapters.length)
-assert.equal(events.length,32)
+assert.equal(events.length,34)
 assert.equal(photos.length,8)
 assert.equal(photos.filter(p=>cameras[p.id]).length,7)
 const all=[...chapters,...events].sort((a,b)=>a[0]-b[0])
@@ -80,5 +85,6 @@ for(let k=0;k<=150;k++){
 }
 for (const [file,n] of [['shore',1200*960],['swell',512*512*4]])assert.equal(fs.statSync(dir+'bay/'+file+'.bin').size,n)
 const ridges=fs.readFileSync(dir+'bay/ridges.bin'),nx=ridges.readUInt16LE(0),nz=ridges.readUInt16LE(2)
+verifyCameras(ridges,nx,nz)
 assert.equal(ridges.length,4+2*(nx+nz)+4*nx*nz)
-console.log('Passed: '+parts.length+' parts, '+movers.length+' reversible motions, '+all.length+' captions, '+photos.length+' photos, '+duration+' seconds, '+nx+'x'+nz+' terrain.')
+console.log('Passed: '+parts.length+' parts, '+movers.length+' reversible motions, '+all.length+' captions, '+photos.length+' photos, '+duration.toFixed(2)+' seconds, '+nx+'x'+nz+' terrain.')

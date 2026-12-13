@@ -12,8 +12,10 @@ async function test(){
   const home = frame.contentDocument
   check(home.querySelector('.intro') && home.querySelector('#hero img').naturalWidth, 'Homepage')
   check(home.querySelectorAll('.card').length > 1, 'Collection')
+  const goldenGate=home.querySelector('a.card[href="golden-gate.html"]')
+  check(goldenGate.querySelector('img').getAttribute('src')==='construction-1936.jpg','The card uses the live reconstruction')
   const loaded = new Promise(resolve=>frame.onload=resolve)
-  home.querySelector('a.card[href="golden-gate.html"]').click()
+  goldenGate.click()
   await loaded
   const doc = frame.contentDocument
   const get = selector=>doc.querySelector(selector)
@@ -36,6 +38,39 @@ async function test(){
   check(get('#imageFrame').style.getPropertyValue('--cut')==='25%', 'Comparison')
   check(get('.built-link').href===new URL('./',location.href).href,'Return link')
   get('#collection').close()
+  get('[data-panel="chapters"]').click()
+  const jump=key=>{
+    if(!get('#panel').open)get('[data-panel="chapters"]').click()
+    get('[data-scene="'+key+'"]').click()
+    check(!get('#panel').open && get('#play').ariaLabel==='Play','Cue '+key)
+  }
+  const before=frame.contentWindow
+  jump('lift')
+  check(get('#stamp').textContent==='Spring 1935 · Hoist'&&get('#heading').textContent==='The lift','Inline lift')
+  const start=+seek.value
+  const {duration}=await import('./projects/golden-gate/construction/timeline.js')
+  get('#measure').click()
+  check(get('#guides text')?.textContent.includes('ft'),'Lift dimensions')
+  for(const [offset,step] of [[37,'On the seat'],[15,'Draw in'],[0,'Hoist']]){
+    seek.value=start+Math.round(offset*100000/duration)
+    seek.dispatchEvent(new Event('input'))
+    check(get('#stamp').textContent.endsWith(step),'Reverse detail · '+step)
+  }
+  get('#views button:nth-child(2)').click()
+  check(get('#heading').textContent==='Raising the towers','Same event in a fixed view')
+  jump('cables')
+  check(get('#heading').textContent==='Spinning the cables','Return to direction')
+  jump('press')
+  check(get('#guides text')?.textContent.includes('61 strands'),'Detail dimensions')
+  get('#measure').click()
+  jump('rivet')
+  check(get('#heading').textContent==='The last rivet','Rivet')
+  jump('opening')
+  check(get('#stamp').textContent==='May 27, 1937','Pedestrian day')
+  jump('traffic')
+  check(get('#stamp').textContent==='May 28, 1937','Traffic')
+  jump('fender')
+  check(+seek.value<start&&frame.contentWindow===before&&frame.contentDocument===doc,'Rewind in the main player')
   get('[data-panel="chapters"]').click()
   const liftLoaded=new Promise(resolve=>frame.onload=resolve)
   get('a[href="lift.html"]').click()

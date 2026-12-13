@@ -1,3 +1,5 @@
+import {fracture,approach} from '../construction/ceremony.js'
+import {makeSound} from '../lift/sound.js'
 import {createMixer} from '../../../engine/audio/mixer.js'
 // The Golden Gate, heard from the headlands. All sounds are synthesized locally.
 (() => {
@@ -7,11 +9,9 @@ import {createMixer} from '../../../engine/audio/mixer.js'
   const mix = (a, b) => a + Math.random() * (b - a);
   const noise = () => mix(-1, 1);
   const ramp = x => Math.max(0, Math.min(1, x));
-  const date = d => (Date.parse(d) - Date.parse('1933-01-05')) /
-                      (Date.parse('1937-05-28') - Date.parse('1933-01-05'));
-  const spinning = date('1935-10-01'), spun = date('1936-05-20');
-  const tower = date('1933-11-01'), deck = date('1936-06-01');
-  const finish = date('1937-04-01'), opening = date('1937-05-27');
+  // The same fractional months as the model, including the two opening days.
+  const spinning=33, spun=40.68, tower=10.2, deck=41.55, finish=51.58, opening=52.84;
+  let detail, lift=null;
 
   let bus, pan, sample;
   // Slightly asynchronous swells keep each shore independent of the other.
@@ -69,7 +69,7 @@ import {createMixer} from '../../../engine/audio/mixer.js'
       play(horn, master, t + 1.5, pitch, .012);
       nextHorn = t + mix(24, 44);
     }
-    if (t >= nextMetal && moving && progress < finish) {
+    if (t >= nextMetal && lift===null && moving && progress < finish) {
       const output = pan(works, mix(-.69, .69));
       const pitch = mix(.85, 1.25);
       if (progress < tower) {
@@ -94,9 +94,10 @@ import {createMixer} from '../../../engine/audio/mixer.js'
   function setLevels() {
     const t = context.currentTime;
     // Slow the machinery with the film while water and weather stay alive.
-    const working = moving && progress < finish;
+    const working = moving && lift===null && progress < finish;
+    detail.update(lift,moving&&lift!==null);
     const cable = progress >= spinning && progress <= spun;
-    level(works.gain, working && !cable ? ramp(progress * 27) : 0, t, .17);
+    level(works.gain, working && !cable ? ramp(progress*.5) : 0, t, .17);
     level(windlass.gain, working && cable ? 1 : 0, t, .5);
     level(crowd.gain, progress >= opening ? 1 : 0, t, .65);
   }
@@ -106,6 +107,7 @@ import {createMixer} from '../../../engine/audio/mixer.js'
     context = new (window.AudioContext || window.webkitAudioContext)();
     ({bus, pan, sample} = createMixer(context));
     master = bus(context.destination, 0);
+    detail = makeSound(context);
     windlass = bus(master, 0);
     works = bus(master, 0);
     crowd = bus(master, 0);
@@ -141,6 +143,7 @@ import {createMixer} from '../../../engine/audio/mixer.js'
       nextMetal = t + mix(.7, 1.8);
       timer = setInterval(schedule, 240);
     } else {
+      detail.update(0,false);
       suspendTimer = setTimeout(() => context.suspend().catch(() => {}), 330);
     }
   }
@@ -153,9 +156,19 @@ import {createMixer} from '../../../engine/audio/mixer.js'
       sync();
       return enabled;
     },
-    update(fraction, playing) {
-      if (progress === fraction && playing === moving) return;
-      progress = fraction;
+    update(month,playing,time) {
+      if (progress===month && playing===moving && time===lift) return;
+      // Play a short pneumatic burst and a decaying ring on forward play.
+      // Never replay an impact just because the visitor moved the playhead.
+      if(enabled&&playing&&moving&&month-progress<.06&&!document.hidden){
+        const t=context.currentTime
+        for(let mark of [approach+.152,approach+.226,fracture-.04]){
+          if(progress<mark&&month>=mark)for(let j=0;j<5;j++)play(rivets,master,t+j*.075,1.22-.045*j,.14)
+        }
+        if(progress<fracture&&month>=fracture)for(let j=0;j<9;j++)play(rivets,master,t+j*.072,1.55+.18*j,.13*(1-j/10))
+      }
+      progress=month;
+      lift=time;
       moving = playing;
       if (enabled && !document.hidden) setLevels();
     }

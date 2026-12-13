@@ -3,6 +3,7 @@
 Interactive histories of how people built the world's great structures.
 
 Read the [production guide](docs/production.md) before starting a reconstruction.
+Use the [visual direction guide](docs/visual-direction.md) to plan shots and their handoffs.
 The [Golden Gate field notes](projects/golden-gate/README.md) show how a dated
 claim, a construction sequence and a camera fit together.
 

@@ -23,11 +23,16 @@ const ids=data.map((_,i)=>i),name=i=>data[i][0].replace('|',' '),status=i=>pageF
 const icon=(d,fill='none')=>'<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="'+fill+'"><path d="'+d+'"/></svg>'
 const play=icon('M5 3L20 12L5 21Z','currentColor')
 for(const [id,d] of Object.entries({search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',menu:'M2 8h20M2 16h20',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14M5 19 19 5'}))$(id).innerHTML=icon(d,id==='grid'?'currentColor':'none')
+const titleArt=new Map([
+ ['golden-gate.html','construction-1936.jpg'],
+ ['empire-state.html','empire-state/title.jpg'],
+ ['statue-of-liberty.html','statue-of-liberty/still0.webp']
+])
 function art(i,tag=false){
- if(pageFor(i)==='empire-state.html')return `<span class="art a0"><img src="empire-state/title.jpg" alt="">${tag?'<span class="tag live">'+status(i)+'</span>':''}</span>`
- if(pageFor(i)==='statue-of-liberty.html')return `<span class="art a0"><img src="statue-of-liberty/still0.webp" alt="">${tag?'<span class="tag live">'+status(i)+'</span>':''}</span>`
+ const still=titleArt.get(pageFor(i))
+ if(still)return `<span class="art a0"><img src="${still}" alt="">${tag?'<span class="tag live">'+status(i)+'</span>':''}</span>`
  const n=i<5?2:3,k=i<5?i-1:i-5
- return `<span class="art a${i}" style="--n:${n};--x:${-(k%n+.5)*100/n}%;--y:${-(Math.floor(k/n)+.5)*100/n}%"><img src="${!i?'cover':n===2?'previews':'more'}.jpg" alt="">${tag?'<span class="tag '+(pageFor(i)?'live':'')+'">'+status(i)+'</span>':''}</span>`
+ return `<span class="art a${i}" style="--n:${n};--x:${-(k%n+.5)*100/n}%;--y:${-(Math.floor(k/n)+.5)*100/n}%"><img src="${n===2?'previews':'more'}.jpg" alt="">${tag?'<span class="tag '+(pageFor(i)?'live':'')+'">'+status(i)+'</span>':''}</span>`
 }
 function cards(indices){
  return indices.map(i=>`<${pageFor(i)?'a href="'+pageFor(i)+'"':'button data-project="'+i+'"'} class="card">${art(i,true)}<div class="copy"><h3>${name(i)}</h3><small>${data[i][1]} &nbsp;·&nbsp; ${data[i][2]}</small></div><span class="status">${status(i)}</span></${pageFor(i)?'a':'button'}>`).join('')||'<p>No matching projects. Try a city, year or structure.</p>'

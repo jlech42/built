@@ -1,6 +1,7 @@
-import {colors as C,sides,mix} from '../research/survey.js'
+import {workers} from './overalls.js'
+import {colors as C,sides} from '../research/survey.js'
 export function equipment({place,box,pipe,ball,beam,line,near,random}){
- const {tar,coal,iron,steel,black,timber,planks,wood,concrete,cream,rope}=C
+ const {tar,coal,iron,steel,timber,planks,wood,cream,rope}=C
  function hut(x,y,z,w,h,d,body=planks,angle=0){
    place(x,y,z,angle,()=>{
      box(body,0,h*.49,0,w,h,d)
@@ -103,46 +104,7 @@ export function equipment({place,box,pipe,ball,beam,line,near,random}){
      }
    }
  }
- const coats=[0x675542,0x463b34,0x334651,0x786b57,0xa1754e,0xbeb59f,0x263239,0xa49373,0x544d44]
- function person(x,y,z,i,angle=0,visitor=false,simple=false,reach=0){
-   const coat=coats[i%coats.length],skin=[0xc98a64,0xd09b7d,0x80513a,0xb17a5b][i%4],
-     hat=[0xa88b69,0x4d3c29,0x292829,0x7d6248,0xdcc79d][i%5],pants=[coal,tar,0x2d3944,0x3d4851][i%4]
-   const s=.91+.126*random(),forward=visitor?0:i%4===0?.24:0,lean=forward*s
-   place(x,y,z,angle,()=>{
-     if(simple){
-       ball(coat,0,1.07*s,0,.44,.84*s,.54,'disc')
-       box(pants,-.01,.47*s,0,.32,.91*s,.37)
-       ball(hat,0,1.59*s,0,.32,.39*s,.33,'disc')
-       return
-     }
-     const h=1.39*s-lean*.56
-     const stride=(visitor?.25:.16)*random()
-     for(let k of sides){
-       const step=stride*k
-       line(pants,0,.86*s,.1*k,step*.57+.09,.48*s,.116*k,.18)
-       line(pants,step*.57+.09,.48*s,.116*k,step,.12,.134*k,.143)
-       ball(black,step+.047,.068,k*.136,.313,.156,.145,'disc')
-       const working=reach*(k<0?1:.91)
-       const cx=lean+.016-step*.27+.293*working,cy=h-.278+.318*working
-       const fx=mix(.079+lean*1.9-step*.64,lean+.603,working),fy=h-.525+lean+working*.726
-       line(coat,lean,h,.183*k,cx,cy,.257*k,.136)
-       line(coat,cx,cy,.257*k,fx,fy,.212*k,.112)
-       ball(working?0x8b6945:skin,fx,fy,.212*k,.119,.14,.114,'disc')
-     }
-     ball(coat,lean*.48,(.832*s+h)*.5,0,.365,h-.68*s,.479,'disc')
-     if(reach>0){
-       pipe(tar,lean*.41,.979*s,0,.401,.065,.51)
-       box(timber,lean*.38,.872*s,.224,.24,.19,.095)
-       for(let k of sides)line(pants,lean+.071,h+.04,k*.11,lean+.159,h-.346,k*.117,.048)
-       line(steel,lean+.574,h+.201,-.216,lean+.841,h+.267,-.216,.041)
-     }
-     ball(skin,lean*1.16,h+.197,0,.22,.287,.211,'disc')
-     if(!visitor||i%3!==2){
-       pipe(hat,lean*1.16+.014,h+.302,0,visitor?.394:.322,.038,visitor?.38:.302)
-       ball(hat,lean*1.16,h+.333,0,.266,.165,.244,'disc')
-     }else ball(pants,lean,h+.287,0,.237,.16,.226,'disc')
-   })
- }
+ const person=workers(box,random)
  function stock(x,y,z,n,length=10.1){
    for(let i=0;i<n;i++){
      const yy=y+.26+(i%4)*.55,zz=z+Math.floor(i/4)*1.16

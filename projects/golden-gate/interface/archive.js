@@ -104,6 +104,9 @@ export function archive({draw,jump,pause,icon}){
      setMono()
      const slide=$('divider')
      setSplit(p.split??50)
+     // A native range uses an inset thumb. Keep touch on the same
+     // edge-to-edge scale as mouse and pen without changing key input.
+     for(const type of ['touchstart','touchmove'])slide.addEventListener(type,e=>e.preventDefault(),{passive:false})
      slide.oninput=()=>setSplit(+slide.value)
    }
    const plate=$('imageFrame'),slide=$('divider')

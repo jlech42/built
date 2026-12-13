@@ -2,6 +2,7 @@
 // and the same construction intervals with a smaller, software depth buffer.
 import * as T from '../../../engine/renderer/three.js'
 import {onScreen} from '../construction/timeline.js'
+import {profiles} from './profiles.js'
 import {masonry} from './fort.js'
 import {clamp} from '../research/survey.js'
 
@@ -48,20 +49,23 @@ export async function software(canvas,cam,parts,transform){
  let w,h,hw,hh,frame,z,color,scale,light,haze,clearance,survey
  const size=m=>Math.hypot(m[0],m[1],m[2],m[4],m[5],m[6],m[8],m[9],m[10])
  const local=[]
- function add(p){
+ function add(p,coarse=null){
    const radius=size(p.m)*.5
    const wire=p.shape==='rod'&&radius>6&&Math.hypot(p.m[0],p.m[1],p.m[2])<1.15
-   local.push({part:p,radius,wire})
+   local.push({part:p,radius,wire,coarse})
  }
  for(let p of parts){
+   if(p.kind==='contact')continue
    if(p.kind!=='visitor'&&p.kind!=='enamel'){add(p);continue}
+   const actor={part:p,detail:false}
+   local.push(actor)
    function form(x,y,z,w,h,d,c=p.c,radius=p.radius){
      const m=p.m.slice()
      for(let i=0;i<3;i++){
        m[12+i]+=x*m[i]+y*m[4+i]+z*m[8+i]
        m[i]*=w;m[4+i]*=h;m[8+i]*=d
      }
-     add({...p,c,m,radius})
+     add({...p,c,m,radius},actor)
    }
    if(p.kind==='visitor'){
      form(0,1.01,0,.35,.94,.5)
@@ -91,8 +95,28 @@ export async function software(canvas,cam,parts,transform){
  }
  // Projective depth is affine in screen space. Clip the scanlines before
  // rasterizing to keep cross members in front of the hills and behind the deck.
+ // Deck slabs and long girders can straddle the eye in close-ups.
+ // Intersect each crossing edge in camera space before projecting.
+ const cutA={},cutB={}
+ function intersect(v,a,b){
+   const near=cam.near*.93,k=(near-a.depth)/(b.depth-a.depth)
+   v.r=1/near
+   v.X=hw+(a.u+(b.u-a.u)*k)*v.r
+   v.Y=hh-(a.v+(b.v-a.v)*k)*v.r
+   return v
+ }
  function tri(a,b,c,ink){
-   if(a.r<=0||b.r<=0||c.r<=0)return
+   const visible=(a.r>0)+(b.r>0)+(c.r>0)
+   if(!visible)return
+   if(visible===3)return scan(a,b,c,ink)
+   // Rotate so A is the only vertex on its side of the plane.
+   if((b.r>0)===(a.r>0)){const q=c;c=b;b=a;a=q}
+   else if((c.r>0)===(a.r>0)){const q=a;a=b;b=c;c=q}
+   const ab=intersect(cutA,a,b),ac=intersect(cutB,a,c)
+   if(visible===1)return scan(a,ab,ac,ink)
+   scan(b,c,ac,ink);scan(b,ac,ab,ink)
+ }
+ function scan(a,b,c,ink){
    if(a.Y>b.Y){let q=b;b=a;a=q}
    if(a.Y>c.Y){let q=c;c=a;a=q}
    if(b.Y>c.Y){let q=c;c=b;b=q}
@@ -115,9 +139,12 @@ export async function software(canvas,cam,parts,transform){
  function project(out,x,y,d){
    const a=pv.elements
    const depth=a[3]*x+a[7]*y+a[11]*d+a[15]
-   out.r=depth>.61?1/depth:0
-   out.X=hw+hw*(a[0]*x+a[4]*y+a[8]*d+a[12])*out.r
-   out.Y=hh-hh*(a[1]*x+a[5]*y+a[9]*d+a[13])*out.r
+   out.depth=depth
+   out.u=hw*(a[0]*x+a[4]*y+a[8]*d+a[12])
+   out.v=hh*(a[1]*x+a[5]*y+a[9]*d+a[13])
+   out.r=depth>cam.near*.93?1/depth:0
+   out.X=hw+out.u*out.r
+   out.Y=hh-out.v*out.r
  }
  function air(depth){return clamp(1-1/(1+haze*depth+Math.max(depth-26,0)*clearance))}
  function tone(base,shade,fog){
@@ -163,10 +190,12 @@ export async function software(canvas,cam,parts,transform){
      }
    }
  }
+ const profile=profiles(project,tri,tone)
  function structures(t){
    const view=pv.elements
    for(let j=0;j<local.length;j++){
-     const {part:p,radius,wire}=local[j]
+     const entry=local[j],{part:p,radius,wire,coarse}=entry
+     if(coarse?.detail)continue
      if(t<p.start||t>=p.end||survey&&p.motion?.vessel)continue
      let m=p.m,r=radius
      if(p.motion){
@@ -174,6 +203,11 @@ export async function software(canvas,cam,parts,transform){
        if(p.motion.v.length>3)r=.5*size(m)
      }
      const x=m[12],y=m[13],d=m[14]
+     if(entry.detail!==undefined){
+       entry.detail=Math.abs(x-cam.position.x)<(p.kind==='visitor'?12:19)&&Math.abs(y-cam.position.y)<14&&Math.abs(d-cam.position.z)<11
+       if(!entry.detail)continue
+       r=p.kind==='visitor'?2.1:3.4
+     }
      if(p.radius&&(Math.abs(x-cam.position.x)>p.radius||Math.abs(d-cam.position.z)>p.radius))continue
      if(p.shape==='masonry'){
        for(let k=0;k<brick.count;k+=3){
@@ -183,10 +217,14 @@ export async function software(canvas,cam,parts,transform){
        continue
      }
      const depth=x*view[3]+y*view[7]+d*view[11]+view[15]
-     if(depth<.62||r*scale<.49*depth)continue
+     if(depth+r<cam.near*.94||r*scale<.49*depth)continue
      if(Math.abs(x*view[0]+y*view[4]+d*view[8]+view[12])>depth+r*(scale/hw+1.8))continue
      if(Math.abs(x*view[1]+y*view[5]+d*view[9]+view[13])>depth+r*(scale/hh+1.8))continue
      let fog=air(depth)
+     if(entry.detail||depth<2.4&&(p.shape==='ring'||p.shape==='lamp')){
+       profile(p,m,light,fog,t)
+       continue
+     }
      if(wire){
        const width=Math.hypot(m[0],m[1],m[2])
        const grow=Math.min(16,.78*depth/(scale*width))
@@ -203,7 +241,7 @@ export async function software(canvas,cam,parts,transform){
      for(let k=0;k<6;k++){
        const face=faces[k]
        const a=points[face[0]],b=points[face[1]],c=points[face[2]],e=points[face[3]]
-       if((b.X-a.X)*(c.Y-a.Y)>=(c.X-a.X)*(b.Y-a.Y))continue
+       if(a.r&&b.r&&c.r&&e.r&&(b.X-a.X)*(c.Y-a.Y)>=(c.X-a.X)*(b.Y-a.Y))continue
        let u=(k>>1)*4,X=m[u],Y=m[u+1],Z=m[u+2]
        let norm=(k%2?1:-1)/Math.sqrt(.000001+X*X+Y*Y+Z*Z)
        const v=(X*light[0]+Y*light[1]+Z*light[2])*norm
