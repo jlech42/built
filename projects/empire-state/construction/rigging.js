@@ -1,5 +1,5 @@
 import {plate,level,rng,clamp,mix,during,halfDepth} from '../research/survey.js'
-import {colors as C,axes,column,pick} from './frame.js'
+import {colors as C,axes,column,pick,stub,flange} from './frame.js'
 import {surface as M} from '../models/kit.js'
 import {day,clock,foundationAt} from './timeline.js'
 
@@ -34,7 +34,7 @@ export function lift(t){
 
 // A lattice assembled along a segment. A rigid boom can swing in azimuth
 // and elevation while keeping the running line vertical over a moving load.
-function lattice(b,foot,head,w,steps,fine){
+function lattice(b,foot,head,w,steps,fine,pickup=false){
   const [x,y,z]=foot, [u,v,q]=head
   const r=Math.hypot(u-x,q-z)||.001,L=Math.hypot(u-x,v-y,q-z)
   const a=r===.001?1:(q-z)/r,c=r===.001?0:(x-u)/r
@@ -44,12 +44,12 @@ function lattice(b,foot,head,w,steps,fine){
       mix(z,q,f)+m*(i*c+j*a*(v-y)/L)]
   }
   for(const i of both)for(const j of both){
-    b.beam(...at(0,i,j),...at(1,i,j),.093,.085,edge)
+    b.beam(...at(0,i,j),...at(1,i,j),pickup?.15:.093,pickup?.14:.085,pickup?0xc89b68:edge)
     for(let k=0;k<steps;k++){
       const f=k/steps,h=(k+1)/steps
       const arg=k%2?i:-i
-      if(i===1)b.beam(...at(f,arg,j),...at(h,-arg,j),.054,.051,iron)
-      if(j===1)b.beam(...at(f,i,arg),...at(h,i,-arg),.054,.051,iron)
+      if(i===1)b.beam(...at(f,arg,j),...at(h,-arg,j),.054,.051,pickup?0x986948:iron)
+      if(j===1)b.beam(...at(f,i,arg),...at(h,i,-arg),.054,.051,pickup?0x986948:iron)
       if(fine)b.beam(...at(f,i,j),...at(f,-j,i),.034,.041,edge)
     }
   }
@@ -59,7 +59,7 @@ export function boomTip(origin,hook,length){
   const dx=hook[0]-x,dz=hook[2]-z
   return [hook[0],y+Math.sqrt(Math.max(.01,length*length-dx*dx-dz*dz)),hook[2]]
 }
-function derrick(b,x,y,z,hook,length,detail=false,anchors=[]){
+function derrick(b,x,y,z,hook,length,detail=false,anchors=[],pickup=false){
   const base=[x,y+1.1,z],mast=[x,y+length*.79,z],tip=boomTip(base,hook,length)
   if(y<0){
     for(let i=0;i<6;i++)for(const a of [-1,0,1]){
@@ -70,7 +70,7 @@ function derrick(b,x,y,z,hook,length,detail=false,anchors=[]){
   b.box(x,y+.18,z,2.9,.36,2.71,C.web,M.steel)
   b.rod(x,y+.6,z,.82,.55,0x252323,M.steel)
   lattice(b,[x,y+.69,z],mast,.86,12,detail)
-  lattice(b,base,tip,.82,15,detail)
+  lattice(b,base,tip,pickup?1.02:.82,15,detail,pickup)
   for(const point of anchors)b.cable(mast,point,.043,rope)
   for(const s of both){
     b.cable([x+s*.23,mast[1],z],[tip[0]+s*.12,tip[1],tip[2]],.037,rope)
@@ -138,13 +138,21 @@ export function plant(b,s,cutaway){
       const angle=.47+1.27*swing+j*.23
       const len=relay?35:hero?32:low?21:n<20?23:27
       const reach=len*(.63+.071*Math.cos(j*2.3+time*.16))
+      // Lower one load onto the timber sleepers in the planked bay.
+      const receive=j===0&&t>=day(412)&&t<day(416)
       const hook=pit?.active?pit.hook:relay?load(t).hook:hero?lift(t).hook:
         [x+ox*reach*Math.cos(angle),pivot+len*(.44+.23*Math.sin(Math.PI*f)),z+oz*reach*Math.sin(angle)]
+      if(receive){
+        const u=during(t,day(412),day(414))
+        hook[0]=mix(hook[0],31.8,u)
+        hook[2]=mix(hook[2],-17.55,u)
+        hook[1]=mix(hook[1],level(0)+2.74,during(t,day(414),day(416)))
+      }
       const anchors=[[x-ox*10,pivot,z-oz*5],[x+ox*7,pivot,z-oz*7],[x-ox*3,pivot,z+oz*5]]
-      derrick(b,x,pivot,z,hook,len,hero,anchors)
+      derrick(b,x,pivot,z,hook,len,hero,anchors,j===0&&t>=day(407)&&t<day(416))
       if(!hero&&!relay&&!pit?.active&&j%2===0&&t<day(918)){
         const [hx,hy,hz]=hook
-        const bearing=angle+.76
+        const bearing=(angle+.76)*(receive?1-during(t,day(412),day(414)):1)
         const w=j===0?6.4:4.6
         for(const k of both){
           b.cable(hook,[hx+Math.cos(bearing)*w*.33*k,hy-1.84,hz-Math.sin(bearing)*w*.33*k],.044)
@@ -173,6 +181,15 @@ export function plant(b,s,cutaway){
     for(const k of both){
       const z=k*(p.h-.58)
       b.box(0,y+.008,z,2*p.w,.14,1.28,0xb28b65,M.timber)
+      if(n>=23&&n<42){
+        // Stage short groups on the projecting wings, clear of the lift.
+        for(const side of both){
+          const x=side*(p.parts.at(-1)[0]+6.3)
+          for(let i=0;i<4;i++)b.part('suit').block(x+1.18*i,y-.027,z-.98*k,1,1,1,
+            i%2?0xb4a585:0x514236,M.standing,0,0,i<2?0:Math.PI)
+          for(let i=0;i<3;i++)b.box(x,y+.153+i*.38,z-1.96*k,6.4,.36,.71,C.web,M.steel)
+        }
+      }
     }
   }
   if(n>=7&&s.t<day(1205)){
@@ -183,6 +200,41 @@ export function plant(b,s,cutaway){
       scaffold(b,fl,j)
     }
     if(s.t<day(1119))hoist(b,s,time)
+    if(s.concrete>=21&&t<day(806))transferHoist(b,time)
+  }
+}
+// Paired heads at the 21st-floor setback (S 184). The exposed return
+// lets the viewer trace each fall down to the sixth-floor stock yard.
+function transferHoist(b,time){
+  const x=52.2,lo=level(6),hi=level(21),head=hi+3.3
+  for(const z of [-8,-4]){
+    b.box(44.15,hi-.13,z,12.7,.26,3.82,wood,M.timber)
+    b.box(45,head,z,17,.48,.36,C.edge,M.steel)
+    b.beam(37,hi,z,43,head,z,.27,.27,C.web)
+    b.beam(47,hi,z,51,head,z,.27,.27,C.web)
+    for(const side of both){
+      const a=z+side*1.86
+      b.box(x,(head+lo)/2,a,.23,head-lo,.23,C.web,M.steel)
+      for(let i=6;i<=21;i++){
+        b.box(49.9,level(i)-.18,a,5,.31,.25,C.edge,M.steel)
+        if(i<21)b.beam(47.7,level(i),a,x,level(i+1),a,.14,.15,C.web)
+      }
+      b.box(47.7,hi+1.65,a,.22,3.3,.22,C.web,M.steel)
+    }
+    b.box(47.7,head-.25,z,.36,.38,4.2,C.web,M.steel)
+    b.box(x,head-.25,z,.36,.38,4.2,C.web,M.steel)
+    b.cable([x,head+.35,z-.14],[x,head+.35,z+.14],.91,C.web)
+    b.cable([x,head+.79,z],[38,head+.79,z],.085)
+    const y=mix(lo+.21,hi,.5+(z===-8?.5:-.5)*Math.sin(.62*time))
+    b.box(x,y-.12,z,3.24,.24,3.46,C.edge,M.steel)
+    for(const side of both){
+      b.box(x,y+.77,z+side*1.51,3.16,1.55,.17,wood,M.timber)
+      b.cable([x,y+1.56,z+side*1.51],[x,y+2.52,z],.085)
+    }
+    b.cable([x,y+2.52,z],[x,head+.3,z],.092)
+    if(z===-8)for(let i=0;i<4;i++)b.box(x,y+.19+i*.38,z,2.78,.36,2.34,0xb56e48,M.brick)
+    for(let j=0;j<3;j++)b.part('suit').block(41+j*1.48,hi,z+.85*(j%2),1,1,1,
+      j===1?0x504238:0xb5ada1,M.standing)
   }
 }
 function scaffold(b,n,k){
@@ -202,7 +254,20 @@ function scaffold(b,n,k){
     const h=p.parts[0][2]
     b.box(s*(p.w+r/2),y,0,r,.2,h*2,0x886c4f,M.timber)
     b.box(s*(p.w+r),y+.44,0,.12,.88,h*2,0x765540,M.scaffold)
-    for(let z=-h;z<=h;z+=3.7)b.beam(s*p.w,y-1.8,z,s*(p.w+r),y,z,.12,.12,C.web)
+    for(let z=-h;z<=h;z+=3.7){
+      b.beam(s*p.w,y-1.8,z,s*(p.w+r),y,z,.12,.12,C.web)
+      if(k!==2||n>=72||z+3.7>h)continue
+      // Short runs of raised staging above the continuous catching deck.
+      if(Math.sin(z*1.8+n)<-.51)continue
+      const x=s*(p.w+r)
+      for(const a of [z,z+3.65]){
+        b.box(x,y+1.76,a,.123,3.52,.123,C.web,M.steel)
+        b.beam(x,y+3.5,a,s*p.w,y+3.5,a,.12,.12,C.web)
+      }
+      b.box(x-s*.57,y+1.85,z+1.83,1.13,.14,3.67,wood,M.timber)
+      b.box(x,y+2.33,z+1.83,.09,.84,3.67,0x88705a,M.scaffold)
+      if(z%2<0)b.part('suit').block(x-s*.6,y+1.92,z+1.15,1,1,1,0x49413c,M.standing,0,0,s>0?Math.PI:0)
+    }
   }
 }
 function hoist(b,s,time){
@@ -232,26 +297,51 @@ function hoist(b,s,time){
   }
 }
 
+// Only expose the first bolt after the guide rotates his hand. All offsets
+// refer to the same bearing plane as the perforated plates.
+export function firstBolt(t){
+  const a=t-day(726),fetch=during(a,.85,.876),aim=during(a,.876,.891)
+  const push=during(a,.891,.953),away=during(a,.953,.999)
+  return {fetch,aim,push,away,x:mix(-.21,-.135,aim),y:mix(.231,.18,aim),
+    z:mix(.612,.404,aim)-.14*push}
+}
 function specialColumn(b,t){
   const {x,y,z,release,hook}=lift(t)
   const w=pick.width,h=pick.height
-  column(b,x,z,y,y+h,w,true)
   if(release<1)for(const k of both)b.cable([x+k*.17,y+h,z],hook,.035,rope)
-  if(t>day(730))return
-  // A bolted splice and flanges read as individual pieces from the close lens.
-  for(const k of both){
-    b.box(pick.x,pick.y-.067,pick.z+k*.256,.416,.42,.033,0x524944,M.steel)
-    for(const side of both){
-      for(let i=-4;i<4;i++){
-        const at=i*.099
-        const visible=at<0||t>=day(726)+.88
-        if(visible)b.part('round').block(pick.x+side*.14,pick.y+at,pick.z+k*.278,.044,.047,.038,0x83705d,M.metal)
-      }
-      for(let i=0;i<42;i++){
-        b.part('round').block(x+side*.068,y+i*.173+.18,z+k*w/2,.044,.044,.032,0x7c7162,M.metal)
-      }
+  if(t>day(730)){
+    column(b,x,z,y-stub,y+h,w,true)
+    return
+  }
+  const face=w*flange.center,thick=w*flange.thickness
+  for(const [cx,cy,cz,dir,len] of [[pick.x,pick.y,pick.z,-1,stub],[x,y,z,1,h]]){
+    b.box(cx,cy+dir*len/2,cz,.09,len,.393,C.web,M.steel)
+    for(const k of both){
+      const f=cz+k*face
+      b.part('drilled').block(cx,cy+dir*.12,f,1,1,thick,C.edge,M.steel)
+      b.box(cx,cy+dir*(len+.24)/2,f,w,len-.24,thick,C.edge,M.steel)
+      // Bright cut web edge, kept visible between the two cheeks.
+      b.box(cx,cy+dir*.009,cz,.094,.018,.336,0xb7ac94,M.metal)
     }
   }
+  for(const k of both){
+    const f=pick.z+k*(face+thick/2+.018)
+    for(const dir of both)b.part('strap').block(pick.x,pick.y+dir*.12,f,1,1,.036,0x857363,M.steel)
+    for(const side of both){
+      for(const dy of [-.18,-.06]){
+        const px=pick.x+side*.135,pz=pick.z+k*.264
+        b.cable([px,pick.y+dy,pz],[px,pick.y+dy,pz+k*.035],.067,0xa69a85,M.metal)
+      }
+      for(let i=0;i<40;i++)
+        b.part('round').block(x+side*.068,y+i*.173+.328,z+k*w/2,.044,.044,.032,0x7c7162,M.metal)
+    }
+  }
+  const bolt=firstBolt(t)
+  if(bolt.push===1)boltMesh(b,pick.x-.135,pick.y+.18,pick.z+.264)
+}
+export function boltMesh(b,a,d,f){
+  b.cable([a,d,f-.133],[a,d,f],.038,0x5a5045,M.steel)
+  b.cable([a,d,f],[a,d,f+.033],.068,0xb2a38b,M.metal)
 }
 
 // Material stock at the sixth-floor setback, separate from the leading
@@ -263,6 +353,7 @@ function supply(b,s,time){
     for(let i=0;i<28;i++){
       const a=x+(rand()-.36)*7,z=rand()*47-23
       const count=1+Math.floor(rand()*3)
+      if(side>0&&a<55&&z>-11&&z< -1)continue
       for(let k=0;k<count;k++){
         b.box(a,y+.14+k*.28,z,1.62,.27,.85,i%2?0xcebd9e:0x7e5843,i%2?M.limestone:M.timber)
       }
