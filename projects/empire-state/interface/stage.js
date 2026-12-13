@@ -8,7 +8,7 @@ import {$} from '../../../engine/interface/ui.js'
 
 export function stage(onRecorded){
   const canvas=$('model'),expose=projection()
-  let model,cameraFor,film,media,request,playingFilm=false,first=true,lastWidth,lastHeight,scale=1
+  let model,cameraFor,film,still,media,request,playingFilm=false,first=true,lastWidth,lastHeight,scale=1
   let width=0,height=0,slow=0,previous=0
   function recorded(){
     if(film)return
@@ -33,7 +33,7 @@ export function stage(onRecorded){
     // Keep chapter navigation and the complete illustrated archive usable
     // even if a device can decode neither WebGL nor the AVC recording.
     film.hidden=true
-    const still=document.createElement('img')
+    still=document.createElement('img')
     still.alt=''
     $('world').append(still)
     if(request)draw(request)
@@ -50,7 +50,6 @@ export function stage(onRecorded){
   }
   function video({t,running,speed,chapter}){
     if(film.hidden){
-      const still=$('world').querySelector('img')
       const shot=momentAt(clock.onScreen(t))
       const src=shot?'empire-state/archive/'+shot.key+'-model.webp':'empire-state/chapters/'+(chapter+1)+'.webp'
       if(still.getAttribute('src')!==src)still.src=src
@@ -92,6 +91,15 @@ export function stage(onRecorded){
     if(!width||!height)measure()
     expose(params,width/height,film)
     if(film){
+      // Apply the recorded framing to the media inside the viewport.
+      // On leaving a study, the empty placement restores normal playback.
+      const frame=$('world').style,source=(still??film).style
+      if(frame.width||source.width){
+        for(const key of ['left','top','width','height']){
+          source[key]=frame[key]
+          frame[key]=''
+        }
+      }
       $('loading').hidden=film.hidden||film.readyState>=2||document.body.classList.contains('title')
       return video(params)
     }
