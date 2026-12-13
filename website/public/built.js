@@ -20,51 +20,43 @@ const pages=new Map([
 ])
 const pageFor=i=>pages.get(data[i][0])
 const ids=data.map((_,i)=>i).sort((a,b)=>Number(!!pageFor(b))-Number(!!pageFor(a)))
-const name=i=>data[i][0].replace('|',' '),status=i=>pageFor(i)?'Available now':'Coming soon'
+const name=i=>data[i][0].replace('|',' ')
 const icon=(d,fill='none')=>'<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="'+fill+'"><path d="'+d+'"/></svg>'
 const play=icon('M5 3L20 12L5 21Z','currentColor')
-for(const [id,d] of Object.entries({search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',menu:'M2 8h20M2 16h20',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14M5 19 19 5'}))$(id).innerHTML=icon(d,id==='grid'?'currentColor':'none')
+for(const [id,d] of Object.entries({search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',menu:'M2 8h20M2 16h20',close:'M5 5l14 14M5 19 19 5'}))$(id).innerHTML=icon(d)
 const covers=new Map([
  ['golden-gate.html',['bridge','5:09']],
  ['empire-state.html',['iron','3:18']],
  ['statue-of-liberty.html',['copper','2:36']]
 ])
-function art(i){
- const cover=covers.get(pageFor(i))
- if(cover){
-   const [key,duration]=cover
-   return `<span class="art a0"><img src="reel/${key}-card.webp" alt="" decoding="async"><span class="duration">${play}${duration}</span></span>`
- }
- // Preview positions refer to the original contact sheets, independent of display order.
- const n=i<5?2:3,k=i<5?i-1:i-5
- return `<span class="art a${i}" style="--n:${n};--x:${-(k%n+.5)*100/n}%;--y:${-(Math.floor(k/n)+.5)*100/n}%"><img src="${n===2?'previews':'more'}.jpg" alt="" loading="lazy"></span>`
+function details(i){
+ return `${name(i)} <span>${data[i][1]} · ${data[i][2]}</span>`
 }
 function cards(indices){
  return indices.map(i=>{
    const page=pageFor(i)
+   if(!page)return `<div class="planned">${details(i)}</div>`
+   const [key,duration]=covers.get(page)
+   const art=`<span class="art"><img src="reel/${key}-card.webp" alt="" decoding="async"><span class="duration">${play}${duration}</span></span>`
    const copy=`<div class="copy"><h3>${name(i)}</h3><small>${data[i][1]} <i class="when"><span>·</span> ${data[i][2]}</i></small></div>`
-   const label=`<span class="status">${status(i)}</span>`
-   return page
-     ?`<a class="card" href="${page}">${art(i)}${copy}${label}</a>`
-     :`<button class="card" data-project="${i}" aria-haspopup="dialog">${art(i)}${copy}${label}</button>`
+   return `<a class="card" href="${page}">${art}${copy}<span class="status">Available now</span></a>`
  }).join('')||'<p>No matching projects. Try a city, year or structure.</p>'
 }
-const filters=['All projects','Available now','Coming soon',...new Set(data.map(a=>a[5]))]
+const filters=['All projects','Available now',...new Set(data.map(a=>a[5]))]
 function filter(f){
  $('filter').innerHTML=filters[f]+icon('M5 9l7 7 7-7')
- const results=ids.filter(i=>f===0||status(i)===filters[f]||data[i][5]===filters[f])
- const groups=[results.filter(pageFor),results.filter(i=>!pageFor(i))].filter(group=>group.length)
- const heading=group=>status(group[0])+' <sup>'+group.length+'</sup>'
- $('first-group').innerHTML=heading(groups[0])
- $('cards').innerHTML=groups.map((group,index)=>{
-   const id=index?'next-group':'first-group'
-   const label=index?`<h2 id="${id}">${heading(group)}</h2>`:''
-   return `${label}<div class="project-grid ${pageFor(group[0])?'available':'soon'}" role="group" aria-labelledby="${id}">${cards(group)}</div>`
- }).join('')
+ const results=ids.filter(i=>f===0||(f===1?pageFor(i):data[i][5]===filters[f]))
+ const available=results.filter(pageFor),planned=results.filter(i=>!pageFor(i))
+ $('first-group').innerHTML=available.length?`Available now <sup>${available.length}</sup>`:'In development'
+ $('cards').innerHTML=available.length?`<div class="project-grid available" role="group" aria-labelledby="first-group">${cards(available)}</div>`:''
+ if(planned.length){
+   const heading=available.length?'<h2 id="next-group">In development</h2>':''
+   const rows=planned.map(i=>`<li class="planned">${details(i)}</li>`).join('')
+   $('cards').insertAdjacentHTML('beforeend',heading+`<ul aria-labelledby="${heading?'next-group':'first-group'}">${rows}</ul>`)
+ }
  $('choices').innerHTML=filters.map((s,i)=>'<button class="'+(i===f?'on':'')+'" data-filter="'+i+'">'+s+'</button>').join('')
 }
 filter(0)
-for(const id of ['list','grid'])$(id).onclick=()=>{$('cards').classList.toggle('rows',id==='list');for(const k of ['grid','list'])$(k).setAttribute('aria-pressed',k===id)}
 const dialog=document.querySelector('dialog'),article=document.querySelector('article')
 $('close').onclick=()=>dialog.close()
 let land
@@ -92,12 +84,11 @@ function show(key){
  <p>Explore <a href="archive.html">the Golden Gate archive</a> to see the evidence behind the reconstruction. Meet the people who designed, opposed, built and photographed the crossing. Each record takes you back to its source.</p>
  <a class="cta" data-browse href="#collection">${play}Explore available projects</a>
  <div class="credits"><h3>Image credits</h3>
- <p>The opening film and all three playable covers come from our 3D reconstructions. Upcoming projects use AI-generated illustrations. Each project credits its archival sources.</p>
+ <p>The opening film and all three playable covers come from our 3D reconstructions. Each project credits its archival sources.</p>
  <p>The Statue of Liberty model adapts <a href="https://zenodo.org/records/10307962" target="_blank" rel="noopener">gomeasure3d’s replica scan</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We simplified and divided the mesh, scaled it and added a copper finish.</p></div>`
  else if(key==='search')body='<h2>Search projects</h2><input type="search" id="query" aria-label="Search by name, city or date" placeholder="Name, city or year"><div class="rows" id="results">'+cards(ids)+'</div>'
  else if(key==='timeline')body='<h2>Timeline</h2><div class="rows">'+cards([4,9,7,6,2,5,1,3,0,8,11,10])+'</div>'
  else if(key==='atlas')body='<h2>Atlas</h2><p>Choose a location to see its projects.</p><svg id="map" viewBox="0 0 1080 520" aria-label="World map"></svg><div class="rows" id="locations">'+cards(ids)+'</div>'
- else {let i=Number(key);body='<div class="label">Coming soon</div><h2>'+name(i)+'</h2>'+art(i)+'<p>'+data[i][1]+' &nbsp;·&nbsp; '+data[i][2]+'</p><p>'+data[i][6]+'</p><a class="cta" data-browse href="#collection">'+play+'Explore available projects</a>'}
  article.className=key==='about'?'about':''
  article.innerHTML=body;dialog.setAttribute('aria-label',article.querySelector('h2').textContent)
  if(!dialog.open)dialog.showModal()
@@ -125,7 +116,7 @@ document.addEventListener('click',e=>{
  if($('links').classList.contains('open'))$('links').firstElementChild.focus({preventScroll:true})
  if(e.target===dialog)dialog.close()
  if(!b)return
- const {filter:f,project:i,page,place}=b.dataset
+ const {filter:f,page,place}=b.dataset
  if(b.hasAttribute('data-browse')){
    dialog.close()
    filter(1)
@@ -135,9 +126,9 @@ document.addEventListener('click',e=>{
    filter(+f)
    $('filter').focus({preventScroll:true})
  }
- if(page||i){
+ if(page){
    if(fromMenu)$('menu').focus({preventScroll:true})
-   show(page||i)
+   show(page)
  }
  if(place)$('locations').innerHTML=cards(ids.filter(j=>data[j][1]===data[place][1]))+'<button data-page="atlas">Show all locations</button>'
 })

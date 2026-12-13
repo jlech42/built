@@ -66,7 +66,7 @@ for (const page of ['index','golden-gate','empire-state','statue-of-liberty','li
   assert.equal(meta['og:image:width'],'1200')
   assert.equal(meta['og:image:height'],'630')
 }
-for (const file of ['index.html','golden-gate.html','land.json','cover.jpg','more.jpg','previews.jpg',
+for (const file of ['index.html','golden-gate.html','land.json','cover.jpg',
   'film.jpg','opening.mp4','strauss.jpg','bay/clouds.jpg']) check(root,file)
 for (const key of ['iron','bridge','copper']){
   for (const suffix of ['.mp4','.webp','-phone.mp4','-phone.webp','-card.webp']){

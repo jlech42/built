@@ -24,16 +24,21 @@ const set=(selector,value)=>{
 async function run(){
   await until(()=>get(project),'Collection entry')
   await until(()=>get(project+' img').naturalWidth,'Artwork')
-  const total=all('#cards .card').length
-  const available=all('#cards a.card').length
+  check(all('#cards a.card').length===3&&all('#cards ul li').length===9,'Playable cards and development list')
   act('[data-filter="1"]')
-  check(get(project)&&all('#cards .card').length===available&&!get('#cards button.card'),'Available projects')
-  act('[data-filter="2"]')
-  check(!get(project)&&all('#cards button.card').length===total-available,'Coming soon')
+  check(get(project)&&all('#cards a.card').length===3&&!get('#cards ul'),'Available projects')
+  const towers=all('#choices button').find(button=>button.textContent==='Towers')
+  towers.click()
+  check(!get('#cards .card')&&get('#cards li').textContent.includes('Eiffel Tower'),'Text-only category')
   act('[data-filter="0"]')
   for(const view of ['search','atlas','timeline']){
     act('[data-page="'+view+'"]')
-    if(view==='search')set('#query','empire')
+    check(all('dialog .planned').length===9&&all('dialog img').length===3,view+' shows only playable covers')
+    if(view==='search'){
+      set('#query','Paris')
+      check(get('#results .planned').textContent.includes('Eiffel Tower')&&!get('#results img'),'Paris search')
+      set('#query','empire')
+    }
     if(view==='atlas'){
       await until(()=>get('[data-place="1"]'),'New York pin')
       get('[data-place="1"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))

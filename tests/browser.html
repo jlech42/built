@@ -39,18 +39,18 @@ async function test(){
   }
   home.getElementById('collection').scrollIntoView({behavior:'instant'})
   const links=group=>[...group.querySelectorAll('a.card')].map(card=>card.getAttribute('href'))
-  check(groups.length===2 && links(groups[0]).join()===playable.join(),'All three playable projects appear first')
-  check(!groups[0].querySelector('button.card')&&!groups[1].querySelector('a.card'),'Separate previews')
-  const previews=groups[1].querySelectorAll('button.card')
-  check(previews.length===9&&[...previews].every(b=>b.querySelector('.status').textContent==='Coming soon'),'Nine previews')
+  check(groups.length===1&&links(groups[0]).join()===playable.join(),'Three playable cards')
+  const planned=home.querySelectorAll('#cards ul > li')
   check(home.getElementById('first-group').textContent==='Available now 3'&&
-        home.getElementById('next-group').textContent==='Coming soon 9','Project counts')
-  home.getElementById('list').click()
-  check(home.getElementById('cards').classList.contains('rows')&&links(groups[0]).join()===playable.join(),'List ordering')
-  home.getElementById('grid').click()
-  previews[0].click()
-  check(home.querySelector('dialog[open] .label').textContent==='Coming soon','Preview panel')
-  home.getElementById('close').click()
+        home.getElementById('next-group').textContent==='In development','Collection headings')
+  check(planned.length===9&&[...planned].every(row=>!row.querySelector('img,button,a,.status,sup')&&
+        row.querySelector('span').textContent.includes(' · ')),'Nine text-only rows with places and dates')
+  check(planned[0].textContent.includes('Eiffel Tower')&&planned[0].textContent.includes('Paris, France · 1887–1889'),'Eiffel Tower details')
+  frame.width=375
+  await wait(100)
+  check([...planned].every(row=>row.scrollWidth<=row.clientWidth&&row.getBoundingClientRect().right<=375),'Phone list fits')
+  frame.width=960
+  await wait(100)
   const goldenGate=home.querySelector('a.card[href="golden-gate.html"]')
   check(goldenGate.querySelector('img').getAttribute('src')==='reel/bridge-card.webp','The card uses the live reconstruction')
   const loaded = new Promise(resolve=>frame.onload=resolve)
