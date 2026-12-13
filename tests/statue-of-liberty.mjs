@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
-import {clock,stage,chapters} from '../projects/statue-of-liberty/construction/sequence.js'
+import {clock,stage,chapters,usingDerrick} from '../projects/statue-of-liberty/construction/sequence.js'
+import {frameCount,shot} from '../website/reel-shots.mjs'
 import * as site from '../projects/statue-of-liberty/models/site.js'
 import {surface} from '../projects/statue-of-liberty/models/surface.js'
 
@@ -32,6 +33,14 @@ assert.equal(stage(1).veil,0)
 assert.ok(clock.duration*(1-clock.pos(1885.458))>=90)
 for(const id of [14921,14922,14924])assert.ok(statSync(base+'view'+id+'.webp').size>10000)
 assert.equal(at(1886.82).skin,1)
+// The homepage camera must not cross a lift reset or the unveiling.
+const frames=frameCount('copper')
+for(let i=0;i<frames;i++){
+ const {t,match}=shot('copper',i/(frames-1))
+ const s=stage(t/clock.duration)
+ assert.ok(s.i===16&&s.skin>=.97&&!usingDerrick(s)&&!s.veil,'Liberty reel changes stage at frame '+i)
+ assert.ok(match.shot.every(Number.isFinite))
+}
 for(const make of [site.scaffold,site.pylon,site.fort,site.pedestal,site.ship,site.yard,site.crates,site.workshop,site.harbor,site.pier,site.anchors,site.exhibition,site.capstan,site.traveler]){
  const m=make()
  assert.ok(m.instanceMatrix.array.every(Number.isFinite),make.name)

@@ -62,9 +62,9 @@ nav>*:hover::after,#scene:hover cite::after{transform:scaleX(1)}
   linear-gradient(180deg,#0c141aae,transparent 31%,transparent 63%,#080f17bf)}
 .shot{--focus:75%;opacity:0;transition:opacity .8s ease}
 .shot[data-film="bridge"]{--focus:83%}
-.shot[data-film="copper"]{--focus:79%}
+.shot[data-film="copper"]{--focus:79% 35%}
 .shot.active{opacity:1}
-.shot img,.shot video{object-fit:cover;object-position:var(--focus) center}
+.shot img,.shot video{object-fit:cover;object-position:var(--focus)}
 .shot video{opacity:0}
 .shot video.playing{opacity:1}
 .intro{position:relative;width:fit-content}
@@ -276,6 +276,13 @@ article .rows .status{font-size:13px;flex:none}
  footer span{display:none}
  footer .logo{margin-right:auto;font-size:28px}
  footer{font-size:14px;gap:18px}
+}
+/* Keep Liberty's face above the headline as the camera pulls back. */
+@media(max-width:760px) and (orientation:portrait){
+ .shot[data-film="copper"]{height:min(68%,55svh);mask-image:linear-gradient(#000 75%,transparent)}
+}
+@media(max-width:560px) and (orientation:portrait){
+ .shot[data-film="copper"]{--focus:50% 65%}
 }
 @media(max-width:570px){
  .bar{flex-wrap:wrap;gap:9px;margin-bottom:14px}

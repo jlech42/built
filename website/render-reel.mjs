@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url'
 import {mkdtemp,copyFile,mkdir,rm,readdir} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {frameRate,frameCount,shot} from './reel-shots.mjs'
 
 const require=createRequire(import.meta.url)
 const {chromium}=require('playwright')
@@ -16,13 +17,15 @@ const origin='http://127.0.0.1:'+(Number(process.env.PORT)||8768)
 const dest=fileURLToPath(new URL('./public/reel/',import.meta.url))
 const stills=process.argv.includes('--stills'),film=process.argv.includes('--film')
 if(!stills&&!film)throw Error('Choose --stills, --film or both')
-const w=1870,h=880,frames=216
+const w=1870,h=880
+const only=process.argv.find(arg=>arg.startsWith('--only='))?.slice(7)
 // The portrait framing is the same view, cropped before encoding for phones.
 const projects=[
  {id:'es',key:'iron',left:898,cover:{t:84}},
  {id:'gg',key:'bridge',left:932,cover:{lift:20.6}},
- {id:'lib',key:'copper',left:888,cover:{t:134.9,match:{width:1480,shot:[0,78,0,32,.54,-4],lens:34,offset:-.018}}}
-]
+ {id:'lib',key:'copper',left:770,cropWidth:1100,cover:{t:134.9,match:{width:1480,shot:[0,78,0,32,.54,-4],lens:34,offset:-.018}}}
+].filter(project=>only===undefined||only===project.key)
+if(!projects.length)throw Error('Choose --only=iron, --only=bridge or --only=copper')
 
 async function start(page,k,w,h){
  await page.goto(origin+'/capture.html')
@@ -68,29 +71,25 @@ async function start(page,k,w,h){
  },{k,w,h})
 }
 
-// The three renderers use their own clocks. Bridge time is measured from
-// January 1933 in months. The other two use playback seconds.
-function shot(key,u){
- if(key==='bridge')return {t:44.37+.99*u,mode:'title'}
- if(key==='iron')return {t:90.92+8.99*u,pose:{fx:.719,fy:.49,vertical:38.5-u*2.6}}
- return {t:134.1+4.78*u,match:{width:2176,shot:[-.28,78.46-u*.69,0,23.5+u*1.33,-.39+u*.62,-2.3+u*3.76],lens:34,offset:-.228}}
-}
-
 async function grab(page,q){
   return Buffer.from(await page.evaluate(q=>snap(q),q),'base64')
 }
 
-async function record(page,{id,key,left},out){
+async function record(page,{id,key,left,cropWidth=800},out){
   await start(page,id,w,h)
+  const fps=frameRate(key),frames=frameCount(key)
+  // Liberty plays as a single uncut orbit. Avoid refreshing the fine copper
+  // texture with a new keyframe every two seconds in the middle of the shot.
+  const gop=key==='copper'?frames:2*fps
   const scale='scale='+w+':'+h+':in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p'
   function stream(file,rate,buffer,filter){
-    return ['-map','0:v','-vf',filter,'-an','-c:v','libx264','-preset','medium','-crf','20',
-      '-maxrate',rate,'-bufsize',buffer,'-threads','4','-movflags','+faststart','-g','48',
+    return ['-map','0:v','-vf',filter,'-an','-c:v','libx264','-preset',key==='copper'?'slow':'medium','-crf','20',
+      '-maxrate',rate,'-bufsize',buffer,'-threads','4','-movflags','+faststart','-g',String(gop),
       '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',join(out,file+'.mp4')]
   }
-  const proc=spawn(ffmpeg,['-loglevel','error','-nostdin','-y','-f','image2pipe','-framerate','24',
+  const proc=spawn(ffmpeg,['-loglevel','error','-nostdin','-y','-f','image2pipe','-framerate',String(fps),
     '-vcodec','mjpeg','-i','pipe:0',...stream(key,'3200k','5100k',scale),
-    ...stream(key+'-phone','1250k','1800k',scale+',crop=800:880:'+left+':0')],{stdio:['pipe','ignore','inherit']})
+    ...stream(key+'-phone','1250k','1800k',scale+',crop='+cropWidth+':'+h+':'+left+':0')],{stdio:['pipe','ignore','inherit']})
   const done=once(proc,'close')
   try{
     for(let i=0;i<frames;i++){
@@ -98,7 +97,7 @@ async function record(page,{id,key,left},out){
       if(i===0){
         const first=sharp(frame).resize(w,h)
         await first.clone().webp({quality:89}).toFile(join(out,key+'.webp'))
-        await first.extract({left,top:0,width:800,height:h}).webp({quality:88}).toFile(join(out,key+'-phone.webp'))
+        await first.extract({left,top:0,width:cropWidth,height:h}).webp({quality:88}).toFile(join(out,key+'-phone.webp'))
       }
       if(!proc.stdin.write(frame))await once(proc.stdin,'drain')
     }

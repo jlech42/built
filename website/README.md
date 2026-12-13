@@ -26,11 +26,14 @@ node --run test
 
 Use the same `PORT` in both terminals if you change the default of 8768.
 Set `FFMPEG` to the encoder path if it is outside the shell search path.
-Use either flag on its own to export just one group.
+Use either flag on its own to export just one group. To refresh a single
+project, append `--only=iron`, `--only=bridge` or `--only=copper`.
 
-- `--film` renders nine seconds at 24 frames per second per project and exports
-  both wide and portrait copies with matching first-frame posters. The changes in
-  time and camera angle in `shot()` are editorial choices. The clips have no audio.
+- `--film` renders nine silent seconds per project and exports wide and portrait
+  copies with matching first-frame posters. Iron and Bridge run at 24 fps.
+  Liberty runs at 60 fps. The [camera move](reel-shots.mjs) stays between the
+  removal of the derrick and the arrival of the veil. Crossing either event
+  during the orbit makes the hardware or cloth appear to jump.
 - `--stills` exports three covers and the Golden Gate view for photograph 3
   using the existing calibrated camera. The other two comparisons use the stills
   shipped with those projects. For credits, see the linked original prints in
