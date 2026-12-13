@@ -93,7 +93,7 @@ async function test(name,id){
         'Editorial time must not imply an exposure date')
     }
   }
-  for(const time of study?[87,96.8]:liberty?[22,150]:[105,150]){
+  for(const time of study?[87,96.8]:liberty?[22,150]:[105,150,267]){
     seek(tickAt(time))
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
     const date=get('#when').getBoundingClientRect(),pin=get('#pin').getBoundingClientRect()
@@ -104,9 +104,9 @@ async function test(name,id){
     check(!get('#months .year'),'No separate highlighted year')
     for(const b of all('#months button:not([hidden])')){
       const mark=b.getBoundingClientRect()
-      const overlaps=mark.left<date.right&&mark.right>date.left
+      const overlaps=mark.left<date.right+12&&mark.right>date.left-12
       check((frame.contentWindow.getComputedStyle(b).visibility==='hidden')===overlaps,
-        'Only overlapping desktop landmarks hidden at '+time+'s · '+b.textContent)
+        'Calendar clearance at '+time+'s · '+b.textContent)
     }
   }
   check(get('#seek').getAttribute('aria-valuetext').includes(get('#when').textContent),'Spoken date')
@@ -114,15 +114,27 @@ async function test(name,id){
   rail.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:rect.right}))
   check(visible('#tip')&&get('#tip').textContent.includes(' · ')&&position()===before,'Preview without seeking')
   check(get('#tip').getBoundingClientRect().right<=rect.right+1,'Preview within rail')
+  check(get('#tip').getBoundingClientRect().bottom<=get('#controls').getBoundingClientRect().top,'Preview clears transport')
   rail.dispatchEvent(new PointerEvent('pointerleave'))
   check(!visible('#tip'),'Dismiss preview')
   checking('Title and Begin')
+  get('#seek').focus()
+  key('End')
+  check(position()===100000,'Seek end')
+  key('Home')
+  check(position()===0&&visible('#play'),'Seek home stays in story')
+  get('#seek').blur()
   key('Home')
   check(visible('#begin')&&!visible('#play')&&position()===0,'Title')
   check(get('#back').getAttribute('href')==='./#collection','Return link')
   check(get('#duration').textContent===get('#total').textContent,'Running time')
   check(get('#sound').getAttribute('aria-pressed')==='false','Starts muted')
   check(visible('#back')&&get('#back').textContent.trim()==='Back to collection','Collection label')
+  if(visible('#motion')){
+    click('#motion')
+    check(get('header #motion').textContent==='Resume motion'&&visible('#begin'),'Title pause')
+    click('#motion')
+  }
   click('#begin')
   check(visible('#back'),'Collection link during playback')
   check(get('#play').getAttribute('aria-label')==='Pause','Play')
@@ -130,6 +142,8 @@ async function test(name,id){
   await until(()=>position()>0,'Playback starts')
   if(name==='golden-gate'){
     const opacity=selector=>+frame.contentWindow.getComputedStyle(get(selector)).opacity
+    get('#play').blur()
+    frame.contentDocument.dispatchEvent(new PointerEvent('pointerdown'))
     await until(()=>opacity('header')===0 && opacity('#transport')===0 &&
       opacity('.storyLinks')===0,'Uninterrupted playback')
     check(visible('#caption') && opacity('#story')===1,'Keep caption during playback')
@@ -139,6 +153,9 @@ async function test(name,id){
   seek(12000)
   await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(resolve))
   check(position()===12000&&get('#play').getAttribute('aria-label')==='Play','Seek stops autoplay')
+  get('#play').focus()
+  key('a')
+  check(!get('#collection').open,'Native button suppresses single-key shortcuts')
   checking('Chapter navigation')
   click('#chapters')
   check(get('#play').getAttribute('aria-label')==='Play','Pause for reading')
@@ -157,6 +174,7 @@ async function test(name,id){
   check(!get('dialog[open]')&&frame.contentDocument.activeElement===get('#play'),'Chapter focus')
   check(get('#elapsed').textContent===choice.querySelector('time').textContent,'Chapter time')
   const t=position(),date=get('#date').textContent
+  get('#seek').focus()
   key('ArrowRight')
   const halfSecond=50000/duration
   check(Math.abs(position()-t-halfSecond)<1,'Fine keyboard step')
@@ -238,6 +256,13 @@ async function test(name,id){
       check(menu.hidden&&frame.contentDocument.activeElement===get(selector),'Menu focus')
     }
     check(get('#scrub').getBoundingClientRect().height>=44,'Scrub target height')
+    if(frame.contentWindow.matchMedia('(any-pointer:coarse)').matches){
+      for(const b of all('#stage button,#stage a')){
+        if(!b.getClientRects().length||frame.contentWindow.getComputedStyle(b).visibility!=='visible')continue
+        const box=b.getBoundingClientRect()
+        check(box.width>=44&&box.height>=44,'Touch target '+(b.id||b.textContent))
+      }
+    }
     for(const v of [0,97000,3000,100000]){
       seek(v)
       check(position()===v,'Timeline')
@@ -260,6 +285,8 @@ async function test(name,id){
       check(visible('#attribution')&&get('#attribution').textContent.trim()&&visible('#jump')&&
         bounds('#returnRow').top>=bounds('#mount').bottom-1&&bounds('#returnRow').bottom<=height,
         'Phone attribution and story link')
+      check(bounds('#jump').height===44&&get('#jump').scrollWidth<=get('#jump').clientWidth,
+        'Story link fits its label and arrow')
       check(visible('#count')&&visible('#previousPrint')&&visible('#nextPrint')&&
         bounds('.paging').bottom<=height,'Selected item and phone archive navigation')
       check(bounds('#contact').top>=bounds('#description').bottom&&bounds('#contact').height>0,

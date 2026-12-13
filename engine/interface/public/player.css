@@ -33,7 +33,7 @@ h1,h2,h3{font:400 3rem/1 var(--serif);letter-spacing:-.026em}
 
 /* A project owns its lens and poster. The player reserves the same space
    for type and controls over every reconstruction. */
-#stage{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100dvh;user-select:none;touch-action:none}
+#stage{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100dvh;user-select:none}
 #world,#cover,#light,#surface,#world canvas,#world video,#world img,#cover img{
   position:absolute;display:block;inset:0;width:100%;height:100%
 }
@@ -54,7 +54,7 @@ body:not(.title) #light::after{
 .title #light{background:
   linear-gradient(180deg,#07121ab8,transparent 25%,transparent 62%,#06101bd9),
   linear-gradient(92deg,#09131cb5,rgba(11,20,25,.5) 32%,transparent 67%)}
-#surface{z-index:-1;touch-action:none}
+#surface{z-index:-1;touch-action:pinch-zoom}
 .orbit #surface{cursor:grab}
 .orbit #surface:active{cursor:grabbing}
 header,nav,.eyebrow,.actions,.player,#controls,#tools,.storyLinks,#orientation,#back{display:flex;align-items:center}
@@ -101,7 +101,7 @@ h1 em{font-weight:400;letter-spacing:-.042em}
 #begin small{opacity:.8;font-size:.86em;letter-spacing:.015em;margin-left:-.32em}
 #scroll{font-size:.91em;gap:.72em}
 .mouse{width:1.04em;height:1.59em;border:1.55px solid;border-radius:1em;position:relative}
-.mouse::before{content:'';width:2px;height:.38em;border-radius:2px;background:currentColor;position:absolute;top:.22em;left:calc(50% - 1px);animation:roll 2.8s ease-in-out infinite}
+.mouse::before{content:'';width:2px;height:.38em;border-radius:2px;background:currentColor;position:absolute;top:.22em;left:calc(50% - 1px);animation:roll 2.8s ease-in-out}
 @keyframes roll{0%,27%{transform:none;opacity:1}60%,77%{transform:translateY(.4em);opacity:0}80%{transform:none;opacity:0}}
 @media(hover:hover){#begin:hover i{transform:scale(1.06);background:var(--accent)}}
 @media(pointer:coarse){
@@ -123,7 +123,7 @@ h1 em{font-weight:400;letter-spacing:-.042em}
 #heading{font-size:clamp(1.9rem,2.45vw,3rem);line-height:1.08;text-wrap:balance}
 #caption{font-size:clamp(1rem,1.13vw,1.32rem);max-width:32em;line-height:1.45;text-wrap:pretty}
 .storyLinks{gap:clamp(18px,1.6vw,32px);font-size:clamp(.875rem,.97vw,1.1rem);margin-top:6px}
-.storyLinks button{white-space:nowrap;text-shadow:inherit}
+.storyLinks button{text-align:left;text-shadow:inherit}
 .storyLinks svg{width:1.34em;height:1.34em}
 
 #stage:has(#ending:not([hidden])) :is(#story,#orientation,#guides,#levels){visibility:hidden}
@@ -140,7 +140,7 @@ h1 em{font-weight:400;letter-spacing:-.042em}
   #ending .actions{flex-direction:column;align-items:flex-start}
 }
 @media(max-height:500px) and (min-aspect-ratio:11/10){
-  #ending{bottom:calc(var(--base) + 84px);padding:10px 14px}
+  #ending{bottom:calc(var(--base) + 90px);padding:10px 14px}
   #ending .actions{flex-direction:row}
 }
 
@@ -163,7 +163,7 @@ h1 em{font-weight:400;letter-spacing:-.042em}
 .popup{
   position:absolute;bottom:calc(100% + 10px);right:0;min-width:192px;
   background:#192023fa;padding:6px;box-shadow:0 8px 34px #0004;border:1px solid #fff4;
-  max-height:calc(100dvh - var(--base) - 145px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y
+  max-height:calc(100dvh - var(--base) - 145px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom
 }
 #speeds{min-width:116px}
 .popup button{width:100%;text-align:left;justify-content:flex-start;white-space:nowrap;padding:0 .88em}
@@ -204,7 +204,7 @@ body:not(.title) #months .near{visibility:hidden}
 #months button:first-child{transform:none;justify-content:start}
 #months button:last-child{transform:translateX(-100%);justify-content:end}
 #rewind:not(:empty),#tip{
-  position:absolute;bottom:27px;width:max-content;max-width:100%;
+  position:absolute;bottom:78px;width:max-content;max-width:100%;
   font-size:.9rem;line-height:1.3;background:#151b1ef7;border:1px solid #fff4;padding:.62em 1em;text-align:center
 }
 #when,#tip{
@@ -222,7 +222,7 @@ body:not(.title) #months .near{visibility:hidden}
 #orientation svg{width:18px}
 #restore{position:absolute;bottom:var(--base);right:var(--pad);background:#10101070;border-radius:50%;opacity:.66}
 #restore:hover,#restore:focus-visible{opacity:1}
-#loading,#hint{
+#loading,#hint,#recovery{
   position:absolute;left:50%;top:calc(var(--head) + 20px);transform:translateX(-50%);
   width:max-content;max-width:80%;font-size:.94rem;padding:.65em 1.14em;background:#101519dc;
   text-align:center;pointer-events:none
@@ -371,7 +371,7 @@ body.watching #stage :is(header a,header button,#transport,.storyLinks button,#o
   h1{font-size:min(11.45vw,16.9vh);margin:.18em 0 .27em}
   .actions{font-size:.86rem;gap:14px}
   #begin i{width:38px}
-  #story{--offset:84px;width:min(48%,450px)}
+  #story{--offset:90px;width:min(48%,450px)}
   #heading{font-size:min(4.5vw,6.5vh)}
   .chapterLine{gap:4px 10px;margin-bottom:6px}
   #light{background:linear-gradient(transparent 52%,#040c13c9),radial-gradient(ellipse 67% 68% at 3% 78%,#07111adb,transparent)}
@@ -385,7 +385,7 @@ body.watching #stage :is(header a,header button,#transport,.storyLinks button,#o
   #views{right:-45px}
   #views:has(button:nth-child(6)){display:grid;width:344px;grid-template-columns:repeat(2,minmax(0,1fr))}
   #views button:first-child,#views .layer{grid-column:1/-1}
-  .popup{max-height:calc(100dvh - var(--base) - 90px)}
+  .popup{max-height:calc(100dvh - var(--base) - 100px)}
   .popup .layer{margin:0;min-height:37px;padding-top:0}
 }
 @media(max-width:560px) and (min-aspect-ratio:11/10){
@@ -404,4 +404,40 @@ body.watching #stage :is(header a,header button,#transport,.storyLinks button,#o
   body.study #story #heading{font-size:clamp(2rem,8.5vw,3rem)}
   body.study #story #stamp{font-size:.77rem}
   body.study #story .chapterLine{align-items:start;flex-direction:column;gap:9px}
+}
+
+#motion{font-size:.86em;color:#fffe}
+@media(max-width:520px){
+  header:has(#motion:not([hidden])) #back span{display:none}
+  header:has(#motion:not([hidden])) #back{margin-left:-11px}
+  #motion{font-size:12px}
+}
+#recovery{pointer-events:auto;z-index:3}
+#recovery button{padding-inline:10px;text-decoration:underline}
+#stage:has(#recovery:not([hidden])) #loading{display:none}
+.title #tip{bottom:27px}
+.storyLinks{flex-wrap:wrap;row-gap:0}
+@media(any-pointer:coarse){
+  button,a{min-width:44px!important;min-height:44px!important}
+  #months button{padding-bottom:20px}
+  #stage{--base:max(26px,calc(3vh + env(safe-area-inset-bottom)))}
+  #stage:focus-within :is(header,#transport,.storyLinks,#orientation){transition:none}
+  #tools #speed,#tools #clean{margin-left:0}
+}
+@media(max-height:560px),(max-width:500px){
+  #story,#ending{
+    max-height:calc(100dvh - var(--base) - var(--offset,122px) - var(--head));
+    overflow:auto;overflow-wrap:anywhere;pointer-events:auto;touch-action:pan-y pinch-zoom
+  }
+  .orbit #story{max-height:calc(100dvh - var(--base) - var(--offset) - var(--head) - 56px)}
+  #story button:focus-visible{outline-offset:-2px}
+}
+@media(any-pointer:coarse) and (max-height:500px) and (min-aspect-ratio:11/10){
+  body:not(.title) #stage{--base:calc(8px + env(safe-area-inset-bottom))}
+}
+@media(max-width:355px){
+  #controls #runtime{font-size:0}
+  #elapsed{font-size:12px}
+  #back span{display:none}
+  #story{width:calc(100% - 2*var(--pad))}
 }
