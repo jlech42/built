@@ -7,7 +7,8 @@ import {clamp} from '../research/survey.js'
 import {$} from '../../../engine/interface/ui.js'
 
 export function stage(onRecorded){
-  const canvas=$('model'),expose=projection()
+  const canvas=$('model'),plate=$('plate'),expose=projection()
+  let stacked=false,edge=0
   let model,cameraFor,film,still,media,request,playingFilm=false,first=true,lastWidth,lastHeight,scale=1
   let width=0,height=0,slow=0,previous=0
   function recorded(){
@@ -90,6 +91,21 @@ export function stage(onRecorded){
     request=params
     if(!width||!height)measure()
     expose(params,width/height,film)
+    // Only the empty matte crosses the caption gutter during the approach.
+    // The print develops later, entirely inside it at the camera's scale.
+    if(edge&&!plate.hidden){
+      const box=plate.style
+      if(stacked){
+        const available=edge-parseFloat(box.top)
+        if(parseFloat(box.height)>available)box.height=available+'%'
+      }else{
+        const left=parseFloat(box.left)
+        if(left<edge){
+          box.width=(parseFloat(box.width)+left-edge)+'%'
+          box.left=edge+'%'
+        }
+      }
+    }
     if(film){
       // Apply the recorded framing to the media inside the viewport.
       // On leaving a study, the empty placement restores normal playback.
@@ -131,6 +147,10 @@ export function stage(onRecorded){
   }
   function measure(){
     width=Math.max(1,$('stage').clientWidth);height=Math.max(1,$('stage').clientHeight)
+    stacked=width/height<=1.1
+    const compact=width>=700&&(width<1440||width/height<1.6)
+    edge=compact?(stacked?54:36):0
+    $('stage').style.setProperty('--study-edge',(edge||100)+'%')
   }
   new ResizeObserver(()=>{
     measure()
