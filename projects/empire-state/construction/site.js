@@ -1,7 +1,7 @@
 import {fifth} from './avenue.js'
 import {surface as M, Batch, tone} from '../models/kit.js'
 import {lot,plate,level,rng,clamp,during} from '../research/survey.js'
-import {day,foundationAt} from './timeline.js'
+import {day,foundationAt,opening} from './timeline.js'
 import {basementLift,bearing} from './rigging.js'
 import {axes,lineZ,colors as C,column} from './frame.js'
 const both=[-1,1]
@@ -94,12 +94,74 @@ function grillage(b,x,y,z,size,detail){
     b.rod(x+i*.48,y+.75,z+j*.48,.084,.055,0x867a69,M.steel)
   }
 }
+// S 61 and 67 bracket the first basement framing and protective floor.
+// Build out from the east. A platform needs steel and all four posts.
+// Keep shafts for the low derricks and leave the pit visible below.
+function basement(b,t,frame){
+  const grid=axes(1),rows=lineZ(plate(1),0),y=level(0),rand=rng(414)
+  const fixed=t>=day(416),edges=new Set()
+  for(let i=1;i<grid.length;i++)for(let j=1;j<rows.length;j++){
+    const l=grid[i-1],r=grid[i],a=rows[j-1],d=rows[j]
+    const x=(l+r)/2,z=(a+d)/2,w=r-l,h=d-a
+    // Reserve the neighboring bays for access to the active derrick.
+    const open=x>11&&x<40&&z< -8&&z> -25&&a!==-20
+    const start=Math.max(foundationAt(l,d).col,day(410)+(64-x)*.049+1.28*rand(),
+      open?day(415)+.4:0)
+    const cover=rand(),stack=rand()
+    if(t<start)continue
+    if(!fixed){
+      // An adjacent bay may still be open on either side.
+      for(const u of [l,r]){
+        const key=(u===l?i-1:i)*16+j
+        if(edges.has(key))continue
+        edges.add(key)
+        b.box(u,y-.32,z,.23,.55,h,C.web,M.steel)
+        b.box(u,y-.04,z,.42,.08,h,C.edge,M.steel)
+      }
+      for(const v of [a,d]){
+        const key=512+i*16+(v===a?j-1:j)
+        if(edges.has(key))continue
+        edges.add(key)
+        b.box(x,y-.32,v,w,.55,.21,C.web,M.steel)
+        b.box(x,y-.04,v,w,.08,.42,C.edge,M.steel)
+      }
+      if(t>start+.35)for(const k of both)b.box(x+k*w/6,y-.19,z,.19,.36,h,C.angle,M.steel)
+    }
+    if(frame||t<start+.4)continue
+    if([0,18,49].some(u=>Math.abs(Math.abs(x)-u)<w/2+1&&
+      Math.abs(Math.abs(z)-(u?10:0))<h/2+1))continue
+    const crossing=j===4||j===8||i===12
+    const laid=clamp((t-day(412)-(64-x)*.035-cover*2.34)/1.3)
+    const landing=l===27.9&&a===-20
+    const boards=landing?12:Math.max(crossing?3:0,Math.floor(laid*(cover>.64?4:12)))
+    for(let k=0;k<boards;k++){
+      const v=z+(k-5.5)*h/13
+      b.box(x,y+.08,v,w-.025,.16,h/13-.017,tone(wood,.78+.47*((k*.37+cover)%1)),M.timber)
+    }
+    if(boards<10)continue
+    if(landing){
+      for(const k of both){
+        b.box(x+2.2*k,y+.29,-17.55,.33,.26,1.6,wood,M.timber)
+        if(!fixed)b.part('suit').block(x+1.8*k,y+.16,-18.58,1,1,1,
+          k<0?0xbaa98e:0x755344,M.standing,0,0,-Math.PI/2)
+      }
+      if(fixed)b.box(x,y+.67,-17.55,6.4,.5,.31,C.web,M.steel)
+    }else if(stack<.31){
+      for(let k=0;k<5;k++)b.box(x+.16*Math.sin(k),y+.26+.2*k,z,w*.74,.19,.89,
+        stack<.17?C.web:0xb08a61,stack<.17?M.steel:M.timber,0,0,cover*.12)
+    }else if(stack>.78){
+      for(const k of both)b.part('suit').block(x+k*.82,y+.16,z+.43*k,1,1,1,
+        k<0?0xc1ae8d:0x494348,M.standing,0,0,k<0?0:Math.PI)
+    }
+  }
+}
 export function groundwork(b,s,frame=false){
   const {t}=s
   if(t<day(303))sidewalk(b,t)
   // Once the floors hide the pit, only the cutaway needs these members.
   if(t>day(502)&&!frame)return
   const random=rng(1930)
+  if(t>=day(410)&&t<day(428))basement(b,t,frame)
   const motion=basementLift(t)
   for(const {x,z,pour,bed,col} of piers){
     const size=1.66+random()*.73
@@ -194,6 +256,18 @@ export function traffic(b,s,time){
   const spacing=39.62+45.7,travel=time*7.21
   const loop=(v,span)=>(v+span*.5)%span-span*.5
   const cars=rng(194)
+  // Passing traffic along Fifth, separate from the opening-day queue.
+  if(s.t>=day(305)&&s.t<opening-4){
+    for(const [lane,dir] of [[67.51,1],[68.29,-1]]){
+      for(const [i,start] of [-26,-15,-9,-4.6,3.47,5.3,13,19.6,21.1,29].entries()){
+        const z=loop(start+(dir<0?2.6:0)+dir*(time-185)*1.21,68)
+        if(Math.abs(z)>33)continue
+        const scale=.91+.033*(i%4)
+        b.part(styles[(i+dir+1)%5]).block(lane,.13,z,scale,scale,scale,
+          colors[(i+dir+1)%6],0,0,0,-dir*Math.PI/2)
+      }
+    }
+  }
   for(const k of both){
     for(let i=0;i<6;i++){
       for(let row=0;row<3;row++){
@@ -229,8 +303,8 @@ export function traffic(b,s,time){
       if(Math.abs(x)<67)b.part(styles[i%5]).block(x,.14,z,scale,scale,scale,color,0,0,0,k<0?Math.PI:0)
       if(i%2)b.part('suit').block(92+random()*1.9,.14,k*((dz+time*1.25)%120-60),scale,scale,scale,color,0,0,0,-k*Math.PI/2)
     }
-    if(s.t>day(305)){
-      const size=clamp((s.t-day(305))/54)
+    if(s.t>=opening-4){
+      const size=clamp((s.t-opening+4)/4)
       for(let i=0;i<43*size;i++){
         const scale=.88+.14*audience()
         const z=k*(1.65+(i*5%43)*.344+.22*audience())

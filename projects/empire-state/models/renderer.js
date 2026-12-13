@@ -7,6 +7,24 @@ import {stride} from './kit.js'
 import {rng,during,clamp} from '../research/survey.js'
 import {opening,end,clock} from '../construction/timeline.js'
 
+// One pair of rows, shared by the splice straps and both column ends.
+// Only the outer edges of the strap are inset. Hole axes stay identical.
+export function drilled(width){
+  const outline=new T.Shape()
+  const r=width/2
+  outline.moveTo(-r,-.12)
+  outline.lineTo(r,-.12)
+  outline.lineTo(r,.12)
+  outline.lineTo(-r,.12)
+  outline.closePath()
+  for(const x of [-.135,.135])for(const y of [-.06,.06]){
+    const hole=new T.Path()
+    hole.absarc(x,y,.025,0,2*Math.PI,true)
+    outline.holes.push(hole)
+  }
+  return new T.ExtrudeGeometry(outline,{depth:1,bevelEnabled:false,curveSegments:6}).translate(0,0,-.5)
+}
+
 function texture(){
   const random=rng(34)
   const field=new Uint8Array(256*256)
@@ -49,7 +67,7 @@ export function renderer(canvas,gl,extra={}){
       }`,fragmentShader:skyShader}))
   sky.renderOrder=100; sky.frustumCulled=false
   scene.add(sky)
-  const shapes={eagle:eagle(),flag:new T.BoxGeometry(1,1,1,36,6,1),box:new T.BoxGeometry(),rod:new T.CylinderGeometry(.5,.5,1,10),
+  const shapes={drilled:drilled(.45),strap:drilled(.414),eagle:eagle(),flag:new T.BoxGeometry(1,1,1,36,6,1),box:new T.BoxGeometry(),rod:new T.CylinderGeometry(.5,.5,1,10),
     cone:new T.CylinderGeometry(.001,.5,1,14),round:new T.SphereGeometry(.5,10,8),
     drum:new T.CylinderGeometry(.5,.5,1,48),...extra}
   function attach(stream,name,moving,order,cast){

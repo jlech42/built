@@ -20,7 +20,8 @@ export function lineZ(p,x){
   return [-h,...z,h]
 }
 export const flange={center:.44,thickness:.13}
-export const pick = {width:.45,x:plate(43).w-.41,z:-plate(43).h+.41,y:level(43),height:level(45)-level(43)}
+export const stub=.46
+export const pick = {width:.45,x:plate(43).w-.41,z:-plate(43).h+.41,y:level(43)+stub,height:level(45)-level(43)-stub}
 export function column(b,x,z,low,high,width,detail=false,mat=C.steel){
   if(high<=low)return
   const y=(low+high)/2,h=high-low
@@ -61,6 +62,7 @@ function skeleton(b,n){
     if(h>p.center+.1){
       for(const x of [a+.4,d-.4]){
         b.box(x,high-.31,s*(h+p.center)/2,.25,.5,h-p.center,C.edge,M.steel)
+        if(Math.abs(x-pick.x)<.02&&s<0&&(n===44||n===45))continue
         column(b,x,s*(h-.42),low,high,wide)
       }
     }
@@ -70,7 +72,7 @@ function slab(b,n){
   const p=plate(Math.max(n-1,1)), y=level(n)-.08
   for(const [a,d,h] of p.parts)b.box((a+d)/2,y,0,d-a-.04,.16,h*2-.05,C.concrete,M.concrete)
 }
-function walls(b,n,pass){
+function walls(b,n,pass,lag=false){
   const p=plate(n), y=level(n), tall=level(n+1)-y, base=n<6
   const random=rng(n*13+755)
   const wall=(x,z,angle,w,count,pattern='pair')=>{
@@ -80,7 +82,10 @@ function walls(b,n,pass){
       b.box(x+ca*a+sa*offset,y+h,z-sa*a+ca*offset,width,height,depth,c,m,u,v,angle)
     }
     const bay=w/count
-    if(pass==='trim')box(0,tall/2,-.63,w,tall,.32,0x423938,M.brick)
+    // One end of a run can still be open when the leading bay reaches
+    // the next level. Split only the active office floors into two streams.
+    const stagger=n>12&&n<72
+    if(pass==='stone'&&!stagger)box(0,tall/2,-.63,w,tall,.32,0x423938,M.brick)
     for(let i=0;i<count;i++){
       let num=2
       const edge=Math.min(i,count-1-i)
@@ -93,10 +98,16 @@ function walls(b,n,pass){
       const sill=tall*(base&&n===1?.08:.22), pane=tall-sill-.22
       if(pass==='trim'){
         box(t,sill*.34,-.15,width,sill*1.27,.28,0x8f9190,M.spandrel,num)
-        box(t,sill+pane/2,-.18,width,pane+.17,.24,C.trim,M.metal)
-        box(t,sill+pane/2,-.049,width-.145,pane,.04,0x242529,M.plain)
+        for(const side of signs)box(t+side*(width-.075)/2,sill+pane/2,-.18,.075,pane+.17,.24,C.trim,M.metal)
+        box(t,sill+pane+.044,-.18,width,.088,.24,C.trim,M.metal)
       } else if(pass==='stone'){
         const stone=tone(C.stone,.95+.085*random()),side=(bay-width)/2
+        if(stagger){
+          const trailing=i<count*(.42+.14*Math.sin(n*.72+x+z))
+          if(trailing!==lag)continue
+          box(t,tall/2,-.63,bay,tall,.32,0x423938,M.brick)
+        }
+        box(t,sill+pane/2,-.049,width-.145,pane,.04,0x242529,M.plain)
         for(const k of signs){
           const off=t+k*(width+side)/2
           box(off,tall/2,-.165,side-.009,tall-.012,.65,stone,M.limestone,n,base?1:0)
@@ -134,10 +145,11 @@ export function tower(){
     return {b,key,cutaway,count:s=>counts[clamp(Math.floor(s[key]+.00001)-lo+1,0,counts.length-1)]}
   }
   return [
-    layer(0,86,skeleton,'steel'),
-    layer(0,86,slab,'concrete',true),
+    layer(1,86,(b,n)=>{if(n===1)skeleton(b,0);skeleton(b,n)},'steel'),
+    layer(1,86,slab,'concrete',true),
     layer(6,85,(b,n)=>walls(b,n,'trim'),'trim',true),
     layer(6,85,(b,n)=>walls(b,n,'stone'),'stone',true),
+    layer(14,72,(b,n)=>walls(b,n-1,'stone',true),'stone',true),
     layer(6,85,(b,n)=>walls(b,n,'glass'),'windows',true),
     layer(1,5,(b,n)=>{walls(b,n,'trim');walls(b,n,'stone');walls(b,n,'glass')},'base',true)
   ]

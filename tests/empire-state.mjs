@@ -8,12 +8,13 @@ import {portraits} from '../projects/empire-state/models/portraits.js'
 import assert from 'node:assert/strict'
 import {statSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {Matrix4,PerspectiveCamera,Vector3} from '../engine/renderer/three.js'
+import {Matrix4,PerspectiveCamera,Vector3,Mesh,Raycaster,SphereGeometry} from '../engine/renderer/three.js'
 import {clock,cues,end,opening,day,dateLabel,state,timeAt} from '../projects/empire-state/construction/timeline.js'
 import {ft,lot,deck,summit,level,plates,plate} from '../projects/empire-state/research/survey.js'
 import {chapters,chapterAt,beats,captionAt} from '../projects/empire-state/research/history.js'
 import {prints,sources} from '../projects/empire-state/research/archive.js'
-import {lift,load,boomTip,basementLift,bearing} from '../projects/empire-state/construction/rigging.js'
+import {drilled} from '../projects/empire-state/models/renderer.js'
+import {firstBolt,plant,lift,load,boomTip,basementLift,bearing} from '../projects/empire-state/construction/rigging.js'
 import {carvedStone} from '../projects/empire-state/construction/avenue.js'
 import {footings} from '../projects/empire-state/construction/site.js'
 import {axes,lineZ,pick,flange,tower} from '../projects/empire-state/construction/frame.js'
@@ -149,7 +150,29 @@ for(let n=0;n<=240;n++){
   const base=[12,level(50)+1.1,8]
   assert.ok(boomTip(base,relay.hook,35)[1]>relay.hook[1])
 }
-close(lift(day(726)+.88).y,level(43))
+close(lift(day(726)+.88).y,level(43)+.46)
+close(pick.y+pick.height,level(45))
+// Look through the two meshes along each bolt axis, checking the solid land
+// between holes as well. A dark painted spot would fail this test.
+for(const width of [.414,pick.width]){
+  const mesh=new Mesh(drilled(width))
+  for(const x of [-.135,.135])for(const y of [-.06,.06]){
+    for(const dx of [0,.019,-.019,.032]){
+      const ray=new Raycaster(new Vector3(x+dx,y,1),new Vector3(0,0,-1))
+      assert.equal(ray.intersectObject(mesh).length===0,Math.abs(dx)<.025)
+    }
+  }
+}
+for(let tick=0;tick<=1000;tick++){
+  const t=day(726)+tick/1000,bolt=firstBolt(t)
+  if(bolt.push>0){
+    close(lift(t).y,pick.y)
+    close(bolt.x,-.135)
+    close(bolt.y,.18)
+    assert.ok(bolt.z>=.26325)
+  }
+}
+close(firstBolt(day(727)).z,.264)
 close(load(day(806)).y,level(25)+.54)
 close(load(day(827)).y,level(52)+.54)
 
@@ -163,6 +186,19 @@ for(let tick=0;tick<=225;tick++){
   const t=day(726)+tick/200,load=lift(t)
   arms.reset()
   crew(arms,state(t))
+  // Four flat soles, each fully supported on a different board.
+  const boards=new Set(),boxes=arms.boxes.data
+  for(let i=0;i<arms.boxes.count*stride;i+=stride){
+    if(Math.abs(boxes[i+5]-.026)>.00001)continue
+    const span=(j,k)=>Math.abs(boxes[j+k])+Math.abs(boxes[j+k+8])
+    for(let j=0;j<arms.boxes.count*stride;j+=stride){
+      if(boxes[j+15]!==10)continue
+      if([0,2].some(k=>2*Math.abs(boxes[i+3+4*k]-boxes[j+3+4*k])+span(i,k)>span(j,k)))continue
+      close(boxes[i+7]-.013,boxes[j+7]+boxes[j+5]/2,.00002)
+      boards.add(j)
+    }
+  }
+  assert.equal(boards.size,4)
   const held=load.approach>=.997&&t<=day(726)+.85
   for(const [part,count] of [['glove',4],['finger',20],['forearm',4]]){
     const mesh=garments[part].attributes.position,stream=arms.streams[part]
@@ -176,16 +212,80 @@ for(let tick=0;tick<=225;tick++){
       let gap=Infinity
       for(let k=0;k<mesh.count;k++){
         v.fromBufferAttribute(mesh,k).applyMatrix4(matrix)
-        // Check the flange, widened shoe and projecting rivets independently.
+        // Check the flange, fixed straps and projecting rivets independently.
         const face=edge?-v.x-pick.width/2:v.z-handPlane
         gap=Math.min(gap,face)
-        assert.ok(v.y>.275||Math.abs(v.x)>.245||Math.abs(v.z)>.2425)
+        assert.ok(v.y+load.y>pick.y+.24||Math.abs(v.x+load.x-pick.x)>.207||
+          Math.abs(v.z+load.z-pick.z)>handPlane+.036,part+' hits strap at '+tick)
         assert.ok(Math.abs(Math.abs(v.x)-.068)>.022||v.z>pick.width/2+.016)
       }
       assert.ok(gap>=0,part+' penetrates steel at '+tick)
       if(part==='forearm')close(Math.hypot(a[j+4],a[j+5],a[j+6]),.29)
       // Thumbs turn inward to avoid the rivets.
       else if(held&&(part==='glove'||i%5!==4))assert.ok(gap<.001,part+' loses contact at '+tick)
+    }
+  }
+}
+
+// Inspect the actual draw streams, including the handoff between crew and
+// plant. An independently emitted bolt in either stream must fail this check.
+const joint=new Batch(),knees=new SphereGeometry(.5,10,8)
+for(let ms=0;ms<=11000;ms+=ms<8400?50:10){
+  const t=day(726)+ms/10000,bolt=firstBolt(t)
+  joint.reset()
+  plant(joint,state(t),false)
+  const plantEnd=joint.rods.count*stride
+  crew(joint,state(t))
+  const rods=joint.rods.data,gloves=joint.streams.glove.data,arm=joint.streams.forearm.data
+  const hand=2*stride
+  let pieces=0
+  for(let j=0;j<joint.rods.count*stride;j+=stride){
+    const shank=Math.abs(rods[j+6]-.133)<.00001
+    const head=Math.abs(rods[j+6]-.033)<.00001
+    if(!(shank||head)||Math.abs(Math.abs(rods[j])-(shank?.038:.068))>.00001)continue
+    pieces++
+    const origin=new Vector3(rods[j+3],rods[j+7],rods[j+11]+(shank?.0665:-.0165))
+    const held=j>=plantEnd
+    assert.equal(held,bolt.push<1)
+    const support=held?new Vector3(...[0,1,2].map(k=>
+      gloves[hand+4*k+3]+.081*gloves[hand+k]+.08*gloves[hand+4+k])):
+      new Vector3(pick.x-.135,pick.y+.18,pick.z+.264)
+    assert.ok(origin.distanceTo(support)<.00003,'unsupported bolt at '+ms)
+    close(origin.z,pick.z+bolt.z,.00001)
+  }
+  assert.equal(pieces,bolt.fetch===1?2:0)
+  if(ms<8500||ms>9990)continue
+  const axis=a=>new Vector3().fromArray(a,hand+4).normalize()
+  assert.ok(axis(gloves).dot(axis(arm))>0,'folded wrist at '+ms)
+  if(ms<8650)continue
+  const pose=cameraFor(t,1.6),eye=new Vector3(...pose.eye)
+  if(ms===9000){
+    // The tip has crossed the outer strap. The exposed shaft still
+    // separates the glove from the plate at the judging frame.
+    assert.ok(bolt.z-.133<handPlane+.036&&bolt.z>handPlane+.13)
+    const line=new Vector3(pick.x+bolt.x,pick.y+bolt.y,pick.z+.32).sub(eye)
+    const ray=new Raycaster(eye,line.clone().normalize(),0,line.length())
+    for(const name of ['forearm','glove','finger','sleeve','trousers']){
+      const stream=joint.streams[name],a=stream.data,mesh=new Mesh(garments[name])
+      for(let j=0;j<stream.count*stride;j+=stride){
+        mesh.matrixWorld.set(a[j],a[j+4],a[j+8],a[j+3],a[j+1],a[j+5],a[j+9],a[j+7],
+          a[j+2],a[j+6],a[j+10],a[j+11],0,0,0,1)
+        assert.equal(ray.intersectObject(mesh).length,0,name+' masks bolt')
+      }
+    }
+  }
+  for(const x of [-.135,.135]){
+    const line=new Vector3(pick.x+x,pick.y-.18,pick.z+.264).sub(eye)
+    const ray=new Raycaster(eye,line.clone().normalize(),0,line.length())
+    for(const name of ['trousers','round']){
+      const stream=joint.streams[name],a=stream.data
+      const mesh=new Mesh(name==='round'?knees:garments.trousers)
+      for(let j=0;j<stream.count*stride;j+=stride){
+        if(Math.abs(a[j+7]-pick.y)>.5)continue
+        mesh.matrixWorld.set(a[j],a[j+4],a[j+8],a[j+3],a[j+1],a[j+5],a[j+9],a[j+7],
+          a[j+2],a[j+6],a[j+10],a[j+11],0,0,0,1)
+        assert.equal(ray.intersectObject(mesh).length,0,'leg masks lower plate at '+ms)
+      }
     }
   }
 }
@@ -211,11 +311,74 @@ function hashBatch(moving){
 }
 const times=[0,bearing.bed-.56,bearing.col-.75,day(407),day(609),day(726)+.23,day(726)+.58,
   day(726)+.93,day(819),day(919)+.52,day(1016),day(1027)+.48,day(1027)+.81,day(1028),day(1119),
-  day(1216)+.2,day(1216)+.77,day(113),opening,end]
+  day(1216)+.2,day(1216)+.77,day(113),opening,end,...[30,75,98.45,98.76,99,99.5,99.8,185,188].map(s=>timeAt(s/clock.duration))]
 const hashes=times.map(t=>digest(t))
 assert.equal(new Set(hashes).size,times.length)
 assert.notEqual(digest(times[4],true),hashes[4])
 for(let i=times.length-1;i>=0;i--)assert.equal(digest(times[i]),hashes[i])
+
+// The April plate is still open. Both deep voids and planked bays must
+// survive the switch from the first basement beams to the street floor.
+const april=state(timeAt(30/clock.duration))
+assert.equal(layers.find(l=>l.key==='concrete').count(april),0)
+assert.ok(footings().some(p=>p.col>april.t))
+digest(april.t)
+let planks=0
+for(let j=0;j<moving.boxes.count*stride;j+=stride){
+  const a=moving.boxes.data
+  if(a[j+15]===10&&Math.abs(a[j+7]-level(0)-.08)<.001)planks++
+}
+assert.ok(planks>150&&planks<12*21*11)
+function storyLens(t,aspect){
+  const p=cameraFor(t,aspect),cam=new PerspectiveCamera(p.vertical,aspect,.65,31500)
+  cam.position.fromArray(p.eye)
+  cam.lookAt(...p.target)
+  cam.setViewOffset(aspect,1,(.5-p.fx)*aspect,.5-p.fy,aspect,1)
+  cam.updateMatrixWorld()
+  return cam
+}
+for(const aspect of [.46,1.6]){
+  const basement=storyLens(april.t,aspect)
+  const pivot=[18,-7.55,-10]
+  const tip=new Vector3(...boomTip(pivot,[31.8,0,-17.55],21)).project(basement)
+  assert.ok(Math.abs(tip.x)<.85&&Math.abs(tip.x-new Vector3(...pivot).project(basement).x)>.29)
+  const doors=storyLens(day(305),aspect)
+  for(const z of [-3.17,0,3.17])for(const y of [.16,3.42]){
+    const corner=new Vector3(65.82,y,z).project(doors)
+    assert.ok(Math.abs(corner.x)<.9&&Math.abs(corner.y)<.56)
+  }
+  for(let frame=9865;frame<10000;frame+=5){
+    const seconds=frame/100
+    const t=timeAt(seconds/clock.duration),cam=storyLens(t,aspect)
+    arms.reset()
+    crew(arms,state(t))
+    const faces=arms.streams.face.data
+    for(const i of [0,stride]){
+      const cap=new Vector3(faces[i+3],faces[i+7]+.2,faces[i+11]).project(cam)
+      assert.ok(Math.abs(cap.x)<.87&&cap.y<.92,[seconds,aspect,cap.x,cap.y].join(" "))
+    }
+    const plate=new Vector3(pick.x,pick.y-.24,pick.z+.264).project(cam)
+    assert.ok(plate.y>-.63)
+  }
+}
+// Sample every masthead and boom tip through the July wide shot.
+for(let seconds=70;seconds<77;seconds+=.25){
+  const t=timeAt(seconds/clock.duration)
+  moving.reset()
+  plant(moving,state(t),false)
+  for(const aspect of [.46,1.6]){
+    const cam=storyLens(t,aspect)
+    const a=moving.rods.data
+    let heads=0
+    for(let j=0;j<moving.rods.count*stride;j+=stride){
+      if(![.472,.42].some(width=>Math.abs(a[j]-width)<.0001))continue
+      heads++
+      const point=new Vector3(a[j+3],a[j+7],a[j+11]).project(cam)
+      assert.ok(point.y<.88&&Math.abs(point.x)<1,'derrick clipped at '+seconds)
+    }
+    assert.equal(heads,8)
+  }
+}
 
 // Story and archive share the original print's optical center and scale.
 assert.equal(moments.length,4)

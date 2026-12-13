@@ -208,13 +208,53 @@ Each export flag can run independently. `PORT` and `FFMPEG` override the
 local server port and encoder path. Check the [walkthrough](http://127.0.0.1:8768/empire-walkthrough.html)
 with WebGL enabled and disabled. Run `node --run test` again to remove the test page.
 
+### Field notes · open work fronts
+
+The [Starrett album finding aid](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html)
+gives dated captions. The resulting bay layouts, equipment positions, loads,
+clothing, timing and division of labour are illustrative.
+
+- At [30 seconds](http://127.0.0.1:8768/empire-state.html#t=30) the view is
+  April 14. The April 7 picture in A, p. 241, shows an earlier stage.
+  S 61 (p. 13, image 70) places connecting beams on April 10. S 67–68
+  (p. 14, images 75–76) record protective decking on April 14. The model
+  leaves openings around the active derrick and delays some western posts.
+  The warmer steel on the boom, the timber landing and the exact path of
+  the suspended beam are illustrative. The photograph does not date that pick.
+  S 185 (p. 28, image 146) shows basement floor build-up in July. The
+  April coverage of the floor below the platforms remains unknown.
+- At [75 seconds](http://127.0.0.1:8768/empire-state.html#t=75) the camera
+  holds the boom tips above the open frame. Compare the projecting work
+  levels in C (July issue, PDF p. 113). S 184 (p. 52, image 279) identifies
+  paired hoist heads at the 21st-floor setback on July 8. The July 4 view
+  anticipates that evidence. The route from the sixth floor, opposing cars,
+  short runs of raised staging and one-floor lag in some stone bays are
+  interpretations. The schedule still describes the leading crew.
+
+- At [185 seconds](http://127.0.0.1:8768/empire-state.html#t=185) the lens
+  starts near street level to count the doors between the fluted piers
+  (P, pp. 551–553 and L, pp. 14–15), then follows the piers upward.
+  Sun angle, passing pedestrians and the build-up of the queue in the
+  opening sequence are illustrative. The walkers do not establish occupancy.
+
 ### Guiding the July column
 
 In [the July lift](http://127.0.0.1:8768/empire-state.html#t=96.8), the
 original reach let the workers' hands disappear into the steel. S 221 anchors
 the height of the frame. The two workers, their hand positions and the pick
 from level 43 to 45 are illustrative. See the [three review frames](../../docs/rendering.md)
-for the approach, contact and release.
+for the earlier approach, contact and release. Those saved frames predate
+the raised joint and the detail cut at 98.65 seconds.
+
+A, p. 243, figs. 3–4 and the Hine *Girders and workers* print inform the
+built-up section and rows of holes. Neither establishes this joint design.
+The 460 mm stub above floor 43, two perforated straps, hole spacing and
+one loose bolt are illustrative. The upper member still ends at level 45.
+At [99 seconds](http://127.0.0.1:8768/empire-state.html#t=99) the nearer
+worker presses the first bolt into the aligned holes. The bolt appears
+in the glove after the column seats and remains in the hole when the
+hand withdraws. The model omits how the worker obtained the bolt. Tightening, permanent
+fastening and the remaining connections are outside this shot.
 
 - [frame.js](construction/frame.js) defines a 450 mm column. Its narrow edges
   are 225 mm from center. The outer face is 227.25 mm from center, calculated
@@ -230,9 +270,16 @@ for the approach, contact and release.
 The [regression test](../../tests/empire-state.mjs) samples 226 times starting
 July 26. It transforms the vertices of four gloves, twenty digits and four
 forearms into the moving column's coordinates. It checks clearance at the
-flanges, shoe and rivets. During the hold, the closest point of each palm
+flanges, straps and rivets. During the hold, the closest point of each palm
 and each non-thumb finger must be less than 1 mm from the steel. These bounds
 apply to the sampled poses. Inspect the motion between them as well.
+
+Local checks also sample sole support on four separate planks, rays through
+the drilled meshes, bolt attachment to glove or hole, wrist direction and
+sightlines to the bottom fasteners. Other samples check the open basement,
+boom framing, faces during insertion and the three doorways on Fifth.
+The current source changes await browser captures, performance review and
+new exports. No private study media are distributed.
 
 After changing this action, check chapter five, the fallback movie and both
 [homepage film crops](../../website/README.md#refresh-the-visuals). The
