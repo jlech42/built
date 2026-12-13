@@ -32,6 +32,7 @@ as public domain. All four are crops from the same published sheet.
 
 | Record | Display path | SHA-256 |
 | --- | --- | --- |
+| october | empire-state/archive/october.jpg | 5f0977913875b6568bf3e4a4f907c11c806c7639c53c8844b4fdb583973ff075 |
 | april | empire-state/archive/april.jpg | a0643d3b7354d207c46e6bebeaadd17af38f3c4e2918b78faf79594f146e90f8 |
 | ground | empire-state/archive/ground.jpg | 6d292ed22299b60b5783c8a4ebd7f181fc94ac104f9eb5dee63d0d324e1189ba |
 | seventh | empire-state/archive/7th.jpg | 576bfc866ede6b5a8aa3fbe45ab9c1c1aba1c8baa2630733b9b8b7fbc3ddbec7 |
@@ -96,11 +97,10 @@ The city scale cannot establish any individual’s pay. Seek payrolls, incident
 reports, the original Post articles and accounts from Akwesasne and Kahnawake.
 Do not assign identities from the general history of a trade.
 
-The November 1930 Forum issue could not be opened through the index or
-directly. Keep B (october) in the existing player only pending verification.
-The album’s October 16 entries 320–321 describe steel operations. They do
-not authenticate the gallery photograph or its stonework count. Check the
-printed caption and image against the player crop before adding a record.
+The first review could not open the November 1930 Forum issue. Album
+entries 320–321 describe steel operations and could not authenticate the
+October 16 stonework count. See the later comparison below for the
+verified Knickerbocker plate and caption.
 
 ## Local checks
 
@@ -109,9 +109,37 @@ generated pages, citations, story backlinks, plate and scene destinations,
 gallery captions and files. No browser review or publication in this pass.
 
 By hand, follow [release checks](../../../docs/production.md#release).
-Read all three essays with scripting disabled, open a plan at full size and
+Read all four essays with scripting disabled, open a plan at full size and
 return through a related record. With scripts enabled filter for Hine and
 a format, refresh and go Back. On desktop and phone follow each scene from
 Field notes to its record, try both return links, compare and rewind. Verify
-gallery-only links for the plans, the June comparison and the October player
-fallback. Repeat with WebGL disabled and check the shared walkthroughs.
+gallery-only links for the plans and the June and October comparisons. Repeat with WebGL disabled and check the shared walkthroughs.
+
+## Archive expansion · December 13, 2026
+
+**A railway on the 85th floor** connects no. 158 to no. 159 by function. No. 327 documents another occasion. No individual load or car is tracked between them. Twelve additions, all English. Searches covered 1930 limestone, Nebco, flatcar, turntable, Bedell, shanty, bolter and fire piping. The [finding aid](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html) credits Sueyoung Park-Primiano and Olga Ganitch. It identifies individual photographs by page, image and caption number, without box or folder values for these entries. Quoted titles stop before print dimensions. No photograph from this album is reproduced. Its notebook and album may overlap. Request written permission from The Skyscraper Museum before publication of the images.
+
+David E. Haberstich’s guide to Rivers (February 25, 2003) gives the biography, camera and rights on printed p. 2 (PDF p. 4), the camera footnote and Chrysler account on printed p. 3 (PDF p. 5), and the unusual title on printed p. 12, PDF p. 14. Preserve the inserted r and the B before 58th. Check the print verso before normalizing. The Archives Center claims copyright. The journal page images resolve the two article bylines, with individual draftsmen unknown. The previously inaccessible November scan now opens. Its [p. 644](https://www.usmodernist.org/AF/AF-1930-11.pdf#page=124) has an October 16 progress plate. The plate matches the outline, setbacks, foreground roofs and lettering on the existing player crop. Knickerbocker appears at lower left. This resolves the earlier gap and adds a catalogue link to that existing exhibit. The November PDF SHA-256 is df1b5adb84358a333fc9cdb6ed624ca36c3fdf58abfa1d87efb042d8e4e158eb. The story also uses the [June view on p. 245](https://www.usmodernist.org/AF/AF-1930-08-2.pdf#page=53).
+
+Access and use decisions by Codex on the date above. See [collection.mjs](collection.mjs) for full credits, date precision, limitations and relationships. Links serve as rights locators. No new files acquired for display.
+
+| ID | Source and locator | Use |
+| --- | --- | --- |
+| wings | [A column waits for its bolts](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html) · The Erection Views Of Empire State Building : A Photograph Album Compiled by Starrett Brothers and Eken Incorporated · 2002.05 · p. 11, image 58 · No. 45, 4/7/30, Wingplates of 28-ton column ready for bolting to billet plates. | Link only. The museum requires written permission to publish album material. |
+| truck | [A truck sinks on 33rd Street](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html) · The Erection Views Of Empire State Building : A Photograph Album Compiled by Starrett Brothers and Eken Incorporated · 2002.05 · p. 15, image 77 · No. 66, 4/14/30, Truck sunk in 33rd St. | Link only. The museum requires written permission to publish album material. |
+| sling | [A sling above a flatcar](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html) · The Erection Views Of Empire State Building : A Photograph Album Compiled by Starrett Brothers and Eken Incorporated · 2002.05 · p. 31, image 166 · No. 158, 6/18/30, Lifting limestone with "Nebco" sling, onto flatcar. Overhead Chisolm-Moore electric hoist on I-beam trolley. | Link only. The museum requires written permission to publish album material. |
+| flatcar | [A railway car inside a lift](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html) · The Erection Views Of Empire State Building : A Photograph Album Compiled by Starrett Brothers and Eken Incorporated · 2002.05 · p. 30, image 161 · No. 159, 6/18/30, Flatcar of limestone on material hoist--1st floor. | Link only. The museum requires written permission to publish album material. |
+| winch | [Two floors above the stone](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html) · The Erection Views Of Empire State Building : A Photograph Album Compiled by Starrett Brothers and Eken Incorporated · 2002.05 · p. 33, image 177 · No. 163, 6/21/30, Stone hand winch attached to column (13th floor) rigged for setting limestone on 11th floor. | Link only. The museum requires written permission to publish album material. |
+| restaurant | [A restaurant on the third floor](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html) · The Erection Views Of Empire State Building : A Photograph Album Compiled by Starrett Brothers and Eken Incorporated · 2002.05 · p. 40, image 219 · No. 190, 7/9/30, Workmens' restaurant--3rd floor. | Link only. The museum requires written permission to publish album material. |
+| grillage | [What lay under the column?](https://www.usmodernist.org/AF/AF-1930-08-2.pdf#page=50) · III. The Structural Frame · p. 242 · Figure 2. Typical Foundation Grillage | US public domain by publication in 1930. Link only. |
+| october | [Stone to the 81st floor](https://www.usmodernist.org/AF/AF-1930-11.pdf#page=124) · Empire State Building, New York. Shreve, Lamb & Harmon, Architects. Progress Photograph, October 16, 1930. … · November 1930, p. 644 | US public domain by publication in 1930. Reproduced as a detail. |
+| turntable | [A turntable on 85](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html) · The Erection Views Of Empire State Building : A Photograph Album Compiled by Starrett Brothers and Eken Incorporated · 2002.05 · p. 55, image 298 · No. 327, 10/17/30, Track--turntable and flatcar of limestone on 85th floor. | Link only. The museum requires written permission to publish album material. |
+| tanks | [Fire tanks designed to move up with the steel](https://www.usmodernist.org/AF/AF-1930-11.pdf#page=126) · V. Plumbing · p. 646 · Water Distribution System. · left column, temporary fire piping | US public domain by publication in 1930. Link only. |
+| signals | [A bell and a telephone](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html) · The Erection Views Of Empire State Building : A Photograph Album Compiled by Starrett Brothers and Eken Incorporated · 2002.05 · p. 46, image 254 · No. 405, 12/20/30, Showing operation of bell and phone signal system (Bedell) for material hoist--1st floor. | Link only. The museum requires written permission to publish album material. |
+| rivers | [The bolter took his own picture](https://sirismm.si.edu/EADpdfs/NMAH.AC.0360.pdf#page=14) · Guide to the Charles Rivers Photographs, 1929-1963 · NMAH.AC.0360 · Box 4, Envelope 12E · “Self Po[r]trait / The Bolter UpB58th Floor / Empire State Building / 1930.” · printed pp. 2–3, 12 (PDF pp. 4–5, 14) | Link only. The Archives Center claims copyright under a deed of gift. |
+
+Local verification on December 13, 2026 included `node --run test` and HTTP checks of the new pages, source destinations in the markup, related links, essay citations, backlinks and available full images. Chromium launch was denied and the in-app browser host was unavailable. Visual and interactive checks remain open. No publication.
+
+**Independent fact-check follow-up · December 13, 2026.** The earlier truck description reversed the album sequence. On p. 14 image 75 shows the decking. On p. 15 image 77 records the truck and image 78 shows second-floor steel. No. 190 identifies a restaurant without specifying a meal. The article on p. 646 specifies separate destinations for the temporary tanks. Neither their moves nor a continuous trip by a particular flatcar is established. The October record follows the journal’s observation tower exception. The purpose of the dark projection is uncertain.
+
+**Second fact-check · December 13, 2026.** No. 45 gives the bolting status. The sloping profile comes from Edwards’s typical section, where concrete surrounds the beams. No. 163 dates the view of an existing setup. The October archive title and excerpt follow p. 644 without identifying the projection or dating mast work. The separate player gallery still calls it scaffold. The tank requirements come from Brutschy’s article on p. 646.
