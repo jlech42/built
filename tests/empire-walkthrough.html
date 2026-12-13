@@ -2,18 +2,28 @@
 <html lang="en"><meta charset="utf-8">
 <title>Empire State Building browser checks</title>
 <link rel="icon" href="empire-state/mark.svg">
-<output>Running…</output>
+<output style="display:block">Checking Homepage</output>
 <iframe src="index.html" title="Empire State walkthrough" width="1080" height="700"></iframe>
 <script>
 const frame=document.querySelector('iframe')
-const out=document.querySelector('output')
+const output=document.querySelector('output')
 const get=sel=>frame.contentDocument.querySelector(sel)
 const all=sel=>[...frame.contentDocument.querySelectorAll(sel)]
 const check=(v,s)=>{if(!v)throw Error(s)}
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
-async function until(predicate,reason){
-  for(let i=0;i<150;i++){if(predicate())return;await wait(75)}
-  throw Error(reason)
+function checking(step){
+  output.textContent='Checking '+step
+}
+function fail(error){
+  const step=output.textContent.replace(/^Checking /,'')
+  output.textContent='FAIL '+step+' — '+(error?.message??error)
+}
+async function until(predicate,step){
+  checking(step)
+  const deadline=performance.now()+30000
+  while(!predicate()){
+    if(performance.now()>=deadline)throw Error('Timed out after 30s')
+    await new Promise(resolve=>setTimeout(resolve,80))
+  }
 }
 const act=sel=>{check(get(sel),'Missing '+sel);get(sel).click()}
 const project='a.card[href="empire-state.html"]'
@@ -30,6 +40,7 @@ async function run(){
   act('nav [data-page="about"]')
   check(get('dialog[open] .credits'),'About panel')
   act('#close')
+  checking('Collection search')
   act('#search')
   check(all('dialog .planned').length===9&&all('dialog img').length===3,'Only playable covers in search')
   check(!/Atlas|Timeline|Available now/i.test(get('#results').textContent),'Simplified results')
@@ -38,12 +49,14 @@ async function run(){
   set('#query','empire')
   check(get('dialog '+project),'Empire search')
   act('#close')
+  checking('Open Empire State')
   const ready=new Promise(resolve=>frame.onload=resolve)
   act(project);await ready
   check(get('h1').textContent==='Empire State Building','Title')
   act('#begin')
   check(get('#play').ariaLabel==='Pause','Play')
   await until(()=>Number(get('#seek').value)>1,'Clock starts')
+  checking('Pause and seek')
   act('#play')
   check(get('#play').ariaLabel==='Play','Pause')
   const video=get('video')
@@ -72,6 +85,7 @@ async function run(){
   get('#stage').dispatchEvent(new WheelEvent('wheel',{deltaY:-290,bubbles:true}))
   await until(()=>+get('#seek').value<position,'Reverse scroll')
   if(!video){
+    checking('Structural view')
     act('#view');act('#frame')
     check(get('#frame').ariaPressed==='true'&&!get('#orientation').hidden,'Structural view')
     act('#turnLeft');act('#zoomIn')
@@ -81,6 +95,7 @@ async function run(){
     check(!get('#levels').hidden&&get('#date').textContent==='July 26, 1930','Floor guide from notes')
     act('#inspect')
   }
+  checking('Chapter list')
   act('#chapters')
   check(all('[data-chapter]').length===9,'Chapter list')
   act('[data-chapter="3"]')
@@ -94,6 +109,7 @@ async function run(){
   act('#collection .close')
   await until(()=>get('#sheet').open,'Back to field notes')
   act('#sheet .close')
+  checking('Archive photographs')
   act('#archive')
   for(let i=0;i<7;i++){
     await until(()=>get('#print').complete&&get('#print').naturalWidth,'Photograph')
@@ -107,6 +123,7 @@ async function run(){
     await until(()=>get('#print').complete&&get('#print').naturalWidth,'Drawing')
     act('#nextPrint')
   }
+  checking('Enlargement and return')
   act('#enlarge');act('#larger')
   check(!get('#zoom').hidden&&get('#imageFrame').classList.contains('zoomed'),'Enlargement')
   act('#zoom .close')
@@ -116,6 +133,7 @@ async function run(){
   check(get('#date').textContent==='October 16, 1930','Return from archive')
   for(const [key,start,still] of [['derrick',85,88.25],['iron',100,103.9],['icarus',121,126.2],['rest',133,136.25]]){
     act('#chapters')
+    checking('Print '+key)
     act('[data-scene="'+key+'"]')
     check(Math.abs(get('#seek').value*198/100000-start)<.002,'Jump to '+key)
     await until(()=>get('#plate img')?.naturalWidth,'Loaded '+key)
@@ -131,11 +149,12 @@ async function run(){
     check(get('#plate').hidden&&!get('body').classList.contains('study'),'Leave print')
   }
   act('#chapters')
+  checking('Return to title')
   act('[data-home]')
   check(get('body').classList.contains('title'),'Return to title')
   check(get('#back').href===new URL('./#collection',location.href).href,'Return link')
-  out.textContent='PASS'
+  output.textContent='PASS'
 }
-window.onload=()=>run().catch(e=>{out.textContent='FAIL '+e.message})
+window.onload=()=>run().catch(fail)
 </script>
 </html>

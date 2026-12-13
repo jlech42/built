@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>Liberty comparison and fallback renders</title>
 <style>canvas{width:1280px;height:800px;position:absolute;left:-9999px}img{height:180px;display:block}a{display:inline-block;margin:10px}</style>
-<output>Rendering…</output>
+<output>Checking Liberty renderer</output>
 <canvas></canvas>
 <script type="module">
 import {world} from './projects/statue-of-liberty/models/world.js'
@@ -10,31 +10,39 @@ import {views} from './projects/statue-of-liberty/cinematography/archive.js'
 import {chapters,clock} from './projects/statue-of-liberty/construction/sequence.js'
 const canvas=document.querySelector('canvas')
 const out=document.querySelector('output')
-window.addEventListener('error',event=>out.textContent='FAIL '+event.message)
-const draw=await world(canvas)
-function save(name){
- const link=document.createElement('a')
- link.href=canvas.toDataURL('image/webp',.91)
- if(!link.href.startsWith('data:image/webp'))throw Error('WebP encoding failed for '+name)
- link.textContent=link.download=name+'.webp'
- const img=new Image()
- img.src=link.href
- link.append(img)
- document.body.append(link)
+async function run(){
+ const draw=await world(canvas)
+ function save(name){
+  const link=document.createElement('a')
+  link.href=canvas.toDataURL('image/webp',.91)
+  if(!link.href.startsWith('data:image/webp'))throw Error('WebP encoding failed for '+name)
+  link.textContent=link.download=name+'.webp'
+  const img=new Image()
+  img.src=link.href
+  link.append(img)
+  document.body.append(link)
+ }
+ for(const view of views){
+  out.textContent='Checking Liberty view '+view.id
+  draw(clock.pos(view.t),false,0,false,1,view)
+  save('view'+view.id)
+ }
+ out.textContent='Checking Liberty title still'
+ draw(0,true,0,false)
+ save('still0')
+ chapters.forEach(([t,d],i)=>{
+  out.textContent='Checking Liberty still '+(i+1)
+  const fraction=i===chapters.length-1?.97:.53
+  draw(clock.pos(t)+d*fraction/clock.duration,false,0,false)
+  save('still'+(i+1))
+ })
+ out.textContent='Checking Liberty frame images'
+ const images=document.querySelectorAll('a[download] img')
+ if(images.length!==views.length+1+chapters.length)throw Error('Liberty frame count')
+ await Promise.all([...images].map(image=>image.decode()))
+ out.textContent='PASS'
 }
-for(const view of views){
- draw(clock.pos(view.t),false,0,false,1,view)
- save('view'+view.id)
-}
-draw(0,true,0,false)
-save('still0')
-chapters.forEach(([t,d],i)=>{
- const fraction=i===chapters.length-1?.97:.53
- draw(clock.pos(t)+d*fraction/clock.duration,false,0,false)
- save('still'+(i+1))
+run().catch(error=>{
+ out.textContent='FAIL '+out.textContent.replace(/^Checking /,'')+' — '+(error?.message??error)
 })
-const images=document.querySelectorAll('a[download] img')
-if(images.length!==views.length+1+chapters.length)throw Error('Liberty frame count')
-await Promise.all([...images].map(image=>image.decode()))
-out.textContent='PASS'
 </script>

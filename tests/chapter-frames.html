@@ -15,7 +15,7 @@
 <section id="bridge"></section>
 <h2>Statue of Liberty</h2>
 <section id="liberty"></section>
-<output>Rendering…</output>
+<output>Checking chapter renderer</output>
 <script type="module">
 import {ready,draw,accelerated} from './projects/golden-gate/models/world.js'
 import {world} from './projects/statue-of-liberty/models/world.js'
@@ -40,19 +40,24 @@ function save(id,canvas,focal){
 const out=document.querySelector('output')
 try{
   if(!accelerated)throw Error('Use a browser with WebGL2')
+  out.textContent='Checking bridge renderer'
   await ready
   const canvas=document.querySelector('#world canvas')
   for(const [t,focus] of [[.57,.63],[4.6,.64],[28.4,.65],[32.2,.50],[36.72,.62],[44.55,.55],[50.5,.6],[52.858,.58]]){
+    out.textContent='Checking bridge thumbnail at '+t
     draw(t,0,false)
     save('bridge',canvas,focus)
   }
+  out.textContent='Checking Liberty renderer'
   const statue=document.querySelector('#statue'),render=await world(statue)
   for(const [i,[year,seconds]] of chapters.entries()){
+    out.textContent='Checking Liberty thumbnail '+(i+1)
     const fraction=i===chapters.length-1?.975:.53
     render(clock.pos(year)+seconds*fraction/clock.duration,false,0,false)
     save('liberty',statue,.665)
   }
   for(const [id,count] of [['bridge',8],['liberty',chapters.length]]){
+    out.textContent='Checking '+id+' thumbnails'
     const images=document.querySelectorAll('#'+id+' img')
     if(images.length!==count)throw Error(id+' thumbnail count')
     await Promise.all([...images].map(image=>image.decode()))
@@ -61,8 +66,7 @@ try{
   }
   out.textContent='PASS'
 }catch(error){
-  out.textContent='FAIL '+error.message
-  throw error
+  out.textContent='FAIL '+out.textContent.replace(/^Checking /,'')+' — '+(error?.message??error)
 }
 </script>
 </html>

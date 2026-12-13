@@ -1,16 +1,36 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>BUILT local smoke test</title>
-<output>Running…</output>
+<output style="display:block">Checking Homepage</output>
 <iframe src="index.html" width="960" height="620"></iframe>
 <script>
 const frame = document.querySelector('iframe')
 const output = document.querySelector('output')
 const check = (ok, step) => { if (!ok) throw Error(step) }
-const wait = ms => new Promise(resolve=>setTimeout(resolve,ms))
+function checking(step){
+  output.textContent='Checking '+step
+}
+function fail(error){
+  const step=output.textContent.replace(/^Checking /,'')
+  output.textContent='FAIL '+step+' — '+(error?.message??error)
+}
+async function until(predicate,step){
+  checking(step)
+  const deadline=performance.now()+30000
+  while(!predicate()){
+    if(performance.now()>=deadline)throw Error('Timed out after 30s')
+    await new Promise(resolve=>setTimeout(resolve,80))
+  }
+}
+async function loadImage(image,step){
+  const src=image.src
+  image.loading='eager'
+  await until(()=>image.currentSrc===src&&image.complete&&image.naturalWidth>0,step+' '+src)
+}
 async function test(){
-  for(let i=0;i<100&&!frame.contentDocument.querySelector('#cards a.card');i++)await wait(50)
+  await until(()=>frame.contentDocument.querySelector('#cards a.card'),'Homepage cards')
   const home = frame.contentDocument
+  await until(()=>home.querySelector('#hero img')?.naturalWidth,'Homepage artwork')
   check(home.querySelector('.intro') && home.querySelector('#hero img').naturalWidth, 'Homepage')
   const checkNav=doc=>check([...doc.querySelectorAll('header nav > *')].map(el=>el.textContent).join()==='Projects,Archive,About','Main navigation')
   checkNav(home)
@@ -19,6 +39,7 @@ async function test(){
   const fits=doc=>doc.documentElement.scrollWidth<=doc.documentElement.clientWidth
   check(fits(home),'Desktop homepage fits')
   const playable=['golden-gate.html','empire-state.html','statue-of-liberty.html']
+  checking('Homepage film')
   const toggle=home.getElementById('toggle')
   if(toggle.getAttribute('aria-label')==='Pause highlights')toggle.click()
   const highlights=home.querySelectorAll('#reel-nav button')
@@ -32,17 +53,21 @@ async function test(){
   check(comparisons.length===3,'All three archive comparisons')
   home.getElementById('archive').scrollIntoView({behavior:'instant'})
   for(const [index,photo] of ['archive3.jpg','june.jpg','14921.jpg'].entries()){
+    checking('Archive pair '+photo)
     comparisons[index].click()
     check(home.querySelector('#archive .archive-link').hidden===(index!==0),'Bridge link matches selection')
     const print=home.getElementById('print'),model=home.getElementById('model')
-    await Promise.all([print.decode(),model.decode()])
+    await loadImage(print,'Archive photograph')
+    await loadImage(model,'Archive model for '+photo)
     check(print.src.endsWith(photo)&&model.naturalWidth>0,'Matching archive pair')
     check(home.getElementById('credit').href.startsWith('https://'),'Photograph credit')
+    checking('Comparison slider '+photo)
     const divider=home.getElementById('divider')
     divider.value=72
     divider.dispatchEvent(new Event('input'))
     check(home.getElementById('compare').style.getPropertyValue('--split')==='72%','Comparison slider')
   }
+  checking('Project cards')
   home.getElementById('collection').scrollIntoView({behavior:'instant'})
   const links=group=>[...group.querySelectorAll('a.card')].map(card=>card.getAttribute('href'))
   check(links(home.getElementById('cards')).join()===playable.join(),'Three playable cards')
@@ -53,20 +78,22 @@ async function test(){
         row.querySelector('span').textContent.includes(' · ')),'Nine text-only rows with places and dates')
   check(planned[0].textContent.includes('Eiffel Tower')&&planned[0].textContent.includes('Paris, France · 1887–1889'),'Eiffel Tower details')
   frame.width=375
-  await wait(100)
+  await until(()=>frame.contentWindow.innerWidth===375,'Resize to 375')
   check(fits(home),'Phone homepage fits')
   check([...planned].every(row=>row.scrollWidth<=row.clientWidth&&row.getBoundingClientRect().right<=375),'Phone list fits')
   frame.width=960
-  await wait(100)
+  await until(()=>frame.contentWindow.innerWidth===960,'Resize to 960')
   const goldenGate=home.querySelector('a.card[href="golden-gate.html"]')
   check(goldenGate.querySelector('img').getAttribute('src')==='reel/bridge-card.webp','The card uses the live reconstruction')
+  checking('Open Golden Gate')
   const loaded = new Promise(resolve=>frame.onload=resolve)
   goldenGate.click()
   await loaded
   const doc = frame.contentDocument
   const get = selector=>doc.querySelector(selector)
-  for(let i=0;i<100 && doc.body.classList.contains('loading');i++) await wait(100)
+  await until(()=>!doc.body.classList.contains('loading'),'Bridge renderer')
   check(!doc.body.matches('.loading,.unavailable') && get('#world canvas'), 'Renderer')
+  checking('Bridge playback')
   get('#begin').click()
   check(get('#play').ariaLabel==='Pause', 'Play')
   get('#play').click()
@@ -77,6 +104,7 @@ async function test(){
     seek.dispatchEvent(new Event('input'))
     check(+seek.value===value, 'Scrubbing')
   }
+  checking('Bridge archive')
   get('[data-panel="archive"]').click()
   check(get('#collection').open && get('#divider'), 'Archive')
   get('#divider').value=25
@@ -97,6 +125,7 @@ async function test(){
   const before=frame.contentWindow
   const records=get('#records').content
   for(const link of records.querySelectorAll('[id^="scene-"]')){
+    checking('Field notes '+link.id)
     jump(link.id.slice(6))
     const start=+seek.value
     for(const offset of [0,-1,1,-1]){
@@ -110,6 +139,7 @@ async function test(){
       get('#close').click()
     }
   }
+  checking('Lift cameras and reverse seeks')
   jump('lift')
   check(get('#stamp').textContent==='Spring 1935 · Hoist'&&get('#heading').textContent==='The lift','Inline lift')
   const start=+seek.value
@@ -151,6 +181,7 @@ async function test(){
   choose('lift-4')
   scrub(end)
   check(cameras().join()===bridge.join()&&get('#view span').textContent==='Story view','Leave lift forwards')
+  checking('Bridge chapters')
   jump('cables')
   check(get('#heading').textContent==='Spinning the cables','Return to direction')
   jump('press')
@@ -163,6 +194,7 @@ async function test(){
   check(get('#stamp').textContent==='May 27, 1937','Pedestrian day')
   jump('traffic')
   check(get('#stamp').textContent==='May 28, 1937','Traffic')
+  checking('Opening archive')
   get('#compare').click()
   check(get('#collection video')&&get('#film').ariaPressed==='true','Opening film')
   const checkRecord=id=>check(get('#description .sources a[id^="plate-"]')?.outerHTML===
@@ -185,12 +217,11 @@ async function test(){
   get('[data-panel="chapters"]').click()
   check(!get('a[href="lift.html"]'),'No separate lift study')
   frame.src='lift.html?at=17&view=6'
-  for(let i=0;i<150;i++){
+  await until(()=>{
     const redirected=frame.contentDocument
-    if(redirected.URL.endsWith('golden-gate.html#t=121.15&view=lift-6')&&
-       redirected.querySelector('#view span')?.textContent==='Mast'&&!redirected.body.classList.contains('loading'))break
-    await wait(100)
-  }
+    return redirected.URL.endsWith('golden-gate.html#t=121.15&view=lift-6')&&
+       redirected.querySelector('#view span')?.textContent==='Mast'&&!redirected.body.classList.contains('loading')
+  },'Legacy link opens paused at Mast')
   const target=frame.contentDocument
   check(target.URL.endsWith('golden-gate.html#t=121.15&view=lift-6')&&
     target.querySelector('#view span')?.textContent==='Mast'&&target.querySelector('#play').ariaLabel==='Play'&&
@@ -199,6 +230,7 @@ async function test(){
     frame.addEventListener('load',()=>resolve(frame.contentDocument),{once:true})
     action()
   })
+  checking('Archive search')
   const catalogue=await navigate(()=>frame.src='archive.html?q=Hiller&type=Photograph#records')
   checkNav(catalogue)
   const results=()=>catalogue.querySelectorAll('.register div:not([hidden]) > a')
@@ -209,24 +241,28 @@ async function test(){
   check(!results().length && !catalogue.querySelector('#empty').hidden,'Empty archive search')
   catalogue.querySelector('button[type=reset]').click()
   check(results().length===catalogue.querySelectorAll('.register a').length,'Clear archive filters')
+  checking('Archive essay')
   const essay=await navigate(()=>catalogue.querySelector('a[href="golden-gate-two-shores.html"]').click())
   checkNav(essay)
+  checking('Essay citation')
   const record=await navigate(()=>essay.querySelector('.citation').click())
   checkNav(record)
   check(record.querySelector('.actions a').href.includes('loc.gov') &&
     record.querySelector('a[href="golden-gate.html#archive=8"]'),'Essay to source and reconstruction')
+  checking('Credits')
   const rights=await navigate(()=>record.querySelector('a[href="rights.html"]').click())
   checkNav(rights)
   check(rights.querySelector('h1').textContent==='Built by Humans licenses and credits'&&rights.querySelectorAll('table').length===4,'Credits page')
   check(fits(rights),'Desktop credits fit')
   frame.width=375
-  await wait(100)
+  await until(()=>frame.contentWindow.innerWidth===375,'Resize to 375')
   check(fits(rights),'Phone credits fit')
+  checking('About dialog')
   const about=await navigate(()=>rights.querySelector('nav a[href="./#about"]').click())
   check(about.querySelector('dialog[open] .credits'),'About opens from archive pages')
   about.querySelector('[data-browse]').click()
   check(!about.querySelector('dialog').open&&about.activeElement.matches('#cards a'),'About returns to projects')
   output.textContent='PASS'
 }
-window.onload=()=>test().catch(error=>output.textContent='FAIL '+error.message)
+window.onload=()=>test().catch(fail)
 </script>

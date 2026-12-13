@@ -40,7 +40,18 @@ async function walkthrough(browser, base, name) {
     console.log('PASS ' + file)
   } catch (error) {
     process.exitCode = 1
-    console.error('FAIL ' + file + ' — ' + error.message.replace(/\s+/g, ' '))
+    // An uncaught exception (including one in the iframe) can win the race
+    // with the output poll. Keep the step in both the report and screenshot.
+    const failure = await page?.evaluate(message => {
+      const output = document.querySelector('body > output')
+      if (!output) return
+      if (!output.textContent.startsWith('FAIL')) {
+        const step = output.textContent.replace(/^Checking /, '')
+        output.textContent = 'FAIL ' + step + ' — ' + message
+      }
+      return output.textContent
+    }, error.message).catch(() => null)
+    console.error('FAIL ' + file + ' — ' + (failure?.slice(5) || error.message).replace(/\s+/g, ' '))
     await mkdir(results, { recursive: true })
     log.push(error.stack)
     await writeFile(results + '/' + name + '.log', log.join('\n'))
