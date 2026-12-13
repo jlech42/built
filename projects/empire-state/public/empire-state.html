@@ -19,7 +19,10 @@
 <main id="stage" aria-label="Empire State Building construction">
   <div id="world" aria-hidden="true"><canvas id="model"></canvas></div>
   <div id="plate" hidden></div>
-  <div id="cover"><img src="empire-state/title.jpg" alt="" fetchpriority="high"></div>
+  <div id="cover"><picture>
+    <source type="image/webp" srcset="empire-state/title.webp">
+    <img src="empire-state/title.jpg" alt="" fetchpriority="high">
+  </picture></div>
   <aside id="levels" aria-label="Construction levels" hidden><svg aria-hidden="true"></svg></aside>
   <!-- player:header -->
   <section id="intro" aria-label="Introduction">

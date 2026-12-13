@@ -86,5 +86,5 @@ export function notes(index){
     name:stills[end],src:'statue-of-liberty/still'+end+'.webp',
     p:clock.pos(chapters[end][0])-1/clock.duration
   }
-  return '<h3>'+title+'</h3><p>'+one+'</p>'+noteFigure(figure)+'<p>'+two+'</p>'+external(...records[record])
+  return '<h3>'+title+'</h3><p>'+one+'</p>'+noteFigure(figure)+'<p>'+two+'</p>'+external(...records[record])+(end===15?external(...records[9]):'')
 }

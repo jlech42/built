@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
-import {benchShot,harborShot,liftShot,placeParts,yardShot,pylonShot,shoulderShot} from '../projects/statue-of-liberty/cinematography/work.js'
+import {benchShot,harborShot,liftShot,placeParts,yardShot,parisShot,crossingShot,pylonShot,shoulderShot,finisherShot,interiorShot} from '../projects/statue-of-liberty/cinematography/work.js'
 import {reception} from '../projects/statue-of-liberty/models/reception.js'
-import {jointStart,jointEnd,jointStudy,ropeWork,inHold,studyCaption} from '../projects/statue-of-liberty/construction/studies.js'
-import {finishers} from '../projects/statue-of-liberty/models/finishing.js'
+import {jointStart,jointEnd,jointStudy,insideWork,deckWork,ropeDetail,ropeWork,inHold,studyCaption} from '../projects/statue-of-liberty/construction/studies.js'
+import {finishers,insideFinish} from '../projects/statue-of-liberty/models/finishing.js'
 import {fastening} from '../projects/statue-of-liberty/models/masonry.js'
 import {blows,clock,stage,chapters,usingDerrick} from '../projects/statue-of-liberty/construction/sequence.js'
 import {frameCount,shot} from '../website/reel-shots.mjs'
 import * as site from '../projects/statue-of-liberty/models/site.js'
 import * as T from '../engine/renderer/three.js'
 import {transport} from '../projects/statue-of-liberty/models/crossing.js'
-import {hoist} from '../projects/statue-of-liberty/models/hoist.js'
-import {saddle,bend,placeSection} from '../projects/statue-of-liberty/models/saddle.js'
+import {hoist,plankLift} from '../projects/statue-of-liberty/models/hoist.js'
+import {saddle,bend,jointShot} from '../projects/statue-of-liberty/models/saddle.js'
 import {atelier,hammerAngle,workDone,relief} from '../projects/statue-of-liberty/models/atelier.js'
+import {wardrobe} from '../library/workers/people.js'
 import {fleet} from '../projects/statue-of-liberty/models/grounds.js'
 import {bays,liftState,splitBay} from '../projects/statue-of-liberty/models/panels.js'
 import {surface} from '../projects/statue-of-liberty/models/surface.js'
@@ -75,11 +76,24 @@ for(let i=0;i<frames;i++){
  assert.ok(s.i===16&&s.skin>=.97&&!usingDerrick(s)&&!s.veil,'Liberty reel changes stage at frame '+i)
  assert.ok(match.shot.every(Number.isFinite))
 }
-for(const make of [site.scaffold,site.pylon,site.fort,site.pedestal,site.yard,site.crates,site.workshop,site.harbor,site.pier,site.anchors,site.exhibition,site.capstan,site.traveler]){
+for(const make of [site.scaffold,site.pylon,site.fort,site.pedestal,site.yard,site.crates,site.workshop,site.harbor,site.cutStone,site.highRig,site.pier,site.anchors,site.exhibition,site.capstan,site.traveler]){
  const m=make()
  assert.ok(m.instanceMatrix.array.every(Number.isFinite),make.name)
  assert.ok(Number.isFinite(m.boundingSphere.radius))
 }
+const clothes=wardrobe(),hands=site.trades(clothes.fedora)
+const visitors=site.visitors(clothes,true)
+assert.equal(visitors.children.reduce((sum,m)=>sum+m.count,0),23)
+assert.ok(hands.attributes.color.array.every(Number.isFinite))
+assert.notEqual(site.outrigger(0,3,1)[0],-site.outrigger(2,3,1)[0])
+assert.ok(site.outrigger(1,5,1)[2]>site.outrigger(1,1,1)[2]+1)
+assert.ok(site.outrigger(1,8,1)[2]<site.outrigger(1,5,1)[2]-1)
+assert.deepEqual([40,40.3,41,42.69,43].map(t=>deckWork(t/156)),[false,true,true,true,false])
+assert.ok(stage(40/156).scaffold>.99&&stage(40/156).skin>.98)
+assert.equal(stage(43/156).i,5)
+assert.equal(stage(48/156).i,6)
+assert.deepEqual([58,58.61,60,61].map(t=>inHold(t/156)),[false,true,true,false])
+assert.ok(ropeWork(128/156)&&!ropeDetail(128/156)&&ropeDetail(130/156))
 const bytes=readFileSync(base+'copper.bin')
 const {mesh,fittings,armature,values}=surface(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))
 mesh.geometry.computeBoundingBox()
@@ -113,7 +127,7 @@ for(const [i,[left,right]] of fittings.entries()){
    assert.ok(Math.abs(p[1]-bays[i][1]-bays[i][3])<.001,'Dog seated on top edge')
  }
 }
-for(const [start,end] of [[23,41],[103,139]]){
+for(const [start,end] of [[23,43],[103,139]]){
  const times=Array.from({length:Math.round((end-start)*60)},(_,k)=>(start+k/60)/clock.duration)
  const poses=times.map(t=>liftState(stage(t)))
  const seen=new Set()
@@ -132,11 +146,76 @@ for(const [start,end] of [[23,41],[103,139]]){
 // Pose the actual ship and hanging stage in both directions, including the
 // instant the last pick gives way to the pullback.
 const scene=new T.Scene(),camera=new T.PerspectiveCamera()
-const ship=transport(scene,null,new T.BoxGeometry()),rig=hoist(scene,values,fittings)
-const dress=finishers(scene),bolt=fastening(scene)
+const ship=transport(scene,null,hands),rig=hoist(scene,values,fittings)
+const tap=insideFinish(scene),haul=plankLift(scene),dress=finishers(scene),bolt=fastening(scene)
 // Compare each articulated part with the actual instanced ironwork.
 // Transform into each member's unit cube so angled members have tight bounds.
 const tower=site.pylon(),unit=new T.Box3(new T.Vector3(-.5,-.5,-.5),new T.Vector3(.5,.5,.5))
+// The knee and horizontal tie behind the left fold once broke the surface.
+{
+ const [x,y,z,extent,yaw,dy]=liftShot(0,stage(106/156).u,0,false)
+ const lens=new T.PerspectiveCamera(33,1.6,.16,1800),dist=extent/(2*Math.tan(33*Math.PI/360))
+ lens.position.set(x+Math.sin(yaw)*dist,y+dy,z+Math.cos(yaw)*dist)
+ lens.lookAt(x,y,z);lens.updateMatrixWorld()
+ for(const [u,v] of [[246,291],[241,272],[248,298]]){
+   const ray=new T.Raycaster()
+   ray.setFromCamera({x:2*(u/760-.665),y:2*(.485-v/475)},lens)
+   assert.ok(ray.intersectObjects([mesh,tower,armature])[0]?.object===mesh,'Copper covers knee and tie')
+ }
+}
+// Intersect each member's endpoints with the scanned robe along a
+// horizontal ray from the shaft. Cache intersections by height and azimuth
+// because the fixed course geometry is identical across all 25 dates.
+{
+ const pos=mesh.geometry.attributes.position,rows=new Map(),samples=[]
+ const ray=new T.Ray(),hit=new T.Vector3(),m=new T.Matrix4()
+ for(let i=0;i<pos.count;i+=3){
+   const tri=[0,1,2].map(k=>new T.Vector3().fromBufferAttribute(pos,i+k))
+   const ys=tri.map(p=>p.y)
+   for(let y=Math.floor(Math.min(...ys)*5);y<=Math.floor(Math.max(...ys)*5)&&y<=150;y++){
+     if(!rows.has(y))rows.set(y,[])
+     rows.get(y).push({tri,i})
+   }
+ }
+ for(const group of [tower,armature])for(let j=0;j<group.count;j++){
+   group.getMatrixAt(j,m)
+   for(const tip of [-.5,.5])for(const [x,z] of group===tower?[[0,0],[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]]:[[0,0]]){
+     const p=new T.Vector3(x,tip,z).applyMatrix4(m)
+     if(p.y<0||p.y>30)continue // The highest closed course at 124 s lies below 29 m.
+     ray.origin.set(0,p.y,-.04*p.y)
+     ray.direction.subVectors(p,ray.origin)
+     const radius=ray.direction.length()
+     if(radius===0)continue
+     ray.direction.normalize()
+     let r=Infinity,face
+     for(const {tri,i} of rows.get(Math.floor(p.y*5))||[]){
+       if(ray.intersectTriangle(...tri,false,hit)){
+         const d=hit.distanceTo(ray.origin)
+         if(d<r){r=d;face=i}
+       }
+     }
+     if(face!==undefined)samples.push({j,group,p,face,gap:r-radius})
+   }
+ }
+ assert.ok(samples.length>6000)
+ let checked=0
+ for(let t=100;t<=124;t++){
+   const s=stage(t/clock.duration)
+   rig(s,0,false)
+   const selected=values.bay.value
+   for(const {j,group,p,face,gap} of samples){
+     if(p.y>values.ceiling.value)continue
+     const bay=data.getW(face)
+     if(bay>=0&&selected>=0){
+       if(bay>selected||bay===selected&&values.shift.value.length()>0)continue
+     }else if(data.getX(face)>values.skin.value)continue
+     if(s.i===15&&data.getY(face)>1.5)continue
+     checked++
+     assert.ok(gap>=0,(group===tower?'Pylon ':'Contour ')+j+' crosses closed copper at '+t+' s')
+   }
+ }
+ assert.ok(checked>50000)
+}
 const fitter=scene.getObjectByName('Leg fitter'),members=[]
 const reach=new T.Box3(new T.Vector3(1,0,1),new T.Vector3(3,4,4))
 for(let j=0;j<tower.count;j++){
@@ -177,6 +256,8 @@ function snapshot(seconds){
  const state=stage(seconds/clock.duration)
  const progress=seconds/clock.duration
  ship(state,seconds,camera,inHold(progress))
+ tap(insideWork(progress),seconds)
+ haul(deckWork(progress),seconds)
  bolt(state)
  dress(ropeWork(progress),seconds)
  assert.equal(scene.getObjectByName('Rope seats').visible,!!studyCaption(progress,state.i,true,false)?.includes('ropes'))
@@ -195,19 +276,98 @@ function snapshot(seconds){
  })
  return pose
 }
-const review=[26,40,57,58,60.14,61,64,76,91,92,94,103,106,107.2,107.9,108,112,116,118,118.25,121,124,127.59,127.6,129,130,131,134,135.2,136,131+16/3,137.8]
+const plank=scene.getObjectByName('Slung yard plank')
+let lastHeight=-Infinity
+for(let k=0;k<147;k++){
+ const t=40.25+k/60
+ haul(deckWork(t/156),t)
+ assert.ok(plank.parent.visible&&plank.position.y>=lastHeight)
+ lastHeight=plank.position.y
+}
+assert.ok(lastHeight>.1)
+const review=[26,40,40.25,41,42.65,43,57,58,60.14,61,64,76,91,92,94,103,106,107.2,107.9,108,112,116,118,118.25,121,124,125.66,126,126.25,127.59,127.6,129,129.65,130,131,134,135.2,136,131+16/3,137.8]
 const forward=review.map(snapshot)
 for(let i=review.length-1;i>=0;i--)assert.deepEqual(snapshot(review[i]),forward[i])
+// Compare every vertex of the hammer head with the nearby triangles
+// of the replica. The entire stroke is a translation away from contact.
+const hammer=scene.getObjectByName('Finishing hammer')
+const near=mesh.geometry.attributes.position.array,points=[]
+for(let j=0;j<near.length;j+=9){
+ if(Math.abs(near[j]+1)<.5&&Math.abs(near[j+1]-16)<.5&&near[j+2]>3)
+   points.push(...near.subarray(j,j+9))
+}
+const patch=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(points,3)),mesh.material)
+snapshot(126)
+let contactGap=Infinity
+for(const part of hammer.children){
+ const pos=part.geometry.attributes.position,v=new T.Vector3()
+ for(let j=0;j<pos.count;j++){
+   v.fromBufferAttribute(pos,j).applyMatrix4(part.matrixWorld)
+   const ray=new T.Raycaster(new T.Vector3(v.x,v.y-site.plinth,9),new T.Vector3(0,0,-1))
+   contactGap=Math.min(contactGap,ray.intersectObject(patch)[0].point.z-v.z)
+ }
+}
+assert.ok(contactGap>=0&&contactGap<.0002)
+for(let k=0;k<117;k++){
+ const t=125.65+k/60
+ tap(insideWork(t/156),t)
+ assert.ok(hammer.parent.visible&&hammer.position.z<=0)
+ const eye=new T.Vector3(-3,16.45,1.75)
+ const direction=new T.Vector3(-1,16,3.98+hammer.position.z).sub(eye)
+ const ray=new T.Raycaster(eye,direction.clone().normalize(),.16,direction.length())
+ assert.equal(ray.intersectObjects([tower,armature]).length,0,'Iron clear of finishing blow')
+}
 assert.equal(liftState(stage(135/156)).index,9)
 assert.equal(liftState(stage(137.8/156)).index,-1)
 // Compare the actual tool vertices to the changing profile, including
 // the last blow when the handle comes closest to the surrounding lip.
-const workshop=new T.Scene(),strike=atelier(workshop,null)
+const workshop=new T.Scene(),strike=atelier(workshop,null,hands)
 const mallet=workshop.getObjectByName('Mallet'),steady=workshop.getObjectByName('Steadying iron')
 const sheet=workshop.children[0].children.find(m=>m.morphTargetInfluences?.length)
+// Test cloth triangles against the enclosing boxes in each tool's own
+// frame, including the angled handle. Fingers intentionally grip the tools.
+const smith=workshop.getObjectByName('Copper worker'),shirt=[],apron=[]
+smith.traverse(part=>{
+ if(!part.isMesh)return
+ const dye=part.material.color.getHex()
+ if([0xe3d2ad,0xd4c2a8,0xd0b998].includes(dye))shirt.push(part)
+ if(dye===0x523324||dye===0xcd9252)apron.push(part)
+})
+assert.ok(shirt.length>=8&&apron.length>=15)
+const clothFace=new T.Triangle()
+function separate(fabric,solid,t){
+ const geo=fabric.geometry,other=solid.geometry
+ if(!geo.boundingBox)geo.computeBoundingBox()
+ if(!other.boundingBox)other.computeBoundingBox()
+ local.copy(solid.matrixWorld).invert().multiply(fabric.matrixWorld)
+ if(!bounds.copy(geo.boundingBox).applyMatrix4(local).intersectsBox(other.boundingBox))return
+ const {index,attributes}=geo
+ for(let j=0;j<index.count;j+=3){
+   clothFace.setFromAttributeAndIndices(attributes.position,index.getX(j),index.getX(j+1),index.getX(j+2))
+   clothFace.a.applyMatrix4(local);clothFace.b.applyMatrix4(local);clothFace.c.applyMatrix4(local)
+   assert.ok(!other.boundingBox.intersectsTriangle(clothFace),
+     'Workshop contact at '+t+' between '+fabric.material.color.getHexString()+' and '+(solid.name||solid.material.color.getHexString()))
+ }
+}
+// Measure the air gap between the underside of each strap and the sleeve
+// at its crown. Use the torso frame so both rays follow the smith's lean.
+const torso=smith.getObjectByName('Apron').parent
+function strapFit(side){
+ const up=new T.Vector3(0,1,0).transformDirection(torso.matrixWorld)
+ const point=new T.Vector3(side*.149,.48,.01).applyMatrix4(torso.matrixWorld)
+ const strap=new T.Raycaster(point,up).intersectObjects(apron,false)[0]
+ const sleeve=new T.Raycaster(point.clone().addScaledVector(up,.15),up.clone().negate()).intersectObjects(shirt,false)[0]
+ assert.ok(strap&&sleeve)
+ const gap=strap.distance+sleeve.distance-.15
+ assert.ok(gap>=0&&gap<.009,'Strap follows sleeve '+gap)
+}
 function contact(t){
  strike(true,t)
  workshop.updateMatrixWorld(true)
+ strapFit(-1);strapFit(1)
+ for(const part of mallet.children)separate(steady,part,t)
+ for(const cloth of shirt)for(const leather of apron)separate(cloth,leather,t)
+ for(const cloth of [...shirt,...apron])for(const part of [...mallet.children,steady])separate(cloth,part,t)
  const progress=sheet.morphTargetInfluences[0]
  assert.equal(progress,workDone(t))
  function clearance(part){
@@ -224,16 +384,68 @@ function contact(t){
  return [progress,gap]
 }
 for(let n=0;n<420;n++)contact(n/60)
+// Run both shader hooks against the renderer's standard source.
+for(const part of [mesh,sheet]){
+ const shader={...T.ShaderLib.standard,uniforms:{}}
+ part.material.onBeforeCompile(shader)
+ const map=shader.uniforms.blowMap.value
+ assert.ok(map.generateMipmaps&&map.image.width===256)
+ assert.ok(map.image.data.some(x=>x<90)&&map.image.data.some(x=>x>160))
+ assert.match(shader.fragmentShader,/texture2D\(blowMap/)
+ assert.ok(part.material.color.r>part.material.color.g&&part.material.roughness>=.55)
+}
+// Both palms bear on the blank at the rear bench. Keep the assistant
+// and his hands left of the smith in the tighter portrait crop.
+{
+ const helper=workshop.getObjectByName('Bench assistant')
+ const {joint,position}=helper.geometry.attributes
+ const room=helper.parent.children.find(o=>o.isInstancedMesh&&o.count>100)
+ const view=project(benchShot(5/7,true),390/844,.5)
+ const contact=new Set()
+ let right=0
+ for(let j=0;j<position.count;j++){
+   const p=new T.Vector3().fromBufferAttribute(position,j)
+   const point=helper.localToWorld(p.clone())
+   right=Math.max(right,view(point.toArray())[0])
+   if(joint.getX(j)!==2||p.x<.38)continue
+   const ray=new T.Raycaster(point.clone().add(new T.Vector3(0,.1,0)),new T.Vector3(0,-1,0))
+   const hit=ray.intersectObject(room)[0]
+   assert.ok(hit.distance>=.09999)
+   if(hit.distance<.10001)contact.add(joint.getY(j))
+ }
+ assert.equal(contact.size,2)
+ assert.ok(right<.1)
+}
 const impacts=blows.map(contact)
 for(let i=blows.length-1;i>=0;i--){
  assert.deepEqual(contact(blows[i]),impacts[i])
  assert.equal(impacts[i][0],(i+1)/blows.length)
  assert.ok(Math.abs(impacts[i][1])<.0002)
 }
+assert.match(studyCaption(130/156,15,true,false),/Inside, others hammered out dents/)
 assert.equal(studyCaption(130/156,15,true,true),undefined)
 assert.equal(studyCaption(130/156,15,false,false),undefined)
 assert.equal(studyCaption(58/156,7,false,false),undefined)
 assert.ok(Math.abs(site.levels[1]-site.levels[0]-55*.3048)<1e-8)
+// Each exposed girder must bear on the same continuous masonry course
+// all the way back to the remaining cut wall.
+{
+ const section=site.cutStone(),iron=site.anchors()
+ for(const y of site.levels)for(const side of [0,1]){
+   const at=(u,h,v)=>new T.Vector3(...(side?[u,h,v]:[v,h,u]))
+   const down=new T.Vector3(0,-1,0)
+   for(const z of [-2.05,2.05]){
+     const underside=new T.Raycaster(at(4,y-.5,z),down.clone().negate()).intersectObject(iron)[0]
+     const bearing=new T.Raycaster(at(4,y,z),down).intersectObject(section)[0]
+     assert.ok(underside.point.distanceTo(bearing.point)<.00001)
+   }
+   const course=new T.Raycaster(at(4,y-.52,3),at(0,0,-1)).intersectObject(section)[0]
+   const matrix=new T.Matrix4()
+   section.getMatrixAt(course.instanceId,matrix)
+   const support=unit.clone().applyMatrix4(matrix)
+   assert.ok(support.containsPoint(at(4,y-.52,-3.4499))&&support.containsPoint(at(4,y-.52,2.05)))
+ }
+}
 const detail=saddle(null)
 assert.ok(detail.children.every(o=>!o.material.transparent&&o.material.depthWrite))
 detail.traverse(m=>{
@@ -249,7 +461,7 @@ for(const portrait of [false,true]){
    const state=stage(t/clock.duration),lift=liftState(state)
    return [liftShot(lift.index,state.u,site.plinth,portrait),lift,snapshot(t)]
  }
- assert.deepEqual(held(jointStart-1/60),held(jointEnd+1/60))
+ assert.deepEqual(held(jointStart-.22),held(jointEnd+.22))
 }
 
 
@@ -258,18 +470,15 @@ for(const aspect of [390/844,1280/800,4/3]){
  const portrait=aspect<.9
  const lens=new T.PerspectiveCamera(33,aspect,.16,1800)
  for(let k=0;k<=60;k++){
-   const [x,y,z,extent,yaw,dy]=liftShot(3,.5,site.plinth,portrait)
+   const [x,y,z,extent,yaw,dy]=jointShot(k/60,portrait)
    const range=extent*(portrait?1.44:1)/(2*Math.tan(33*Math.PI/360))
    lens.position.set(x+Math.sin(yaw)*range,y+dy,z+Math.cos(yaw)*range)
    lens.lookAt(x,y,z);lens.updateMatrixWorld()
-   placeSection(detail,lens,k/60,portrait);detail.updateMatrixWorld(true)
+   detail.position.y=160;detail.updateMatrixWorld(true)
    for(const pt of [[-.395,-.15,bend(-.15)],[-.095,-.15,bend(-.15)],[.37,.105,.32],[-.39,.39,.1],[-.10,.39,.12]]){
      const v=new T.Vector3(...pt).applyMatrix4(detail.matrixWorld).project(lens)
-     const u=(portrait?.5:.665)+v.x*.5,h=(portrait?.385:.485)-v.y*.5
-     const rect=detail.userData.frame
-     assert.ok(u>rect.x+.01&&u<rect.z-.01&&h>rect.y&&h<rect.w,'Hardware inside panel '+[aspect,k,u,h])
-     const worker=new T.Vector3(2.06,site.plinth+17.25,6).project(lens)
-     assert.ok((portrait?.5:.665)+worker.x*.5>rect.z+.05,'Exterior worker clear of inset')
+     const u=(portrait?.5:.615)+v.x*.5,h=(portrait?.385:.485)-v.y*.5
+     assert.ok(u>.035&&u<.965&&h>.045&&h<(portrait?.56:.73),'Full-screen hardware '+[aspect,k,u,h])
    }
  }
 }
@@ -299,9 +508,9 @@ for(let i=lifts.length-1;i>=0;i--)assert.deepEqual(summerFrame(103+i/60),lifts[i
 // Measure screen separation between corresponding points along the
 // actual scanned cut. A dark aperture needs more than a few pixels.
 function project(shot,aspect,fx){
- const [x,y,z,extent,yaw,dy]=shot
- const lens=new T.PerspectiveCamera(33,aspect,.16,1800)
- const dist=extent*(aspect<.9?1.44:1)/(2*Math.tan(33*Math.PI/360))
+ const [x,y,z,extent,yaw,dy,fov=33]=shot
+ const lens=new T.PerspectiveCamera(fov,aspect,.16,1800)
+ const dist=extent*(aspect<.9?1.44:1)/(2*Math.tan(fov*Math.PI/360))
  lens.position.set(x+Math.sin(yaw)*dist,y+dy,z+Math.cos(yaw)*dist)
  lens.lookAt(x,y,z);lens.updateMatrixWorld()
  return point=>{
@@ -331,7 +540,40 @@ for(const aspect of [390/844,1280/800]){
 }
 for(const aspect of [390/844,1280/800,16/9]){
  const portrait=aspect<.9
- for(const t of [106,112,121]){
+ const interior=project(interiorShot(0,portrait),aspect,.665)
+ for(const pt of [[-1,16,4.08],[-.6,16.65,3.33]]){
+   const [u,v]=interior(pt)
+   assert.ok(u>.04&&u<.97&&v>.06&&v<.58,'Interior finishing task '+[aspect,u,v])
+ }
+ const yard=project(parisShot(stage(40/156),portrait,false),aspect,.665)
+ for(const point of [[-6,46,4.5],[8,36,7],[-11,39,5],[-13,8,12],[13,8,12]]){
+   const [x,y]=yard(point)
+   assert.ok(x>.01&&x<.985&&y>.05&&y<.84,'Yard tower and roofs '+[aspect,x,y])
+ }
+ const vessel=scene.children[0],deck=vessel.children.find(m=>m.isInstancedMesh&&m.count>100)
+ const crew=vessel.children.find(m=>m.geometry===hands)
+ snapshot(58)
+ const atSea=project(crossingShot(stage(58/156).u,portrait,false),aspect,.545)
+ for(const point of [[-32,7,0],[25,3,0],[19.01,21.86,0],[0,27,0]]){
+   const [x,y]=atSea(new T.Vector3(...point).applyMatrix4(vessel.matrixWorld).toArray())
+   assert.ok(x>.005&&x<.995&&y>.045&&y<.83,'Flag and hull '+[aspect,x,y])
+ }
+ // Sight lines to the three near crew must clear the hanging boats.
+ for(let k=0;k<24;k++){
+   const time=58.6+k*.1
+   snapshot(time)
+   const [x,y,z,e,a,h]=crossingShot(stage(time/156).u,portrait,true)
+   const r=e*(portrait?1.44:1)/(2*Math.tan(33*Math.PI/360))
+   const eye=new T.Vector3(x+r*Math.sin(a),y+h,z+r*Math.cos(a))
+   for(const j of [3,4,5]){
+     const m=new T.Matrix4()
+     crew.getMatrixAt(j,m)
+     const head=new T.Vector3(0,1.64,0).applyMatrix4(m).applyMatrix4(crew.matrixWorld)
+     const ray=new T.Raycaster(eye,head.clone().sub(eye).normalize(),0,eye.distanceTo(head)-.1)
+     assert.equal(ray.intersectObject(deck).length,0,'Clear head aboard ship')
+   }
+ }
+ for(const t of [106,112,115,121]){
    const s=stage(t/clock.duration),{index,offset,release}=liftState(s)
    const projectPoint=project(liftShot(index,s.u,0,portrait),aspect,.665)
    const [x,y,w,h]=bays[index],edge=index===4?1:-1
@@ -342,13 +584,51 @@ for(const aspect of [390/844,1280/800,16/9]){
      const point=[p.getX(j),p.getY(j),p.getZ(j)]
      const fixed=projectPoint(point),moving=projectPoint(point.map((v,k)=>v+offset[k]))
      assert.ok(edge*(fixed[0]-moving[0])>.013,'Projected opening at '+t)
+     if(portrait&&t===112)assert.ok(Math.min(fixed[0],moving[0])>.065,'Left margin '+[fixed,moving])
      samples++
    }
    assert.ok(samples>0&&release===0)
-   const [u,v]=projectPoint([x+w/2+1.31,y+h,index===1?6.7:6])
+   const [u,v]=projectPoint([x+w/2+1.31,y+h,index===1?8.3:6])
    assert.ok(u>.05&&u<.94&&v>.1&&v<.57,'Worker in view at '+t)
    summerFrame(t)
    if(t===121)assert.ok(values.ceiling.value>46&&values.skin.value>.5)
+ }
+ if(portrait){
+   const cage=project(liftShot(4,stage(121/156).u,0,true),aspect,.5)
+   assert.ok(cage([.32,32.86,-1.59])[1]>.125)
+   const autumn=project(shoulderShot(stage(128/156).u,0,true),aspect,.5)
+   for(const point of [[.32,32.86,-1.59],[-6,41,4.5],[-1.18,15.8,4.84]]){
+     const [x,y]=autumn(point)
+     assert.ok(x>.06&&x<.94&&y>.09&&y<.63,'Head, hand and finishers '+[x,y])
+   }
+ }
+ // Sight lines to both hands must clear the actual stage bridle.
+ rig(stage(112/156),0,false)
+ scene.updateMatrixWorld(true)
+ const board=platform.children.find(o=>o.isInstancedMesh&&o.visible)
+ const guide=platform.getObjectByName('Guide')
+ const gripView=project(liftShot(1,stage(112/156).u,0,portrait),aspect,.665)
+ const screenPoint=p=>{
+   const [x,y]=gripView(p.toArray())
+   return new T.Vector2(x*aspect,y)
+ }
+ for(const name of ['Left hand','Right hand']){
+   const hand=screenPoint(guide.getObjectByName(name).getWorldPosition(new T.Vector3()))
+   for(let j=0;j<board.count;j++){
+     const m=new T.Matrix4()
+     board.getMatrixAt(j,m)
+     const end=u=>screenPoint(new T.Vector3(0,u,0).applyMatrix4(m).applyMatrix4(board.matrixWorld))
+     const a=end(-.5),line=end(.5).sub(a)
+     if(line.lengthSq()===0)continue
+     const t=T.MathUtils.clamp(hand.clone().sub(a).dot(line)/line.lengthSq(),0,1)
+     assert.ok(hand.distanceTo(a.addScaledVector(line,t))>(portrait?.006:.012),'Bridle clear of '+name)
+   }
+ }
+ const close=project(finisherShot(stage(130/156).u,0,portrait),aspect,.665)
+ for(const point of [[-1.18,15.95,4.84],[.92,18,4.73]]){
+   const [x,y]=close(point)
+   assert.ok(x>.08&&x<.94&&y>.11&&y<.66,'Rope work visible')
+   assert.ok(y-close([point[0],point[1]+1,point[2]])[1]>.09,'Close enough to see hands')
  }
  const frameTower=project(pylonShot(.9,0,portrait),aspect,.665)
  const frameArm=project(shoulderShot(2/9,0,portrait),aspect,.665)
@@ -380,7 +660,9 @@ for(const aspect of [390/844,1280/800,16/9]){
      inner=Math.min(inner,screen(point.map((v,k)=>v+pick.offset[k]))[0])
    }else if(point[1]<10)outer=Math.max(outer,screen(point)[0])
  }
- assert.ok(inner>outer+.01&&screen([2.335,9.4,6.7])[0]>outer+.02,'Sheet and worker against harbor')
+ assert.ok(inner>outer+.01&&screen([2.335,9.4,8.3])[0]>outer+.02,'Sheet and worker against harbor')
+ const line=fittings[1][0].map((n,k)=>(n+fittings[1][1][k])/2+pick.offset[k])
+ assert.ok(screen(line)[0]+.005<screen([1.52,8.27,7.79])[0],'Hoist clear of guide board')
  if(!portrait){
    const bench=project(benchShot(5/7,false),aspect,.665)
    assert.ok(bench([0,1.75,-.46])[1]>.06&&bench([0,.793,.527])[1]<.9,'Cap and form profile')
@@ -398,8 +680,11 @@ function flotilla(t){
 const arrival=flotilla(150)
 assert.notDeepEqual(arrival,flotilla(154))
 assert.deepEqual(arrival,flotilla(150))
-console.log('Passed Liberty fitter clearance, tower and truss framing, opaque inset and portrait crops')
+console.log('Passed Liberty closed copper clearance at 100–124 s, guide grips and bench assistant')
+console.log('Passed Liberty yard task, ship silhouette and crew clearance, copper maps, bracing and autumn landmarks')
+console.log('Passed Liberty fitter clearance, tower and truss framing, full-screen study and portrait crops')
 console.log('Passed Liberty yard silhouettes, cargo section, fastening, rope seats and harbor separation')
 console.log('Passed Liberty projected openings, tool framing, exterior continuity and harbor return')
+console.log('Passed Liberty shirt, apron and tool clearance')
 console.log('Passed Liberty tool contact, five held courses, stage clearance and interior cut timing')
 console.log('Passed Liberty chronology, contact, ten copper fits in each city, mesh scale and reverse staging')

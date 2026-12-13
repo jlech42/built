@@ -45,6 +45,23 @@ function steamer(paint,side,figure){
    bar([x,height,0],[x*.52,6.65,3],.045,tar)
    bar([x,height,0],[x*1.19,1.95,0],.045,tar)
  }
+ // Rail and pennants follow the separate working heights of each mast.
+ for(const x of [-20,20]){
+   const h=x*side<0?16:12
+   for(const sign of [-1,1])bar([x,h,0],[x*.7,6.68,sign*4.12],.058,tar)
+   if(x*side>0)for(let j=0;j<4;j++){
+     const t=(j+1)/5
+     box(x*(1-.3*t)-.7,h-5.32*t,4.12*t,1.37,.63,.056,[cream,paint,0xbb6037,cream][j])
+   }
+ }
+ for(const z of [-4.1,4.1]){
+   for(let j=-17;j<=17;j++)box(j,7.08,z,.049,.89,.049,tar)
+   box(0,7.51,z,34,.06,.06,tar)
+ }
+ if(side===1){
+   box(0,9.22,-1.31,23,.22,4.6,cream)
+   for(let k=-11;k<=11;k+=2)for(const z of [-3.41,.79])box(k,7.92,z,.095,2.66,.095,trim)
+ }
  const hull=finish()
  const stack=new T.Mesh(new T.CylinderGeometry(.84,.93,9,16),new T.MeshStandardMaterial({color:tar}))
  stack.position.set(side*4,10,0)
@@ -59,11 +76,12 @@ function steamer(paint,side,figure){
  flag.geometry.computeVertexNormals()
  hull.add(flag)
  if(figure){
-   const passengers=new T.InstancedMesh(figure,new T.MeshStandardMaterial({vertexColors:true}),26)
+   const passengers=new T.InstancedMesh(figure,new T.MeshStandardMaterial({vertexColors:true}),48)
    const person=new T.Object3D()
-   for(let i=0;i<26;i++){
-     const x=-16+1.24*i+.22*Math.sin(i*35)
-     person.position.set(x,6.69,3.45-.64*Math.sin(i*7)**2)
+   for(let i=0;i<48;i++){
+     const row=i%2,x=-16.3+1.39*Math.floor(i/2)+.31*Math.sin(i*35)
+     person.position.set(x,6.69,3.69-row*.78-.28*Math.sin(i*7)**2)
+     passengers.setColorAt(i,new T.Color([0x866e5a,0xb9ac9d,0xf5e1c9,0x9aabc6][i%4]))
      person.rotation.y=2.65+.85*Math.cos(i*19)
      person.scale.setScalar(.84+.13*Math.cos(i*37)**2)
      person.updateMatrix();passengers.setMatrixAt(i,person.matrix)
@@ -79,7 +97,22 @@ export function reception(scene,figure){
  const left=steamer(0x984433,-1,figure),right=steamer(0x374657,1,figure)
  left.rotation.y=-.34;right.rotation.y=.14
  right.scale.setScalar(1.13)
- group.add(left,right)
+ // A lower launch in the interval between the paddle boxes (G4).
+ const {box,bar,finish}=kit()
+ for(let k=-6;k<=6;k++){
+   box(k*1.45,.49+.01*k*k,0,1.48,1.47,3.73-.081*k*k,0x322d26)
+   box(k*1.45,1.18+.01*k*k,0,1.48,.18,3.77-.081*k*k,0xbc9366)
+ }
+ box(1,2.08,0,9,1.77,2.88,0x805337)
+ box(1,3.04,0,9.82,.18,3.45,0xf0daaa)
+ for(let k=-3;k<5;k++)box(k,2.29,0,.64,.79,2.94,0x201f1e)
+ box(-1.8,4.4,0,.88,3.7,.88,0x292420)
+ bar([6,1.58,0],[6,9,0],.112,0x493227)
+ bar([6,9,0],[9,1.56,0],.047,0x493227)
+ box(4.54,8.1,0,2.95,1.45,.063,0x9d472a)
+ const launch=finish()
+ launch.rotation.y=-.16
+ group.add(left,right,launch)
  // A low broken bank across the island, behind the near vessels.
  const smoke=new T.Mesh(new T.PlaneGeometry(270,50),new T.ShaderMaterial({
    transparent:true,depthWrite:false,uniforms:{drift:{value:0}},
@@ -111,6 +144,7 @@ export function reception(scene,figure){
    left.scale.setScalar(portrait?1:.82)
    left.position.set((portrait?-23:-16)+.61*dt,-2.2,portrait?156:113)
    right.position.set(27-.53*dt,-2.2,portrait?128:152)
+   launch.position.set(-4+dt*1.25,-2.2,portrait?178:170)
    smoke.material.uniforms.drift.value=dt
  }
 }

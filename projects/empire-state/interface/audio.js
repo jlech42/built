@@ -1,6 +1,5 @@
 import {score, soundtrack} from '../../../engine/audio/soundtrack.js'
-import {day, clock, opening} from '../construction/timeline.js'
-import {bearing} from '../construction/rigging.js'
+import {day, clock, opening, bearing} from '../construction/timeline.js'
 
 const at = code => clock.onScreen(day(code))
 

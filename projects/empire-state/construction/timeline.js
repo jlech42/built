@@ -39,8 +39,10 @@ const panels=schedule([[1119,0],[1210,.17],[105,.57],[220,.96],[305,1]])
 // on April 1. The precise order of neighboring pits is estimated.
 export function foundationAt(x,z){
   const order=clamp((64-x)/128*.58+(z+30.1)/60.2*.36)
-  return {x,z,pour:2+order*10,bed:day(401)+order*5,col:Math.min(day(416)-.02,day(404)+order*7+Math.max(0,-x-15)*.13)}
+  return {x,z,pour:2+order*15,bed:day(401)+order*5,col:Math.min(day(416)-.02,day(404)+order*7+Math.max(0,-x-15)*.13)}
 }
+// Shared by the grillage lift and its sound cues.
+export const bearing=foundationAt(27.9,-8.6)
 export function state(t){
   t=clamp(t,0,end)
   const steel=frame(t)

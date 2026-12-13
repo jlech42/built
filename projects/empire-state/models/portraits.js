@@ -2,9 +2,8 @@ import * as T from '../../../engine/renderer/three.js'
 import {during,level} from '../research/survey.js'
 import {surface as M,tone} from './kit.js'
 
-// Camera stations are estimates. The two prints are measured at 960 units
-// across, including their borders. At the match, a horizontal optical axis
-// and lens shift put the distant roofs and water below the horizon.
+// Estimated stations for 960-unit prints including borders.
+// At the match, lens shift sets the horizon with a level camera.
 const V=(...v)=>new T.Vector3(...v)
 const up=V(0,1,0)
 const offset=(a,b,d)=>a.clone().addScaledVector(b,d)
@@ -12,7 +11,7 @@ const delta=(a,b)=>b.clone().sub(a)
 const mid=(a,b,t=.5)=>a.clone().lerp(b,t)
 const cross=(a,b)=>V().crossVectors(a,b).normalize()
 const stations={
-  icarus:{at:V(35,level(65)+.7,31),angle:2.25,height:768,horizon:402,focal:1540,scale:165},
+  icarus:{at:V(35,level(65)+.7,31),angle:2.29,height:768,horizon:425,focal:1540,scale:165},
   rest:{at:V(34,level(65)+1.29,-24),angle:.49,height:960*1336/1680,horizon:218,focal:1716,scale:260}
 }
 
@@ -112,7 +111,7 @@ function painter(b,key){
   const view=frame(key)
   function place(name,o,y,front,w,h,d,color,material=0){
     const x=cross(y,front),z=cross(x,y)
-    b.part(name).append(...o,...x.multiplyScalar(w),...y.clone().multiplyScalar(h),...z.multiplyScalar(d),color,material)
+    b.part(name).append(...o,...x.multiplyScalar(w),...y.clone().multiplyScalar(h),...z.multiplyScalar(d),color,color===skin?M.skin:material)
   }
   function limb(name,a,c,front,color,w=1,d=w){
     place(name,mid(a,c),delta(a,c).normalize(),front,w,a.distanceTo(c),d,color)
@@ -314,8 +313,8 @@ function rest(g,u,b){
   block(-.584,-.154,.258,.455,.31,.027)
   block(-.584,-.037,2.29,.224,.042,4.1)
   block(-.584,-.208,2.29,.028,.356,4.1,0x353337)
-  block(0,-.023,2.36,12,.042,.252)
-  block(0,-.226,2.36,12,.371,.032)
+  block(0,-.023,2.84,12,.042,.252)
+  block(0,-.226,2.84,12,.371,.032)
   block(-3,-.021,0,5,.042,.39)
   block(-3,-.213,0,5,.379,.028)
   for(let i=0;i<20;i++)box(at(-.936-i*.209,.027,2.29),.205,.054,4.94,tone(0x8b7054,.85+.1*Math.sin(i)),front,M.scaffold)

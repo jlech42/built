@@ -29,7 +29,7 @@ export function steam(uniforms,chimneys){
         float scale=1.9+age*16.;
         center.xy+=position.xy*scale;
         st=position.xy;seed=origin.w*165.;
-        density=(1.-age)*.29*smoothstep(.0,.1,age)*(1.-smoothstep(440.,1460.,-center.z));
+        density=(1.-age)*.4*smoothstep(.0,.1,age)*(1.-smoothstep(440.,1460.,-center.z));
         gl_Position=projectionMatrix*center;
       }`,
     fragmentShader:`
@@ -41,7 +41,7 @@ export function steam(uniforms,chimneys){
         vec2 uv=st+vec2(seed,clock*.022);
         float n=.6*texture2D(grain,uv*.014).r+.4*texture2D(grain,uv*.048).r;
         float cloud=(1.-smoothstep(.065,.485,length(st)+(n-.5)*.22))*n;
-        gl_FragColor=vec4(mix(vec3(.89,.838,.78),vec3(.535,.499,.48),twilight),cloud*density);
+        gl_FragColor=vec4(mix(mix(vec3(.37,.34,.32),vec3(.89,.838,.78),fract(seed/165.)),vec3(.535,.499,.48),twilight),cloud*density);
       }`
   })
   const mesh=new T.Mesh(geometry,material)
