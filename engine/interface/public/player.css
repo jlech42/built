@@ -42,11 +42,14 @@ h1,h2,h3{font:400 3rem/1 var(--serif);letter-spacing:-.026em}
 #cover{z-index:-3;opacity:0;visibility:hidden;transition:opacity .42s,visibility 0s linear .42s}
 .title:not(.live-title) #cover,.loading #cover{visibility:visible;opacity:1;transition:none}
 #light{z-index:-2;background:
-  linear-gradient(180deg,#081016b3,transparent 23%,transparent 55%,#060e1724 66%,#040c13f2),
-  radial-gradient(ellipse 54% 68% at 1% 68%,#07111ad9 0%,#0a141d85 53%,transparent 93%)}
+  linear-gradient(transparent 60%,#07101930 75%,#040c13bf),
+  radial-gradient(ellipse 49% 49% at 8% 88%,#07111add,transparent)}
 #light::after{
   content:'';position:absolute;inset:0 0 auto;height:calc(var(--head)*1.65);
   background:linear-gradient(#06101b24,#06101b52 40%,transparent)
+}
+body:not(.title) #light::after{
+  height:100%;background:linear-gradient(#06101b91,transparent 16%,transparent 68%,#040c135e)
 }
 .title #light{background:
   linear-gradient(180deg,#07121ab8,transparent 25%,transparent 62%,#06101bd9),
@@ -68,6 +71,16 @@ header nav svg{width:1.32em;height:1.32em}
 #sound{margin-left:clamp(-25px,-1.32vw,-10px)}
 #about{margin-left:clamp(-34px,-1.85vw,-12px);margin-right:-11px}
 #sound[aria-pressed=true],#view.active,#inspect[aria-pressed=true]{color:var(--accent)}
+
+/* Once the title gives way to the scene, keep the corners free of a full bar. */
+body:not(.title) header{border:0;height:calc(clamp(44px,8vh,68px) + env(safe-area-inset-top));pointer-events:none}
+body:not(.title) header :is(a,button){pointer-events:auto;min-width:44px;filter:drop-shadow(0 1px 3px #06101ba6)}
+body:not(.title) header :is(a,button) span,body:not(.title) header .line{display:none}
+body:not(.title) header nav{gap:clamp(0px,.48vw,12px)}
+body:not(.title) header #back{margin-left:-11px}
+body:not(.title) header #sound{margin:0}
+body:not(.title) header #about{margin-left:0}
+body:not(.title) header svg{width:20px;height:20px}
 
 /* Opening card and the current chapter */
 #intro,#story{position:absolute;left:var(--pad);pointer-events:none}
@@ -96,14 +109,20 @@ h1 em{font-weight:400;letter-spacing:-.042em}
   .mouse::before{border-radius:0;width:.54em;height:.54em;background:none;border:solid currentColor;border-width:1.6px 1.6px 0 0;left:-1px;top:0;transform:translate(-50%,0) rotate(-45deg);animation:none}
 }
 #story{
-  bottom:calc(var(--base) + clamp(138px,18.5vh,235px));width:min(37vw,580px);
-  text-shadow:0 1px 10px #08111e66;animation:enter .32s ease-out
+  --offset:122px;bottom:calc(var(--base) + var(--offset));width:min(40vw,650px);
+  text-shadow:0 1px 5px #07111ab3;animation:enter .28s ease-out;
+  transition:transform .33s cubic-bezier(.22,.68,.3,1)
 }
 @keyframes enter{from{opacity:0;transform:translateY(5px)}}
-#stamp{font-size:clamp(.75rem,.91vw,1.05rem)}
-#heading{font-size:clamp(3.04rem,min(5.06vw,8.6vh),6.32rem);margin:.22em 0;line-height:1;text-wrap:balance}
-#caption{font-size:clamp(1.01rem,1.26vw,1.52rem);max-width:24em;line-height:1.48;text-wrap:pretty}
-.storyLinks{gap:clamp(18px,1.94vw,38px);font-size:clamp(.91rem,1.075vw,1.26rem);margin-top:.86em}
+.chapterLine{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px}
+#stamp{
+  display:flex;align-items:center;gap:12px;text-transform:uppercase;
+  font-size:clamp(.72rem,.83vw,.92rem);line-height:1.4;font-weight:600;letter-spacing:.12em
+}
+#stamp::before{content:'';width:24px;height:2px;background:var(--orange);flex:none}
+#heading{font-size:clamp(1.9rem,2.45vw,3rem);line-height:1.08;text-wrap:balance}
+#caption{font-size:clamp(1rem,1.13vw,1.32rem);max-width:32em;line-height:1.45;text-wrap:pretty}
+.storyLinks{gap:clamp(18px,1.6vw,32px);font-size:clamp(.875rem,.97vw,1.1rem);margin-top:6px}
 .storyLinks button{white-space:nowrap;text-shadow:inherit}
 .storyLinks svg{width:1.34em;height:1.34em}
 
@@ -177,6 +196,14 @@ h1 em{font-weight:400;letter-spacing:-.042em}
   width:max-content;max-width:80%;font-size:.94rem;padding:.65em 1.14em;background:#101519dc;
   text-align:center;pointer-events:none
 }
+/* Let the caption settle into the space the transport has vacated. The
+   hidden controls retain their tab order and the surface still accepts taps. */
+header,#light::after,#orientation,#transport,.storyLinks{transition:opacity .24s}
+.watching :is(header,#orientation,#transport,.storyLinks){opacity:0}
+.watching #light::after{opacity:0}
+.watching #story{transform:translateY(calc(var(--offset) + 34px))}
+body.watching #stage :is(header a,header button,#transport,.storyLinks button,#orientation){pointer-events:none}
+.watching:not(.orbit) #surface{cursor:none}
 .clean :is(#light,header,#transport,#story,#orientation,#guides,#levels){visibility:hidden}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -195,17 +222,15 @@ h1 em{font-weight:400;letter-spacing:-.042em}
   #view span{display:none}
   #view{gap:5px;margin:0}
   #story{width:42.5vw}
-  #heading{font-size:clamp(2.5rem,5.5vw,3rem)}
   .storyLinks{gap:18px}
 }
 @media(max-aspect-ratio:11/10){
   :root{--pad:5.3vw}
   .title #light{background:linear-gradient(#0a141caf,transparent 23%,#0c172016 36%,#0a141cca 75%,#09121af5),linear-gradient(90deg,#0b161f48,transparent 66%)}
-  #light{background:linear-gradient(#0a141ca8,transparent 20%,transparent 31%,#0b131d39 42%,#0a121bc4 62%,#071018 100%)}
   #intro{top:auto;bottom:calc(var(--base) + 13.5vh);transform:none}
   h1{font-size:min(16vw,12.5vh);margin:.22em 0 .36em}
-  #story{width:min(82%,640px);bottom:calc(var(--base) + 136px)}
-  #heading{font-size:clamp(2.75rem,8.3vw,4.5rem);max-width:100%}
+  #story{width:min(82%,640px)}
+  #light{background:linear-gradient(transparent 46%,#07101875 65%,#071018ea)}
   #caption{max-width:100%;font-size:clamp(1rem,2.2vw,1.25rem)}
   #stamp{font-size:.76rem}
 }
@@ -235,8 +260,9 @@ h1 em{font-weight:400;letter-spacing:-.042em}
   h1{font-size:min(19.5vw,10.98vh);line-height:.96;letter-spacing:-.033em;margin:.27em 0 .45em}
   .eyebrow,#stamp{font-size:clamp(.65rem,2.78vw,.8rem);letter-spacing:.12em;gap:.78em}
   .eyebrow::before{width:2.4em}
-  #story{width:calc(100% - var(--pad)*2);bottom:calc(var(--base) + 118px)}
-  #heading{font-size:clamp(2.38rem,11.3vw,3.75rem);margin:.24em 0 .21em}
+  #story{width:calc(100% - var(--pad)*2);--offset:114px}
+  #heading{font-size:clamp(1.65rem,7vw,2rem)}
+  .chapterLine{gap:5px 12px;margin-bottom:8px}
   #caption{font-size:clamp(.96rem,4vw,1.14rem);line-height:1.42}
   .storyLinks{font-size:.89rem;gap:23px;margin-top:.49em}
   #tip{font-size:.8rem}
@@ -265,14 +291,11 @@ h1 em{font-weight:400;letter-spacing:-.042em}
   header nav .line,#duration{display:none}
   .player button,#tools button,header nav button{min-width:40px}
   .storyLinks{font-size:.84rem;gap:15px}
-  #story #heading{font-size:10.9vw}
   .eyebrow,#stamp{letter-spacing:.09em}
 }
 @media(max-height:740px) and (max-aspect-ratio:11/10){
   :root{--head:calc(61px + env(safe-area-inset-top))}
-  #light{background:linear-gradient(#0a141ca8,transparent 19%,transparent 26%,#0b131d63 41%,#0a121bca 61%,#071018)}
-  #story{bottom:calc(var(--base) + 100px)}
-  #heading{font-size:min(10vw,5.8vh)}
+  #story{--offset:112px}
   #caption{font-size:.91rem;line-height:1.36}
   .storyLinks{margin-top:2px}
   #scrub{height:34px}
@@ -280,16 +303,13 @@ h1 em{font-weight:400;letter-spacing:-.042em}
 }
 @media(max-height:670px) and (min-aspect-ratio:11/10){
   :root{--head:calc(62px + env(safe-area-inset-top));--base:calc(2.4vh + env(safe-area-inset-bottom))}
-  #light{background:
-    linear-gradient(180deg,#081016b3,transparent 24%,transparent 55%,#060e1724 66%,#040c13f2),
-    radial-gradient(ellipse 67% 71% at 1% 62%,#07111ade,#0a141d94 57%,transparent 94%)}
   header{font-size:.9rem}
   h1{font-size:min(10.8vw,16.6vh)}
   #begin i{width:47px}
   .actions{gap:16px;font-size:.94rem}
-  #story{bottom:calc(var(--base) + 116px);width:min(44%,452px)}
+  #story{--offset:108px;width:min(46%,490px)}
+  #heading{font-size:1.8rem}
   #stamp,.eyebrow{font-size:.69rem}
-  #heading{font-size:clamp(2.15rem,7.75vh,3.1rem);margin:.18em 0}
   #caption{font-size:.94rem}
   .storyLinks{margin-top:.54em;font-size:.875rem}
   #controls{margin:0}
@@ -304,14 +324,13 @@ h1 em{font-weight:400;letter-spacing:-.042em}
   header nav svg{width:18px;height:18px}
   #about,#sound{margin-left:0}
   h1{font-size:min(11.45vw,16.9vh);margin:.18em 0 .27em}
-  #light{background:
-    linear-gradient(180deg,#081016b3,transparent 27%,transparent 55%,#060e1724 66%,#040c13f2),
-    linear-gradient(90deg,#07111ac2,#0a141dab 33%,#0a141d9b 47%,transparent 70%)}
   .actions{font-size:.86rem;gap:14px}
   #begin i{width:38px}
-  #story{bottom:calc(var(--base) + 71px);width:min(46%,410px)}
+  #story{--offset:72px;width:min(48%,450px)}
+  #heading{font-size:min(4.5vw,6.5vh)}
+  .chapterLine{gap:4px 10px;margin-bottom:6px}
+  #light{background:linear-gradient(transparent 52%,#040c13c9),radial-gradient(ellipse 67% 68% at 3% 78%,#07111adb,transparent)}
   #stamp,.eyebrow{font-size:.62rem}
-  #heading{font-size:min(5vw,8.68vh);margin:.17em 0}
   #caption{font-size:clamp(.78rem,3.52vh,.91rem);line-height:1.31}
   .storyLinks{font-size:.8rem;gap:17px;margin:0}
   .storyLinks button,#controls button,#orientation button{min-width:38px;min-height:37px}

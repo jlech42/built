@@ -8,7 +8,8 @@ const shortcuts=[
   ['Chapters or archive','C / A'],['Toggle sound','M'],
   ['Hide or show controls','H'],['Fullscreen','F'],['Close a panel','Esc']
 ]
-const help='<h4>Controls</h4><p>Scroll or swipe up to move forward and down to rewind. Drag the timeline to stop at a date. Use the camera menu to change views without changing the date.</p>'+
+const help='<h4>Controls</h4><p>During playback, move the pointer or press Tab to show the controls. Tap the scene to pause or resume. Press H to hide the captions too.</p>'+
+  '<p>Scroll or swipe up to move forward and down to rewind. Drag the timeline to stop at a date. Use the camera menu to change views without changing the date.</p>'+
   '<dl>'+shortcuts.map(([name,key])=>'<dt>'+name+'</dt><dd>'+key+'</dd>').join('')+'</dl>'
 const sources='<button class="backLink" data-panel="sources">Sources and credits <i>'+icon('arrowRight')+'</i></button>'
 const title='<button class="backLink" data-home><i>'+icon('arrowLeft')+'</i>Back to title</button>'

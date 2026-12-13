@@ -2,7 +2,7 @@ import {$,content,clamp,label} from './ui.js'
 import {icon} from './icons.js'
 import {timeline} from './timeline.js'
 import {menus,rates,cameras} from './views.js'
-import {controls} from './input.js'
+import {controls,playbackControls} from './input.js'
 import {exhibits} from './exhibits.js'
 
 // One normalized playhead. Projects translate it into their own dates,
@@ -14,6 +14,7 @@ export function player(project){
   let p=0,intro=true,playing=false,speed=1,target=null,prepared=false,failed=false
   let raf=0,last=0,titleTime=0,notice,previousIndex=-1,previousAction
   const menu=menus()
+  const showPlayback=playbackControls(menu)
   const rail=timeline(project,go)
   const view=cameras(project,()=>{menu.close(true);paint()})
   const panels=exhibits(project,{
@@ -59,6 +60,7 @@ export function player(project){
     }
   }
   function paint(){
+    showPlayback(playing&&prepared&&scene.ready!==false)
     if($('collection').open){panels.paint();return}
     const index=rail.chapterAt(p)
     if(index!==previousIndex){

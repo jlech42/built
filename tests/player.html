@@ -41,6 +41,15 @@ async function test(name){
   click('#begin')
   check(visible('#back'),'Collection link during playback')
   check(get('#play').getAttribute('aria-label')==='Pause','Play')
+  if(name==='golden-gate'){
+    const opacity=selector=>+frame.contentWindow.getComputedStyle(get(selector)).opacity
+    for(let i=0;i<60 && opacity('#transport')>0;i++)await wait(80)
+    check(opacity('header')===0 && opacity('#transport')===0 && opacity('.storyLinks')===0,'Uninterrupted playback')
+    check(visible('#caption') && opacity('#story')===1,'Keep caption during playback')
+    key('Tab')
+    await wait(400)
+    check(opacity('header')===1 && opacity('#transport')===1,'Keyboard restores controls')
+  }
   click('#chapters')
   check(get('#play').getAttribute('aria-label')==='Play','Pause for reading')
   const chapters=all('.chapter')
@@ -86,7 +95,7 @@ async function test(name){
   click('#exitArchive')
   await wait(80)
   check(position()===t&&get('#stage > #world'),'Return from archive')
-  for(const [width,height] of [[390,844],[844,390]]){
+  for(const [width,height] of [[390,844],[844,390],[740,673]]){
     frame.width=width
     frame.height=height
     await wait(100)

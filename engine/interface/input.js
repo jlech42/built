@@ -1,5 +1,40 @@
 import {$,clamp} from './ui.js'
 
+// Passive viewing keeps the historical caption. H is a separate, explicit
+// choice to hide everything, including that caption, even while paused.
+export function playbackControls(menu){
+  const root=document.body
+  let running=false,keyboard=false,timer
+  function reveal(){
+    clearTimeout(timer)
+    root.classList.remove('watching')
+    if(!running||keyboard)return
+    timer=setTimeout(()=>{
+      if(menu.open||root.classList.contains('clean')||root.querySelector('dialog[open]'))return
+      if(root.querySelector('#scrub:hover,button:active'))return
+      root.classList.add('watching')
+    },2400)
+  }
+  function point(e){
+    if(e.type==='pointermove'&&!e.movementX&&!e.movementY&&e.pointerType==='mouse')return
+    keyboard=false
+    if(running)reveal()
+  }
+  for(const event of ['pointerdown','pointermove','pointerup','pointercancel']){
+    document.addEventListener(event,point,true)
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Tab')keyboard=true
+    reveal()
+  },true)
+  document.addEventListener('focusin',reveal)
+  return playing=>{
+    if(playing===running)return
+    running=playing
+    reveal()
+  }
+}
+
 export function controls({toggle,skip,go,home,shift,clean,menu,view}){
   const stage=$('stage'),surface=$('surface')
   const tidy=()=>document.body.classList.contains('clean')
