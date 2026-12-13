@@ -25,3 +25,32 @@ Add a contribution page and visible project credits to the collection.
 Choose one community proposal for a pilot based on available evidence,
 a team willing to work on it and a construction step visitors can explore
 in both directions. Review the pilot before inviting more project teams.
+
+## Backlog
+
+Ideas we have scoped but not scheduled.
+
+### Voiceover guide
+
+An optional Guide button that reads a short line over each phase of a scene.
+It is off by default, and the spoken line appears as the caption so nothing
+depends on sound.
+
+Pilot it on the [Golden Gate lift](projects/golden-gate/lift/motion.js): one
+line each for Hoist, Draw in and Lower, and none on the seat, where the
+landing sound carries the moment.
+
+- Keep the script as text beside the scene and generate the recordings from
+  it, so a correction is a text edit. Commit the generated files.
+- Add a voice cue to the [soundtrack](engine/audio/soundtrack.js) with its own
+  switch. Lower the other layers while a line plays and stay silent above 1×.
+- Cut the voice on scrub, reverse, pause or an opened record. Each line plays
+  once on forward play and fits inside its phase.
+- Write a line only after the shot can be followed without it, and keep the
+  uncertainty in the wording.
+- Say plainly in the [audio register](library/audio/README.md) that the voice
+  is synthetic. Oral histories stay real recordings.
+
+Still open: which voice tool to use. Its terms must allow us to share the
+recordings under our [license](docs/rights.md). Audition one hosted service
+and one local model on the three lines before choosing.
