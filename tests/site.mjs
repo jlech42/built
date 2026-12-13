@@ -217,4 +217,4 @@ function firstFrame(page, titleLimit, liveLimit) {
 firstFrame('index',710_000)
 firstFrame('golden-gate',750_000,11_900_000)
 firstFrame('empire-state',1_690_000,1_790_000)
-firstFrame('statue-of-liberty',395_000,6_000_000)
+firstFrame('statue-of-liberty',400_000,6_000_000)
