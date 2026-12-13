@@ -70,6 +70,7 @@ function show(key){
  <div class="contribute">
   <a href="https://github.com/jlech42/built/issues/new?template=historical-correction.yml" target="_blank" rel="noopener">Correct a detail</a>
   <a href="https://github.com/jlech42/built/issues/new?template=propose-structure.yml" target="_blank" rel="noopener">Suggest a structure</a>
+  <a href="mailto:hello@builtbyhumans.world?subject=Helping%20with%20Built%20by%20Humans">Get in touch</a>
  </div>
  <div class="credits"><h3>Image credits</h3>
  <p>The opening film and all three playable covers come from our 3D reconstructions. Each project credits its archival sources.</p>

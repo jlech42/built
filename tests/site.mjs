@@ -42,7 +42,9 @@ assert.match(home,/<a id="scene" href="golden-gate\.html"><cite>Golden Gate Brid
 assert.match(home,/<a class="archive-link" href="#collection">Explore the collection<\/a>/)
 assert.match(home,/data-page="search" aria-label="Search projects"/)
 assert.deepEqual([...home.matchAll(/<section (?:id|class)="([^"]+)"/g)].map(m=>m[1]),
-  ['hero','collection','archive','discovery','development'])
+  ['hero','collection','archive','discovery','development','join'])
+assert.ok(home.includes('<a class="cta" href="mailto:hello@builtbyhumans.world?subject=Helping%20with%20Built%20by%20Humans">Write to hello@builtbyhumans.world</a>'))
+assert.ok(home.includes('<a href="https://x.com/jlechh" target="_blank" rel="noopener">@jlechh</a>'))
 const cards=home.match(/<div id="cards"[^>]*>(.*?)<\/div>\s*<\/section>/s)[1]
 const planned=home.match(/<ul id="planned">(.*?)<\/ul>/s)[1]
 assert.deepEqual([...cards.matchAll(/<a class="card" href="([^"]+)">.*?<img src="([^"]+)" alt="" decoding="async">.*?<h3>([^<]+)<\/h3>/gs)]

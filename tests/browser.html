@@ -38,6 +38,7 @@ async function exploreProjects(doc){
     ['Correct a detail','https://github.com/jlech42/built/issues/new?template=historical-correction.yml'],
     ['Suggest a structure','https://github.com/jlech42/built/issues/new?template=propose-structure.yml']
   ])check(dialog.querySelector(`a[href="${url}"][target="_blank"][rel="noopener"]`)?.textContent===name,name)
+  check(dialog.querySelector('.contribute a:nth-child(3)[href="mailto:hello@builtbyhumans.world?subject=Helping%20with%20Built%20by%20Humans"]')?.textContent==='Get in touch','About contact link')
   const browse=dialog.querySelector('a.cta[data-browse][href="#collection"]')
   check(browse.textContent==='Explore the reconstructions'&&browse.querySelector('svg'),'About collection link')
   browse.click()
@@ -59,7 +60,7 @@ async function test(){
   home.querySelector('footer [data-page="about"]').click()
   await exploreProjects(home)
   check(!home.querySelector('#filter,#choices,[data-page="atlas"],[data-page="timeline"],#cards .status,#collection sup'),'Removed controls')
-  check([...home.querySelectorAll('main > section')].map(el=>el.id||el.className).join()==='hero,collection,archive,discovery,development','Homepage order')
+  check([...home.querySelectorAll('main > section')].map(el=>el.id||el.className).join()==='hero,collection,archive,discovery,development,join','Homepage order')
   const fits=doc=>doc.documentElement.scrollWidth<=doc.documentElement.clientWidth
   check(fits(home),'Desktop homepage fits')
   const playable=['golden-gate.html','empire-state.html','statue-of-liberty.html']
