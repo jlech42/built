@@ -101,6 +101,7 @@ dl>div{display:grid;grid-template-columns:6em 1fr;border-top:1px solid var(--lin
  form input{grid-column:1/-1;width:100%}
  form select{width:100%;padding-inline:3px}
  form select,form button,form output{font-size:14px}
+ form output{border-left:1px solid var(--line);padding-left:9px;font-size:13px}
  form output:empty{display:none}
  form:has(output:empty) button{grid-column:3/-1}
  .detail h1{font-size:50px;margin-bottom:16px}.crumb{padding-block:24px}
@@ -152,7 +153,6 @@ dl>div{display:grid;grid-template-columns:6em 1fr;border-top:1px solid var(--lin
  .gap-record .heading{order:-2}
  .gap-record .description>p{display:contents}
  .gap-record .description>p span:first-child{order:-1}
- .gap-record .description>p span:last-child{order:2}
  .crumb:has(+.gap-record){padding-block:16px}
  .gap-record h1{margin:7px 0 0}
  .gap-record .enlargement{margin:0}
