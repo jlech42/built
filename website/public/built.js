@@ -36,7 +36,7 @@ function cards(indices){
    const page=pageFor(i)
    if(!page)return `<div class="planned">${details(i)}</div>`
    const [key,duration]=covers.get(page)
-   const art=`<span class="art"><img src="reel/${key}-card.webp" alt="" decoding="async"><span class="duration">${play}${duration}</span></span>`
+   const art=`<span class="art"><picture><source media="(max-width: 560px)" srcset="reel/${key}-small.webp"><img src="reel/${key}-card.webp" alt="" decoding="async"></picture><span class="duration">${play}${duration}</span></span>`
    const copy=`<div class="copy"><h3>${name(i)}</h3><small>${data[i][1]} <i class="when"><span>·</span> ${data[i][2]}</i></small></div>`
    return `<a class="card" href="${page}">${art}${copy}</a>`
  }).join('')||'<p>No matching projects. Try a city, year or structure.</p>'

@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url'
 import {mkdtemp,copyFile,mkdir,rm,readdir} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {previews} from './reel-previews.mjs'
 import {frameRate,frameCount,shot} from './reel-shots.mjs'
 
 const require=createRequire(import.meta.url)
@@ -119,6 +120,7 @@ async function pictures(page,{id,key,cover},out){
     const view=await grab(page,{t:ref.t,match:ref.id})
     await sharp(view).webp({quality:90}).toFile(join(out,'span.webp'))
   }
+  await previews(out,key)
 }
 
 const browser=await chromium.launch({headless:true,channel:'chrome',args:['--enable-unsafe-swiftshader']})
