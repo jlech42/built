@@ -194,6 +194,12 @@ the player requests a 1,088 by 656, 15 fps H.264 recording on first use.
 Without either decoder the nine chapter stills and archive remain available.
 Camera selection and the floor guide need the live model.
 
+Compare `empire-state.html#t=96.8` with `empire-state.html?scan=1#t=96.8` to
+try scanned steel, timber and HDR lighting on the July lift and the `derrick`
+and `iron` studies. Place `steel-{color,normal,arm}.jpg`, `timber-{color,normal,arm}.jpg`
+and `sky.hdr` in `public/empire-state/scan/` before building. The live renderer
+keeps its usual finish unless all seven files load.
+
 The static site already includes the recording, matched views and thumbnails.
 After changing the model, rebuild and serve it. With Playwright, Chrome and
 FFmpeg available, run the optional exporter in another terminal.

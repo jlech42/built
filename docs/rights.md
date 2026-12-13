@@ -94,6 +94,14 @@ or new editorial material.
 | rest.jpg, icarus.jpg | The Metropolitan Museum of Art, [1987.1100.325](https://www.metmuseum.org/art/collection/search/265382) and [1987.1100.119](https://www.metmuseum.org/art/collection/search/265154), [CC0](https://creativecommons.org/publicdomain/zero/1.0/) via Commons |
 | steelworker.jpg | Earlier homepage image, [Old Timer Structural Worker](https://commons.wikimedia.org/wiki/File:Old_timer_structural_worker.jpg), marked public domain by Commons |
 
+### Optional scan trial
+
+| Files | Credit and terms |
+| --- | --- |
+| scan/steel-*.jpg | Poly Haven, [Green Metal Rust](https://polyhaven.com/a/green_metal_rust), [CC0](https://polyhaven.com/license) |
+| scan/timber-*.jpg | Poly Haven, [Weathered Planks](https://polyhaven.com/a/weathered_planks), [CC0](https://polyhaven.com/license) |
+| scan/sky.hdr | Poly Haven, [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), [CC0](https://polyhaven.com/license) |
+
 ## Statue of Liberty
 
 - **Model and all views of it**, including copper.bin, stills, chapter frames,

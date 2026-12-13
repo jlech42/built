@@ -29,14 +29,17 @@ vec3 place(){
   }
   return vec3(ix.w,iy.w,iz.w) + p.x*ix.xyz + p.y*iy.xyz + p.z*iz.xyz;
 }`
-export const vertexShader=transform+`
+function vertex(scan){
+  const declaration=scan?'#ifdef SCAN\nvarying mat3 basis;\n#endif\n':''
+  const axes=scan?'#ifdef SCAN\n basis=mat3(normalize(ix.xyz),normalize(iy.xyz),normalize(iz.xyz));\n#endif\n':''
+  return transform+`
 varying vec3 point, norm, local, dim;
 varying vec4 colorKind;
 varying float lacquer;
 varying vec2 spec;
 attribute float trim;
-void main(){
- lacquer=trim;
+${declaration}void main(){
+${axes} lacquer=trim;
  point=place();
  norm=normalize(normal.x*normalize(ix.xyz)+normal.y*normalize(iy.xyz)+normal.z*normalize(iz.xyz));
  dim=vec3(length(ix.xyz),length(iy.xyz),length(iz.xyz));
@@ -48,6 +51,7 @@ void main(){
  if(fabric.r>=0.) colorKind.rgb=sqrt(fabric.rgb)*mix(vec3(1.),paint.rgb,fabric.a);
  gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
 }`
+}
 
 const atmosphere=`
 uniform sampler2D grain;
@@ -83,7 +87,9 @@ varying vec3 ray;
 void main(){gl_FragColor=vec4(dome(normalize(ray)),1.);}
 `
 
-export const fragmentShader=atmosphere+`
+function fragment(declarations,lighting){
+  const savePaint=lighting?' vec3 shapedPaint=c;\n':''
+  return atmosphere+`
 uniform sampler2D shade;
 uniform mat4 lightProjection;
 uniform float pixel,opacityLight;
@@ -91,7 +97,7 @@ varying vec3 point, norm, local, dim;
 varying vec4 colorKind;
 varying float lacquer;
 varying vec2 spec;
-float sunlit(vec3 n){
+${declarations}float sunlit(vec3 n){
  vec3 q=(lightProjection*vec4(point+n*pixel*1.45,1.)).xyz*.5+.5;
  if(q.x<.001||q.x>.999||q.y<.001||q.y>.999)return 1.;
  vec2 p=q.xy*2048.-.5;
@@ -308,13 +314,13 @@ void main(){
  vec3 ambient=mix(vec3(.294,.253,.235),vec3(.498,.6,.686),bounce);
  ambient+=vec3(.046,.053,.061)*smoothstep(0.,140.,point.y);
  vec3 direct=mix(vec3(1.04,.731,.437),vec3(1.17,.538,.219),twilight);
- c=c*(ambient*ao*(1.-.69*twilight)+direct*inc*vis*(1.-.52*twilight));
+${savePaint} c=c*(ambient*ao*(1.-.69*twilight)+direct*inc*vis*(1.-.52*twilight));
  c+=vec3(1.,.878,.68)*sparkle;
  if(glass>.0){
     vec3 specular=mix(vec3(.21,.22,.23),horizon(ref),smoothstep(-.05,.42,ref.y));
     c=mix(c,specular,.41*glass*(.32+.5*ridge+.52*max(0.,ref.y))*(1.-twilight*.78));
  }
- c+=vec3(1.,.705,.382)*emission;
+${lighting} c+=vec3(1.,.705,.382)*emission;
  float low=exp(-max(0.,point.y)/77.);
  // Keep distinct planes of low roofs, soot haze, and the cooler band
  // over the two rivers. Taller crowns emerge through that layer.
@@ -334,3 +340,9 @@ void main(){
  gl_FragColor=vec4(c,1.);
 }
 `
+}
+
+export function pictureShaders(declarations='',lighting=''){
+  return {vertexShader:vertex(Boolean(declarations)),fragmentShader:fragment(declarations,lighting)}
+}
+export const {vertexShader,fragmentShader}=pictureShaders()

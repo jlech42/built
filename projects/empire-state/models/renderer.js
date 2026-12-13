@@ -5,7 +5,7 @@ import {optics} from '../../../engine/renderer/optics.js'
 import {vertexShader,fragmentShader,skyShader,transform} from '../materials/light.js'
 import {stride} from './kit.js'
 import {rng,during,clamp} from '../research/survey.js'
-import {opening,end,clock} from '../construction/timeline.js'
+import {opening,end,clock,day} from '../construction/timeline.js'
 
 function texture(){
   const random=rng(34)
@@ -21,7 +21,7 @@ function texture(){
 
 // One orthographic sun camera follows the work. A separate depth render gives
 // PCF shadows to both instanced city blocks and moving rigging.
-export function renderer(canvas,gl,extra={}){
+export function renderer(canvas,gl,extra={},scan=false){
   const r=new T.WebGLRenderer({canvas,context:gl,antialias:false,powerPreference:'high-performance'})
   const post=optics(r,{film:true})
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(38,1,.65,31500)
@@ -41,6 +41,17 @@ export function renderer(canvas,gl,extra={}){
     mat.defaultAttributeValues.joint=[0,0]
     mat.defaultAttributeValues.trim=[0]
   }
+  let variant,current=material,repaint
+  if(scan){
+    const redraw=()=>{if(!gl.isContextLost())repaint?.()}
+    import('../materials/scan.js')
+      .then(({scanMaterial})=>scanMaterial(material,r.capabilities.getMaxAnisotropy()))
+      .then(({material:ready,uniforms})=>{
+        variant=ready
+        globalThis.__scan={uniforms,repaint:redraw}
+        redraw()
+      },()=>{/* Optional files unavailable. Keep the original material. */})
+  }
   const sky=new T.Mesh(new T.SphereGeometry(15000,48,20),
     new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,
       vertexShader:`varying vec3 ray; void main(){
@@ -58,7 +69,7 @@ export function renderer(canvas,gl,extra={}){
     g.index=shape.index
     for(const key in shape.attributes)g.setAttribute(key,shape.attributes[key])
     if(shape.attributes.textile)g.setAttribute('fabric',shape.attributes.textile)
-    const mesh=new T.Mesh(g,material)
+    const mesh=new T.Mesh(g,current)
     mesh.frustumCulled=false
     mesh.renderOrder=order
     if(!cast)mesh.layers.set(1)
@@ -97,6 +108,16 @@ export function renderer(canvas,gl,extra={}){
   let previous='',width=0,height=0
   function render(s,pose,survey=false,refresh=false){
     const t=s.t
+    if(scan){
+      repaint=()=>render(s,pose,survey)
+      const lift=pose.close&&!pose.moment&&t>=day(726)&&t<day(727)
+      const study=pose.moment==='iron'||pose.moment==='derrick'
+      const next=variant&&(lift||study)?variant:material
+      if(next!==current){
+        for(const mesh of scene.children)if(mesh.material===current)mesh.material=next
+        current=next
+      }
+    }
     const {eye,target,vertical,fx=.5,fy=.5}=pose
     camera.focus=Math.hypot(eye[0]-target[0],eye[1]-target[1],eye[2]-target[2])
     camera.fov=vertical

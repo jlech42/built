@@ -1,0 +1,203 @@
+import * as T from '../../../engine/renderer/three.js'
+import {parseRGBE} from '../../../engine/renderer/rgbe.js'
+import {pictureShaders} from './light.js'
+
+const root='empire-state/scan/'
+
+// The top row of the 8 x 4 mip covers the first quarter of the panorama.
+// Match its mean luminance to the original high-altitude upward ambient.
+function skyMap({data,width,height}){
+  const rgba=new Uint16Array(width*height*4)
+  const up=new T.Vector3()
+  const luminance=new T.Vector3(.2126,.7152,.0722)
+  const pixel=new T.Vector3()
+  let peak=0,longitude=0
+  for(let p=0;p<width*height;p++){
+    const i=p*3
+    const l=pixel.fromArray(data,i).dot(luminance)
+    if(l>peak){peak=l;longitude=(p%width+.5)/width}
+    if(p<width*height/4)up.add(pixel)
+    for(let c=0;c<3;c++)rgba[4*p+c]=T.DataUtils.toHalfFloat(Math.min(65504,data[i+c]))
+    rgba[4*p+3]=0x3c00
+  }
+  up.divideScalar(width*height/4)
+  const exposure=.637/up.dot(luminance)
+  if(!Number.isFinite(exposure)||exposure<=0)throw Error('Invalid sky exposure')
+  const map=new T.DataTexture(rgba,width,height,T.RGBAFormat,T.HalfFloatType)
+  map.wrapS=T.RepeatWrapping
+  map.magFilter=T.LinearFilter
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.generateMipmaps=map.needsUpdate=true
+  return {
+    environmentMap:{value:map},sunLongitude:{value:longitude},
+    skyExposure:{value:exposure},zenith:{value:up.multiplyScalar(exposure)},
+    diffuseMip:{value:Math.max(0,Math.log2(width)-3)}
+  }
+}
+
+async function sky(){
+  const response=await fetch(root+'sky.hdr')
+  if(!response.ok)throw Error('Missing scan sky')
+  return skyMap(parseRGBE(await response.arrayBuffer()))
+}
+
+// Determine which image axis follows the boards from the lower average
+// brightness change. Keep the normal map in the same UV basis as the colour.
+function grainAlongV(image){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=128
+  const ctx=canvas.getContext('2d')
+  ctx.drawImage(image,0,0,128,128)
+  const {data}=ctx.getImageData(0,0,128,128)
+  let dx=0,dy=0
+  for(let y=1;y<128;y++)for(let x=1;x<128;x++){
+    const i=(y*128+x)*4+1
+    dx+=Math.abs(data[i]-data[i-4])
+    dy+=Math.abs(data[i]-data[i-512])
+  }
+  return dy<dx
+}
+
+export async function scanMaterial(base,anisotropy){
+  const tuning={
+    ambientGain:{value:1},skySaturation:{value:.3},reflectionGain:{value:1},
+    sunSpecularGain:{value:1},timberChroma:{value:.3},
+    steelTile:{value:1.5},timberTile:{value:1.5},
+    normalStrength:{value:1},detailContrast:{value:1.25}
+  }
+  const loader=new T.TextureLoader()
+  async function maps(name){
+    const entries=await Promise.all(['color','normal','arm'].map(async channel=>{
+      const map=await loader.loadAsync(root+name+'-'+channel+'.jpg')
+      map.wrapS=map.wrapT=T.RepeatWrapping
+      map.generateMipmaps=true
+      map.minFilter=T.LinearMipmapLinearFilter
+      map.anisotropy=anisotropy
+      return [name+'_'+channel,{value:map}]
+    }))
+    return Object.fromEntries(entries)
+  }
+  const [steel,timber,light]=await Promise.all([maps('steel'),maps('timber'),sky()])
+  const uniforms={...base.uniforms,...steel,...timber,...light,...tuning,
+    verticalGrain:{value:grainAlongV(timber.timber_color.value.image)}}
+  const material=new T.ShaderMaterial({defines:{SCAN:1},uniforms,
+    ...pictureShaders(declarations,lighting)})
+  material.defaultAttributeValues=base.defaultAttributeValues
+  return {material,uniforms:tuning}
+}
+
+const declarations=`
+#ifdef SCAN
+varying mat3 basis;
+uniform sampler2D steel_color,steel_normal,steel_arm,timber_color,timber_normal,timber_arm;
+uniform sampler2D environmentMap;
+uniform vec3 zenith;
+uniform bool verticalGrain;
+uniform float sunLongitude,skyExposure,diffuseMip;
+uniform float ambientGain,skySaturation,reflectionGain,sunSpecularGain,timberChroma;
+uniform float steelTile,timberTile,normalStrength,detailContrast;
+const vec3 weights=vec3(.2126,.7152,.0722);
+const vec3 lowerAmbient=vec3(.294,.253,.235);
+vec3 chroma(vec3 rgb){
+ float l=dot(rgb,weights);
+ return l>.00001?rgb/l:vec3(1.);
+}
+const float fadeStart=24.,fadeEnd=40.;
+const float F0=.04;
+
+float fresnel(float cosine){
+ return F0+(1.-F0)*pow(1.-clamp(cosine,0.,1.),5.);
+}
+vec3 skyLight(vec3 d,float lod){
+ // DataTexture row zero is the zenith. Rotate the panorama with today's sun.
+ float az=dot(d.xz,d.xz)<1e-8?0.:atan(d.z,d.x);
+ float u=sunLongitude+(az-atan(sun.z,sun.x))/6.2831853;
+ float v=acos(clamp(d.y,-1.,1.))/3.14159265;
+ return textureLod(environmentMap,vec2(u,v),lod).rgb*skyExposure;
+}
+float sunSpecular(vec3 n,vec3 view,float rough,float nl,float nv){
+ vec3 h=normalize(view+sun);
+ float nh=clamp(dot(n,h),0.,1.);
+ float a=rough*rough,a2=a*a;
+ float f=nh*nh*(a2-1.)+1.;
+ float distribution=a2/(3.14159265*f*f);
+ float k=(rough+1.)*(rough+1.)*.125;
+ float visibility=.25/(mix(nv,1.,k)*mix(nl,1.,k));
+ return distribution*visibility*fresnel(dot(view,h))*nl;
+}
+
+vec3 scanned(int kind,vec3 n,vec3 view,vec3 paint,vec3 ambient,vec3 direct,
+             float vis,float ridge,float facing){
+ // Project onto the dominant instance face. Choose the longer in-plane
+ // dimension for the grain, including beams built along local Y.
+ vec3 face=abs(n*basis);
+ vec3 x=vec3(1,0,0),y=vec3(0,1,0),z=vec3(0,0,1);
+ vec3 s=x,t=y;
+ if(face.x>=max(face.y,face.z)){s=y;t=z;}
+ else if(face.y>face.z){s=z;t=x;}
+ bool steel=kind==3;
+ if(!steel&&((dot(dim,s)>dot(dim,t))==verticalGrain)){
+   vec3 tmp=s;s=t;t=tmp;
+ }
+ float tile=steel?steelTile:timberTile;
+ vec2 st=vec2(dot(local,s),dot(local,t))/tile;
+ vec3 texel,detail;
+ vec2 arm;
+ float mean;
+ // LOD 16 clamps to the 1x1 level (10 for 1024px), in the same
+ // colour space as the filtered texel. Only timber borrows its hue.
+ if(steel){
+   mean=dot(textureLod(steel_color,vec2(.5),16.).rgb,weights);
+   texel=texture(steel_color,st).rgb;
+   detail=texture(steel_normal,st).xyz;
+   arm=texture(steel_arm,st).rg;
+ }else{
+   mean=dot(textureLod(timber_color,vec2(.5),16.).rgb,weights);
+   texel=texture(timber_color,st).rgb;
+   detail=texture(timber_normal,st).xyz;
+   arm=texture(timber_arm,st).rg;
+ }
+ float ratio=dot(texel,weights)/max(.001,mean);
+ vec3 tint=steel?paint:mix(paint,chroma(texel)*dot(paint,weights),timberChroma);
+ float contrast=max(0.,mix(1.,ratio,detailContrast));
+ detail=detail*2.-1.;
+ n=normalize(n*detail.z+normalStrength*basis*(s*detail.x+t*detail.y));
+ float rough=clamp(arm.g,.22,1.);
+ float nl=max(0.,dot(n,sun)),nv=max(0.,dot(n,view));
+
+ // Keep the face's original gradient, height and AO. The perturbed
+ // direction supplies sky colour only, mirrored above the ground.
+ vec3 d=vec3(n.x,abs(n.y),n.z);
+ vec3 sky=mix(skyLight(d,diffuseMip),zenith,smoothstep(.924,1.,d.y));
+ vec3 light=mix(ambient,chroma(sky)*dot(ambient,weights),skySaturation);
+ vec3 sunlight=direct*nl*vis;
+ // Equal-luminance colours can still change brightness when multiplied.
+ // Anchor the lit result to the shaped paint before adding tile contrast.
+ vec3 illumination=ambient*ambientGain+sunlight;
+ vec3 diffuse=chroma(tint*(light*ambientGain+sunlight))
+              *dot(paint*illumination,weights)*contrast;
+
+ vec3 r=reflect(-view,n);
+ vec3 env=mix(lowerAmbient,skyLight(r,rough*diffuseMip),smoothstep(-.2,0.,r.y));
+ vec3 reflection=env*fresnel(nv)*arm.r;
+ // Limit grazing reflections on paint so they don't wash out its colour.
+ float limit=.08*dot(paint*(ambient+sunlight),weights)*contrast;
+ reflection*=min(1.,limit/max(.00001,dot(reflection,weights)));
+ float cap=2.*.27*.49*(.16*ridge+.42*pow(facing,27.)+.89*pow(facing,260.));
+ vec3 highlight=min(direct*sunSpecular(n,view,rough,nl,nv)*sunSpecularGain,
+                    vec3(1.,.878,.68)*cap)*vis;
+ return diffuse+reflection*reflectionGain+highlight;
+}
+#endif
+`
+
+const lighting=`
+#ifdef SCAN
+ if((kind==3||kind==10)&&distanceToEye<fadeEnd){
+   float weight=1.-smoothstep(fadeStart,fadeEnd,distanceToEye);
+   vec3 finish=scanned(kind,n,-ray,shapedPaint,ambient*ao*(1.-.69*twilight),
+                       direct*(1.-.52*twilight),inc>0.?vis:sunlit(n),ridge,facing);
+   c=mix(c,finish,weight);
+ }
+#endif
+`
