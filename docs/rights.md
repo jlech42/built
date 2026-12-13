@@ -38,6 +38,16 @@ The Library reports no known restrictions on publication for each.
 The Hiller catalogues credit Associated Oil Company for the original copyright
 and report no renewal. Linked records stay at their sources under their own terms.
 
+Three additional National Archives aerials, reviewed December 13, 2026.
+The Golden Gate register lists the full download URLs and source SHA-256
+hashes. These display copies in golden-gate/ retain the complete mounts,
+scaled with sips to 2,000 pixels wide at JPEG quality 88. No retouching
+or colorization. Retain the credits below. Checksums are SHA-256.
+
+- climber.jpg · [Unknown photographer · War Department · Army Air Forces series](https://commons.wikimedia.org/wiki/File:California_-_San_Francisco_-_NARA_-_23935581.jpg), National Archives · Federal work, US public domain per Wikimedia Commons. Full mount reduced for display. `a838e48c461b684fec5f9993f6190c4e5e661c5962f207c0a4ae75f846df45c3`
+- landing.jpg · [Unknown photographer · War Department · Army Air Forces series](https://commons.wikimedia.org/wiki/File:California_-_San_Francisco_-_NARA_-_23935585.jpg), National Archives · Federal work, US public domain per Wikimedia Commons. Full mount reduced for display. `fad8d2d1eeb32698af6f623e7004404eeed352c8d835d3996bb48c2f0ca136e7`
+- paths.jpg · [Unknown photographer · War Department · Army Air Forces series](https://commons.wikimedia.org/wiki/File:California_-_San_Francisco_-_NARA_-_23935573.jpg), National Archives · Federal work, US public domain per Wikimedia Commons. Full mount reduced for display. `02b267132fc98cd7a4d8166850dc30362ab279cca1294d5c15e60c1e791ccec6`
+
 The numbers below correspond to archive1.jpg through archive8.jpg in
 projects/golden-gate/references/public. Retain the source credit for each
 resized or cropped photograph and any comparisons made from it.
@@ -82,7 +92,7 @@ or new editorial material.
 | Files | Source |
 | --- | --- |
 | april.jpg, june.jpg | Knickerbocker, August 1930, [p. 241](https://www.usmodernist.org/AF/AF-1930-08-2.pdf#page=49) and [p. 245](https://www.usmodernist.org/AF/AF-1930-08-2.pdf#page=53) |
-| october.jpg | Knickerbocker, [November 1930, p. 644](https://www.usmodernist.org/AF/AF-1930-11.pdf#page=124) |
+| october.jpg | Knickerbocker, [November 1930, p. 644](https://www.usmodernist.org/AF/AF-1930-11.pdf#page=124) · SHA-256 `5f0977913875b6568bf3e4a4f907c11c806c7639c53c8844b4fdb583973ff075` |
 | elevation.jpg | Shreve, Lamb & Harmon, [July 1930, p. 98](https://www.usmodernist.org/AF/AF-1930-07.pdf#page=108) |
 | ground.jpg, 7th.jpg, 30th.jpg, 61st.jpg | Shreve, Lamb & Harmon, June 1930, p. 788 via Commons. [Ground](https://commons.wikimedia.org/wiki/File:Empire_State_Building_ground_floor_plan.png), [7th](https://commons.wikimedia.org/wiki/File:Empire_State_Building_7th_floor_plan.png), [30th](https://commons.wikimedia.org/wiki/File:Empire_State_Building_30th_floor_plan.png), [61st](https://commons.wikimedia.org/wiki/File:Empire_State_Building_61st_floor_plan.png) |
 
@@ -102,8 +112,8 @@ or new editorial material.
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The replica
   was cropped, rotated, scaled, simplified, partitioned, shaded and rendered.
 - The Library of Congress reports no known publication restrictions for
-  Pierre Petit's Paris assembly views [14921](https://www.loc.gov/pictures/item/2020634765/)
-  and [14922](https://www.loc.gov/resource/ds.14922/), and the
+  Paris assembly views by Pierre Petit [14921](https://www.loc.gov/pictures/item/2020634765/)
+  and Albert Fernique [14922](https://www.loc.gov/resource/ds.14922/), and the
   [1878 head exhibit, 14924](https://www.loc.gov/item/97502744/).
   The matching model views are reconstructions.
 

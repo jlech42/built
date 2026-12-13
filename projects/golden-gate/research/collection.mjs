@@ -5,11 +5,12 @@ const history=site+'bridge/history-research/bridge-construction/'
 const loc='Library of Congress'
 const nara='National Archives'
 const hiller='Charles M. Hiller'
-const federal='Federal work, public domain per Wikimedia Commons.'
+const federal='Federal work, US public domain per Wikimedia Commons.'
 const advisory='The Library reports no known publication restrictions and no renewal.'
 const army='War Department · Army Air Forces series'
 const scan='Western Construction News'
 const construction=history+'construction/'
+const fenderPlan='https://www.usmodernist.org/WCN/WCN-1935-01.pdf#page=39'
 const dates=site+'bridge/history-research/moments-events/key-dates/'
 const stats=site+'bridge/history-research/statistics-data/design-construction-stats/'
 const spinning=site+'exhibits/spinning-the-main-cables/'
@@ -18,6 +19,20 @@ const hillerNote='The Library records a 1934 copyright by Associated Oil Company
 const title='Golden Gate Bridge'
 
 // Date labels describe the subject unless the locator or note specifies publication.
+const districtLink={creator:district,holder:district,type:'History',rights:'Link only. © Golden Gate Bridge, Highway and Transportation District.'}
+const workers={creator:'American Experience',holder:'PBS',type:'Article with oral-history excerpts',
+  url:'https://www.pbs.org/wgbh/americanexperience/features/goldengate-workers/',
+  rights:'Link only. © WGBH Educational Foundation. No interview reuse assumed.'}
+const tribune={creator:'Associated Press',holder:'University of Oregon · Historic Oregon Newspapers',
+  date:'February 18, 1937',precision:'day',url:'https://oregonnews.uoregon.edu/lccn/sn97071090/1937-02-18/ed-1/seq-1/',
+  rights:'Link only. No reproduction grant verified for the AP material.'}
+function aerial(id,number,date,alt){
+  return {id,creator:'Unknown photographer · '+army,holder:nara,type:'Photograph',date,precision:'day',alt,
+    locator:'California - San Francisco · NAID '+number+' · via Wikimedia Commons · lower border',
+    url:'https://commons.wikimedia.org/wiki/File:California_-_San_Francisco_-_NARA_-_'+number+'.jpg',
+    image:'golden-gate/'+id+'.jpg',rights:federal+' Full mount reduced for display.'}
+}
+
 const records=[
   {id:'strait',title:'The Golden Gate and Mt. Tamalpais',type:'Print',date:'c. 1900',precision:'approximate',
     creator:'Detroit Photographic Co.',holder:loc,locator:'Photochrom Print Collection · LC-DIG-ppmsca-18302',
@@ -34,18 +49,18 @@ const records=[
   {id:'bonds',title:'What did voters stand to lose?',type:'History',date:'November 4, 1930',precision:'day',
     creator:district,holder:district,locator:'Bond Measure Passes · Election results',url:history+'bond-measure-passes/',
     text:'The $35 million question put property across six counties behind a bridge. The Citizens’ Committee Against the Golden Gate Bridge Bonds challenged the project. Others saw work in the midst of the Depression. The tally was 145,057 in favor and 46,954 against.',
-    note:'The District’s retrospective account gives the result and identifies opponents. A campaign leaflet in the opponents’ own words is still missing here.',related:['proposal','contracts']},
+    note:'The District’s retrospective account gives the result and identifies opponents. A campaign leaflet in the opponents’ own words is still missing here.',related:['shipping','discount','proposal','contracts']},
   {id:'contracts',title:'One bridge, nine contracts',type:'History',date:'October 14, 1932',precision:'day',
     creator:district,holder:district,locator:'Construction · Contracts & Costs, I-A through VIII',url:construction,
     text:'The bids divided a single crossing into sharply different jobs. Pacific Bridge Company took on the tower piers. John A. Roebling’s Sons Company supplied cables and suspenders. The electrical work went to a third firm.',
-    note:'The date is the receipt of bids. This is the District’s summary of the awards.',related:['fender','wire','color']},
+    note:'The date is the receipt of bids. This is the District’s summary of the awards.',related:['pigeons','fender','wire','color']},
   {id:'presidio',plate:'1',creator:'National Park Service',holder:'Wikimedia Commons',locator:'Fort Point and Golden Gate Bridge construction',precision:'approximate',
     rights:federal,note:'The trestle helps place the view in the early works. The people looking on are unidentified.',related:['strait','fort','offshore']},
   {id:'collision',scene:'trestle',title:'A freighter cuts the route offshore',type:'History',date:'August 14, 1933',precision:'day',
     creator:district,holder:district,locator:'Construction · Construction Timeline · San Francisco tower access trestle',url:construction,
     text:'The trestle reached 1,100 feet out from shore. In thick fog the Sidney M. Hauptman struck it, damaging about 400 feet of the route to the tower site.',
-    note:'The date marks the collision. The shape of the break is illustrative. The District attributes another 800 feet of damage to a December gale.',related:['presidio','offshore','fender']},
-  {id:'marin',plate:'6',creator:army,holder:nara,locator:'NAID 23935579',rights:'Catalog use restriction listed as unrestricted.',related:['hiller','traveler']},
+    note:'The date marks the collision. The shape of the break is illustrative. The District attributes another 800 feet of damage to a December gale.',related:['landing','presidio','offshore','fender']},
+  {id:'marin',plate:'6',creator:army,holder:nara,locator:'NAID 23935579',rights:'Catalog use restriction listed as unrestricted.',related:['climber','hiller','traveler']},
   {id:'hiller',title:'Two shores in one frame',type:'Photograph',date:'1934',precision:'year',
     creator:hiller,holder:loc,locator:'Golden Gate Bridge D2 · LC-USZ62-98665 · cph.3b44743',url:'https://www.loc.gov/item/90705512/',
     image:'golden-gate/hiller-d2.jpg',rights:advisory,text:'Look for the tiny white pair of shafts at the foot of the dark line running out into the water. Now look across to the Marin shore. A single frame holds two very different stages of construction.',
@@ -60,9 +75,9 @@ const records=[
   {id:'standing',plate:'2',creator:hiller,holder:loc,locator:'Golden Gate Bridge E4 · 99403559',rights:advisory,
     note:'The standing tower is in Marin. The reconstruction’s close-up of a steel lift takes place across the channel the following spring.',related:['pier','traveler','hiller']},
   {id:'fender',title:'A wall against the water',type:'Journal',date:'January 1935',precision:'month',
-    creator:'Fred W. Crocker',holder:'USModernist',locator:'Western Construction News · January issue · pp. 4–8, lower left photograph on p. 7',url:'https://www.usmodernist.org/WCN/WCN-1935-01.pdf#page=41',
-    text:'Trace the tracks from the trestle onto the deck above the water. The drawings explain how crews could work on the protective enclosure around the San Francisco pier from a temporary platform.',
-    context:dates,note:'January dates the issue. Look for inspection wells rising from the floor at elevation −35 feet. The District dates the finished wall to October 24 and drainage to November 27, 1934. The journal labels its pumping photograph December 2. The rate of drawdown is inferred.',related:['offshore','contracts'],scene:'fender'},
+    creator:'Fred W. Crocker',holder:'USModernist',locator:'Western Construction News · Tidal Currents of Golden Gate Create Hazard in Fender and Pier Construction · January issue · p. 5, plan and “Fender steel” paragraph · p. 7, lower left photograph',url:'https://www.usmodernist.org/WCN/WCN-1935-01.pdf#page=41',
+    text:'Turn back to page 5 for the plan of the access trestle and the fender around the San Francisco pier. Cars carrying steel sections made a right-angle turn onto the track on top of the fender. On page 7 the lower left photograph shows the interior after pumping.',
+    context:dates,note:'January dates the issue. The District lists wall completion on October 24 and drainage on November 27, 1934. The journal caption describes the interior after pumping dry on December 2. The rate of drawdown in the reconstruction is inferred.',related:['landing','offshore','contracts'],scene:'fender'},
   {id:'color',title:'Should a bridge stand out?',type:'Report',date:'April 1935',precision:'month',
     creator:'Irving Morrow',holder:district,locator:'Report on Color and Lighting · April 1935',url:site+'assets/1/6/reportcolorlighting.pdf',
     text:'Imagine the bridge in aluminum, gray or black. Morrow considered all three. His first question went deeper than a paint sample. How much attention should a structure this large draw to itself in the landscape?',
@@ -74,7 +89,7 @@ const records=[
   {id:'footwalks',scene:'catwalk',title:'Across before the road',type:'History',date:'September 27, 1935',precision:'day',
     creator:district,holder:district,locator:'Key Dates · September 27, 1935 · catwalks',url:dates,context:construction,
     text:'The first crossing for the cable crew hung from wire ropes. Once the footwalks were in place, workers could follow the path of the future cables across the strait.',
-    note:'The date marks completion of the walks. The May 1936 aerial shows them months later and cannot date anyone’s first crossing.',related:['wire','cables']},
+    note:'The date marks completion of the walks. Compare the January 28, 1936 aerial (NAID 23935573) with the separate May 19 view (NAID 7455640). Neither dates a first crossing.',related:['paths','tramway','wire','cables']},
   {id:'wire',scene:'cables',title:'One wire at a time',type:'Photograph',date:'1935–36',precision:'range',
     creator:'Photographer unconfirmed',holder:'San Francisco Historical Society',locator:'Huggins Collection · CHS.Huggins.012, reproduced by the Bridge District',
     url:spinning,context:stats,
@@ -95,12 +110,12 @@ const records=[
     creator:'American Experience',holder:'PBS',locator:'Men Who Built the Bridge · Good Money and Farmers and Taxicab Drivers',
     url:'https://www.pbs.org/wgbh/americanexperience/features/goldengate-workers/',
     text:'For some men, getting to work meant climbing for thirty to forty minutes before their paid time began. Among the recruits was Slim Lambert, who had already worked as a cowboy, longshoreman and lumberjack.',
-    note:'A retrospective profile drawing on workers’ memories. The dates refer to the work.',related:['net','traveler','wire']},
+    note:'A retrospective profile drawing on workers’ memories. The dates refer to the work.',related:['catcher','net','traveler','wire']},
   {id:'net',title:'When the net gave way',type:'Oral history',date:'February 17, 1937',precision:'day',
     creator:district,holder:district,locator:'Cheating Death · Safety net video, 5 min 56 sec',url:construction,
     context:site+'exhibits/all-in-a-days-work/',
     text:'Workers describe the day a scaffold tore through the net beneath the roadway. Ten men died. Two survived the fall. The same net had caught nineteen men during the project.',
-    note:'The date belongs to the accident. The interviews were recorded later. Find the film under More About the Safety Net & Video Footage. The District lists the names of those lost below it.',related:['crew','gap','fiesta']},
+    note:'The date belongs to the accident. The interviews were recorded later. Find the film under More About the Safety Net & Video Footage. The District lists the names of those lost below it.',related:['moore','warnings','lambert','crew','gap','fiesta']},
   {id:'roadway',scene:'paving',title:'A road on the steel grid',type:'History',date:'January 19 – April 19, 1937',precision:'range',
     creator:district,holder:district,locator:'Construction · Construction Timeline · Roadway completed',url:construction,context:stats,
     text:'The original deck carried reinforced concrete on steel stringers. Even after the steel met in the middle, crews needed months to finish the road.',
@@ -144,10 +159,66 @@ const records=[
     creator:'Office of the Chief Engineer',holder:district,locator:'Plan and elevation · Project Report, reproduced on PDF pages 155–156',
     url:site+'assets/1/6/suicide-deterrent-historic-resources-evaluation-report.pdf#page=155',
     text:'Follow the bridge in profile from shore to shore. Use the towers as landmarks to line up the two halves of the sheet. Compare the continuous arc of the cables with the much flatter curve of the road.',
-    note:'The date refers to the chief engineer’s report. The linked scan reproduces its drawing in a later historical assessment.',related:['proposal','cables','finished']}
+    note:'The date refers to the chief engineer’s report. The linked scan reproduces its drawing in a later historical assessment.',related:['proposal','cables','finished']},
+  {...districtLink,id:'shipping',title:'Would the tallest ships still fit?',date:'1930',precision:'year',
+    url:history+'bond-measure-passes/',locator:'Bond Measure Passes · Groundswell of Opposition',
+    text:'Two shipping associations opposed the bonds on grounds of clearance. General Steamship Corporation saw a greater danger in the ferries already crossing the shipping lanes. Dollar Steamship Lines judged the proposed clearance adequate.',
+    note:'Campaign year. The District recounts both positions. Its account gives no list of ships that would have been excluded.',related:['bonds','tramway','gap']},
+  {...districtLink,id:'discount',title:'A quarter percentage point delayed financing',type:'Report',date:'1932',precision:'year',
+    creator:'Report of the Chief Engineer (1937), excerpt published by the District',url:history+'bond-measure-passes/',
+    locator:'Bond Measure Passes · Additional Background on the Bridge Bonds from the Golden Gate Bridge, Report of the Chief Engineer 1937 · final three paragraphs',
+    text:'The report puts the effective interest rate on a bid of 92.3 at 5.25 percent. Voters had approved five percent. A new syndicate agreed to buy $3 million in bonds at 96.23 cents on the dollar, yielding five percent under New York counsel’s interpretation.',
+    note:'Year of the negotiations. The report says local counsel disagreed with the New York advisers over whether the original bid exceeded the permitted rate.',related:['bonds','contracts','shipping']},
+  {...districtLink,id:'pigeons',title:'Pigeons in the replica bridge',date:'February 26, 1933',precision:'day',
+    url:construction,locator:'Construction · Ground Breaking · quotation from the following day’s newspaper',
+    text:'According to the newspaper quoted by the District, the Crissy Field crowd frightened the San Francisco Racing Pigeon Club’s 250 birds. Boys crawled into the replica bridge to shoo them out.',
+    note:'Ceremony date. The District dates the official start to January 5. It quotes a San Francisco paper without naming it here.',related:['contracts','landing']},
+  {...aerial('climber','23935581','March 4, 1934','Derricks between two steel legs above a narrow apron at the foot of a cliff.'),title:'A work floor between the legs',
+    context:dates,text:'Follow the pale diagonal braces up the tower until they stop. Above them a pair of booms rises from a platform between the shafts. Below, the tower casts a second set of braces across the cliff.',
+    note:'The image reads 3-4-34. The catalogue range is 1917–64. The District distinguishes topping out in June from readiness in November.',related:['marin','traveler','standing']},
+  {...aerial('landing','23935585','June 26, 1934','A thin trestle ends in a broad curved working platform offshore.'),title:'Where the trestle met the fender',context:fenderPlan,
+    text:'Follow the trestle from the two structures on the San Francisco shore to the curved work area. The plan on page 5 of Western Construction News shows where the trestle met the fender. Cars carrying steel sections turned at right angles onto the track along its top.',
+    note:'The border reads 6-26-34. The catalogue range is 1917–64. See Key Dates, August 14 and December 13, 1933, for the access route. See Western Construction News, January 1935, p. 5, paragraph beginning “Fender steel” for the turn. The photograph cannot show where cars stopped.',related:['offshore','collision','fender','tramway']},
+  {...districtLink,id:'tramway',title:'A planned 15-minute shipping halt for the first tramway cable',date:'August 2, 1935',precision:'day',
+    url:dates,locator:'Key Dates · August 1, 1935 · San Francisco News announcement',
+    text:'The plan called for a barge to sink a one-inch tramway cable to the bottom of the channel. Crews would then hoist it between the towers in preparation for the catwalks. Shipping was to stop for a quarter of an hour.',
+    note:'Planned operation on the day after the announcement. The actual interruption to navigation is unknown.',related:['shipping','footwalks','paths']},
+  {...aerial('paths','23935573','January 28, 1936','Twin sagging paths cross open water and cast long shadows. No road connects the towers.'),title:'Two shadows without a road',context:dates,
+    text:'Start at the light-colored pylons in the foreground. Two narrow paths sweep down toward the nearest tower. Look left on the water for their shadows, then follow the paths across the channel.',
+    note:'The exposure inscription reads 1-28-36. The mount records receipt on February 14. The catalogue range is 1917–64. Key Dates puts catwalk completion on September 27, 1935.',related:['tramway','footwalks','cables']},
+  {...workers,id:'catcher',title:'Walter Vestnys and the rivet can',date:'Undated',precision:'unknown',
+    locator:'Men Who Built the Bridge · Up High',
+    text:'The heater led a four-man gang and tossed hot rivets to catchers with metal cans. Walter Vestnys recalled the zing of a flying rivet and how fast he had to put it in.',
+    note:'Recollection date unknown. PBS prints Vestnys in Up High and Vestyns in Nerves of Steel. The article gives no measured throwing distance.',related:['climber','crew','moore']},
+  {...districtLink,id:'moore',title:'Kermit Moore',date:'October 21, 1936',precision:'day',
+    url:dates,context:construction,locator:'Key Dates · October 21, 1936',
+    text:'A traveling derrick toppled and killed Kermit Moore. His name comes first in the District’s account of the eleven workers who died during construction.',
+    note:'Date of the first construction death. The ten men who died when the scaffold fell in February are counted separately. The entry gives no cause for the overturn.',related:['net','warnings']},
+  {...tribune,id:'warnings',title:'Disputed scaffold warnings',type:'Newspaper',context:dates,
+    locator:'Medford Mail Tribune · BRIDGE SCAFFOLD DECLARED UNSAFE OFFICIALS CLAIM · p. 1, column 4',
+    text:'State officials said the scaffold was twice declared unsafe. Bridge builders said it had never been criticized. The dispatch describes a wheel slipping off a girder and the platform tipping into the net.',
+    note:'Publication date. Key Dates, March 14, citing the San Francisco Chronicle, says a committee appointed by the San Francisco Building Trades Council faulted Pacific Bridge Company for ignoring warnings and Joseph B. Strauss for failing to prevent use of the scaffold. This is the committee’s view. The entry establishes no judicial finding.',related:['breach','lambert','moore']},
+  {...tribune,id:'breach',title:'Where the net was missing',context:workers.url,type:'Photograph',creator:'Associated Press · photographer unidentified',
+    locator:'Medford Mail Tribune · Safety Net Fails to Save Golden Gate Bridge Workers · p. 1, lower center',
+    text:'The caption directs readers to the space below the road between the San Francisco tower and midspan. It estimates that 2,100 feet of net had torn away. The picture reached the paper by airmail.',
+    note:'Publication day. The caption locates the loss of net on the San Francisco side. PBS places the platform near the north tower. The photograph alone cannot locate the first failure.',related:['warnings','lambert','gap']},
+  {...workers,id:'lambert',title:'Slim Lambert’s struggle in the net',date:'February 17, 1937',precision:'day',context:dates,
+    locator:'Men Who Built the Bridge · The Accident and Ten Men Killed',
+    text:'Foreman Slim Lambert recalled a piece of lumber striking his head as he fell. He was nearly unconscious when the icy water revived him. He struggled to escape the net. Of twelve men who fell into the water, he was one of two who survived.',
+    note:'Event date follows the District and the Wednesday identified in the February 18 AP caption. PBS gives February 16 and places the crew near the north tower. The AP caption puts the torn section toward San Francisco. PBS gives no date for the recollection.',related:['breach','warnings','crew','net']}
 ]
 
 const stories=[
+  {id:'open-channel',title:'Who had the right of way?',cover:'paths',
+    intro:'Two shipping associations warned that the bridge could exclude large ships. In 1935 a plan to string the first tramway cable called for a brief halt to shipping.',
+    sections:[
+      ['shipping','A moving obstacle','Imagine steering a ship through the Golden Gate before the bridge. A ferry could cross your course. General Steamship Corporation considered those crossings the greater danger. Two shipping associations worried about clearance overhead. What would become of ships too tall for the bridge?'],
+      ['landing','A right turn offshore','In June 1934 the trestle reached from the San Francisco shore to the curved fender works. Trace the route out from shore, then turn at the curve. Crocker later described how crews lowered a second set of wheels for the turn. The aerial does not show a car making that maneuver.'],
+      ['tramway','From the bottom up','The catwalks would have to span the channel. On August 1, 1935, the San Francisco News reported a plan to halt shipping for fifteen minutes the next day. A barge would sink the first tramway cable to the bottom, then crews would hoist it between the towers. The notice does not say how long shipping actually stopped.'],
+      ['paths','Read the shadows','In the January 1936 photograph, two shadows trace the catwalks on the water. Imagine a ship passing below and a worker crossing above.'],
+      ['gap','A photograph from the fleet','Look between the two derricks at the gap in the deck. The Navy photograph dates to November 12, 1936. These vessels passed beneath the unfinished bridge. The photograph cannot establish which ships could clear the completed span.'],
+      ['shipping','Which ships are missing?','Return to the 1930 objection. The two associations worried about ships that might be unable to enter the harbor. Which ships did they have in mind? The District’s account gives no list.']
+    ]},
   {id:'two-shores',title:'Two shores, two clocks',cover:'pier',
     intro:'In the time it took one shore to raise a tower, the other was still trying to get out of the water.',
     sections:[
