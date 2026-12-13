@@ -32,7 +32,7 @@ const set=(selector,value)=>{
   get(selector).dispatchEvent(new Event('input'))
 }
 async function run(){
-  await until(()=>get(project),'Collection entry')
+  await until(()=>get(project)&&get('#search svg'),'Collection entry and controls')
   await until(()=>get(project+' img').naturalWidth,'Artwork')
   check(all('nav > *').map(el=>el.textContent).join()==='Reconstructions,Archive,About','Main navigation')
   check(!get('#filter,#choices,[data-filter],[data-page="atlas"],[data-page="timeline"]'),'Removed controls')

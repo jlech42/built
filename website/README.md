@@ -1,9 +1,14 @@
 # BUILT homepage
 
-The collection and its dialogs live in `public/built.js`. The opening film and
-the archive comparisons live in `public/home.js`. Only entries in `pages` are
-playable. The remaining projects open previews. Keep the original contact-sheet
-indices stable when changing the order of the collection.
+The collection data, renderers and dialogs live in `public/built.js`. The build
+runs this plain script without a DOM and inserts the output of `projectLists()` at the
+`<!-- built:cards -->` and `<!-- built:planned -->` markers in `public/index.html`.
+The browser keeps those lists and uses the same renderers for search.
+
+The opening film and archive comparisons live in `public/home.js`. Only entries
+in `pages` are playable. The rest appear as text in the development list and
+search. Keep the original contact-sheet indices stable when changing the order
+of the collection.
 
 ## Link previews and icons
 

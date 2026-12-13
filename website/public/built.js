@@ -23,7 +23,6 @@ const ids=data.map((_,i)=>i).sort((a,b)=>Number(!!pageFor(b))-Number(!!pageFor(a
 const name=i=>data[i][0].replace('|',' ')
 const icon=(d,fill='none')=>'<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="'+fill+'"><path d="'+d+'"/></svg>'
 const play=icon('M5 3L20 12L5 21Z','currentColor')
-for(const [id,d] of Object.entries({search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',menu:'M2 8h20M2 16h20',close:'M5 5l14 14M5 19 19 5'}))$(id).innerHTML=icon(d)
 const covers=new Map([
  ['golden-gate.html',['bridge','5:09']],
  ['empire-state.html',['iron','3:18']],
@@ -42,10 +41,22 @@ function cards(indices){
    return `<a class="card" href="${page}">${art}${copy}</a>`
  }).join('')||'<p>No matching projects. Try a city, year or structure.</p>'
 }
-$('cards').innerHTML=cards(ids.filter(pageFor))
-$('planned').innerHTML=ids.filter(i=>!pageFor(i)).map(i=>`<li class="planned">${details(i)}</li>`).join('')
+function projectLists(){
+ return {
+   cards:cards(ids.filter(pageFor)),
+   planned:ids.filter(i=>!pageFor(i)).map(i=>`<li class="planned">${details(i)}</li>`).join('')
+ }
+}
 
-const dialog=document.querySelector('dialog'),article=document.querySelector('article')
+// The static build runs this script without a DOM.
+const dialog=globalThis.document?.querySelector('dialog')
+if(dialog){
+const article=document.querySelector('article')
+for(const [id,d] of Object.entries({search:'M17 17l5 5M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0',menu:'M2 8h20M2 16h20',close:'M5 5l14 14M5 19 19 5'}))$(id).innerHTML=icon(d)
+if(!$('cards').childElementCount||!$('planned').childElementCount){
+ const lists=projectLists()
+ for(const id of ['cards','planned'])if(!$(id).childElementCount)$(id).innerHTML=lists[id]
+}
 $('close').onclick=()=>dialog.close()
 function show(key){
  let body=''
@@ -99,3 +110,4 @@ document.addEventListener('keydown',e=>{
  navigation(false)
 })
 if(location.hash==='#about')show('about')
+}

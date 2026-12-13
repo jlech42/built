@@ -118,7 +118,7 @@ h1 em{letter-spacing:-.042em}
 .rows .art{flex:none}
 .rows .duration{display:none}
 
-.discovery{margin:0 var(--pad);border-top:1px solid var(--line);padding:clamp(48px,6vw,104px) 0;display:grid;grid-template-columns:2fr 3fr;gap:5vw;align-items:center}
+.discovery{margin:0 var(--pad);border-bottom:1px solid var(--line);padding:clamp(48px,6vw,104px) 0;display:grid;grid-template-columns:2fr 3fr;gap:5vw;align-items:center}
 .discovery p{margin-top:18px;color:var(--muted);font-size:clamp(17px,1.3vw,22px);text-wrap:pretty}
 .discovery img,.discovery figure>a{display:block;width:100%;height:auto}
 .discovery figcaption{color:var(--muted)}

@@ -1,6 +1,7 @@
 import {copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {runInNewContext} from 'node:vm'
 import {icon} from '../engine/interface/icons.js'
 import {sharedHead} from '../website/shared-head.mjs'
 import {catalogues, archivePages, rightsPage} from '../website/archive.mjs'
@@ -40,6 +41,10 @@ for(const dest of generated.keys()){
   if(files.has(dest))throw Error('Duplicate output '+dest)
   files.set(dest,dest)
 }
+// Run the same classic script as the homepage, without browser globals.
+const homepage = {}
+runInNewContext(readFileSync(files.get('built.js'), 'utf8'), homepage, {filename:'built.js'})
+const collection = homepage.projectLists()
 const out = resolve('dist')
 rmSync(out, {recursive:true, force:true})
 for (const [dest, src] of files) {
@@ -52,6 +57,8 @@ for (const [dest, src] of files) {
         .replace(/<i data-icon="(\w+)"><\/i>/g, (_, name) => '<i>'+icon(name)+'</i>'))
     writeFileSync(path, html
       .replace(/<!-- built:records -->\n?/, () => players.get(dest) ?? '')
+      .replace('<!-- built:cards -->', () => collection.cards)
+      .replace('<!-- built:planned -->', () => collection.planned)
       .replace('<!-- built:head -->', () => sharedHead(dest, html))
       .replaceAll('<!-- built:mark -->', inlineMark))
   } else copyFileSync(src, path)

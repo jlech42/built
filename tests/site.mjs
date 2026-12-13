@@ -5,6 +5,7 @@ import './archive.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync, readdirSync, statSync} from 'node:fs'
 import {dirname, resolve, sep} from 'node:path'
+import {runInNewContext} from 'node:vm'
 import {createClock} from '../engine/timeline/clock.js'
 import {garage} from '../library/vehicles/cars.js'
 import {wardrobe} from '../library/workers/people.js'
@@ -41,7 +42,25 @@ assert.match(home,/<a id="scene" href="golden-gate\.html"><cite>Golden Gate Brid
 assert.match(home,/<a class="archive-link" href="#collection">Explore the collection<\/a>/)
 assert.match(home,/data-page="search" aria-label="Search projects"/)
 assert.deepEqual([...home.matchAll(/<section (?:id|class)="([^"]+)"/g)].map(m=>m[1]),
-  ['hero','collection','discovery','archive','development'])
+  ['hero','collection','archive','discovery','development'])
+const cards=home.match(/<div id="cards"[^>]*>(.*?)<\/div>\s*<\/section>/s)[1]
+const planned=home.match(/<ul id="planned">(.*?)<\/ul>/s)[1]
+assert.deepEqual([...cards.matchAll(/<a class="card" href="([^"]+)">.*?<img src="([^"]+)" alt="" decoding="async">.*?<h3>([^<]+)<\/h3>/gs)]
+  .map(([,href,image,name])=>[name,href,image]),[
+  ['Golden Gate Bridge','golden-gate.html','reel/bridge-card.webp'],
+  ['Empire State Building','empire-state.html','reel/iron-card.webp'],
+  ['Statue of Liberty','statue-of-liberty.html','reel/copper-card.webp']
+])
+const projects=runInNewContext(readFileSync(resolve(root,'built.js'),'utf8')+'\n({data,pages,projectLists})')
+assert.equal(cards,projects.projectLists().cards)
+for(const [title,place,date] of projects.data){
+  if(projects.pages.has(title))assert.ok(cards.includes(
+    `<h3>${title.replace('|',' ')}</h3><small>${place} <i class="when"><span>·</span> ${date}</i></small>`),title)
+}
+const upcoming=Array.from(projects.data).filter(([title])=>!projects.pages.has(title))
+assert.equal(upcoming.length,9)
+assert.equal(planned,upcoming.map(([title,place,date])=>
+  `<li class="planned">${title.replace('|',' ')} <span>${place} · ${date}</span></li>`).join(''))
 assert.match(home,/<h2 [^>]+>The reconstructions<\/h2>.*<h2 [^>]+>In development<\/h2>.*<footer>/s)
 for(const file of ['index.html','built.js','home.js','built.css']){
   assert.doesNotMatch(readFileSync(resolve(root,file),'utf8'),
@@ -152,9 +171,7 @@ function firstFrame(page, titleLimit, liveLimit) {
     } else if (a.loading !== 'lazy') include(a.src)
   }
   if (page === 'index') {
-    // built.js populates all three project cards on startup. The MP4s
-    // have no initial source and home.js waits for the picture to paint.
-    for (const name of readdirSync(resolve(root,'reel'))) if (name.endsWith('-card.webp')) include('reel/'+name)
+    // Card images are counted above. The MP4s wait for the picture to paint.
     assert.equal(html.match(/<video muted playsinline preload="none"><\/video>/g)?.length,3)
     const script = readFileSync(resolve(root,'home.js'),'utf8')
     assert.match(script,/canRun=\(\)=>posterReady&&/)
