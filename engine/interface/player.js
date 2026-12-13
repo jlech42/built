@@ -14,6 +14,36 @@ export function player(project){
   let p=0,intro=true,playing=false,speed=1,target=null,prepared=false,failed=false
   let raf=0,last=0,titleTime=0,notice,previousIndex=-1,previousAction
   const menu=menus()
+  const motion=$('motion'),recovery=$('recovery'),world=$('world')
+  let paused=false,lost,deadline
+  const ready=()=>prepared&&!lost&&(scene.ready!==false||intro&&scene.live===false)
+  const moving=()=>intro&&!paused&&!reduce.matches&&titleTime<scene.titleDuration
+  function wake(){
+    if(lost?.hidden)lost=null
+    titleControl()
+    paint()
+    if(playing||moving()||target!==null)schedule()
+  }
+  // Capture also covers canvases inserted during prepare. Let projects
+  // substitute video or stills before deciding whether to wait for GL.
+  world.addEventListener('webglcontextlost',e=>{
+    e.preventDefault()
+    lost=e.target
+    setTimeout(wake,0)
+  },true)
+  world.addEventListener('webglcontextrestored',()=>{lost=null;setTimeout(wake,0)},true)
+  for(const type of ['waiting','canplay','loadeddata','error'])world.addEventListener(type,e=>{
+    if(e.target.tagName==='VIDEO')setTimeout(wake,0)
+  },true)
+  $('retry').onclick=()=>location.reload()
+  function titleControl(){
+    const hide=!intro||!ready()||reduce.matches||!(titleTime<scene.titleDuration)
+    if(hide&&document.activeElement===motion)$(intro?'begin':'play').focus()
+    motion.hidden=hide
+    if(!hide)motion.textContent=paused?'Resume motion':'Pause motion'
+  }
+  motion.onclick=()=>{paused=!paused;titleControl();if(!paused)schedule()}
+
   const ending=$('ending')
   function dismissEnding(){
     if(ending.hidden)return
@@ -27,7 +57,7 @@ export function player(project){
   const panels=exhibits(project,{
     position:()=>({p,index:rail.chapterAt(p),intro,mode:view.mode}),
     available:()=>!failed,
-    matchReady:()=>prepared&&scene.ready!==false,
+    matchReady:ready,
     pause(){dismissEnding();pause()},home,refresh:paint,
     jump(where,camera='story'){
       view.select(camera)
@@ -67,7 +97,19 @@ export function player(project){
     }
   }
   function paint(){
-    const running=playing&&prepared&&scene.ready!==false
+    const blocked=!ready()&&!failed
+    if(blocked){
+      if(raf)cancelAnimationFrame(raf)
+      raf=last=0
+      if(!deadline)deadline=setTimeout(()=>{recovery.hidden=false;$('loading').hidden=true},10000)
+    }else if(deadline){
+      clearTimeout(deadline)
+      deadline=0
+      if(recovery.contains(document.activeElement))$(intro?'begin':'play').focus()
+      recovery.hidden=true
+      $('loading').hidden=true
+    }
+    const running=playing&&!blocked
     // The bridge exposes acceleration through its live title duration.
     if(cue.active&&prepared&&(!running||!(scene.live??scene.titleDuration)))cue.cancel()
     // Only the displayed frame takes the detour. Never seek the clock.
@@ -98,21 +140,24 @@ export function player(project){
     const date=frameDate(info,shot)
     rail.update(p,intro?'Title · '+date:date+' · '+heading,date,view.mode)
     const pose=view.state
-    if(prepared){
+    if(prepared&&!lost){
       scene.draw({...pose,p,index,intro,titleTime,running:playing,speed})
-    }else $('loading').hidden=intro
-    sound.update(p*duration,playing&&prepared&&scene.ready!==false,project.perspective?.(pose))
+    }else $('loading').hidden=intro&&!lost||!recovery.hidden
+    sound.update(p*duration,playing&&ready(),project.perspective?.(pose))
   }
   function schedule(){
-    if(!raf&&!document.hidden&&!document.querySelector('dialog[open]'))raf=requestAnimationFrame(frame)
+    if(ready()&&!raf&&!document.hidden&&!document.querySelector('dialog[open]'))raf=requestAnimationFrame(frame)
   }
   function frame(now){
     raf=0
     let ended=false
     const dt=last?clamp((now-last)/1000,0,.1):0
     last=now
-    if(intro&&scene.titleDuration&&!reduce.matches)titleTime=Math.min(scene.titleDuration,titleTime+dt)
-    if(playing&&prepared&&scene.ready!==false){
+    if(moving()&&ready()){
+      titleTime=Math.min(scene.titleDuration,titleTime+dt)
+      if(!moving())titleControl()
+    }
+    if(playing&&ready()){
       p=clamp(p+dt*speed/duration)
       if(p>=1){playing=false;ended=true}
     }else if(target!==null){
@@ -128,7 +173,7 @@ export function player(project){
       ending.hidden=false
       ending.querySelector('button').focus({preventScroll:true})
     }
-    if(playing||target!==null||intro&&!reduce.matches&&titleTime<scene.titleDuration)schedule()
+    if(playing||target!==null||moving())schedule()
     else last=0
   }
   function stop(){
@@ -145,11 +190,12 @@ export function player(project){
     paint()
   }
   function titleMode(on){
-    if(intro===on)return
+    if(intro===on)return titleControl()
     intro=on
     root.classList.toggle('title',on)
     $('intro').hidden=!on
     $('story').hidden=$('controls').hidden=on
+    titleControl()
     $('hint').hidden=true
     rail.leave()
   }
@@ -163,7 +209,7 @@ export function player(project){
     titleMode(true)
     paint()
     $('begin').focus({preventScroll:true})
-    if(prepared)schedule()
+    if(moving())schedule()
   }
   function go(where,run=false){
     if(failed)return
@@ -184,16 +230,17 @@ export function player(project){
     if(intro)cue.start(!event?.detail)
     if(p===1)view.home()
     go(p>=1?0:p,true)
-    if(focus)$('play').focus({preventScroll:true})
+    if(event?.detail)event.currentTarget?.blur()
+    else if(focus)$('play').focus({preventScroll:true})
   }
   function shift(seconds,immediate=false){
     if(failed||rail.dragging||!seconds||intro&&seconds<0)return
     cue.dismiss()
     if(seconds<0)dismissEnding()
     const start=target??p
-    if(!start&&seconds<0){home();return}
+    if(!start&&seconds<0&&!immediate){home();return}
     const dest=clamp(start+seconds/duration)
-    if(immediate||reduce.matches)return go(dest)
+    if(immediate||reduce.matches||!ready())return go(dest)
     if(playing||intro)stop()
     titleMode(false)
     target=dest
@@ -248,11 +295,15 @@ export function player(project){
     label($('full'),full?'Exit fullscreen':'Enter fullscreen',full?'exit':'full','F')
   })
   function resumeTitle(){
-    if(intro&&prepared&&!reduce.matches&&titleTime<scene.titleDuration)schedule()
+    if(moving())schedule()
   }
   document.addEventListener('visibilitychange',()=>document.hidden?pause():resumeTitle())
   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('close',resumeTitle)
-  reduce.addEventListener('change',resumeTitle)
+  reduce.addEventListener('change',()=>{
+    titleControl()
+    if(reduce.matches)pause()
+    else resumeTitle()
+  })
   window.addEventListener('resize',paint)
 
   function followLink(initial=false){
@@ -271,12 +322,11 @@ export function player(project){
   paint()
   // Bind navigation immediately. Dynamic imports let the title paint while
   // shaders, textures and the site's own fallback are being prepared.
-  scene.prepare(paint).then(()=>{
+  scene.prepare(wake).then(()=>{
     prepared=true
     root.classList.remove('loading')
     $('loading').hidden=true
-    paint()
-    resumeTitle()
+    wake()
   }).catch(error=>{
     console.error('Unable to load the reconstruction.',error)
     failed=true
@@ -284,7 +334,7 @@ export function player(project){
     root.classList.remove('loading','live-title')
     root.classList.add('unavailable')
     $('chapters').hidden=$('sound').hidden=$('transport').hidden=true
-    $('begin').innerHTML='<i>'+icon('replay')+'</i>Reload story'
+    $('begin').innerHTML='<i>'+icon('replay')+'</i>Retry'
     $('scroll').innerHTML='<i>'+icon('photos')+'</i>Open archive'
     $('scroll').onclick=()=>panels.open('archive')
     home()

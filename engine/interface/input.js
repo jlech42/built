@@ -45,13 +45,13 @@ export function playbackControls(menu){
     if(!running||keyboard)return
     timer=setTimeout(()=>{
       if(menu.open||root.classList.contains('clean')||root.querySelector('dialog[open]'))return
-      if(root.querySelector('#scrub:hover,button:active'))return
+      if(root.querySelector('#scrub:hover,button:active,#stage :focus'))return
       root.classList.add('watching')
     },2400)
   }
   function point(e){
     if(e.type==='pointermove'&&!e.movementX&&!e.movementY&&e.pointerType==='mouse')return
-    keyboard=false
+    if(e.type==='pointerdown')keyboard=false
     if(running)reveal()
   }
   for(const event of ['pointerdown','pointermove','pointerup','pointercancel']){
@@ -73,9 +73,9 @@ export function controls({toggle,skip,go,home,shift,clean,menu,view,dismissEndin
   const stage=$('stage'),surface=$('surface')
   const tidy=()=>document.body.classList.contains('clean')
   const title=()=>document.body.classList.contains('title')
-  let drag,keyboard=false
+  let drag
   stage.addEventListener('wheel',e=>{
-    if(e.ctrlKey||e.metaKey||e.target.closest('.popup'))return
+    if(e.ctrlKey||e.metaKey||e.target.closest('.popup,#story,#ending'))return
     e.preventDefault()
     menu.close()
     const dx=e.deltaX,dy=e.deltaY
@@ -111,21 +111,18 @@ export function controls({toggle,skip,go,home,shift,clean,menu,view,dismissEndin
   }
   surface.onpointercancel=surface.onlostpointercapture=()=>{drag=null}
 
-  // Space activates a keyboard-focused button, but still toggles the story
-  // after clicking other controls with the mouse.
-  document.addEventListener('pointerdown',()=>keyboard=false,true)
   document.addEventListener('keydown',e=>{
-    if(e.key==='Tab')keyboard=true
-    if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented)return
-    const key=e.key.toLowerCase()
+    if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented||e.isComposing)return
+    const key=e.key.toLowerCase(),seek=e.target===$('seek')
     if(key==='tab'){if(tidy())clean(false);return}
     if(key==='escape'){menu.close(true);clean(false);dismissEnding();return}
-    if(key===' '&&(keyboard||menu.open||e.target.closest('#ending'))&&e.target.closest('button,a'))return
+    if(e.target.isContentEditable||!seek&&e.target.closest?.('input,textarea,select,button,a,video,audio,[role=textbox]'))return
+    if(key.length===1&&(seek||stage.hasAttribute('data-quiet')))return
     if(['arrowleft','arrowup','arrowdown','arrowright'].includes(key)){
       const direction=key==='arrowright'||key==='arrowup'?1:-1
       if(e.shiftKey)skip(direction)
       else shift(direction*.5,true)
-    }else if(key==='home')home()
+    }else if(key==='home')seek?go(0):home()
     else if(key==='end')go(1)
     else if([' ','k','m','h','f','a','c'].includes(key)){
       if(!e.repeat){

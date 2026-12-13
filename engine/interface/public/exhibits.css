@@ -171,8 +171,8 @@ dialog h2{font-size:clamp(2.6rem,3.8vw,4rem)}
     order:-1;display:flex;align-items:center;justify-content:space-between;gap:14px;
     padding:12px 0;border-bottom:1px solid #fff4;margin-bottom:14px
   }
-  #attribution{font-size:.8rem;line-height:1.38;margin:0}
-  #jump{margin:0;white-space:nowrap;font-size:.85rem;padding:0 11px;gap:5px;min-height:44px}
+  #attribution{min-width:0;overflow-wrap:anywhere;font-size:.8rem;line-height:1.38;margin:0}
+  #jump{flex:none;margin:0;white-space:nowrap;font-size:.85rem;padding:0 11px;gap:5px;min-height:44px}
   #description .instruction{margin-bottom:.7em}
   #description p{line-height:1.45}
   #enlarge{bottom:8px;right:7px}
@@ -232,4 +232,22 @@ dialog h2{font-size:clamp(2.6rem,3.8vw,4rem)}
   .seam i{width:31px;height:31px}
   #zoom{padding:0 0 6px}
   #zoom button{min-height:36px}
+}
+
+@media(any-pointer:coarse){
+  .essay p:not(.source) a{display:inline-flex}
+  #sections{gap:2vw}
+  #collection:not(.large) #guide{height:calc(100% - 56px)}
+  .seam{pointer-events:none}
+  #collection:not(.large) .seam{height:calc(100% + 56px)}
+  #collection:not(.large) #guide::after{content:"";position:absolute;inset:100% 56px -56px 0}
+  #collection:not(.large) #modelLabel[hidden]+.seam i{top:min(82%,calc(100% - 78px))}
+  #description .sources a{margin-block:0}
+}
+@media(any-pointer:coarse) and (max-aspect-ratio:11/10){
+  #returnRow{padding:8px 0;margin-bottom:8px}
+  #description h3{margin-bottom:.24em}
+  #description .sources{margin-top:.4rem}
+  .paging{margin-bottom:-44px}
+  #description .eyebrow{padding-right:154px;min-height:44px}
 }

@@ -31,7 +31,7 @@ export function timeline({duration,chapters,marks,fromTick,describe},go){
     const b=document.createElement('button')
     b.textContent=title
     b.style.left=p*100+'%'
-    b.onclick=()=>go(p)
+    b.onclick=()=>{input.focus({preventScroll:true});go(p)}
     marksRow.append(b)
     return b
   })
@@ -48,9 +48,11 @@ export function timeline({duration,chapters,marks,fromTick,describe},go){
       if(x>=a&&x<=b&&b-a>=label)center=clamp(x,a+label/2,b-label/2)
     }
     when.style.setProperty('--x',center+'px')
-    const left=clamp(center-label/2,0,width-label),gap=compact.matches?12:0
+    const left=clamp(center-label/2,0,width-label),gap=12
     for(const [button,start,end] of bounds){
-      button.classList.toggle('near',start<left+label+gap&&end>left-gap)
+      const near=start<left+label+gap&&end>left-gap
+      if(near&&button===document.activeElement&&!document.body.classList.contains('title'))input.focus()
+      button.classList.toggle('near',near)
     }
   }
   function arrange(){
@@ -62,7 +64,9 @@ export function timeline({duration,chapters,marks,fromTick,describe},go){
       const b=stamps[i]
       b.hidden=false
       const x=marks[i][0]*width,r=b.offsetWidth/2
-      b.hidden=x-r<edge+12||x+r>end-12
+      const hide=x-r<edge+12||x+r>end-12
+      if(hide&&document.activeElement===b)input.focus()
+      b.hidden=hide
       if(!b.hidden)edge=x+r
     }
     const origin=marksRow.getBoundingClientRect().left
