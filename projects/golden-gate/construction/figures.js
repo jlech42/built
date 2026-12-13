@@ -41,7 +41,7 @@ export function wardrobe(){
    }
    return g
  }
- const audience=Object.fromEntries(['hatband','overcoat','felt','cloche','hair'].map(name=>['guest-'+name,standing(opening[name])]))
+ const audience=Object.fromEntries(['hatband','overcoat','felt','cloche','hair','cap','waves'].map(name=>['guest-'+name,standing(opening[name])]))
  const distant=clothes.distant.getAttribute('joint')
  for(let i=0;i<distant.count;i++)distant.setX(i,6)
  return {...clothes,...crewClothes(),...opening,...audience,passenger:standing(clothes.fedora),
@@ -84,6 +84,7 @@ const movement=`
        pitch+=.212*glance;
      }
      if(role>=18.)pitch=-.16;
+     if(role==15.)gaze+=.48*sin(seed*4.13)+.18*cos(t*.79);
      if(role==16.){gaze*=.11;pitch=-.087;}
      if(role==17.){gaze*=.07;pitch=.412;}
      mat2 look=turn(gaze),tilt=turn(pitch);
@@ -153,12 +154,13 @@ const movement=`
    if(joint.x==6.)return p;
    float seconds=walkTime-${cue(52.84)};
    float rate=${gait.pace}+${gait.variation}*sin(width*${gait.frequency}.);
-   float cycle=fract(seconds*rate/1.22+seed);
+   float stepLength=1.22+.136*sin(seed*24.);
+   float cycle=fract(seconds*rate/stepLength+seed);
    float phase=cycle*6.283185;
    float u=fract(cycle+(joint.y>0.?.5:0.));
    float back=clamp((u-.54)/.46,0.,1.);
    float rise=sin(3.141593*back);
-   float stepX=u<.54?(.27-u)*1.22:-.3294*cos(3.141593*back);
+   float stepX=stepLength*(u<.54?.27-u:-.27*cos(3.141593*back));
    float h=p.y;
    p.y+=.019*cos(2.*phase+3.141593)*smoothstep(.1,.88,h);
    if(joint.x==1.||joint.x==8.){
@@ -174,7 +176,7 @@ const movement=`
      float drape=1.-smoothstep(.38,1.04,h);
      p.x+=(.024*cos(phase*2.)-.42*stepX*clamp(p.z/.127,-1.,1.))*drape;
    }else if(joint.x==4.){
-     float gaze=.28*sin(seconds*.84+seed*31.)+.092*cos(phase);
+     float gaze=.44*sin(seconds*.84+seed*31.)+.17*sin(seed*13.)+.067*cos(phase);
      if(joint.y!=0.){
        // The two children notice the raised camera as they pass.
        float closer=smoothstep(.6,5.2,seconds);

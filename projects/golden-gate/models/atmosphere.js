@@ -61,7 +61,7 @@ export const air=/* glsl */`
    airColor=mix(airColor+weather*.067,vec3(.698,.73,.758),augustFog);
    // The pedestrian reel shows a bank of fog around the first portal.
    float veil=mayFog*(1.-.4*smoothstep(236.,540.,p.y))*smoothstep(0.,31.,d);
-   fog+=veil*max(0.,d-15.)*(.0087+.0019*strata);
+   fog+=veil*max(0.,d-15.)*(.0121+.0021*strata);
    airColor=mix(airColor,vec3(.769,.797,.833)+.025*w,veil*.94);
    c=mix(c,airColor,clamp(1.-exp(-fog),0.,.993));
    return marineLayer(c,dir,d)+grain(gl_FragCoord.xy)*.013;

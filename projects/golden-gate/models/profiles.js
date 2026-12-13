@@ -8,7 +8,7 @@ import * as T from '../../../engine/renderer/three.js'
 
 const display=x=>Math.round(255*Math.pow(Math.max(0,Math.min(1,x)),1/2.2))
 export function profiles(project,triangle,tone){
- const shapes={...garage(),...wardrobe(),ring:new T.CylinderGeometry(.5,.5,1,20),lamp:new T.SphereGeometry(.5,10,7)}
+ const shapes={...garage(),...wardrobe(),button:new T.SphereGeometry(.5,24,12),torn:new T.CylinderGeometry(.48,.5,1,13),ring:new T.CylinderGeometry(.5,.5,1,20),lamp:new T.SphereGeometry(.5,10,7)}
  const cache=new Map()
  const points=[]
  function mesh(name){

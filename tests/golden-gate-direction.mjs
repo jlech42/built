@@ -11,7 +11,7 @@ import {steelHeight} from '../projects/golden-gate/construction/towers.js'
 import {shuttle,grade} from '../projects/golden-gate/construction/spinning.js'
 import {liftingHeight} from '../projects/golden-gate/construction/floor.js'
 import {span,halfWidth,cable} from '../projects/golden-gate/research/survey.js'
-import {photos} from '../projects/golden-gate/research/history.js'
+import {photos,events,detailCaption} from '../projects/golden-gate/research/history.js'
 
 // The chapter list, URL, range control and film must all land on the
 // same side of a cut. A fraction of a tick is visible at a close-up.
@@ -42,6 +42,11 @@ for(const [s,index] of [[0,0],[13,1],[27,2],[37,3]])assert.equal(phaseAt(liftTim
 assert.equal(month(234/duration),momentAt(46.34).start)
 assert.ok(month(232/duration)<46)
 assert.ok(month(182/duration)<36.86)
+assert.match(events.findLast(([d])=>d<=month(228/duration))[1],/Kermit Moore.*first/)
+for(const s of [178,180,182])assert.match(detailCaption(month(s/duration)),/wire around the wheel/)
+assert.equal(detailCaption(month(184/duration)),null)
+assert.match(detailCaption(month(290/duration)),/gold breaks/)
+assert.match(detailCaption(month(291/duration)),/steel rivet/)
 for(const aspect of [390/844,1.6,16/9]){
  const camera=new Three.PerspectiveCamera(36,aspect,.16,31500)
  function frame(t,points){
@@ -57,10 +62,16 @@ for(const aspect of [390/844,1.6,16/9]){
      assert.ok(px>.045&&px<.955&&py>.075&&py<(aspect<1?.66:.81),[t,aspect,px,py].join(' '))
    }
  }
+ frame(month(60/duration),[[343,61,16],[343,61,-16],[433,20,4],[463,4,24]])
+ frame(month(184/duration),[[0,227,0],[-span,227,0]])
+ frame(month(240/duration),[[-625,73,-16]])
  for(let n=0;n<72;n++){
    const t=36.44+.42*n/72,x=shuttle(t),y=cable(x)+1.477,a=Math.atan(grade(x))
    const at=(u,v)=>[x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a),halfWidth-.62]
    frame(t,[at(-1.65,1.34),at(1.65,1.34),at(0,-.8),at(-.8,0),at(.8,0)])
+   // The near adjuster's head and shoulders should remain in the
+   // action area even as the wheel leaves the platform.
+   frame(t,[[-121.49,cable(-121.49)-.26,halfWidth+.987]])
    const pick=46.34+.228*n/72
    const center=liftingHeight(Math.max(pick,46.458),46.34,46.458,46.568,-span/2)
    frame(pick,[-13.85,13.85].flatMap(z=>[[-span/2,center-1.15,z],[-span/2,center+1.15,z]]))
@@ -89,6 +100,22 @@ for(const [y,z,u,v] of [[0,0,.603,.566],[h,-halfWidth,.618,.35],[h,halfWidth,.58
  const p=new Three.Vector3(-span,y,z).project(cam)
  assert.ok(Math.abs((1+p.x)*.5-u)<.018&&Math.abs((1-p.y)*.5-v)<.028)
 }
+
+// NH 51386. The full print puts the opposing tips around x=.23.
+const gap=photos.find(p=>p.id===4),view=cameras[4]
+const [left,upper,width,height]=gap.crop
+const seam=left+gap.split*.01*width
+const lens=new Three.PerspectiveCamera(view.fov,gap.ratio,.65,31500)
+lens.position.fromArray(view.eye)
+lens.lookAt(...view.aim)
+lens.rotateZ(view.tilt)
+lens.setViewOffset(gap.ratio,1,0,view.offY,gap.ratio,1)
+lens.updateMatrixWorld()
+const center=new Three.Vector3(-span/2,81,0).project(lens)
+assert.ok(Math.abs(seam-.23)<.01&&Math.abs((1+center.x)/2-seam)<.005)
+const level=((1-center.y)/2-upper)/height
+assert.ok(level>.59&&level<.75) // handle clears the floor
+assert.ok(width<.5&&left>=0&&left+width<=1)
 
 // A previously cached course must disappear on rewind. The moving suffix
 // must never overwrite a stationary instance or escape a survey exclusion.

@@ -14,7 +14,9 @@ export function nearest(t,mode){
 export function archive(draw){
   const items=photos.map(photo=>({
     id:String(photo.id),src:'archive'+photo.id+'.jpg',ratio:photo.ratio,
-    name:photo.title,date:photo.date,caption:photo.text,links:[[photo.url,photo.source]],
+    name:photo.title,date:photo.date,caption:photo.text,links:photo.id===4
+      ?[[photo.url,photo.source],['archive4.jpg','Uncropped photograph']]
+      :[[photo.url,photo.source]],
     crop:photo.crop,split:photo.split,match:cameras[photo.id],featured:photo.id===3,
     t:photo.t,p:pos(photo.t)
   }))

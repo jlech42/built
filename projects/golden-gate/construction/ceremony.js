@@ -49,25 +49,27 @@ export function lastRivet(kit){
    phase(51.58)
    box(iron,x,y-.107,z+.062,.272,.401,.052)
    box(primer,x,y-.112,z+.023,.242,.382,.031)
-   box(red,x,y-.112,z+.005,.232,.371,.012)
+   box(red,x,y-.112,z+.005,.232,.371,.012,0,'railPaint')
    for(const s of [-1,1]){
      box(lip,x+s*.115,y-.11,z-.004,.004,.377,.006)
      box(iron,x+s*.12,y-.102,z+.022,.008,.39,.043)
    }
    const head=(u,v,c=red)=>{
-     ball(iron,x+u,y+v,z-.002,.044,.044,.014,'lamp')
-     ball(c,x+u,y+v,z-.007,.038,.038,.022,'lamp')
+     // A low rolled edge at the seat, with one continuous convex cap.
+     const d=.039+.0006*Math.sin(167*u+39*v)
+     ball(iron,x+u,y+v,z-.001,d+.002,d+.002,.004,'button','railPaint')
+     ball(c,x+u,y+v,z-.001,d,d,.032,'button',u||v?'railPaint':'machined')
    }
    for(const s of [-1,0,1])for(let i=0;i<4;i++)if(s||i)head(s*.079,-i*.081,i===3?primer:red)
    phase(gathering,replaced)
-   beam(0x231a19,x,y,z+.004,x,y,z-.002,.03,.03,'steel','ring')
+   beam(0x47261b,x,y,z+.009,x,y,z+.003,.026,.026,'steel','ring')
    phase(gathering,fracture)
    const gold=0xd49327
    beam(gold,x,y,z+.001,x,y,z-.033,.024,.024,'gilt','ring')
-   ball(gold,x,y,z-.032,.026,.026,.009,'lamp','gilt')
+   ball(gold,x,y,z-.032,.026,.026,.009,'button','gilt')
    phase(fracture,replaced)
    // A short remnant in the hole while the tool draws back.
-   beam(0x924f16,x,y,z,x,y,z-.006,.020,.02,'gilt','ring')
+   beam(0xd69b35,x,y,z+.006,x,y,z-.002,.023,.023,'gilt','torn')
    phase(replaced)
    head(0,0,0x746452)
    // A battered air hammer, retaining sleeve and concave die.

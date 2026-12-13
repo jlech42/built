@@ -6,7 +6,11 @@ const {coal,steel,tar,iron,rope,timber,wood,planks,red,primer}=C
 // The pass at the control station eight panels from the south tower is slowed.
 export function shuttle(t,n=0){
  const start=35.62,end=37.91
- const pass=t<start?3.31+(t-start)*1.29:t<end?mix(3.31,3.337,progress(t,start,end)):3.337+(t-end)*1.29
+ // Keep the working platform in view for the wheel pass. Remap the
+ // slowed interval continuously, preserving the trip beyond the cut.
+ const slow=t<36.44?mix(start,36.61,progress(t,start,36.44)):
+   t<36.86?mix(36.61,36.75,progress(t,36.44,36.86)):mix(36.75,end,progress(t,36.86,end))
+ const pass=t<start?3.31+(t-start)*1.29:t<end?mix(3.31,3.337,progress(slow,start,end)):3.337+(t-end)*1.29
  return mix(ends[0]+5,ends[1]-5,.5-.5*Math.cos((pass+n)*Math.PI))
 }
 export const pressAt=(t,k)=>-span*.5+k*progress(t,40.692,41.91)*(span*.5+side-2)
@@ -35,18 +39,22 @@ export function station(kit,x,y,z,j){
  const {box,beam,line,near,person}=kit
  const slope=grade(x),deck=u=>y-1.715+u*slope
  const run=(c,h,d,w,depth,a=-2.26,b=2.26)=>beam(c,x+a,deck(a)+h,z+d,x+b,deck(b)+h,z+d,w,depth)
+ // Put the portal on the uphill bent of the featured station. Keep its
+ // bracing outboard of the work area and the suspended wheel path.
+ const end=j===1&&Math.abs(x+400*ft)<.01?2.18:0
+ const top=y+slope*end
  run(timber,-.22,0,4.91,.30)
  for(let k of sides){
    const v=k*2.22
    run(coal,-.84,v,.2,.4)
    run(timber,-.081,k*2.45,.12,.21)
-   box(wood,x,y+.79,z+v,.237,5.73,.222)
+   box(wood,x+end,top+.79,z+v,.237,5.73,.222)
    for(let u of [-1.86,0,1.86]){
      box(steel,x+u,deck(u)-.474,z+v,.18,.87,.18)
      beam(timber,x+u,deck(u)-.98,z+1.3*k,x+u,deck(u)-.29,z+v,.192)
    }
  }
- box(coal,x,y+3.62,z,.39,.27,4.93)
+ box(coal,x+end,top+3.62,z,.39,.27,4.93)
  // Keep the worker reaching for a strand outside the moving wheel's plane.
  for(const [i,u,v,pose] of [[0,-1.55,-1.16,'lean'],[1,-.55,1.04,'tend'],[2,.43,.987,'tend'],[3,1.55,1.36,'brace']]){
    person(x+u,deck(u),z+v*j,i+19,Math.sign(v)*j*Math.PI/2,false,false,pose==='tend'?1:0,pose,slope)
@@ -61,15 +69,17 @@ export function station(kit,x,y,z,j){
      // Chocks, diagonal knees, rope rails and the guide sheaves above.
      for(let u of [-2.18,2.18]){
        box(coal,x+u,deck(u)+.51,edge,.106,1.66,.112)
-       beam(wood,x+u,deck(u)-.13,z+k*2.22,x,y+.52,z+k*2.22,.129,.151)
-       line(steel,x+u,deck(u)+1.119,edge,x,y+2.92,z+k*2.22,.039)
+       const foot=end?.96:u
+       if(!end||u<0)beam(wood,x+foot,deck(foot)-.13,z+k*2.22,x+end,top+.52,z+k*2.22,.129,.151)
+       if(!end)line(steel,x+u,deck(u)+1.119,edge,x,y+2.92,z+k*2.22,.039)
+       else if(u>0)beam(timber,x+end,top+2.44,z+k*2.22,x+end,top+3.56,z+k*1.34,.139)
        box(steel,x+u,deck(u)+.1,edge,.172,.19,.16)
      }
      for(let h of [.51,1.089])run(rope,h,2.388*k,.056,.057)
-     box(steel,x,y+3.28,z+k*.62,.135,.635,.24)
-     line(coal,x,y+3.072,z+k*.62-.16,x,y+3.072,z+k*.62+.16,.34)
-     line(tar,x,y+3.072,z+k*.62-.19,x,y+3.072,z+k*.62+.19,.115)
-     box(coal,x,deck(0)+.175,z+k*2.22,.31,.356,.311)
+     box(steel,x+end,top+3.28,z+k*.62,.135,.635,.24)
+     line(coal,x+end,top+3.072,z+k*.62-.16,x+end,top+3.072,z+k*.62+.16,.34)
+     line(tar,x+end,top+3.072,z+k*.62-.19,x+end,top+3.072,z+k*.62+.19,.115)
+     box(coal,x+end,deck(end)+.175,z+k*2.22,.31,.356,.311)
      // Rollers support the developing bundle. Keep their axles below
      // the strand surface and clear of both traveling wheels.
      box(steel,x,deck(0)+.542,z+k*.576,.116,1.061,.102)
