@@ -10,7 +10,8 @@ function highlights(){
   const pause=icon('M7 5h3v14H7zM15 5h3v14h-3z','currentColor')
   const cues=[{project:1,year:1930},{project:0,year:1936},{project:6,year:1886}]
   let current=0,visible=false,wantsPlay=!media.matches&&!navigator.connection?.saveData
-  const canRun=()=>wantsPlay&&visible&&!document.hidden&&!dialog.open
+  let posterReady=false
+  const canRun=()=>posterReady&&wantsPlay&&visible&&!document.hidden&&!dialog.open
   const poster=i=>{
     if(i===0)return // The first frame is a responsive picture in the page.
     const frame=shots[i].querySelector('img')||new Image()
@@ -61,7 +62,7 @@ function highlights(){
     const button=document.createElement('button')
     button.setAttribute('aria-label','Show '+name(cues[i].project))
     button.title=name(cues[i].project)
-    button.onclick=()=>select(i)
+    button.onclick=()=>{posterReady=true;select(i)}
     $('reel-nav').append(button)
     const next=(i+1)%videos.length
     video.onplaying=()=>video.classList.add('playing')
@@ -73,8 +74,16 @@ function highlights(){
     }
     video.onended=()=>{if(current===i&&wantsPlay)select(next)}
   })
-  toggle.onclick=()=>{wantsPlay=!wantsPlay;sync()}
+  toggle.onclick=()=>{posterReady=true;wantsPlay=!wantsPlay;sync()}
   select(0)
+  // Give the responsive poster a paint before autoplay competes for bandwidth.
+  // Direct controls can start immediately, even if the image fails or stalls.
+  shots[0].querySelector('img').decode().catch(()=>{}).then(()=>{
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      posterReady=true
+      sync()
+    }))
+  })
   new IntersectionObserver(([entry])=>{
     visible=entry.intersectionRatio>=.05
     sync()

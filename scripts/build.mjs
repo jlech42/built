@@ -31,6 +31,9 @@ function collect(dir, mount) {
 files.set('LICENSE.txt', 'LICENSE')
 files.set('rights.md', 'docs/rights.md')
 for (const root of ['website','engine','library','projects']) collect(root)
+// Retired collection art and display font. Keep sources, credits and licenses.
+// The player computes archive<N>.jpg and bay/<texture>.jpg, never bay.jpg.
+for (const name of ['cover.jpg','history.jpg','bay.jpg','steelworker.jpg','anton.ttf']) files.delete(name)
 const {pages:generated,players}=archivePages(await catalogues())
 generated.set('rights.html',rightsPage(readFileSync(files.get('rights.md'),'utf8')))
 for(const dest of generated.keys()){
