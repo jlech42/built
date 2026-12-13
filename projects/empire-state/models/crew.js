@@ -7,7 +7,7 @@ import {carvedStone} from '../construction/avenue.js'
 import {lift,bearing} from '../construction/rigging.js'
 
 const both=[-1,1]
-function loft(stations,wrinkle=0){
+function loft(stations,wrinkle=0,scan=false,seam=16){
   // Tapered cross-sections for cloth over the body. Y is the long axis.
   const points=[],indices=[],n=22
   for(const [j,[y,a,d,x=0]] of stations.entries()){
@@ -25,21 +25,51 @@ function loft(stations,wrinkle=0){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(points,3))
   g.setIndex(indices);g.computeVertexNormals()
-  return g
+  if(!scan)return g
+
+  // Unwrap after smoothing so both sides of the cut retain identical normals.
+  // Measure each elliptical ring in metres, centring U opposite the cut.
+  const arcs=stations.map(([,a,d])=>{
+    const u=[0]
+    for(let i=0;i<n;i++){
+      const angle=(seam+i+.5)*2*Math.PI/n
+      u.push(u[i]+2*Math.PI/n*Math.hypot(a*Math.cos(angle),d*Math.sin(angle)))
+    }
+    return u.map(v=>v-u[n]/2)
+  })
+  const flat=g.toNonIndexed(),uv=[]
+  for(const [k,index] of indices.entries()){
+    const row=Math.floor(index/n)
+    if(k>=end*6){
+      // Planar end discs.
+      uv.push(points[index*3],points[index*3+2],-1)
+    }else{
+      let i=(index+n-seam)%n
+      const sector=Math.floor(k/6)%n
+      if(i===0&&sector!==seam)i=n
+      uv.push(arcs[row][i],stations[row][0],Math.min(i,n-i))
+    }
+  }
+  flat.setAttribute('pattern',new T.Float32BufferAttribute(uv,3))
+  return flat
 }
-export function workwear(){
+export function workwear(scan=false){
+  // The lift torso's long axis runs toward the load, putting local +Z behind it.
+  // On descending limbs local -Z points back along the horizontal reach,
+  // toward the body. Caps, boots and upright gloves face local +X.
+  const tube=(stations,wrinkle,seam)=>loft(stations,wrinkle,scan,seam)
   return {
-    shirt:loft([[-.5,.145,.164],[-.43,.163,.174],[-.36,.15,.166],[-.21,.158,.176],[-.12,.144,.172],[.05,.152,.199],[.2,.169,.219],[.32,.143,.232],[.407,.114,.194],[.5,.077,.092]],.047),
-    trousers:loft([[-.5,.085,.081],[-.45,.111,.102],[-.3,.102,.096],[-.08,.097,.093],[.1,.1,.095],[.28,.09,.09],[.41,.105,.094],[.5,.09,.091]],.063),
-    sleeve:loft([[-.5,.091,.094],[-.4,.091,.096],[-.24,.086,.083],[0,.078,.078],[.12,.082,.082],[.21,.079,.079],[.31,.067,.069],[.38,.079,.079],[.5,.077,.079]],.062),
-    forearm:loft([[-.5,.058,.059],[-.31,.065,.062],[-.18,.062,.063],[.17,.052,.052],[.5,.035,.038]],.009),
+    shirt:tube([[-.5,.145,.164],[-.43,.163,.174],[-.36,.15,.166],[-.21,.158,.176],[-.12,.144,.172],[.05,.152,.199],[.2,.169,.219],[.32,.143,.232],[.407,.114,.194],[.5,.077,.092]],.047,0),
+    trousers:tube([[-.5,.085,.081],[-.45,.111,.102],[-.3,.102,.096],[-.08,.097,.093],[.1,.1,.095],[.28,.09,.09],[.41,.105,.094],[.5,.09,.091]],.063,11),
+    sleeve:tube([[-.5,.091,.094],[-.4,.091,.096],[-.24,.086,.083],[0,.078,.078],[.12,.082,.082],[.21,.079,.079],[.31,.067,.069],[.38,.079,.079],[.5,.077,.079]],.062,11),
+    forearm:tube([[-.5,.058,.059],[-.31,.065,.062],[-.18,.062,.063],[.17,.052,.052],[.5,.035,.038]],.009),
     // Wrist at the origin, fingers up. The contact plane is 48 mm forward.
-    glove:loft([[-.025,.032,.04,-.004],[-.008,.035,.04,.004],[.027,.03,.046,.018],[.063,.025,.054,.023],[.086,.022,.052,.026],[.1,.016,.041,.025]]),
-    finger:loft([[-.5,.009,.009],[-.39,.013,.013],[-.1,.012,.012],[.06,.013,.013],[.34,.011,.011],[.46,.008,.008],[.5,.002,.002]]),
-    palm:loft([[-.5,.036,.033],[-.32,.054,.036],[.2,.055,.038],[.44,.046,.03],[.5,.033,.02]]),
-    cap:loft([[-.5,.099,.108],[-.42,.116,.116],[-.21,.152,.12,.013],[.17,.15,.114,.016],[.4,.112,.101],[.5,.069,.069]],.031),
-    face:loft([[-.5,.071,.053,.025],[-.38,.085,.066,.022],[-.28,.088,.078,.017],[-.06,.103,.088],[.19,.107,.087,-.002],[.33,.094,.078,-.008],[.47,.079,.066,-.012],[.50,.046,.041,-.012]]),
-    boot:loft([[-.5,.153,.063,.04],[-.43,.16,.065,.04],[-.11,.159,.065,.04],[.11,.103,.068],[.5,.079,.069,-.013]]),
+    glove:tube([[-.025,.032,.04,-.004],[-.008,.035,.04,.004],[.027,.03,.046,.018],[.063,.025,.054,.023],[.086,.022,.052,.026],[.1,.016,.041,.025]]),
+    finger:tube([[-.5,.009,.009],[-.39,.013,.013],[-.1,.012,.012],[.06,.013,.013],[.34,.011,.011],[.46,.008,.008],[.5,.002,.002]]),
+    palm:tube([[-.5,.036,.033],[-.32,.054,.036],[.2,.055,.038],[.44,.046,.03],[.5,.033,.02]]),
+    cap:tube([[-.5,.099,.108],[-.42,.116,.116],[-.21,.152,.12,.013],[.17,.15,.114,.016],[.4,.112,.101],[.5,.069,.069]],.031),
+    face:tube([[-.5,.071,.053,.025],[-.38,.085,.066,.022],[-.28,.088,.078,.017],[-.06,.103,.088],[.19,.107,.087,-.002],[.33,.094,.078,-.008],[.47,.079,.066,-.012],[.50,.046,.041,-.012]]),
+    boot:tube([[-.5,.153,.063,.04],[-.43,.16,.065,.04],[-.11,.159,.065,.04],[.11,.103,.068],[.5,.079,.069,-.013]]),
   }
 }
 // In each worker's local frame +X faces the load and +Z points right.

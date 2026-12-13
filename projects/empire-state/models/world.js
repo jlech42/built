@@ -24,7 +24,7 @@ export function action(b,s,frame=false){
 }
 export function world(canvas,gl){
   const scan=new URLSearchParams(globalThis.location?.search).get('scan')==='1'
-  const screen=renderer(canvas,gl,{...garage(),...wardrobe(),...workwear(),...portraitShapes(),...highsteelShapes(),envelope:envelope()},scan)
+  const screen=renderer(canvas,gl,{...garage(),...wardrobe(),...workwear(scan),...portraitShapes(),...highsteelShapes(),envelope:envelope()},scan)
   const {city,far,street,puffs}=midtown()
   screen.chimneys(puffs)
   screen.add(city,{order:6})()

@@ -63,6 +63,16 @@ export function renderer(canvas,gl,extra={},scan=false){
   const shapes={eagle:eagle(),flag:new T.BoxGeometry(1,1,1,36,6,1),box:new T.BoxGeometry(),rod:new T.CylinderGeometry(.5,.5,1,10),
     cone:new T.CylinderGeometry(.001,.5,1,14),round:new T.SphereGeometry(.5,10,8),
     drum:new T.CylinderGeometry(.5,.5,1,48),...extra}
+  if(scan){
+    // Negative IDs mark shared primitives. Resolve their role per instance.
+    const garments={shirt:1,sleeve:1,cap:1,trousers:2,glove:3,finger:3,palm:3,boot:3,
+      face:4,forearm:4,round:-1,rod:-2,box:-3}
+    for(const [name,id] of Object.entries(garments)){
+      const shape=shapes[name]
+      if(shape)shape.setAttribute('garment',new T.BufferAttribute(
+        new Float32Array(shape.attributes.position.count).fill(id),1))
+    }
+  }
   function attach(stream,name,moving,order,cast){
     const g=new T.InstancedBufferGeometry()
     const shape=shapes[name]

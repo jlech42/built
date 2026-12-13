@@ -29,7 +29,7 @@ vec3 place(){
   }
   return vec3(ix.w,iy.w,iz.w) + p.x*ix.xyz + p.y*iy.xyz + p.z*iz.xyz;
 }`
-function vertex(scan){
+function vertex(scan,wardrobe){
   const declaration=scan?'#ifdef SCAN\nvarying mat3 basis;\n#endif\n':''
   const axes=scan?'#ifdef SCAN\n basis=mat3(normalize(ix.xyz),normalize(iy.xyz),normalize(iz.xyz));\n#endif\n':''
   return transform+`
@@ -38,7 +38,7 @@ varying vec4 colorKind;
 varying float lacquer;
 varying vec2 spec;
 attribute float trim;
-${declaration}void main(){
+${declaration}${wardrobe.declarations??''}void main(){
 ${axes} lacquer=trim;
  point=place();
  norm=normalize(normal.x*normalize(ix.xyz)+normal.y*normalize(iy.xyz)+normal.z*normalize(iz.xyz));
@@ -47,7 +47,7 @@ ${axes} lacquer=trim;
    norm=normalize(norm+normalize(iy.xyz)*.5*(1.-meta.y)*dot(abs(normal),dim)/dim.y);
  }
  local=position*dim;
- colorKind=paint; spec=meta;
+${wardrobe.mapping??''} colorKind=paint; spec=meta;
  if(fabric.r>=0.) colorKind.rgb=sqrt(fabric.rgb)*mix(vec3(1.),paint.rgb,fabric.a);
  gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
 }`
@@ -342,7 +342,7 @@ ${lighting} c+=vec3(1.,.705,.382)*emission;
 `
 }
 
-export function pictureShaders(declarations='',lighting=''){
-  return {vertexShader:vertex(Boolean(declarations)),fragmentShader:fragment(declarations,lighting)}
+export function pictureShaders(declarations='',lighting='',wardrobe={}){
+  return {vertexShader:vertex(Boolean(declarations),wardrobe),fragmentShader:fragment(declarations,lighting)}
 }
 export const {vertexShader,fragmentShader}=pictureShaders()

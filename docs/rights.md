@@ -100,6 +100,9 @@ or new editorial material.
 | --- | --- |
 | scan/steel-*.jpg | Poly Haven, [Green Metal Rust](https://polyhaven.com/a/green_metal_rust), [CC0](https://polyhaven.com/license) |
 | scan/timber-*.jpg | Poly Haven, [Weathered Planks](https://polyhaven.com/a/weathered_planks), [CC0](https://polyhaven.com/license) |
+| scan/cloth-*.jpg | Poly Haven, [Rough Linen](https://polyhaven.com/a/rough_linen), [CC0](https://polyhaven.com/license) |
+| scan/denim-*.jpg | Poly Haven, [Denim Fabric](https://polyhaven.com/a/denim_fabric), [CC0](https://polyhaven.com/license) |
+| scan/leather-*.jpg | Poly Haven, [Brown Leather](https://polyhaven.com/a/brown_leather), [CC0](https://polyhaven.com/license) |
 | scan/sky.hdr | Poly Haven, [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), [CC0](https://polyhaven.com/license) |
 
 ## Statue of Liberty

@@ -58,11 +58,87 @@ function grainAlongV(image){
   return dy<dx
 }
 
+// Four channels per fabric keep the whole program below WebGL2's 16-sampler
+// minimum. OpenGL tangent normals point outward, so Z can be reconstructed.
+function fabricMap(maps,name,anisotropy){
+  const image=channel=>maps[name+'_'+channel].value.image
+  const {width,height}=image('color')
+  const canvas=document.createElement('canvas')
+  canvas.width=width;canvas.height=height
+  const ctx=canvas.getContext('2d',{willReadFrequently:true})
+  ctx.translate(0,height);ctx.scale(1,-1)
+  function pixels(channel){
+    ctx.drawImage(image(channel),0,0,width,height)
+    return ctx.getImageData(0,0,width,height).data
+  }
+  const data=pixels('normal'),color=pixels('color'),arm=pixels('arm')
+  for(let i=0;i<data.length;i+=4){
+    data[i+2]=.2126*color[i]+.7152*color[i+1]+.0722*color[i+2]
+    data[i+3]=arm[i+1]
+  }
+  const map=new T.DataTexture(new Uint8Array(data.buffer),width,height)
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.magFilter=T.LinearFilter
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.anisotropy=anisotropy
+  map.generateMipmaps=map.needsUpdate=true
+  return {value:map}
+}
+
+// Match only the shared shapes used by crew.js and highsteel.js. The studies
+// also use steel-tagged rods for necks and steel-tagged boxes for suspenders.
+const wardrobe={
+  declarations:`
+attribute float garment;
+attribute vec3 pattern;
+varying vec3 weave;
+flat out int outfit;
+bool sizeIs(vec3 mm,vec3 expected){
+ return all(lessThan(abs(mm-expected),vec3(.1)));
+}
+int clothing(vec3 mm){
+ if(garment>=0.)return int(garment);
+ ivec3 rgb=ivec3(round(paint.rgb*255.));
+ int tint=rgb.r*65536+rgb.g*256+rgb.b;
+ if(garment==-1.&&paint.w==0.){
+   if(sizeIs(mm,vec3(199,196,199))||sizeIs(mm,vec3(191))||
+      sizeIs(mm,vec3(179,25,180))||sizeIs(mm,vec3(181,16,195))||
+      sizeIs(mm,vec3(22,16,22)))return 1; // shoulders and cap details
+   if(sizeIs(mm,vec3(301,330,393))||sizeIs(mm,vec3(298,280,383))||
+      sizeIs(mm,vec3(206,205,205))||sizeIs(mm,vec3(202)))return 2;
+   if(tint==0x4a3527||tint==0x986739||tint==0x815337||
+      sizeIs(mm,vec3(341,47,149))||sizeIs(mm,vec3(326,30,133)))return 3;
+   if(tint==0xbd7953||tint==0x9d6240||tint==0xc29372||tint==0xcd895c||
+      sizeIs(mm,vec3(45,68,35)))return 4;
+ }
+ if(garment==-2.){
+   if(tint==0xcd895c)return 4;
+   if(tint==0x795233||tint==0x512f22)return 3;
+ }
+ if(garment==-3.&&(tint==0x65422b||tint==0x512f22||tint==0x211b18||
+    (tint==0x2c2825&&mm.x>=40.5&&mm.x<=42.5)))return 3;
+ return 0;
+}
+`,
+  mapping:`
+ outfit=clothing(dim*1000.);
+ weave=vec3(pattern.xy*(pattern.z<0.?dim.xz:vec2(length(dim.xz)*.70710678,dim.y)),abs(pattern.z));
+ if(outfit>0&&garment<0.){
+   // Three's spheres and cylinders already have a cut and polar UVs.
+   weave=vec3(uv*vec2(1.5707963*(dim.x+dim.z),dim.y*(garment==-1.?1.5707963:1.)),1.);
+   if(garment==-3.||(garment==-2.&&abs(normal.y)>.999))
+     weave.xy=abs(normal.y)>.999?local.xz:(abs(normal.x)>.999?local.zy:local.xy);
+ }
+`
+}
+
 export async function scanMaterial(base,anisotropy){
   const tuning={
     ambientGain:{value:1},skySaturation:{value:.3},reflectionGain:{value:1},
     sunSpecularGain:{value:1},timberChroma:{value:.3},
     steelTile:{value:1.5},timberTile:{value:1.5},
+    clothTile:{value:.35},denimTile:{value:.3},leatherTile:{value:.25},
+    clothDetail:{value:1.5},clothNormal:{value:2},skinWrap:{value:.35},
     normalStrength:{value:1},detailContrast:{value:1.25}
   }
   const loader=new T.TextureLoader()
@@ -77,18 +153,25 @@ export async function scanMaterial(base,anisotropy){
     }))
     return Object.fromEntries(entries)
   }
-  const [steel,timber,light]=await Promise.all([maps('steel'),maps('timber'),sky()])
-  const uniforms={...base.uniforms,...steel,...timber,...light,...tuning,
+  const fabric=async name=>fabricMap(await maps(name),name,anisotropy)
+  const [steel,timber,light,clothMap,denimMap,leatherMap]=await Promise.all([
+    maps('steel'),maps('timber'),sky(),fabric('cloth'),fabric('denim'),fabric('leather')
+  ])
+  const uniforms={...base.uniforms,...steel,...timber,...light,...tuning,clothMap,denimMap,leatherMap,
     verticalGrain:{value:grainAlongV(timber.timber_color.value.image)}}
   const material=new T.ShaderMaterial({defines:{SCAN:1},uniforms,
-    ...pictureShaders(declarations,lighting)})
-  material.defaultAttributeValues=base.defaultAttributeValues
+    ...pictureShaders(declarations,lighting,wardrobe)})
+  material.defaultAttributeValues={...base.defaultAttributeValues,garment:[0],pattern:[0,0,0]}
   return {material,uniforms:tuning}
 }
 
 const declarations=`
 #ifdef SCAN
 varying mat3 basis;
+varying vec3 weave;
+flat in int outfit;
+uniform sampler2D clothMap,denimMap,leatherMap;
+uniform float clothTile,denimTile,leatherTile,clothDetail,clothNormal,skinWrap;
 uniform sampler2D steel_color,steel_normal,steel_arm,timber_color,timber_normal,timber_arm;
 uniform sampler2D environmentMap;
 uniform vec3 zenith;
@@ -124,6 +207,44 @@ float sunSpecular(vec3 n,vec3 view,float rough,float nl,float nv){
  float k=(rough+1.)*(rough+1.)*.125;
  float visibility=.25/(mix(nv,1.,k)*mix(nl,1.,k));
  return distribution*visibility*fresnel(dot(view,h))*nl;
+}
+
+// Recover tangent directions from the actual mapped triangles, including
+// mirrored limbs and the planar ends. Keep the original diffuse baseline.
+vec3 dressed(vec3 base,vec3 paint,vec3 n,vec3 view,vec3 direct,float vis,float inc){
+ vec2 st=weave.xy/(outfit==1?clothTile:outfit==2?denimTile:leatherTile);
+ vec4 sampleMap;
+ float mean;
+ if(outfit==1){
+   sampleMap=texture(clothMap,st);
+   mean=textureLod(clothMap,vec2(.5),16.).b;
+ }else if(outfit==2){
+   sampleMap=texture(denimMap,st);
+   mean=textureLod(denimMap,vec2(.5),16.).b;
+ }else{
+   sampleMap=texture(leatherMap,st);
+   mean=textureLod(leatherMap,vec2(.5),16.).b;
+ }
+ vec3 dx=dFdx(point),dy=dFdy(point);
+ vec2 du=dFdx(st),dv=dFdy(st);
+ vec3 a=cross(dy,n),b=cross(n,dx);
+ vec3 t=a*du.x+b*dv.x,h=a*du.y+b*dv.y;
+ float scale=inversesqrt(max(1e-20,max(dot(t,t),dot(h,h))));
+ vec2 xy=sampleMap.rg*2.-1.;
+ float z=sqrt(max(.001,1.-dot(xy,xy)));
+ vec3 bump=normalize(n*z+clothNormal*scale*(t*xy.x+h*xy.y));
+ float nl=max(0.,dot(bump,sun));
+ float contrast=max(0.,1.+clothDetail*(sampleMap.b/max(.001,mean)-1.));
+ vec3 result=(base+paint*direct*(nl-inc)*vis)*contrast;
+ float rough=sampleMap.a;
+ if(outfit==3){
+   float spec=sunSpecular(bump,view,max(.48,rough),nl,max(0.,dot(bump,view)));
+   result+=direct*vis*min(.035,spec*.45)*sunSpecularGain;
+ }else{
+   // Broad, weak fibre sheen only.
+   result+=paint*direct*vis*nl*(1.-rough)*.045*(1.-max(0.,dot(bump,view)));
+ }
+ return mix(base,result,smoothstep(0.,.65,weave.z));
 }
 
 vec3 scanned(int kind,vec3 n,vec3 view,vec3 paint,vec3 ambient,vec3 direct,
@@ -193,7 +314,22 @@ vec3 scanned(int kind,vec3 n,vec3 view,vec3 paint,vec3 ambient,vec3 direct,
 
 const lighting=`
 #ifdef SCAN
- if((kind==3||kind==10)&&distanceToEye<fadeEnd){
+ if(outfit>0&&distanceToEye<fadeEnd){
+   float weight=1.-smoothstep(fadeStart,fadeEnd,distanceToEye);
+   float visibility=inc>0.?vis:sunlit(n);
+   vec3 key=direct*(1.-.52*twilight);
+   // Shared straps and neck rods can carry the steel tag. Drop its grime
+   // and sparkle before applying the worker's own colour.
+   vec3 base=colorKind.rgb*(ambient*ao*(1.-.69*twilight)+key*inc*visibility);
+   if(outfit==4){
+     float wrap=max(0.,(dot(n,sun)+skinWrap)/(1.+skinWrap));
+     base+=colorKind.rgb*key*visibility*(wrap-inc);
+     base*=1.+vec3(.14,.015,-.075)*skinWrap*(1.-inc*visibility);
+     c=mix(c,base,weight);
+   }else{
+     c=mix(c,dressed(base,colorKind.rgb,n,-ray,key,visibility,inc),weight);
+   }
+ }else if((kind==3||kind==10)&&distanceToEye<fadeEnd){
    float weight=1.-smoothstep(fadeStart,fadeEnd,distanceToEye);
    vec3 finish=scanned(kind,n,-ray,shapedPaint,ambient*ao*(1.-.69*twilight),
                        direct*(1.-.52*twilight),inc>0.?vis:sunlit(n),ridge,facing);

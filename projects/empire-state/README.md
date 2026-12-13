@@ -195,10 +195,11 @@ Without either decoder the nine chapter stills and archive remain available.
 Camera selection and the floor guide need the live model.
 
 Compare `empire-state.html#t=96.8` with `empire-state.html?scan=1#t=96.8` to
-try scanned steel, timber and HDR lighting on the July lift and the `derrick`
-and `iron` studies. Place `steel-{color,normal,arm}.jpg`, `timber-{color,normal,arm}.jpg`
+try scanned steel, timber, workwear and HDR lighting on the July lift and the `derrick`
+and `iron` studies. Place `steel-{color,normal,arm}.jpg`, `timber-{color,normal,arm}.jpg`,
+`cloth-{color,normal,arm}.jpg`, `denim-{color,normal,arm}.jpg`, `leather-{color,normal,arm}.jpg`
 and `sky.hdr` in `public/empire-state/scan/` before building. The live renderer
-keeps its usual finish unless all seven files load.
+keeps its usual finish unless all 16 files load.
 
 The static site already includes the recording, matched views and thumbnails.
 After changing the model, rebuild and serve it. With Playwright, Chrome and
