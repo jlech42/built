@@ -5,7 +5,7 @@ export const surface={
   plain:0, masonry:1, office:2, steel:3, asphalt:4, roof:5, glass:6,
   limestone:7, earth:8, water:9, timber:10, metal:11, luminous:12,
   spandrel:13, brick:14, window:15, banner:16, gravel:17, concrete:18,
-  track:19, tank:20, scaffold:21, trees:22, shop:23, bronze:24, carve:25, gild:26, standing:27
+  track:19, tank:20, scaffold:21, trees:22, shop:23, bronze:24, carve:25, gild:26, standing:27, skin:28
 }
 export const stride=18
 export class Stream {

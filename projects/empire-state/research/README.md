@@ -74,6 +74,32 @@ as public domain. All four are crops from the same published sheet.
   rumor. The thesis attributes lower counts to the builder and the press.
   There is no audited total in this collection.
 
+## June 9 camera residuals
+
+[Knickerbocker attribution provisional, *Architectural Forum*, August 1930,
+p. 245](https://www.usmodernist.org/AF/AF-1930-08-2.pdf#page=53) (F15).
+The [display crop](../public/empire-state/archive/june.jpg) is 1664 × 1912.
+The following control readings use an 827 × 950 reduction, origin at upper
+left. Residuals are projected model minus print, in pixels, positive right
+and down. They use the full crop aspect and the
+[off-axis camera](../cinematography/photographs.js).
+
+| Corner | Floor | Print x, y | Δx | Δy |
+| --- | ---: | ---: | ---: | ---: |
+| Low roof, near | 6 | 451, 730 | +2.31 | −0.54 |
+| Low roof, left | 6 | 8, 565 | −0.67 | +1.99 |
+| Upper frame, near | 20 | 487, 68 | −6.48 | −1.83 |
+| Upper frame, left | 20 | 208, 119 | +4.72 | −2.04 |
+| Near return | 8 | 477, 529 | +2.10 | −0.35 |
+| Near return | 13 | 482, 331 | −2.31 | +2.75 |
+
+The fit adjusts station, aim, field of view and lens shift together with
+a penalty for large changes from the prior estimate. These are in-sample
+errors on nominal plate corners. The physical thickness of the perimeter
+steel, uncertain floor edges, print distortion and staging can still produce
+visible offsets. The tests bound all six projections, independently of the
+saved comparison WebP. Regenerate it with the project stills exporter.
+
 ## Search log and open work
 
 For conditions and rent, [MIT DSpace](https://dspace.mit.edu/entities/publication/8386f89f-63dc-41ac-b0e7-dfcd431ad0aa)

@@ -86,7 +86,7 @@ void main(){gl_FragColor=vec4(dome(normalize(ray)),1.);}
 export const fragmentShader=atmosphere+`
 uniform sampler2D shade;
 uniform mat4 lightProjection;
-uniform float pixel,opacityLight;
+uniform float pixel,opacityLight,slabTop;
 varying vec3 point, norm, local, dim;
 varying vec4 colorKind;
 varying float lacquer;
@@ -200,18 +200,22 @@ void main(){
    c+=vec3(.28,.123,.019)*twilight*exp(-.049*pools*pools);
  }else if(kind==5||kind==18||kind==17){
    c*=.77+.42*grime+.13*noise(uv*.108);
+   if(kind==18&&spec.x>0.){
+     float depth=min(spec.x-abs(point.x),dim.z*.5-abs(point.z));
+     float cover=spec.y==6.||spec.y==slabTop?0.:smoothstep(.18,5.4,depth);
+     c*=1.-.71*cover;
+     c*=.68+.53*noise(uv*.74);
+   }
    if(kind!=17)c*=1.-.18*(mortar(uv.x*.28,.009)+mortar(uv.y*.3,.01));
    else c*=.68+.58*noise(uv*7.);
  }else if(kind==7){
    c*=.87+.18*grime+.068*noise(uv*vec2(3.,.2));
-   c*=1.-.19*mortar(fromFoot*2./dim.y,.008);
    c*=1.-.097*exp(-max(0.,top)*2.);
    float edge=min(dim.x*.5-abs(local.x),dim.z*.5-abs(local.z));
    c+=.02*step(edge,.01);
    glint=.04;
  }else if(kind==25){
    c*=.78+.28*grime+.13*noise(uv*vec2(2.,.18));
-   c*=.97-.13*mortar(point.y*.814,.009);
  }else if(kind==26){
    c*=.84+.22*grime;
    glint=.97;emission=.095;
@@ -224,7 +228,8 @@ void main(){
    glint=.75*noise(uv*vec2(.015,.1));
  }else if(kind==10||kind==19){
    c*=.68+.42*grime+.28*noise(uv*vec2(.2,15.));
-   c*=1.-.45*mortar(uv.y*3.6,.023);
+   if(spec.x==1.)c+=.26*line(fract(uv.x*2.6)-.5,.175);
+   else c*=1.-.45*mortar(uv.y*3.6,.023);
  }else if(kind==11||kind==13||kind==24){
    glint=.64;
    c*=.8+.22*grime;
@@ -290,12 +295,33 @@ void main(){
     c*=.48+.9*noise(uv*1.9);
  }
  vec3 ref=reflect(ray,n);
+ if((kind==7||kind==25)&&abs(n.y)<.6&&dim.y>1.){
+   float row=kind==25?uv.y*.814:fromFoot*3./dim.y;
+   vec2 tile=vec2(uv.x*.57+.5*floor(row),row);
+   float wash=noise(uv*vec2(5.,.47));
+   if(kind==7)tile.y+=floor(point.y-fromFoot+.1);
+   c*=.91+.18*hash(floor(tile))-.26*mortar(row,.012)-.16*mortar(tile.x,.005);
+   c*=1.-.32*wash*wash*(1.-fract(row));
+ }
+ if(kind==13||kind==11&&spec.x==1.){
+   float flute=kind==13?sin(31.416*local.x*spec.x/dim.x):0.;
+   float sky=smoothstep(-.28,.31,ref.y+.09*flute);
+   c=mix(c,vec3(.28,.27,.26)+vec3(.69,.76,.84)*sky,kind==13?.36:.8);
+   c+=.084*pow(abs(flute),9.)*(1.-smoothstep(.1,.5,fwidth(local.x)));
+   glint=kind==13?.31:1.;
+ }
+ if(kind==28){
+   c*=.84+.19*noise((local.xy+local.z*.6)*32.)+.11*grime;
+   c.r+=.063*(1.-abs(dot(ray,n)));
+   ao*=.88+.12*n.y;
+ }
  if(lacquer>.0){
    glint=clamp(lacquer*.42,0.,1.);
    c+=vec3(.231,.286,.335)*smoothstep(.12,.4,ref.y)*lacquer*.5;
    if(lacquer>1.7&&lacquer<2.5)glass=.74;
  }
  float inc=max(0.,dot(n,sun));
+ if(kind==28)inc=max(0.,(dot(n,sun)+.21)/1.21);
  float vis=inc>.0&&distanceToEye<1450.?sunlit(n):1.;
  float facing=max(0.,dot(ref,sun));
  float ridge=pow(max(.0,1.+dot(n,ray)),4.);
@@ -314,6 +340,7 @@ void main(){
     vec3 specular=mix(vec3(.21,.22,.23),horizon(ref),smoothstep(-.05,.42,ref.y));
     c=mix(c,specular,.41*glass*(.32+.5*ridge+.52*max(0.,ref.y))*(1.-twilight*.78));
  }
+ if(kind==6&&spec.y==-2.)c=c*1.24+vec3(.148,.108,.067)*(.55+grime);
  c+=vec3(1.,.705,.382)*emission;
  float low=exp(-max(0.,point.y)/77.);
  // Keep distinct planes of low roofs, soot haze, and the cooler band

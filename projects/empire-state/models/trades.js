@@ -94,7 +94,7 @@ export function gang(b,time,end){
 
 // Temporary work platform outside the circular frame. A pair of fitters
 // work at the junction between a radial seat and the outer ring.
-export function fitters(b,y,time){
+export function fitters(b,y,time,rise){
   for(let i=0;i<6;i++)b.box(0,y-.063,-3.82-i*.275,5.8,.126,.266,0x9d7752,M.timber)
   for(const x of [-2.47,0,2.47]){
     b.box(x,y-.24,-3.96,.22,.26,3.52,steel,M.steel)
@@ -102,13 +102,19 @@ export function fitters(b,y,time){
   }
   const z=-4.31
   b.box(0,y+.52,z,.21,1.04,.23,steel,M.steel)
+  b.beam(0,y+.95,z,0,y+rise,-3.55,.17,.17,steel)
   b.box(0,y+.94,z,.34,.38,.28,0x927961,M.steel)
+  for(const s of sides){
+    b.beam(0,y+.94,z,s*1.115,y+Math.min(1.94,rise),-4.16,.114,.125,steel)
+    for(const dy of [.83,1.05])b.cable([s*.095,y+dy,z-.14],[s*.095,y+dy,z-.19],.064,0xceb796)
+  }
   for(const s of sides){
     const x=s*.248
     for(let i=0;i<3;i++)b.cable([x*.68,y+.83+.107*i,z],[x,y+.83+.107*i,z],.055,0xa1937e)
     const hand=[x,y+.943,z]
-    const grip=[s*.51,y+.91+.041*s*Math.sin(time*4),z-.09*s]
-    b.cable(hand,grip,.054,steel)
+    const grip=[s*.54,y+.92+s*.16+.075*Math.sin(time*4),z-.15]
+    b.cable(hand,grip,.052,0xc4ad88)
+    b.cable([x,y+.943,z-.073],[x,y+.943,z+.064],.095,steel)
     pose(b,s*.95,y,z-.34,-s,s>0?0xb99469:0x708790,[grip,hand],
       {h:s>0?.59:.77,lean:.22,tilt:s>0?-.2:-.45,pants:s>0?0x403529:0x314050})
   }
