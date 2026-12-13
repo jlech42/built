@@ -25,6 +25,37 @@ On December 13, 2026 the [research register](research/README.md) expanded from 2
 
 Local verification with `node --run test` passed, including 11/11 generated scene links and both gallery and scene returns. Browser review remains manual. Open each `?scene=` key on desktop and phone, check Field notes and follow its record back to the paused shot. Compare the November gap and opening film via their separate exhibit links. Close without seeking and scrub backwards across the two opening days. Check the five link-only pages with scripts disabled.
 
+### Reading the work fronts · December 13, 2026
+
+- **Closing the gap.** Stop at 232 s for October and at 234 s for November.
+  The [November 12 view](references/public/archive4.jpg) shows facing derricks.
+  It does not establish which derrick made the last pick, how the beam arrived
+  or the precise size of the opening. The earlier paired lifts, the advance
+  of the travelers, and the single south-side pick from a barge are illustrative.
+  Follow the center web from the deck of the barge at 237.29 s to its seat
+  at about 244.06 s. The join date remains disputed below.
+- **Net.** The [District’s Safety First account](https://www.goldengate.org/bridge/history-research/bridge-construction/construction/)
+  gives six-inch mesh, ⅜-inch manila rope and ten feet beyond each truss.
+  Compare the [NPS view of the projecting floor](https://commons.wikimedia.org/wiki/File:View_of_Golden_Gate_Bridge_construction.jpg).
+  Sag, edge supports, tie spacing and installation by bay are illustrative.
+  The live view filters fine mesh at distance and exaggerates its opacity.
+  The software fallback retains only the perimeter and supports.
+- **Wire.** The [District spinning exhibit](https://www.goldengate.org/exhibits/spinning-the-main-cables/)
+  and [suspended wheel photograph](https://www.goldengate.org/assets/1/6/ggb-exhibit3-1_031.jpg)
+  inform the silhouette. The exhibit captions are uncertain. The pass at
+  176.64–182.96 s stages a loop in transit. Its thickness and warm highlight
+  help separate it from the wire already in place. The transfer at the
+  anchorage is outside this view.
+- **Pour.** Compare the [Bethlehem Steel compilation shot list](https://www.youtube.com/watch?v=CtmPVo6cCOU&t=1489s)
+  at 24:49–25:29 with the [District’s roadway account](https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/).
+  The wet bank, changes in sheen, tools, plank layout, individual tasks and
+  postures illustrate spreading and leveling. They do not identify the
+  equipment or workers present on a particular day in March.
+
+Local checks cover the framing of the wheel and beam in landscape and
+portrait, the center pick, net width and sag, boot support and glove clearance.
+New rendered frames, device performance and visual acceptance remain open.
+
 ## Follow one decision
 
 The [historical notes](research/history.js) record conflicting November 18,

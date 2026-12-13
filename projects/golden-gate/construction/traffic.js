@@ -2,6 +2,7 @@ import {onScreen,duration} from './timeline.js'
 import {colors as C,piers,sides,road,progress,mix,span,side} from '../research/survey.js'
 const {iron,coal,black,tar,timber,steel,concrete,wood,rope,cream,glass,planks,red}=C
 const half=Math.PI*.5
+import {floorBeam,cradle} from './floor.js'
 import {bargeAt} from './span.js'
 import {passengerFerry} from '../models/ferry.js'
 export function marine(kit){
@@ -110,12 +111,16 @@ export function marine(kit){
      if(crane){
        stock(10,2.56,-4,13,11.58);stock(10,2.56,2,7,11.71)
      }else{
+       // Clear the last barge of spare girders. Keep the center web
+       // resting on the deck until the travelling rig takes over.
+       phase(a,46.32,motion)
        for(let k of sides){
          box(iron,0,3.62,k*3.71,27.35,1.824,.421)
          for(let j of sides)box(red,0,3.62+j*.929,k*3.71,27.42,.143,.838)
          for(let a of [-12,-8,-4,0,4,8,12])box(timber,a,2.57,k*2.04,.188,.15,5.62)
        }
      }
+     phase(a,b,motion)
      hut(-16,2.54,-1.8,crane?6.42:3.95,2.97,4.12,planks)
      // Leave the beam skids and rigging clear. Two small groups look in
      // toward the lift from the gunwales. The signalman faces the hook.
@@ -131,8 +136,11 @@ export function marine(kit){
  barge(t=>[-41+Math.sin(t)*3.12,0,-35],5.8,9.7,-2.43)
  barge(t=>[-1228+Math.cos(t)*2,0,39],.31,20.69,2.89,1.11)
  barge(t=>[-37,0,46+Math.sin(t*2)*6],23.61,30.83,-.34)
- barge(t=>[-bargeAt(t),0,-1],41.55,46.475,Math.PI*.5,.95,false)
- barge(t=>[-span+bargeAt(t),0,1],41.55,46.475,-Math.PI*.5,.95,false)
+ const delivery=t=>[-mix(bargeAt(t),span/2,progress(t,46.22,46.32)),0,0]
+ barge(delivery,41.55,46.534,Math.PI*.5,.95,false)
+ phase(46.32,46.458,delivery)
+ floorBeam(kit,0,cradle,true)
+ barge(t=>[-span+bargeAt(t),0,1],41.55,46.32,-Math.PI*.5,.95,false)
 }
 
 import {ceremony,parade} from './crowd.js'

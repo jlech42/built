@@ -55,7 +55,9 @@ export async function software(canvas,cam,parts,transform){
    local.push({part:p,radius,wire,coarse})
  }
  for(let p of parts){
-   if(p.kind==='contact')continue
+   // The opaque fallback keeps the scalloped perimeter and rigging.
+   // Filling the mesh with a solid box would conceal the open truss.
+   if(p.kind==='contact'||p.shape==='catchNet')continue
    if(p.kind!=='visitor'&&p.kind!=='enamel'){add(p);continue}
    const actor={part:p,detail:false}
    local.push(actor)

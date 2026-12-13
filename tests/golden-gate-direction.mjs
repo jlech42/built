@@ -8,7 +8,9 @@ import {compose} from '../projects/golden-gate/cinematography/cinematography.js'
 import {cameras} from '../projects/golden-gate/cinematography/cameras.js'
 import {fracture,scatter,riveter} from '../projects/golden-gate/construction/ceremony.js'
 import {steelHeight} from '../projects/golden-gate/construction/towers.js'
-import {span,halfWidth} from '../projects/golden-gate/research/survey.js'
+import {shuttle,grade} from '../projects/golden-gate/construction/spinning.js'
+import {liftingHeight} from '../projects/golden-gate/construction/floor.js'
+import {span,halfWidth,cable} from '../projects/golden-gate/research/survey.js'
 import {photos} from '../projects/golden-gate/research/history.js'
 
 // The chapter list, URL, range control and film must all land on the
@@ -34,6 +36,36 @@ for(let i=liftLength*24-1;i>=0;i--){
  assert.ok(Math.abs(time-i/24)<.00001)
 }
 for(const [s,index] of [[0,0],[13,1],[27,2],[37,3]])assert.equal(phaseAt(liftTime(after(liftStart,s))),index)
+
+// The displayed 3:54 and the chapter entry share one cut. Check the
+// carriage corners (including the uphill end) and the entire beam web.
+assert.equal(month(234/duration),momentAt(46.34).start)
+assert.ok(month(232/duration)<46)
+assert.ok(month(182/duration)<36.86)
+for(const aspect of [390/844,1.6,16/9]){
+ const camera=new Three.PerspectiveCamera(36,aspect,.16,31500)
+ function frame(t,points){
+   const [x,y,d,a,h,u,v,z,fov]=compose(t,0,aspect)
+   camera.position.set(x+d*Math.cos(a),h,z+d*Math.sin(a))
+   camera.fov=fov
+   camera.lookAt(x,y,z)
+   camera.setViewOffset(aspect,1,(.5-u)*aspect,.5-v,aspect,1)
+   camera.updateMatrixWorld()
+   for(const point of points){
+     const p=new Three.Vector3(...point).project(camera)
+     const px=(1+p.x)/2,py=(1-p.y)/2
+     assert.ok(px>.045&&px<.955&&py>.075&&py<(aspect<1?.66:.81),[t,aspect,px,py].join(' '))
+   }
+ }
+ for(let n=0;n<72;n++){
+   const t=36.44+.42*n/72,x=shuttle(t),y=cable(x)+1.477,a=Math.atan(grade(x))
+   const at=(u,v)=>[x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a),halfWidth-.62]
+   frame(t,[at(-1.65,1.34),at(1.65,1.34),at(0,-.8),at(-.8,0),at(.8,0)])
+   const pick=46.34+.228*n/72
+   const center=liftingHeight(Math.max(pick,46.458),46.34,46.458,46.568,-span/2)
+   frame(pick,[-13.85,13.85].flatMap(z=>[[-span/2,center-1.15,z],[-span/2,center+1.15,z]]))
+ }
+}
 
 // Constant downward acceleration after impact, in the slowed shot's clock.
 const piece=s=>scatter(after(fracture,s),7)

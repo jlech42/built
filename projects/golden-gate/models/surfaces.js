@@ -70,6 +70,14 @@ const timberFace=/* glsl */`
   bump=gate*(saw*.0031+fibre*.0018+plank*.0038-scrape*.002);
   glint=(fibre-.5)*.21;
 `
+const fresh=/* glsl */`
+  float grain=texture2D(concrete,site.xz*.83).r;
+  float strokes=field(site.xz*vec2(.31,3.7));
+  float water=smoothstep(-extent.x,extent.x,metric.x);
+  diffuseColor.rgb*=mix(1.02,.59,water)*(.71+.37*grain+.19*strokes);
+  glint=.21*water;
+  bump=.0012*grain+.00053*strokes;
+`
 const formed=/* glsl */`
   float wall=texture2D(concrete,uv*.14).r;
   float wash=texture2D(steel,uv*vec2(.148,.019)).g;
@@ -123,11 +131,11 @@ export function surfaces(u,walk,air){
      materials.set(kind,shade)
      return shade
    }
-   const plastic=kind==='net'
-   const stockFinish={paint:plate,concrete:formed,deck:timberFace,cable:rope}[kind]
+   const plastic=kind==='net'||kind==='manila'
+   const stockFinish={fresh,paint:plate,concrete:formed,deck:timberFace,cable:rope}[kind]
    const polished=kind==='machined'||kind==='gilt'
    const m=new T.MeshStandardMaterial({
-     roughness:polished?.29:kind==='paint'?.618:kind==='cable'?.536:.824,
+     roughness:kind==='fresh'?.39:polished?.29:kind==='paint'?.618:kind==='cable'?.536:.824,
      metalness:polished?.67:kind==='paint'?.12:kind==='cable'?.36:.022,
      transparent:plastic,depthWrite:!plastic,side:plastic?T.DoubleSide:T.FrontSide
    })
@@ -175,6 +183,14 @@ export function surfaces(u,walk,air){
        diffuseColor.rgb*=.22+mass*1.34+f*.604;
        `:kind==='rock'?`
        diffuseColor.rgb*=.41+texture2D(concrete,uv*.135).r+.54*f;
+       `:kind==='manila'?`
+       // Filter the six-inch squares into a stable veil at distance.
+       vec2 cell=site.xz/.1524;
+       vec2 footprint=max(fwidth(cell),vec2(.001));
+       vec2 edge=abs(fract(cell+.5)-.5);
+       vec2 cord=1.-smoothstep(vec2(.03125)-.5*footprint,vec2(.03125)+.5*footprint,edge);
+       cord=mix(cord,vec2(.0625),smoothstep(vec2(.15),vec2(.78),footprint));
+       diffuseColor.a=.11+.87*max(cord.x,cord.y);
        `:kind==='net'?`
        vec2 mesh=abs(fract(uv*3.3)-.5);
        diffuseColor.a=.18+.32*smoothstep(.35,.49,max(mesh.x,mesh.y))*(1.-smoothstep(45.,195.,d));

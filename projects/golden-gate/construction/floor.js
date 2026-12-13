@@ -1,5 +1,5 @@
 import {colors as C,sides,mix,progress,ease,ft,road,ends} from '../research/survey.js'
-const {coal,steel,tar,red,primer,iron,lip,dark,wood,timber,rope}=C
+const {coal,steel,tar,red,primer,iron,lip,dark,wood,timber,planks,rope}=C
 
 // One transverse plate girder, in the slings or on the suspenders. Local
 // zero is its web center. Stiffeners follow the lines of the stringers.
@@ -28,7 +28,7 @@ export function floorBeam({box,near},x,y,detail){
 }
 
 export const reach=(1+Math.cos(.941)*27.43)*.867
-export const cradle=3.65
+export const cradle=2.515+1.058+.179/2
 export function liftingHeight(t,start,pick,end,at){
  const raise=t<pick?1-ease(progress(t,start,pick)):ease(progress(t,pick,end))
  return mix(cradle,webCenter(at),raise)
@@ -38,10 +38,10 @@ export function liftingHeight(t,start,pick,end,at){
 // both bridles and the permanent girder on the same working line. Like
 // the other picks, the last one is illustrative within the compressed time.
 export function rigFloor(kit,move,j,start,pick,end){
- const {phase,box,line,near}=kit
+ const {phase,box,line}=kit
  const pose=t=>{
    const [x,h]=move(t)
-   return [x,h+3.736,liftingHeight(t,start,pick,end,x+j*reach)]
+   return [x,h+2.24+(1.14+27.43*Math.sin(.941))*.867,liftingHeight(t,start,pick,end,x+j*reach)]
  }
  phase(start,end,t=>{
    const [x,high,low]=pose(t),bottom=low+4.21
@@ -158,7 +158,7 @@ export function wetSlab({phase,box},a,b){
 }
 
 export function finishRoad(kit){
- const {phase,box,line,near,person,pipe,beam}=kit
+ const {phase,box,line,near,person,pipe,beam,ball,random}=kit
  phase(pavedAt(ends[0]+9),pavedAt(ends[1]-13.1),t=>{
    const x=pavingAt(t),slope=(road(x+1)-road(x-1))/2
    return [x,road(x),0,1,Math.atan(slope)]
@@ -167,10 +167,10 @@ export function finishRoad(kit){
  for(let s of sides){
    box(wood,6.291,-.09,9.044*s,12.703,.326,.212)
    box(steel,-1.449,.063,s*8.79,12.751,.151,.176)
-   box(timber,-1.681,.114,s*7.68,13.91,.196,1.065)
-   box(wood,6.184,.012,s*6.3,12.198,.133,.871)
+   box(timber,-1.681,.118,s*7.68,13.91,.196,1.065)
+   box(wood,7.814,.012,s*6.3,8.938,.133,.871)
    // Stock for the next bay, carried on the planks over the mat.
-   for(let j of [-1,0,1])line(coal,3.352,.141,6.3*s+j*.186,11.955,.141,6.3*s+j*.186,.132)
+   for(let j of [-1,0,1])line(coal,3.58,.145,6.3*s+j*.186,11.955,.145,6.3*s+j*.186,.132)
    for(let u of [4.12,11.33])box(tar,u,.15,6.3*s,.111,.166,.735)
    for(let i=0;i<3;i++){
      const x=-6.491+i*.86,z=7.68*s
@@ -185,20 +185,47 @@ export function finishRoad(kit){
    for(let i=-23;i<=23;i++)line(coal,.051,-.133,.381*i,12.611,-.133,.381*i,.049)
    for(let i=1;i<=33;i++)line(steel,i*.376,-.085,-8.996,i*.376,-.085,8.996,.046)
  })
- box(wood,.203,.211,0,1.172,.175,16.231)
- box(timber,2.747,.082,0,1.411,.178,15.249)
- box(steel,-.731,.102,0,.239,.183,17.893)
- box(coal,-.627,1.139,0,.126,.149,17.618)
- for(let s of sides){
-   box(timber,-.628,.549,8.634*s,.129,1.106,.178)
-   for(let i=0;i<4;i++){
-     const z=s*(.738+i*2.143)
-     const grip=-.397
-     beam(steel,-.681,.192,z,grip,1.734,z,.087)
-     beam(timber,.276,.331,z,-.513,1.159,z,.132)
-     line(steel,grip,1.733,z-.309,grip,1.733,z+.309,.057)
-     person(.11,.303,z,i+3,Math.PI,false,false,1,'tend')
+ // Dark newly struck strip behind the straightedge. Ahead of it the
+ // material runs out irregularly over the mesh, short of the second plank.
+ box(0x79756b,-4.49,-.011,0,7.32,.054,17.29,0,'fresh')
+ near(104,()=>{
+   for(let i=-43;i<=43;i++){
+     const z=i*.2,bank=Math.exp(-((z-2.8)**2)/1.2)
+     const edge=1.28+.16*Math.sin(3*z)+.08*Math.sin(13*z)+.22*bank
+     box(0x635f56,(edge-.62)/2,-.073,z,edge+.62,.204,.2,0,'concrete')
+     for(let j=0;j<4;j++){
+       const x=edge-.12-j*.212+.081*Math.sin(i*5+j)
+       const h=.075+.026*Math.cos(4*i+j)+bank*.068
+       ball(0x706b60,x,.015,z,.456,h*1.52,.324,'stone','concrete')
+     }
    }
-   for(let i=0;i<3;i++)person(2.619,.175,s*(.917+i*1.71),i+5,3.4,false,false,0,i===1?'lean':'stand')
+ })
+ // Boards bear on bearers at the sides. Keep a clear slot for the rakes.
+ for(const x of [.31,2.61]){
+   for(let k of sides)box(timber,x,.229,k*7.14,1.16,.025,.39)
+   for(let k=-1;k<=1;k++)box(k?wood:planks,x+k*.35,.313,0,.338,.144,14.32)
  }
+ box(steel,-.731,.109,0,.239,.186,17.893)
+ box(timber,-.731,.246,0,.178,.104,17.893)
+ for(const s of sides)box(iron,-.731,.205,8.634*s,.413,.136,.433)
+ // A short team draws the bar. Others work the loose mix in the slot
+ // ahead of them, leaving the middle sightline open to the wet edge.
+ for(const [i,x,z] of [[1,.22,-6.18],[4,.49,-3.92],[6,.25,-.92],[0,.38,1.08],[7,.49,4.78],[3,.17,6.39]]){
+   const grip=x-.49,h=.385+1.155
+   beam(wood,-.731,.265,z,grip,h,z,.072)
+   line(steel,grip,h,z-.32,grip,h,z+.32,.056)
+   person(x,.385,z,i,Math.PI,false,false,1,'level')
+ }
+ for(const [i,x,z] of [[8,2.58,-5.17],[2,2.465,-2.52],[4,2.68,2.87],[5,2.46,5.83]]){
+   const grip=x-.565,h=.385+.956
+   const blade=1.17+.16*Math.sin(3*z)
+   line(wood,grip,h,z,blade,.074,z,.053)
+   line(timber,grip,h,z-.303,grip,h,z+.303,.056)
+   box(steel,blade,.074,z,.061,.109,.595)
+   person(x,.385,z,i,Math.PI,false,false,1,'spread')
+ }
+ person(2.66,.385,-.34,3,2.11,false,false,0,'brace')
+ person(2.69,.385,4.07,0,3.98,false,false,0,'lean')
+ // Keep the seeded wardrobe of the following scenes stable.
+ for(let i=0;i<4;i++)random()
 }

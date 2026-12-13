@@ -33,6 +33,29 @@ export function verifyCrowds(parts){
    // The inclined deck shears the foot plane. Body height stays vertical.
    assert.equal(p.m[5],1)
  }
+ // Pavers and tools travel in one rigid frame. The pose shader leaves
+ // both soles and the fingers at the ends of the forearms locked to it.
+ const paving=people.filter(p=>['level','spread'].includes(p.shape))
+ assert.equal(paving.length,10)
+ const rig=parts.filter(p=>p.motion===paving[0].motion)
+ const grips=rig.filter(p=>p.shape==='rod'&&Math.abs(p.m[6])>.6&&Math.abs(p.m[6])<.66)
+ const boards=rig.filter(p=>p.m[10]===14.32)
+ for(const {shape,m,motion} of paving){
+   assert.equal(motion,paving[0].motion)
+   const handle=grips.find(p=>p.m[14]===m[14])
+   const g=figures[shape].attributes.position
+   const contact=[Infinity,Infinity]
+   for(let i=0;i<g.count;i++){
+     const x=m[12]-g.getX(i),y=m[13]+g.getY(i),z=m[14]-g.getZ(i)
+     if(g.getY(i)===0)assert.ok(boards.some(({m:b})=>
+       Math.abs(x-b[12])<=b[0]/2+.007&&Math.abs(z)<b[10]/2&&Math.abs(y-b[13]-b[5]/2)<1e-6))
+     if(Math.abs(z-m[14])>.31)continue
+     const side=Number(z>m[14])
+     const gap=Math.hypot(x-handle.m[12],y-handle.m[13])-.028
+     contact[side]=Math.min(contact[side],gap)
+   }
+   for(const gap of contact)assert.ok(gap>-.0002&&gap<.0015,String(gap))
+ }
  const guests=people.filter(p=>p.shape.startsWith('guest-'))
  assert.ok(guests.length>=200)
  for(const {start,end,m} of guests){

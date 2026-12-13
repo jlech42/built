@@ -6,7 +6,7 @@ import {perimeterAt,pours,bents,dismount,returnToSite,floor,stage,crest,wall,rad
 import {housing,bay,frame,stations,marinGrade,northLength} from '../projects/golden-gate/construction/marin.js'
 import {shuttle,pressAt,pressDate,compressionChord,ropeDiameter} from '../projects/golden-gate/construction/spinning.js'
 import {webCenter,cradle,pavingAt,pavedAt} from '../projects/golden-gate/construction/floor.js'
-import {arm} from '../projects/golden-gate/construction/span.js'
+import {netEdge,sag} from '../projects/golden-gate/construction/span.js'
 
 const close=(a,b)=>Math.abs(a-b)<1e-6
 const same=(a,b)=>assert.ok(close(a,b),`${a} differs from ${b}`)
@@ -86,9 +86,35 @@ export function verifyStructure(parts){
  same(beam.motion(beam.start)[1],cradle)
  same(beam.end,final[0].start)
  same(final[0].m[13],webCenter(-span/2))
+ const waiting=girders.find(p=>p.end===beam.start&&p.start===46.32)
+ same(waiting.motion(46.34)[0]+waiting.m[12],-span/2)
+ same(waiting.motion(beam.start)[1]+waiting.m[13],cradle)
+ const active=t=>girders.filter(p=>p.motion&&p.start<=t&&p.end>t)
+ for(const t of [46.34,46.3667,46.458,46.51,46.5679,46.34])assert.equal(active(t).length,1)
+ for(const k of [-1,1]){
+   const next=girders.find(p=>!p.motion&&close(p.m[12],-span/2+k*50*ft))
+   assert.ok(next.start<beam.start)
+ }
+ let previous=cradle
+ for(let i=0;i<=100;i++){
+   const t=beam.start+(beam.end-beam.start)*i/100
+   const [x,y]=beam.motion(t)
+   same(x+beam.m[12],-span/2)
+   assert.ok(y>=previous)
+   previous=y
+ }
+ const nets=parts.filter(p=>p.shape==='catchNet')
+ assert.equal(nets.length,130)
+ same(netEdge-13.14,10*ft)
+ for(const p of nets){
+   same(size(p),2*netEdge)
+   assert.ok(p.start>=43.97&&p.end===49.524)
+   assert.ok(p.m[9]*sag(0,0)<p.m[9]*sag(1,0)&&p.m[9]*sag(1,0)<0)
+   same(sag(1,1),0)
+ }
  for(const t of [46.458,46.566,46.51,46.568]){
    const [x,y]=beam.motion(t)
-   same(x+beam.m[12],-arm(t))
+   same(x+beam.m[12],-span/2)
    assert.ok(y<=road(x+beam.m[12]))
    if(t===beam.end)same(y,final[0].m[13])
  }
