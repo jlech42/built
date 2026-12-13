@@ -87,6 +87,70 @@ outlines nor the worker poses should be read as records of the original lifts.
 Keep the four corner cuts and depth limit in replica coordinates if adjusting a bay.
 Review the rig from the story camera and in Orbit view after any such change.
 
+## Field notes · live studies
+
+- **Forming the hollow, 0–7 s.** P4 and the [Paris workshop plate,
+  NYPL 1161048](https://images.nypl.org/index.php?id=1161048&t=g) guide the
+  open timber templates. The later album cannot date this bench to 1875.
+  The early chapter introduces a process. The grip, steadying iron, profile,
+  eight blows on one spot and exaggerated 95 mm change are illustrative.
+  [The model](models/atelier.js) blends two worked surfaces and their normals
+  from the sound cue times. Compare 1.29, 4.89 and 5.64 s.
+- **Exposition, 15–23 s.** Compare P3 with the [park view, NYPL
+  1161045](https://images.nypl.org/index.php?id=1161045&t=g). The fair uses
+  the replica through the draped shoulders, while the workshop retains the
+  separate head. The cut at the raised arm, base proportions, doorway, visitor
+  groups, curved edging, path and slatted bench are estimates. The three-quarter
+  view at 22 s favors the near shoulder and the gap above the trees. The P3
+  export camera aims to register crown, chin and plinth. Foreground depth and
+  the bench position remain uncertain.
+- **Paris yard, 23–41 s.** P1 and P2, also seen in the
+  [yard](https://images.nypl.org/index.php?id=1161037&t=g) and
+  [scaffold](https://images.nypl.org/index.php?id=1161050&t=g) plates at
+  NYPL, guide the offset working decks, upper braces and view between the sheds.
+  Look for the detached pieces at 30 s. At 40 s the model is near completion.
+  The open middle span, returns at the face, lean-to, workers and extent of
+  staging still standing at that point are illustrative.
+- **Summer lifts, 103–122 s.** A and G constrain the broad sequence. Five
+  illustrative bays hold the surrounding copper fixed during each approach.
+  At 107.15 s the first panel reaches its opening. The seam darkens at empty
+  holes and heads fill in before release begins at 107.55 s. The cut at 108 s
+  skips intervening work. The second opening stays visible at 112 s,
+  seats at 112.475 s and releases from 112.75 s. The last summer view
+  uses staggered patch boundaries around the next opening instead of a
+  horizontal cut across the tablet. The stage support, tag line, path, fastener order
+  and abbreviated attachment time explain the action. No individual sheet
+  schedule is known. The first shot begins with some copper already standing.
+  Paris and the autumn assembly still compress work between featured panels.
+- **Inside the robe, 116.55–118.2 s.** [The section](models/saddle.js) draws on
+  Jet Lowe’s February 1984 HAER views of the [robe armature](https://tile.loc.gov/storage-services/master/pnp/habshaer/ny/ny1200/ny1251/photos/120354pu.tif),
+  [short attachments behind the face](https://tile.loc.gov/storage-services/master/pnp/habshaer/ny/ny1200/ny1251/photos/120371pu.tif)
+  and [secondary frame](https://tile.loc.gov/storage-services/master/pnp/habshaer/ny/ny1200/ny1251/photos/120357pu.tif)
+  (Library of Congress, ny1251, later survey, TIFF links). Together they
+  inform a schematic connection. The fold, bent tie, saddle, heads, colors
+  and enlarged clearance combine details from different locations. They cannot
+  establish the joint at this opening in 1886. Story cuts back outside for
+  seating and release. The lifted sheet and rig hold through the insert.
+  Orbit and Cutaway retain the surrounding structure and exterior captions.
+- **Above the harbor, 122–131 s.** The [1886 reconstruction engraving,
+  Library of Congress 99614141](https://tile.loc.gov/storage-services/master/pnp/cph/3a50000/3a53000/3a53300/3a53375u.tif)
+  shows the arm advanced while the head remains open. It cannot establish
+  a precise lift order. The intermediate states of the replica are inferred.
+- **Dedication, 146–156 s.** Story holds on the face through the flag drop.
+  At 149.6 s it cuts to an illustrative harbor view. The [presidential arrival
+  and salute, Library of Congress ds.04491](https://tile.loc.gov/storage-services/master/pnp/ds/04400/04491u.tif)
+  guides the paddle boxes, high funnels, flags and smoke obscuring the lower
+  monument. The photograph records a different moment of the day and is
+  cataloged in 1887. The vessels in [the model](models/reception.js) are
+  unnamed composites. Their dimensions, motion, colors and smoke are estimates.
+
+The local Node checks sample tool contact and summer deck clearance at 60 Hz,
+repeat lifts backwards and check the exterior pose across the section.
+Projection checks cover both tools in portrait, panel gaps at 106, 112 and
+121 s, both ends of the tie, and torch clearance at 150 s.
+Rendered review, device performance, refreshed chapter and fallback stills and
+the P1–P3 exports remain pending. The browser checks below describe earlier builds.
+
 ## Reproduction and testing
 
 Download the GLB from M. Run Blender in background mode from this folder.

@@ -10,9 +10,11 @@ import {transport} from './crossing.js'
 import {gallery} from './ornament.js'
 import {atelier} from './atelier.js'
 import {masonry} from './masonry.js'
+import {benchShot,liftShot,harborShot} from '../cinematography/work.js'
+import {saddle,jointShot} from './saddle.js'
 import {hoist} from './hoist.js'
 import {surface} from './surface.js'
-import {stage,ramp,stoneSeat} from '../construction/sequence.js'
+import {stage,ramp,stoneSeat,jointStudy,jointProgress} from '../construction/sequence.js'
 
 export async function world(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
@@ -43,8 +45,12 @@ export async function world(canvas){
  sun.shadow.normalBias=.035
  sun.shadow.bias=-.00024
  const shop=atelier(scene,grain)
+ const detail=saddle(stoneTex)
+ detail.position.y=160
+ scene.add(detail)
  const clothes=wardrobe()
- const people=site.visitors(clothes.coat)
+ const people=site.visitors(clothes.coat),fair=site.visitors(clothes.coat,true)
+ scene.add(fair)
  const trees=grove(),brush=grove(true),park=site.exhibition(),pier=site.pier(),anchors=site.anchors(),veil=curtain(),rain=shower(scene)
  const crane=site.traveler()
  scene.add(brush,trees,park,pier,anchors,veil,crane)
@@ -133,12 +139,14 @@ export async function world(canvas){
    })
  }
  let width,height
- function draw(p,intro,angle,cut,zoom=1,match=false){
+ function draw(p,intro,angle,cut,zoom=1,match=false,story=true){
    const w=match?match.width:canvas.clientWidth,h=match?1024:canvas.clientHeight,portrait=w/h<.9
    if(w!==width||h!==height){
      width=w;height=h;renderer.setPixelRatio(match?1:Math.min(devicePixelRatio,1.75,1900/w));renderer.setSize(w,h,false)
    }
    const s=stage(intro?1:p),{i,ny,paris,t}=s
+   const inside=!match&&jointStudy(p,story,cut)
+   detail.visible=inside
    const base=ny?site.plinth:0
    const isolated=i===1||i===2,seaTrip=i===7
    values.wet.value=i===18&&!intro?1:0
@@ -149,12 +157,10 @@ export async function world(canvas){
    values.skin.value=s.skin
    values.cut.value=cut&&i>=3?1:0
    ornaments.forEach((part,j)=>part.visible=isolated?i===j+1:!cut&&values.skin.value>(j?.75:.94))
-   values.part.value=i===1?1:i===2?2:0
+   values.part.value=i===1?1:i===2?3:0
    pylon.visible=s.frame>0&&(s.skin<.97||cut)
    pylon.position.y=base
-   armature.visible=pylon.visible&&s.skin>0
    armature.position.y=mesh.position.y
-   ribs.constant=mesh.position.y+Math.min(s.frame*41.5,46*s.skin+1.4)
    iron.constant=base+s.frame*41.5
    pier.visible=brush.visible=ny
    winch.visible=winchCable.visible=i===10
@@ -200,10 +206,14 @@ export async function world(canvas){
    sea.visible=ny||seaTrip
    sea.position.y=seaTrip?0:-2.2
    sea.material.uniforms.time.value=p*156
-   surroundings(s,p*156,intro)
-   people.visible=stand.visible=isolated
+   const wide=i===18&&s.u>=.36&&story&&!intro&&!match
+   surroundings(s,p*156,intro,wide)
+   people.visible=i===1
+   fair.visible=i===2
+   stand.visible=i===1
+   trees.scale.y=i===2?.57:1
    if(isolated){
-     mesh.position.set(...(i===2?[0,-26.85,0]:[5.7,-26,-2.7]))
+     mesh.position.set(...(i===2?[0,-21.75,0]:[5.7,-26,-2.7]))
      stand.position.y=1.1
    }
    sea.material.uniforms.sailing.value=Number(seaTrip)
@@ -211,21 +221,25 @@ export async function world(canvas){
    crates.visible=i===6||i===8
    crates.position.set(...(ny?[0,.5,52]:[0,0,11]))
    animateLift(s,base,cut)
+   armature.visible=pylon.visible&&values.skin.value>0
+   // Leave daylight between the block and the tips of the contour bars.
+   const ribTop=i===13?values.course.value.y+.48:46*values.skin.value+1.4
+   ribs.constant=mesh.position.y+Math.min(s.frame*41.5,ribTop)
    // Focus point, vertical extent, azimuth and camera elevation relative to focus.
    let shot
    scene.background=sky
    haze.visible=i!==0
    if(intro)shot=[-.6,base+31,0,portrait?53:44,-.33,-6]
-   else if(i===0)shot=[.12-.14*s.u,1.23+.04*s.u,-.14,1.34+s.u*.79,-.76+s.u*.61,.24+s.u*.23]
+   else if(i===0)shot=benchShot(s.u,portrait)
    else if(i===1)shot=[0,10,0,26,-.68+.75*s.u,-5]
-   else if(i===2)shot=[0,5,0,portrait?19:14,-.45+ramp(t,1878.45,1881)*.68,0]
+   else if(i===2)shot=[.4,6.6,-.8,portrait?21:20.4,.89-.24*s.u,-4.9]
    else if(paris){
      shot=[0,21,0,62,.28-ramp(t,1881,1885)*.7,4]
      if(i===3&&s.u<.54&&!cut)shot=[-4.25+3*s.u,3.48+6*s.u,13,portrait?15+s.u*20:11.7+s.u*25,.48-.73*s.u,-2.1]
-     if(i===3&&s.u>=.54)shot=[0,17,3,46+s.u*5,.26-s.u*.36,-9]
+     if(i===3&&s.u>=.54)shot=[0,20.5,3,55,.13-s.u*.14,-15]
      if(i===5)shot=[0,22,0,55,-.39+.56*s.u,-13]
      if(i===6)shot=s.u<.54?[0,16,1,47,.15,5]:[0,4,13,17,.32+s.u*.17,4]
-     if(i===4)shot=[0,24,0,51,-.43+ramp(t,1883,1884.51)*.43,6]
+     if(i===4)shot=[0,23,0,portrait?59:58,-.27+ramp(t,1883,1884.51)*.35,-10]
    }
    else if(seaTrip)shot=[-6+s.u*9,10.5+s.u*1.3,0,portrait?61:36+s.u*13,-.95+s.u*.83,-5+12*s.u]
    else if(i===8)shot=[0,12,35-25*s.u,110,.84-.42*s.u,62]
@@ -233,14 +247,15 @@ export async function world(canvas){
    else if(i===10)shot=[.54,48,4.6,11-5.2*s.u,.68-s.u*.46,3]
    else if(i===11)shot=[0,49+16*s.u,0,29,-.46+s.u*.78,5]
    else if(i===12)shot=[-3.2,72+8*s.u,1,26,.98-s.u*.55,1]
-   else if(i===13&&!cut&&s.u<.5)shot=[-.2,base+2.6,5.1,8.5+s.u*8,-.84+s.u*.55,1.8]
+   else if(inside)shot=jointShot(jointProgress(p),portrait)
+   else if((i===13||i===14)&&!cut)shot=liftShot(values.bay.value,s.u,base,portrait)
    else if(i===13)shot=[0,base+6.3,2,23,-.85+s.u*.36,4]
-   else if(i===14&&!cut&&s.u>=1/3&&s.u<2/3)shot=[-.1,base+15,4.8,10,-.8+s.u*.7,2]
-   else if(i===14)shot=[0,base+15,2,29,-.46+s.u*.92,7]
+   else if(i===14)shot=s.u<2/3?[0,base+11,2,23,-.54+s.u*.65,6]:[0,base+16,2,28,.42,4]
    else if(i===15)shot=[-1,53+39*s.skin,1,39,.49-s.u*.75,4]
    else if(i===16&&!cut&&s.u<1/3)shot=[-5,82,3,13,-.6+s.u*.9,-2]
    else if(i===16&&!cut&&s.u<2/3)shot=[-5.47,84.9+s.u*1.65,5.3,portrait?5.4:4.7,.69-s.u*.94,.52]
    else if(i===16)shot=[-2,80.5,1,31,-.63+s.u*.53,-3]
+   else if(wide)shot=harborShot(s.u,portrait)
    else if(i===17)shot=[0,78,0,portrait?16:14,.42-s.u*.49,-1]
    else{
      const retreat=ramp(s.u,.32,.98),v=retreat*retreat*(3-2*retreat)
@@ -259,11 +274,12 @@ export async function world(canvas){
    cam.lookAt(x,y,z)
    sail(s,p*156,cam)
    rain(cam,p*156,values.wet.value>0)
-   cam.setViewOffset(w,h,match?w*match.offset:portrait?0:-w*.165,match?0:portrait?h*.115:h*.015,w,h)
+   cam.setViewOffset(w,h,match?w*match.offset:portrait?0:-w*(wide?.075:inside?.115:.165),match?0:portrait?h*.115:h*.015,w,h)
    cam.updateProjectionMatrix()
    sun.position.set(-42,y+28,26);sun.target.position.set(0,y,0)
    if(i===0)sun.position.set(-4,7,-5)
-   const frustum=i===0?3:i===16&&!match&&s.u<2/3?10:42
+   const frustum=inside?1.6:i===0?3:i===16&&!match&&s.u<2/3?10:42
+   sun.shadow.bias=inside?-.000012:i===0?-.000028:-.00024
    if(sun.shadow.camera.top!==frustum){
      Object.assign(sun.shadow.camera,{left:-frustum,right:frustum,top:frustum,bottom:-frustum})
      sun.shadow.camera.updateProjectionMatrix()

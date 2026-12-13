@@ -1,4 +1,4 @@
-import {picks,ramp,usingDerrick} from '../construction/sequence.js'
+import {picks,ramp,usingDerrick,jointStart,jointEnd} from '../construction/sequence.js'
 
 // Selected working bays in replica coordinates [centre x, bottom, width, height,
 // rear limit]. These are inferred seams, not a tracing of the historic sheets.
@@ -10,23 +10,52 @@ export const bays=[
 ]
 const smooth=x=>x*x*(3-2*x)
 
-// The other shop sections advance in compressed time behind the featured pick.
-// Only the travelling bay is missing from the fixed skin during its approach.
+// In the two summer chapters, jump between illustrative states at a
+// camera cut. Hold every other sheet still until the rig has cleared.
+// Each whole row comprises sectors with rank offsets below one.
+export function robeCourse(index){
+ // The tablet rises beyond the working bay. Use the staggered panel
+ // boundaries around the next opening instead of slicing through it.
+ if(index===4)return .513
+ const [,y,,h]=bays[index]
+ return (Math.ceil((y+h)/1.65)-.001)/28
+}
 export function liftState(s){
  // A block on the Paris staging serves the same openings on the first fit.
  const paris=s.paris&&s.i<=4&&s.skin>.035&&s.skin<.975
  if(!usingDerrick(s)&&!paris)return {index:-1,offset:[0,0,0],release:1}
- const step=paris?(s.skin-.035)*bays.length/.94:s.u*picks(s.i)
+ // Round only the summer cuts to their chapter boundary. The final
+ // torch chapter ends its lifts early, before a third pick can start.
+ const summer=s.ny&&s.i<=14
+ const count=picks(s.i)
+ const step=paris?(s.skin-.035)*bays.length/.94:Math.min(count-1e-8,s.u*count+(summer?1e-9:0))
  const pick=Math.floor(step)
  const index=paris?pick:[0,2,5,8][s.i-13]+pick
- const phase=step-pick,hand=index===9
- const rise=1-smooth(ramp(phase,0,.62)),out=1-smooth(ramp(phase,.46,.89))
- const release=smooth(ramp(phase,.89,1))
- const travel=hand?2.6:Math.min(paris?2.2:7,bays[index][1]-.13)
- return {index,phase,release,offset:[
+ let phase=step-pick
+ const hand=index===9
+ if(summer&&index===3){
+   // Only the last metre of this lift is shown. Pause at the same
+   // standoff on both sides of the section, including in Orbit.
+   const seconds=116+phase*3
+   phase=.52*ramp(seconds,116,jointStart-.075)+.48*ramp(seconds,jointEnd+.075,119)
+ }
+ const rise=1-smooth(ramp(phase,0,summer?.5:.62))
+ // Leave room for the worker to guide the lower edge before swinging in.
+ const [swing,seat,free]=!summer?[.46,.89,.89]:
+   index===0?[.5,.83,.91]:index===1?[.7,.895,.95]:
+   index===4?[.53,.84,.92]:[.39,.77,.89]
+ const out=1-smooth(ramp(phase,swing,seat))
+ const release=smooth(ramp(phase,free,1))
+ const fastened=summer?ramp(phase,seat,free):1
+ const travel=hand?2.6:summer&&index===3?1:Math.min(paris?2.2:7,bays[index][1]-(summer&&index===0?.65:.13))
+ // Bring the second sheet in toward the wall as it rises past the
+ // stage, then hold short of the opening for the final approach.
+ const reach=summer&&index===1?3.5-1.25*smooth(ramp(phase,.2,.48)):
+   hand?1.9:paris?1.47:summer&&index===3?1.6:3.5
+ return {index,phase,release,fastened,offset:[
    Math.sin(phase*7)*.17*out,
    -travel*rise,
-   (hand?1.9:paris?1.47:3.5)*out
+   reach*out
  ]}
 }
 

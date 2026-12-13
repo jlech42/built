@@ -39,6 +39,10 @@ const records=[
   ['https://www.nps.gov/articles/liberty.htm','National Park Service · The voyage'],
   ['https://www.loc.gov/item/97502750/','Library of Congress · Working the copper'],
   ['https://www.academie-arts-sciences-mer.fr/sillages/Sillages51.pdf#page=23','Académie des Arts et Sciences de la Mer · Isère'],
+  ['https://tile.loc.gov/storage-services/master/pnp/habshaer/ny/ny1200/ny1251/photos/120354pu.tif','Library of Congress · Robe armature, 1984 (TIFF)'],
+  ['https://tile.loc.gov/storage-services/master/pnp/habshaer/ny/ny1200/ny1251/photos/120357pu.tif','Library of Congress · Interior frame, 1984 (TIFF)'],
+  ['https://tile.loc.gov/storage-services/master/pnp/cph/3a50000/3a53000/3a53300/3a53375u.tif','Library of Congress · Reconstruction engraving, 1886 (TIFF)'],
+  ['https://tile.loc.gov/storage-services/master/pnp/ds/04400/04491u.tif','Library of Congress · Presidential arrival and harbor salute (TIFF)'],
   ['https://www.statueofliberty.org/statue-of-liberty/overview-history/','Statue of Liberty–Ellis Island Foundation · History']
 ]
 export const sources='<h4>Construction records</h4>'+records.map(pair=>external(...pair)).join('')+
@@ -54,7 +58,7 @@ export const sources='<h4>Construction records</h4>'+records.map(pair=>external(
 const studies=[
   [2,'How thin could the copper be?',
     'The proposed figure stands about 46 meters tall. Its copper is only 3/32 of an inch thick. Craftsmen hammered sheets over wooden forms to give the surface its shape.',
-    'The arm went on display in Philadelphia in 1876 and the head in Paris in 1878. The visitors in the reconstruction give a sense of scale. Their positions are illustrative.',0,2],
+    'The arm went on display in Philadelphia in 1876 and the head in Paris in 1878. Look below the chin for the draped shoulders. The base, visitors and park layout are approximate.',0,2],
   [5,'What holds up the folds?',
     'Follow the folds of the robe up through the wooden staging. The central iron pylon stands above the copper while the workers fit the lower sections.',
     'Flexible connections allow the copper to move as its temperature changes. The Paris photographs help locate the scaffold and pylon. The order of individual lifts is an estimate.',8,0],
@@ -66,10 +70,10 @@ const studies=[
     'The foundation had been underway since 1883. The story picks up the work at the arrival of the ship. The pedestal reached its last stone on April 22, 1886.',3],
   [15,'Where did the scaffold go?',
     'Compare the open ironwork in New York with the timber staging in Paris. Here the crews work from the structure itself as the pylon and its braces rise above the stone.',
-    'Follow the truss as it branches into the raised arm. The internal frame, bracing and lifting equipment are schematic. The exact placement of each copper sheet is inferred.',0,0],
+    'Many workers were immigrants. The rig, seams and order of lifts are illustrative. The joint study draws on Jet Lowe’s 1984 interior photographs. Its clearances are enlarged for visibility.',0,0],
   [18,'What was still missing in October?',
     'Workers fitted the last fingers around the torch on October 15. A canvas covered the face on October 20, three days before the statue was complete.',
-    'The veil fell at the dedication on October 28. The new copper had yet to turn green. The weather and the placement of the boats are interpretations.',2]
+    'The veil fell at the dedication on October 28. The new copper had yet to turn green. The harbor view borrows the side-wheelers and smoke from a photograph of the presidential arrival. Their placement at the unveiling is illustrative.',2]
 ]
 // For the two New York studies without a matching print, link a still to
 // the final second of its shot so the visitor can inspect the same view.
