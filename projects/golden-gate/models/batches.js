@@ -1,3 +1,17 @@
+// A pair of fine falls can project onto the same fraction of a pixel.
+// Widen across the line only, keeping the block and boom contacts fixed.
+export function resolveHoist(m,i,eye,kind,t){
+ if(t<45.65||t>=46.32)return
+ const d=Math.hypot(m[i+12]-eye.x,m[i+13]-eye.y,m[i+14]-eye.z)
+ // Keep the lattice chords heavier than the falls, even at phone scale.
+ const width=kind==='boom'?Math.min(.46,d*.00078):Math.min(.32,d*.00053)
+ const scale=width/Math.hypot(m[i],m[i+1],m[i+2])
+ if(scale>1)for(let j=0;j<3;j++){
+   m[i+j]*=scale
+   m[i+8+j]*=scale
+ }
+}
+
 // Pack stationary instances before moving ones. The stationary prefix stays
 // in GPU memory between construction changes. Rebuild it on either boundary
 // of the interval, so jumps and rewinds use exactly the same matrices.
@@ -26,6 +40,7 @@ export function animateBatch(mesh,parts,transform){
        Math.abs(p.m[14]+(v?v[2]:0)-eye.z)>p.radius))continue
      ma.set(p.m,n*16);ca.set(p.rgb,n*3)
      if(v)transform(ma,n*16,v)
+     if(p.hoist&&!survey)resolveHoist(ma,n*16,eye,p.hoist,t)
      n++
    }
    mesh.count=n;mesh.visible=n>0

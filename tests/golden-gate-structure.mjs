@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {ft,span,road,cable,halfWidth,ends} from '../projects/golden-gate/research/survey.js'
 import {liftAt,seat,cell,centre,length} from '../projects/golden-gate/lift/motion.js'
-import {liftStart,liftEnd,liftTime} from '../projects/golden-gate/construction/timeline.js'
+import {liftStart,liftEnd,liftTime,month,duration} from '../projects/golden-gate/construction/timeline.js'
+import {resolveHoist} from '../projects/golden-gate/models/batches.js'
 import {perimeterAt,pours,bents,dismount,returnToSite,floor,stage,crest,wall,radius,straight} from '../projects/golden-gate/construction/fender.js'
 import {housing,bay,frame,stations,marinGrade,northLength} from '../projects/golden-gate/construction/marin.js'
 import {shuttle,pressAt,pressDate,compressionChord,ropeDiameter} from '../projects/golden-gate/construction/spinning.js'
@@ -50,6 +51,12 @@ export function verifyStructure(parts){
    assert.equal(ys.length,12)
    assert.ok(Math.min(...ys)<-2&&Math.max(...ys)>1)
  }
+ const rung=rungs.find(p=>close(p.m[12],9.18)&&close(p.m[14],-16.926)&&p.m[13]>1.4)
+ const helper=parts.find(p=>p.motion===rung.motion&&p.shape==='tend')
+ same(helper.m[13],.12)
+ same(helper.m[14],rung.m[14])
+ assert.ok(Math.abs(helper.m[12]+.497-rung.m[12])<.052)
+ assert.ok(Math.abs(helper.m[13]+1.403-rung.m[13])<.08)
  // T24. Put both boots over the narrow walk and both gloves on the rail.
  const hand=parts.find(p=>p.shape==='level'&&p.start===32.84).m
  const under=parts.find(p=>close(size(p),.482)&&p.start<=32.84&&p.end>33&&
@@ -154,6 +161,52 @@ export function verifyStructure(parts){
  same(waiting.motion(46.34)[0]+waiting.m[12],-span/2)
  same(waiting.motion(beam.start)[1]+waiting.m[13],cradle)
  const active=t=>girders.filter(p=>p.motion&&p.start<=t&&p.end>t)
+ // From the first wide frame both hoists must terminate at the actual
+ // boom head and sheave, with two bridle legs down to the lifting lugs.
+ const picks=active(month(228/duration))
+ assert.equal(picks.length,2)
+ for(const g of picks){
+   const rig=parts.filter(p=>p.hoist===true&&close(p.m[12],g.m[12]))
+   const falls=rig.filter(p=>p.shape==='cube')
+   const slings=rig.filter(p=>p.shape==='rod')
+   assert.equal(falls.length,2)
+   assert.equal(slings.length,2)
+   const tip=parts.find(p=>p.start===41.55&&p.end===47.01&&close(p.m[12],g.m[12])&&close(size(p),.7*.867))
+   const block=parts.find(p=>p.motion===g.motion&&close(size(p),1.23))
+   assert.ok(block&&tip)
+   for(const sec of [228,230,232,230,228]){
+     const t=month(sec/duration)
+     assert.ok(active(t).includes(g)&&rig.every(p=>p.start<=t&&t<p.end))
+     const [base,web]=g.motion(t)
+     const [bx,by]=tip.motion(t)
+     same(base,bx)
+     for(const fall of falls){
+       const [x,y,,length]=fall.motion(t)
+       same(x,base)
+       same(y-length/2,web+block.m[13])
+       same(y+length/2,by+tip.m[13])
+       assert.ok(fall.c<=0x564e45)
+       const m=fall.m.slice()
+       resolveHoist(m,0,{x:m[12],y:0,z:20},fall.hoist,t)
+       assert.deepEqual(m,fall.m)
+       const eye={x:m[12],y:0,z:500},chord=m.slice()
+       resolveHoist(m,0,eye,fall.hoist,t)
+       resolveHoist(chord,0,eye,'boom',t)
+       assert.ok(Math.abs(m[0])>.2&&Math.abs(m[0])<Math.abs(chord[0]))
+       assert.deepEqual(m.slice(4,8),fall.m.slice(4,8))
+       assert.deepEqual(m.slice(12),fall.m.slice(12))
+     }
+   }
+   for(const p of slings){
+     assert.equal(p.motion,g.motion)
+     const m=p.m,half=(size(p,4)-.009)/2
+     const end=(i,s)=>m[12+i]+s*half*m[4+i]/size(p,4)
+     same(end(1,-1),block.m[13]-1.23)
+     same(end(2,-1),0)
+     same(end(1,1),1.64)
+     same(Math.abs(end(2,1)),7.21)
+   }
+ }
  for(const t of [46.34,46.3667,46.458,46.51,46.5679,46.34])assert.equal(active(t).length,1)
  for(const k of [-1,1]){
    const next=girders.find(p=>!p.motion&&close(p.m[12],-span/2+k*50*ft))

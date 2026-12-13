@@ -253,8 +253,10 @@ function firstFrame(page, titleLimit, liveLimit) {
   // prepare() imports world.js, which also imports the bridge lift.
   for (const url of dynamic) include(url)
   if (page === 'golden-gate') {
-    // Original binaries are still public for older clients without gzip streams.
-    for (const name of readdirSync(resolve(root,'bay'))) {
+    // Count gzip and WebP once. Raw binaries and legacy JPEGs remain public.
+    const maps = readdirSync(resolve(root,'bay'))
+    for (const name of maps) {
+      if (name.endsWith('.jpg') && maps.includes(name.slice(0,-4)+'.webp')) continue
       if (!bayFiles.includes('bay/'+name)) include('bay/'+name)
     }
   }
@@ -266,6 +268,6 @@ function firstFrame(page, titleLimit, liveLimit) {
 }
 firstFrame('index',710_000)
 // Live caps are fixed at the measured totals plus 3%, rounded up to whole bytes.
-firstFrame('golden-gate',750_000,8_815_952)
+firstFrame('golden-gate',750_000,6_536_708)
 firstFrame('empire-state',1_690_000,1_476_148)
 firstFrame('statue-of-liberty',400_000,4_712_059)

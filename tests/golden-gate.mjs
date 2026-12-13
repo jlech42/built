@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import './golden-gate-lift.mjs'
+import './golden-gate-loading.mjs'
 import {verifyStructure} from './golden-gate-structure.mjs'
 import {verifyCameras} from './golden-gate-direction.mjs'
 import {verifyCrowds} from './golden-gate-crowds.mjs'
@@ -85,6 +86,6 @@ for(let k=0;k<=150;k++){
 }
 for (const [file,n] of [['shore',1200*960],['swell',512*512*4]])assert.equal(fs.statSync(dir+'bay/'+file+'.bin').size,n)
 const ridges=fs.readFileSync(dir+'bay/ridges.bin'),nx=ridges.readUInt16LE(0),nz=ridges.readUInt16LE(2)
-verifyCameras(ridges,nx,nz)
+verifyCameras(ridges,nx,nz,parts)
 assert.equal(ridges.length,4+2*(nx+nz)+4*nx*nz)
 console.log('Passed: '+parts.length+' parts, '+movers.length+' reversible motions, '+all.length+' captions, '+photos.length+' photos, '+duration.toFixed(2)+' seconds, '+nx+'x'+nz+' terrain.')

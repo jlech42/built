@@ -176,7 +176,7 @@ export function landscape(scene,renderer,light,refresh){
  function map(id,wrap=T.RepeatWrapping){
    let done
    pending.push(new Promise(res=>done=res))
-   const t=loader.load('bay/'+id+'.jpg',()=>{done();refresh()},()=>{},()=>{done()})
+   const t=loader.load('bay/'+id+'.webp',()=>{done();refresh()},()=>{},()=>{done()})
    t.wrapS=t.wrapT=wrap;t.anisotropy=4
    textures[id]={value:t}
  }
@@ -197,10 +197,11 @@ export function landscape(scene,renderer,light,refresh){
      t.needsUpdate=true;holder.value=t;refresh()
    })
  }
+ // Hold the DEM only until the lift samples its own coordinate grid.
+ let terrain
  const coast=binary('ridges').then(buffer=>{
    const mesh=new T.Mesh(ground(buffer),new T.ShaderMaterial({uniforms:u,vertexShader:earthVS,fragmentShader:earthFS}))
-   // Pass the same survey to the lift without adding it to shader uniforms.
-   shared.ridges=buffer
+   terrain=buffer
    // Three allocates the shadow map immediately before drawing the first
    // reflection. Bind at draw time so a fresh archive view and a reverse
    // seek see the same shadowed cliff, including its reflection in the bay.
@@ -259,8 +260,12 @@ export function landscape(scene,renderer,light,refresh){
    airPass.sky(renderer);renderer.render(scene,camera)
    post.show()
  }
- const shared={...u}
- return {finish,view,walk,uniforms:shared,resize:(w,h)=>target.setSize(Math.round(w),Math.round(h)),ready:Promise.all(pending)}
+ function takeRidges(){
+   const buffer=terrain
+   terrain=null
+   return buffer
+ }
+ return {finish,view,walk,takeRidges,uniforms:u,resize:(w,h)=>target.setSize(Math.round(w),Math.round(h)),ready:Promise.all(pending)}
 }
 
 // Wind-bent exhaust. The age of every wisp is a function of the playhead,

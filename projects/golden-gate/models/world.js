@@ -1,7 +1,7 @@
 import {remnant} from './remnant.js'
 import {sag} from '../construction/span.js'
 import {directedView} from '../lift/motion.js'
-import {onScreen,liftTime} from '../construction/timeline.js'
+import {onScreen,liftTime,liftStart} from '../construction/timeline.js'
 import * as T from '../../../engine/renderer/three.js'
 import {insert,recordedInsert} from '../../../engine/renderer/insert.js'
 import {landscape,daylight} from './bay.js'
@@ -21,6 +21,7 @@ let W,H,last,render,resize,detail,recording,paused=false
 
 function position(t,mode,match){
  cam.userData.title=mode==='title'
+ cam.userData.galleries=!mode&&!match&&W>=H&&t>=26.2&&t<liftStart
  cam.clearViewOffset()
  cam.fov=34;cam.near=.65
  if(match){
@@ -125,6 +126,8 @@ function webgl(gl){
    const activeSun=match?.sun?new T.Vector3(...match.sun).normalize():
      !match&&(t>=26.2&&t<29.74||t>=38.58&&t<39.42||t>=51.84&&t<52.84)?morning:daylight
    env.uniforms.sunlight.value=activeSun
+   // Open the shadows under the riveting decks for the low approach.
+   bounce.intensity=cam.userData.galleries?1.31:.89
    sun.color.setHex(cam.userData.title?0xffd6a2:0xffedd1)
    // Keep the map centred on the action, including work away from the
    // bridge axis. At eye level, favour the people closest to the camera.
@@ -146,20 +149,27 @@ function webgl(gl){
    const elapsed=onScreen(t)
    env.view(cam,t,elapsed,boats,match,steam)
  }
- return Promise.all([env.ready,import('../lift/render.js')]).then(async ([,mod])=>{
-   const close=await mod.createScene(canvas,{renderer:r,textures:env.uniforms})
-   // The shared insert calls draw with mode zero. Forward this shot's
-   // camera along with its time while retaining renderer state restoration.
-   const paint=insert(r,{...close,draw:({seconds,view})=>close.draw(seconds,view)})
-   detail=(seconds,view)=>{shadowKey=null;return paint({seconds,view},W,H)}
-   liveLift=true
- }).catch(error=>{
+ function fallback(error){
    console.warn('Using the recorded tower lift.',error)
    recording=recordedInsert(world,'lift/film.mp4')
- })
+ }
+ // Fetch the code alongside the main bay so even a cold seek needs
+ // no asynchronous handoff. Defer the second scene and its buffers.
+ return Promise.all([env.ready,import('../lift/render.js')]).then(([,mod])=>{
+   function* buildLift(){
+     try{
+       const close=yield* mod.sharedScene(canvas,r,env.uniforms,env.takeRidges())
+       const paint=insert(r,{...close,draw:({seconds,view})=>close.draw(seconds,view)})
+       detail=(seconds,view)=>{shadowKey=null;return paint({seconds,view},W,H)}
+       liveLift=true
+     }catch(error){fallback(error)}
+   }
+   prepareLift=mod.prewarm(buildLift(),run=>window.requestIdleCallback?
+     window.requestIdleCallback(run,{timeout:400}):requestAnimationFrame(run))
+ }).catch(fallback)
 }
 const gl=canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance'})
-export let liveLift=false
+export let liveLift=false,prepareLift
 export const accelerated=!!gl
 // Keep camera and construction imports behind the player's prepare step.
 export const titleDuration=accelerated?16:0

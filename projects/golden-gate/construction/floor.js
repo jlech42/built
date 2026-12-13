@@ -37,26 +37,40 @@ export function liftingHeight(t,start,pick,end,at){
 // Lift the beam by two bridles. Keep the hook, the falls from the boom,
 // both bridles and the permanent girder on the same working line. Like
 // the other picks, the last one is illustrative within the compressed time.
-export function rigFloor(kit,move,j,start,pick,end){
+export function rigFloor(kit,move,j,start,pick,end,paired=false){
  const {phase,box,line}=kit
+ const pin=paired?7.86:4.21
  const pose=t=>{
    const [x,h]=move(t)
    return [x,h+2.24+(1.14+27.43*Math.sin(.941))*.867,liftingHeight(t,start,pick,end,x+j*reach)]
  }
  phase(start,end,t=>{
-   const [x,high,low]=pose(t),bottom=low+4.21
+   const [x,high,low]=pose(t),bottom=low+pin
    return [x,(high+bottom)*.5,0,high-bottom]
  })
- for(let s of sides)box(coal,reach,0,s*.139,.081,1,.081)
+ for(let s of sides)box(paired&&s===j?rope:coal,reach,0,s*.139,.081,1,.081).hoist=paired
  const block=t=>{const [x,,low]=pose(t);return [x,low,0]}
  phase(start,end,block)
- box(tar,reach,4.21,0,.494,.576,.491)
- line(steel,reach,4.21,-.31,reach,4.21,.31,.261)
- line(iron,reach,4.028,0,reach,3.741,0,.176)
+ // The distant pair has a longer bridle and a deliberately legible
+ // running block. Both falls enter the sheave between the two cheeks.
+ const eye=paired?pin-1.23:3.78
+ if(paired){
+   box(tar,reach,pin,0,1.23,1.18,.77)
+   for(const s of sides){
+     box(iron,reach,pin-.08,s*.446,1.16,1.55,.149)
+     line(coal,reach,pin-.65,s*.446,reach,eye,0,.26)
+   }
+   line(steel,reach,pin,-.641,reach,pin,.641,.48)
+   line(iron,reach-.26,eye,0,reach+.26,eye,0,.34)
+ }else{
+   box(tar,reach,pin,0,.494,.576,.491)
+   line(steel,reach,pin,-.31,reach,pin,.31,.261)
+   line(iron,reach,4.028,0,reach,3.741,0,.176)
+ }
  phase(pick,end,block)
  for(let k of sides){
-   line(rope,reach,3.78,0,reach,1.64,k*7.21,.096)
-   line(tar,reach,3.87,0,reach,1.72,k*7.21,.049)
+   line(rope,reach,eye,0,reach,1.64,k*7.21,.096).hoist=paired
+   line(tar,reach,eye+.09,0,reach,1.72,k*7.21,.049)
    line(coal,reach-.306,1.56,k*7.21,reach+.306,1.56,k*7.21,.235)
    for(let side of sides){
      const px=reach+side*.247
