@@ -81,7 +81,11 @@ document.addEventListener('click',e=>{
  if(!b)return
  const {page}=b.dataset
  if(b.hasAttribute('data-browse')){
+   // Native fragment navigation would clear card focus after this handler.
+   e.preventDefault()
    dialog.close()
+   if(location.hash!==b.hash)history.pushState(null,'',b.hash)
+   $('collection').scrollIntoView()
    $('cards').querySelector('a')?.focus({preventScroll:true})
  }
  if(page){

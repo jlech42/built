@@ -17,11 +17,15 @@ function fail(error){
   const step=output.textContent.replace(/^Checking /,'')
   output.textContent='FAIL '+step+' — '+(error?.message??error)
 }
+// Leave a minute for the runner to collect a named failure on slow machines.
+const walkthroughDeadline=performance.now()+9*60_000
 async function until(predicate,step){
   checking(step)
-  const deadline=performance.now()+30000
+  const deadline=performance.now()+60_000
   while(!predicate()){
-    if(performance.now()>=deadline)throw Error('Timed out after 30s')
+    const now=performance.now()
+    if(now>=walkthroughDeadline)throw Error('Walkthrough exceeded 9 minutes')
+    if(now>=deadline)throw Error('Timed out after 60s')
     await new Promise(resolve=>setTimeout(resolve,80))
   }
 }

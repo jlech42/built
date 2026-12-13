@@ -27,6 +27,14 @@ async function loadImage(image,step){
   image.loading='eager'
   await until(()=>image.currentSrc===src&&image.complete&&image.naturalWidth>0,step+' '+src)
 }
+async function exploreProjects(doc){
+  const first=doc.querySelector('#cards a')
+  doc.querySelector('[data-browse]').click()
+  const focused=()=>doc.activeElement===first
+  check(!doc.querySelector('dialog').open&&doc.location.hash==='#collection'&&focused(),'About returns to projects')
+  await new Promise(resolve=>setTimeout(resolve,500))
+  check(focused(),'First project retains focus')
+}
 async function test(){
   await until(()=>frame.contentDocument.querySelector('#cards a.card'),'Homepage cards')
   const home = frame.contentDocument
@@ -34,6 +42,9 @@ async function test(){
   check(home.querySelector('.intro') && home.querySelector('#hero img').naturalWidth, 'Homepage')
   const checkNav=doc=>check([...doc.querySelectorAll('header nav > *')].map(el=>el.textContent).join()==='Projects,Archive,About','Main navigation')
   checkNav(home)
+  checking('Homepage About dialog')
+  home.querySelector('nav [data-page="about"]').click()
+  await exploreProjects(home)
   check(!home.querySelector('#filter,#choices,[data-page="atlas"],[data-page="timeline"],#cards .status,#collection sup'),'Removed controls')
   check([...home.querySelectorAll('main > section')].map(el=>el.id||el.className).join()==='hero,collection,discovery,archive,development','Homepage order')
   const fits=doc=>doc.documentElement.scrollWidth<=doc.documentElement.clientWidth
@@ -260,8 +271,7 @@ async function test(){
   checking('About dialog')
   const about=await navigate(()=>rights.querySelector('nav a[href="./#about"]').click())
   check(about.querySelector('dialog[open] .credits'),'About opens from archive pages')
-  about.querySelector('[data-browse]').click()
-  check(!about.querySelector('dialog').open&&about.activeElement.matches('#cards a'),'About returns to projects')
+  await exploreProjects(about)
   output.textContent='PASS'
 }
 window.onload=()=>test().catch(fail)

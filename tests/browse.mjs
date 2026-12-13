@@ -6,10 +6,11 @@ import { chromium } from 'playwright-core'
 
 const pages = ['browser', 'player', 'liberty', 'empire-walkthrough', 'chapter-frames', 'liberty-frames']
 const results = 'browser-results'
-const timeout = 180_000
 
 async function walkthrough(browser, base, name) {
   const file = name + '.html'
+  // player.html exercises all three reconstructions sequentially under SwiftShader.
+  const timeout = name === 'player' ? 600_000 : 180_000
   const log = []
   let page
   try {
