@@ -1,4 +1,5 @@
 import {optics} from '../../../engine/renderer/optics.js'
+import {modelData} from '../../../model-data.js'
 import {grove} from './grove.js'
 import {weather,curtain,shower} from './finish.js'
 import {wardrobe} from '../../../library/workers/people.js'
@@ -24,7 +25,7 @@ export async function world(canvas){
  const post=renderer.capabilities.isWebGL2?optics(renderer,{film:true}):null
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.16,1800)
  const [buf,sky,stoneTex,grain,grass]=await Promise.all([
-   fetch('statue-of-liberty/copper.bin').then(r=>r.arrayBuffer()),
+   modelData('statue-of-liberty/copper.bin'),
    new T.TextureLoader().loadAsync('bay/clouds.jpg'),
    ...['concrete','timber','scrub'].map(async name=>{
      const map=await new T.TextureLoader().loadAsync('bay/'+name+'.jpg')
@@ -32,6 +33,10 @@ export async function world(canvas){
      return map
    })
  ])
+ // One vertex count, four floats per vertex, then triples of uint32 indices.
+ const vertices=new DataView(buf).getUint32(0,true)
+ const indices=buf.byteLength-4-16*vertices
+ if(!vertices||indices<=0||indices%12)throw Error('Invalid copper mesh')
  sky.colorSpace=T.SRGBColorSpace
  sky.mapping=T.EquirectangularReflectionMapping
  scene.background=scene.environment=sky

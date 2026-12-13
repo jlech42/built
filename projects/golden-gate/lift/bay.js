@@ -1,4 +1,5 @@
 import * as T from '../../../engine/renderer/three.js'
+import {modelData} from '../../../model-data.js'
 import {kit,group,both,seeded} from './fabrication.js'
 import {passengerFerry} from '../models/ferry.js'
 import {centre, north, seat, ferryAt} from './motion.js'
@@ -247,11 +248,7 @@ export async function bay(textures){
     t.wrapS=t.wrapT=T.RepeatWrapping
     return t
   }
-  async function binary(name) {
-    const r=await fetch('bay/'+name+'.bin')
-    if(!r.ok)throw Error('Missing terrain file '+name)
-    return r.arrayBuffer()
-  }
+  const binary=name=>modelData('bay/'+name+'.bin')
   function data(array,w,h,format,repeat){
     const t=new T.DataTexture(new Uint8Array(array),w,h,format)
     t.minFilter=T.LinearMipMapLinearFilter;t.magFilter=T.LinearFilter
@@ -260,7 +257,8 @@ export async function bay(textures){
     return t
   }
   const [dem,wave,shore,clouds,scrub,rock,cliffs]=await Promise.all([
-    binary('ridges'),textures?.waves?.value||binary('swell'),textures?.shore?.value||binary('shore'),...['clouds','scrub','outcrop','bluff'].map(texture)])
+    textures?.ridges||binary('ridges'),textures?.waves?.value||binary('swell'),textures?.shore?.value||binary('shore'),...['clouds','scrub','outcrop','bluff'].map(texture)])
+  if(textures)delete textures.ridges
   const sun=new T.Vector3(.94,.413,.164).normalize()
   const u={viewRay:{value:new T.Matrix4()},sec:{value:0},datum:{value:seat},
     sun:{value:sun},boat:{value:new T.Vector3()},clouds:{value:clouds},scrub:{value:scrub},

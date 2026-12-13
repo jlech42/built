@@ -1,5 +1,6 @@
 // Light, terrain and ocean. All distances, including texture scales, are in metres.
 import * as T from '../../../engine/renderer/three.js'
+import {modelData} from '../../../model-data.js'
 import {air,atmosphere} from './atmosphere.js'
 import {ocean} from './ocean.js'
 import {surfaces} from './surfaces.js'
@@ -179,17 +180,27 @@ export function landscape(scene,renderer,light,refresh){
    t.wrapS=t.wrapT=wrap;t.anisotropy=4
    textures[id]={value:t}
  }
+ // The main bridge has no stills mode. Retry the checked original if the
+ // compressed transfer fails, before constructing any mesh or texture.
+ async function binary(name){
+   const path='bay/'+name+'.bin'
+   if(typeof DecompressionStream!=='function')return modelData(path,false)
+   try{return await modelData(path)}
+   catch{return modelData(path,false)}
+ }
  function dataset(id,file,x,y,format){
    let holder=textures[id]={value:null}
-   return fetch('bay/'+file+'.bin').then(r=>r.arrayBuffer()).then(b=>{
+   return binary(file).then(b=>{
      let t=new T.DataTexture(new Uint8Array(b),x,y,format)
      t.wrapS=t.wrapT=id==='waves'?T.RepeatWrapping:T.ClampToEdgeWrapping
      t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter
      t.needsUpdate=true;holder.value=t;refresh()
    })
  }
- const coast=fetch('bay/ridges.bin').then(r=>r.arrayBuffer()).then(buffer=>{
+ const coast=binary('ridges').then(buffer=>{
    const mesh=new T.Mesh(ground(buffer),new T.ShaderMaterial({uniforms:u,vertexShader:earthVS,fragmentShader:earthFS}))
+   // Pass the same survey to the lift without adding it to shader uniforms.
+   shared.ridges=buffer
    // Three allocates the shadow map immediately before drawing the first
    // reflection. Bind at draw time so a fresh archive view and a reverse
    // seek see the same shadowed cliff, including its reflection in the bay.
@@ -248,7 +259,8 @@ export function landscape(scene,renderer,light,refresh){
    airPass.sky(renderer);renderer.render(scene,camera)
    post.show()
  }
- return {finish,view,walk,uniforms:u,resize:(w,h)=>target.setSize(Math.round(w),Math.round(h)),ready:Promise.allSettled(pending)}
+ const shared={...u}
+ return {finish,view,walk,uniforms:shared,resize:(w,h)=>target.setSize(Math.round(w),Math.round(h)),ready:Promise.all(pending)}
 }
 
 // Wind-bent exhaust. The age of every wisp is a function of the playhead,
