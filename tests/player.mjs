@@ -307,6 +307,33 @@ async function studyChecks(doc,get){
   Object.assign(get('stage'),{clientWidth:390,clientHeight:844})
   const {stage}=await import('../projects/empire-state/interface/stage.js')
   const {timeAt,clock}=await import('../projects/empire-state/construction/timeline.js')
+  const {moments,momentAt,gate}=await import('../projects/empire-state/cinematography/moments.js')
+  const host=get('stage'),plate=get('plate')
+  let edge
+  host.style.setProperty=(key,value)=>{if(key==='--study-edge')edge=parseFloat(value)/100}
+  for(const [w,h] of [[700,636],[700,637],[800,600],[900,700],[1024,768],[1280,800],
+    [1440,1100],[1440,900],[390,844]]){
+    Object.assign(host,{clientWidth:w,clientHeight:h})
+    const view=stage(()=>{}),aspect=w/h
+    for(const {start,stop} of moments){
+      for(const fraction of [0,.25,.4,.49,.55,.65,.9,.95,.4]){
+        const seconds=start+(stop-start)*fraction
+        view.draw({t:timeAt(seconds/clock.duration),mode:'story'})
+        const m=momentAt(seconds),g=gate(m,aspect)
+        const [left,top,width,height]=['left','top','width','height'].map(k=>parseFloat(plate.style[k])/100)
+        const label=w+'×'+h+' at '+seconds
+        const unchanged=w===390||w===1440&&h===900
+        if(unchanged)assert.equal(edge,1,label)
+        else if(aspect>1.1)assert.ok(edge>=.33&&left>=edge-1e-8,label)
+        else assert.ok(edge<=.55&&top+height<=edge+1e-8,label)
+        // The photograph must still coincide with the model during the dissolve.
+        if(unchanged||m.exposure>0){
+          assert.ok(Math.abs(left+width/2-g.x)+Math.abs(top+height/2-g.y)+
+            Math.abs(width-g.width)+Math.abs(height-g.height)<1e-7,label)
+        }
+      }
+    }
+  }
   const scene=stage(()=>{}),world=get('world')
   for(const mode of ['before preparation','video','still']){
     if(mode==='video'){
@@ -328,6 +355,8 @@ const exhibitsCSS=readFileSync('dist/exhibits.css','utf8')
 // The camera and Hine print already share a gate. A second transform at
 // full iris crops the live canvas (390px became 421.2px at #t=87).
 assert.doesNotMatch(styles,/[^{}]*#(?:world|plate)\b[^{}]*\{[^{}]*(?:transform|scale|translate|zoom)\s*:/)
+assert.ok(styles.includes('max-width:calc(var(--study-edge) - var(--pad) - 16px)'))
+assert.ok(styles.includes('max-height:calc(100% - var(--study-edge) - var(--base) - var(--offset) - 12px)'))
 assert.match(styles,/@media\(any-pointer:coarse\)\s*\{\s*button,a\{min-width:44px!important;min-height:44px!important/)
 assert.doesNotMatch(styles,/#stage\{[^}]*touch-action:none/)
 assert.match(styles,/#surface\{[^}]*pinch-zoom/)

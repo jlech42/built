@@ -393,7 +393,16 @@ body.watching #stage :is(header a,header button,#transport,.storyLinks button,#o
   #stamp::before{width:1.75em}
 }
 
-/* The camera and print share the project's gate. Only reflow the caption. */
+/* Keep the lettering in a stable column while the study opens. */
+@media(min-width:700px) and (aspect-ratio > 11/10){
+  body.study #story{max-width:calc(var(--study-edge) - var(--pad) - 16px)}
+}
+@media(min-width:700px) and (max-aspect-ratio:11/10){
+  body.study #story{
+    max-height:calc(100% - var(--study-edge) - var(--base) - var(--offset) - 12px);
+    overflow:auto;pointer-events:auto;touch-action:pan-y pinch-zoom
+  }
+}
 @media(max-aspect-ratio:4/5) and (min-height:740px){
   body.study #story #heading{font-size:clamp(2rem,8.5vw,3rem)}
   body.study #story #stamp{font-size:.77rem}
