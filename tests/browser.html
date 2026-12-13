@@ -29,7 +29,18 @@ async function loadImage(image,step){
 }
 async function exploreProjects(doc){
   const first=doc.querySelector('#cards a')
-  doc.querySelector('[data-browse]').click()
+  const dialog=doc.querySelector('dialog[open]')
+  const heading=dialog.querySelector('h2').textContent
+  check(heading==='The work, not just the result.'&&dialog.getAttribute('aria-label')===heading,'About heading and accessible name')
+  check(dialog.querySelector('p a[href="archive.html"]')?.textContent==='the records behind it','About archive link')
+  for(const [name,url] of [
+    ['jlech','https://jlech.com'],
+    ['Correct a detail','https://github.com/jlech42/built/issues/new?template=historical-correction.yml'],
+    ['Suggest a structure','https://github.com/jlech42/built/issues/new?template=propose-structure.yml']
+  ])check(dialog.querySelector(`a[href="${url}"][target="_blank"][rel="noopener"]`)?.textContent===name,name)
+  const browse=dialog.querySelector('a.cta[data-browse][href="#collection"]')
+  check(browse.textContent==='Explore the reconstructions'&&browse.querySelector('svg'),'About collection link')
+  browse.click()
   const focused=()=>doc.activeElement===first
   check(!doc.querySelector('dialog').open&&doc.location.hash==='#collection'&&focused(),'About returns to projects')
   await new Promise(resolve=>setTimeout(resolve,500))
@@ -44,6 +55,8 @@ async function test(){
   checkNav(home)
   checking('Homepage About dialog')
   home.querySelector('nav [data-page="about"]').click()
+  await exploreProjects(home)
+  home.querySelector('footer [data-page="about"]').click()
   await exploreProjects(home)
   check(!home.querySelector('#filter,#choices,[data-page="atlas"],[data-page="timeline"],#cards .status,#collection sup'),'Removed controls')
   check([...home.querySelectorAll('main > section')].map(el=>el.id||el.className).join()==='hero,collection,archive,discovery,development','Homepage order')

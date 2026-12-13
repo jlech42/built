@@ -61,11 +61,16 @@ $('close').onclick=()=>dialog.close()
 function show(key){
  let body=''
  if(key==='about')body=`<div class="label">About Built by Humans</div>
- <h2>Watch history <em>take shape.</em></h2>
- <p>Watch crews raise a bridge, a skyscraper and a statue in 3D. Rewind the work to see what had to happen first.</p>
- <p>Play each reconstruction at your own pace. Compare the 3D views with the original photographs and drawings. The dates follow historical records. Viewpoints and individual movements are estimates.</p>
- <p>Explore <a href="archive.html">the Golden Gate archive</a> to see the evidence behind the reconstruction. Meet the people who designed, opposed, built and photographed the crossing. Each record takes you back to its source.</p>
- <a class="cta" data-browse href="#collection">${play}Explore available projects</a>
+ <h2>The work, <em>not just the result.</em></h2>
+ <p>Most people know these structures as finished objects. The work is harder to see. What was tried first? What held the unfinished thing up? Who took the risk?</p>
+ <p>The records still exist, but they are scattered: a photograph in one library, a trade journal in another, a worker’s account on a tape made fifty years later. We gather them, tie each one to a day and a place on the structure, and build what they agree on in 3D. Pause on a scene and <a href="archive.html">the records behind it</a> are there.</p>
+ <p><strong>What is certain and what isn’t.</strong> Dates follow the records. Camera positions and individual movements are our estimates, and where the records are thin we say so.</p>
+ <p><strong>Who builds it.</strong> Built by Humans is made by <a href="https://jlech.com" target="_blank" rel="noopener">jlech</a>, who reviews and publishes every change today. The software, writing and models are openly licensed. If you know a structure better than we do, a catalogue link and one sentence are enough to correct us.</p>
+ <a class="cta" data-browse href="#collection">${play}Explore the reconstructions</a>
+ <div class="contribute">
+  <a href="https://github.com/jlech42/built/issues/new?template=historical-correction.yml" target="_blank" rel="noopener">Correct a detail</a>
+  <a href="https://github.com/jlech42/built/issues/new?template=propose-structure.yml" target="_blank" rel="noopener">Suggest a structure</a>
+ </div>
  <div class="credits"><h3>Image credits</h3>
  <p>The opening film and all three playable covers come from our 3D reconstructions. Each project credits its archival sources.</p>
  <p>The Statue of Liberty model adapts <a href="https://zenodo.org/records/10307962" target="_blank" rel="noopener">gomeasure3d’s replica scan</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We simplified and divided the mesh, scaled it and added a copper finish.</p></div>`
