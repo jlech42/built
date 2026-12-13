@@ -56,6 +56,18 @@ const plate=/* glsl */`
   bump+=gate*(.0021*scale.g+.0012*streak+.00083*spot-.0011*pitting);
   glint=clamp((scale.g-.41)*.48+smoothEdge*.44+head*.18,-.21,.34);
 `
+// Millimetre-scale pigment and chips on the splice. Keep the steel
+// relief shallow here so it does not compete with the actual rivet heads.
+const railPaint=/* glsl */`
+  vec2 plane=site.xy+vec2(.31,.18)*site.z;
+  float pigment=texture2D(steel,plane*4.7).g;
+  float tooth=texture2D(steel,plane*18.).b;
+  float chips=smoothstep(.63,.77,pigment*.65+tooth*.52);
+  diffuseColor.rgb*=.73+.35*pigment+.18*tooth;
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.089,.046,.027),chips*.76);
+  bump=.00018*tooth+.00023*pigment-.00019*chips;
+  glint=.03+.09*pigment-.15*chips;
+`
 const timberFace=/* glsl */`
   // Run the grain down the timber, including tilted beams and catwalks.
   vec2 span=edge+abs(sheet);
@@ -132,7 +144,7 @@ export function surfaces(u,walk,air){
      return shade
    }
    const plastic=kind==='net'||kind==='manila'
-   const stockFinish={fresh,paint:plate,concrete:formed,deck:timberFace,cable:rope}[kind]
+   const stockFinish={railPaint,fresh,paint:plate,concrete:formed,deck:timberFace,cable:rope}[kind]
    const polished=kind==='machined'||kind==='gilt'
    const m=new T.MeshStandardMaterial({
      roughness:kind==='fresh'?.39:polished?.29:kind==='paint'?.618:kind==='cable'?.536:.824,
@@ -190,7 +202,12 @@ export function surfaces(u,walk,air){
        vec2 edge=abs(fract(cell+.5)-.5);
        vec2 cord=1.-smoothstep(vec2(.03125)-.5*footprint,vec2(.03125)+.5*footprint,edge);
        cord=mix(cord,vec2(.0625),smoothstep(vec2(.15),vec2(.78),footprint));
-       diffuseColor.a=.11+.87*max(cord.x,cord.y);
+       // At shallow angles several courses occupy a pixel. Preserve
+       // their silhouette against sky without a flickering screen pattern.
+       vec3 sheetNormal=normalize(cross(dFdx(site),dFdy(site)));
+       float grazing=1.-abs(dot(normalize(cameraPosition-site),sheetNormal));
+       float veil=mix(.27,.53,grazing)*smoothstep(.12,.85,max(footprint.x,footprint.y));
+       diffuseColor.a=mix(veil,1.,max(cord.x,cord.y));
        `:kind==='net'?`
        vec2 mesh=abs(fract(uv*3.3)-.5);
        diffuseColor.a=.18+.32*smoothstep(.35,.49,max(mesh.x,mesh.y))*(1.-smoothstep(45.,195.,d));

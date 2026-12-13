@@ -223,7 +223,7 @@ export async function software(canvas,cam,parts,transform){
      if(Math.abs(x*view[0]+y*view[4]+d*view[8]+view[12])>depth+r*(scale/hw+1.8))continue
      if(Math.abs(x*view[1]+y*view[5]+d*view[9]+view[13])>depth+r*(scale/hh+1.8))continue
      let fog=air(depth)
-     if(entry.detail||depth<2.4&&(p.shape==='ring'||p.shape==='lamp')){
+     if(entry.detail||depth<2.4&&(p.shape==='ring'||p.shape==='lamp'||p.shape==='button'||p.shape==='torn')){
        profile(p,m,light,fog,t)
        continue
      }

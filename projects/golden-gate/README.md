@@ -25,6 +25,44 @@ On December 13, 2026 the [research register](research/README.md) expanded from 2
 
 Local verification with `node --run test` passed, including 11/11 generated scene links and both gallery and scene returns. Browser review remains manual. Open each `?scene=` key on desktop and phone, check Field notes and follow its record back to the paused shot. Compare the November gap and opening film via their separate exhibit links. Close without seeking and scrub backwards across the two opening days. Check the five link-only pages with scripts disabled.
 
+### Second frame review · December 13, 2026
+
+- **Fort Point, 60 s.** The low view follows [Sturtevant’s May 31 photograph](references/public/archive8.jpg)
+  and the [earlier NPS view of the cut](https://commons.wikimedia.org/wiki/File:View_of_early_Golden_Gate_Bridge_construction_around_Fort_Point,_1933.jpg).
+  Compare the fort corner, the pylon forms and the excavation. The moving
+  camera, spoil banks, edge forms, stored timber and parked vehicles are
+  illustrative. Archive 8 retains the separate estimated camera.
+- **Spinning, 176.64–182.96 s.** The portal at the uphill end of the platform,
+  its braces and the slowed pass beside the adjusters are illustrative.
+  The visible wire follows the near rim. The wide view drops the instruction
+  to follow it. See the exhibit and its caption caveat below.
+- **Under the trusses, 228–242 s.** The [District chronology](https://www.goldengate.org/bridge/history-research/moments-events/key-dates/)
+  dates the addition of the net to August 31, 1936 and identifies Kermit
+  Moore as the first fatality on October 21. It records the scaffold loss
+  on February 17, 1937. The [construction account](https://www.goldengate.org/bridge/history-research/bridge-construction/construction/)
+  gives the completed extent from pylon to pylon. The model adds panels
+  under installed steel, leaving the current pick clear. Ending all panels
+  at the February loss simplifies the sequence. It does not establish when
+  surviving sections were removed. The stronger distant tone illustrates
+  the overlapping mesh seen at a shallow angle.
+- **November comparison.** The seam runs through midspan near 23% of the
+  full print width. The same crop applies to both images. Check the floor
+  line and opposing derricks, whose separation remains approximate.
+  The uncropped photograph shows the fleet omitted from the model.
+- **At the rail, 290–291 s.** The [ceremony record](research/collection.mjs)
+  distinguishes the failed gold rivet and steel replacement. The remnant,
+  steel dome, finish, assembly location and groups around the photographers
+  are illustrative. No record establishes the fracture shape.
+- **Pedestrian Day.** Compare 292.21–298.22 s of the reconstruction with
+  249–255 s of the [opening reel](https://archive.org/details/GoldenGa1936).
+  The film suggests the dense left stream and a more open strip of roadway.
+  The two children, their companions, glances, pace, clothes and colors are
+  staged. The film cannot identify this group.
+
+Local Node checks cover both aspect ratios, event captions, the divider,
+crowd spacing and reverse seeks. Browser playback, the new rendered frames
+and frame rate await review. No study images were added.
+
 ### Reading the work fronts · December 13, 2026
 
 - **Closing the gap.** Stop at 232 s for October and at 234 s for November.

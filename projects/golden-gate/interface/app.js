@@ -5,7 +5,7 @@ import {month,pos,duration,liftTime,fromTick} from '../construction/timeline.js'
 import {moments} from '../cinematography/moments.js'
 import {titleStart,titleEnd} from '../cinematography/cinematography.js'
 import {phaseAt,phases,cameras} from '../lift/motion.js'
-import {chapters,events,about,credits,references,link} from '../research/history.js'
+import {chapters,events,detailCaption,about,credits,references,link} from '../research/history.js'
 import {archive,nearest} from './archive.js'
 import {plate} from './plates.js'
 
@@ -68,11 +68,12 @@ player({
     const t=month(p),lift=liftTime(t)
     const phase=lift===null?null:phases[phaseAt(lift)]
     const [start,,text]=chapters[i]
+    const detail=mode==='story'?detailCaption(t):null
     const event=events.findLast(([d])=>d<=t&&d>start)
     return {
       date:phase?'Spring 1935 · '+phase[0]:date(t),
       title:phase?'The lift':t>=51.84&&t<52.84?'The last rivet':undefined,
-      caption:phase?.[1]||event?.[1]||text,
+      caption:phase?.[1]||detail||event?.[1]||text,
       action:t>=52.84?{id:'film',archive:true,text:'Opening film',icon:'film'}:
         {id:nearest(t,mode),archive:true,text:'Compare photo',icon:'compare'}
     }

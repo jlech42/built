@@ -92,6 +92,19 @@ export function verifyCrowds(parts){
  }
  const parade=people.filter(p=>p.start===52.84)
  assert.ok(parade.length>5000)
+ const front=parade.filter(p=>p.m[12]>65&&p.m[12]<101&&Math.abs(p.m[14])<9)
+ assert.ok(front.filter(p=>p.m[14]>0).length>front.length*.58)
+ for(let i=0;i<front.length;i++)for(let j=0;j<i;j++){
+   const a=front[i],b=front[j],dz=a.m[14]-b.m[14]
+   if(Math.abs(dz)>.55)continue
+   const dx=a.m[12]-b.m[12],travel=a.motion(52.87)[0]-b.motion(52.87)[0]
+   const u=travel?Math.min(1,Math.max(0,-dx/travel)):0
+   assert.ok(Math.hypot(dx+u*travel,dz)>.55)
+ }
+ for(let i=0;i<guests.length;i++)for(let j=0;j<i;j++){
+   const a=guests[i].m,b=guests[j].m
+   assert.ok(Math.hypot(a[12]-b[12],a[14]-b[14])>=.71)
+ }
  for(const name of ['greeting','ribbon'])assert.ok(parade.some(p=>p.shape===name))
  for(const t of [52.84,52.853,52.86999,52.87,52.91]){
    close(walkingSeconds(t),onScreen(t)-onScreen(52.84))

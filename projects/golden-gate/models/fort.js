@@ -134,6 +134,18 @@ export function fort(kit){
      for(let i=0;i<11;i++)box(steel,5*k,-.04,i*.559-2.7,.04,.59,.04)
      beam(timber,-2.89+.426*k,-2.49,-1.29,-2.89+.426*k,.17,-3.86,.127)
    }
+   // Edge forms and planks above the exposed lifts. Leave the opening
+   // beside the ladder clear from the southwest corner.
+   for(let k of sides){
+     beam(steel,-5.59,.118,k*3.64,5.71,.118,k*3.64,.076,.105)
+     for(let i=0;i<7;i++){
+       const u=-4.78+i*1.56
+       box(timber,u,-.98,k*3.36,.136,2.29,.143)
+       beam(wood,u,-1.21,k*3.27,u,.148,k*2.43,.081)
+     }
+     box(timber,0,.087,k*3.31,10.66,.138,.328)
+   }
+   for(let n=0;n<5;n++)box(n%2?planks:wood,4.97-n*.268,.213,0,.251,.12,7.84)
    for(let j=0;j<9;j++)box(wood,-2.89,-2.28+j*.301,-1.52-j*.286,.905,.086,.106)
    beam(coal,-2.73,-1.41,-2.85,-2.84,3.71,-2.61,.125)
    line(rope,-2.84,3.71,-2.61,-4.96,.05,1.12,.046)
@@ -160,6 +172,25 @@ export function fort(kit){
      }
    })
  }
+ // Broken banks of earth flank the cut. Keep larger blocks buried at
+ // the toe, with smaller fragments scattered out across the haul road.
+ for(const [x,z,dx,dz,h] of [[465,15,3.2,3.5,1.03],[468,19.2,2.1,2.7,.69],
+   [470.9,22.45,1.44,2.82,.45],[455,25.39,2.9,3.6,.71],[451,30.1,4,2.7,1.09],
+   [458,30.8,3.44,1.61,.54],[451,-10.81,5.27,6.28,4.9],[458,-4.9,4.82,4.31,2.77]]){
+   for(let n=0;n<43;n++){
+     const t=n*2.4,r=Math.sqrt(n/43),u=x+dx*r*Math.cos(t),v=z+dz*r*Math.sin(t)
+     const rise=h*(1-r*r)*(.73+.43*jitter())+.08
+     const w=(1.16-r*.86)*(.52+jitter())
+     box([0x9f8c76,0xa89477,0x877963,0xafa08a][n%4],u,3.77+rise*.31,v,
+       w*dx*.94,rise*1.41,w*dz*.93,jitter()*3,'spoil','stone')
+   }
+ }
+ // A stock of loose staging material beside the excavation.
+ for(let i=0;i<9;i++){
+   const length=3.2+jitter()
+   box(i%3?wood:timber,455.5+jitter()*.42,4.02+.172*Math.floor(i/3),21.1+i%3*.26,length,.166,.244,.52)
+ }
+ for(let k of sides)beam(timber,453.5+k*1.27,3.91,21.3-k*.72,454.2+k*1.27,3.91,22.56-k*.72,.178,.14)
  rubble(459.3,16.2,5.61,3.47,.51,645)
  rubble(464.3,18.27,4.61,2.38,.39,482)
  rubble(451.02,26.7,4.65,3.13,.41,551)
@@ -186,7 +217,7 @@ export function fort(kit){
  }
  for(let i=0;i<14;i++){
    const x=420+random()*8.34+(i>9?15:0)
-   if(i<9)box(i%3?0x302927:0x4c4945,x,3.87,-54+i*4.34,1,1,1,i%3*.244,'enamel','saloon')
+   if(i<9)box(i%3?0x302927:0x4c4945,417.6+i*2.03+jitter()*.8,3.87,-54+i*4.53,1,1,1,.19+jitter()*.57,'enamel','saloon')
  }
  phase(1.57,47.9)
  hut(401,4.02,-75.4,13.18,4.43,6.21,0x988673,.26)

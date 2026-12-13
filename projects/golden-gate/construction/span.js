@@ -266,10 +266,10 @@ export function suspend(kit){
      }
      // A single bight around the leading half of the wheel. Its ends
      // meet both tangent runs in the carriage frame, including on grades.
-     const wire=0xe7c991
+     const wire=0xffdb88
      if(n===0){
        phase(35.62,37.91,follow)
-       const rim=a=>[-.755*Math.cos(a),.755*Math.sin(a),0]
+       const rim=a=>[-.796*Math.cos(a),.796*Math.sin(a),.113]
        for(let i=-12;i<12;i++)line(wire,...rim(i*Math.PI/24),...rim((i+1)*Math.PI/24),.031)
      }
      // The travelling loop runs back down the walk. Bend each return wire
@@ -280,12 +280,13 @@ export function suspend(kit){
            const [m,cy,cz]=move(t)
            const angle=Math.atan(grade(m))
            const sign=move(t-.0001)[0]<m?-1:1
-           const u=m-.755*k*Math.sin(angle)
+           const radius=n===0?.796:.755
+           const u=m-radius*k*Math.sin(angle)
            const start=u+part*sign*9,end=start+9*sign
-           const dy=cy+.755*k*Math.cos(angle)-cable(u)
-           const at=a=>cable(a)+mix(dy,k===1?2.09:.401,ease(progress(Math.abs(a-u),0,37)))
+           const dy=cy+radius*k*Math.cos(angle)-cable(u)
+           const at=a=>cable(a)+mix(dy,k===1?1.86:.401,ease(progress(Math.abs(a-u),0,37)))
            const low=at(start),high=at(end)
-           return [(start+end)*.5,(low+high)*.5,cz,1,Math.atan2(high-low,end-start),Math.hypot(end-start,high-low)]
+           return [(start+end)*.5,(low+high)*.5,cz+(n===0?.113:0),1,Math.atan2(high-low,end-start),Math.hypot(end-start,high-low)]
          })
          box(n===0?wire:steel,0,0,0,1.002,.031,.031)
        }

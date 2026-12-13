@@ -106,6 +106,15 @@ export function verifyStructure(parts){
  const nets=parts.filter(p=>p.shape==='catchNet')
  assert.equal(nets.length,130)
  same(netEdge-13.14,10*ft)
+ same(Math.min(...nets.map(p=>p.start)),43.97)
+ // The beam kit overlaps adjacent chords by 9 mm.
+ let edge=ends[0]
+ for(const {m} of nets){
+   const half=m[4]*(1-.009/Math.hypot(m[4],m[5],m[6]))/2
+   same(m[12]-half,edge)
+   edge=m[12]+half
+ }
+ same(edge,ends[1])
  for(const p of nets){
    same(size(p),2*netEdge)
    assert.ok(p.start>=43.97&&p.end===49.524)

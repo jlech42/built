@@ -1,5 +1,18 @@
 import {liftStart,liftEnd} from '../construction/timeline.js'
 import {external} from '../../../engine/interface/ui.js'
+import {momentAt} from '../cinematography/moments.js'
+import {fracture,replaced} from '../construction/ceremony.js'
+
+// These descriptions refer to what is visible in a directed close-up.
+export function detailCaption(t){
+ const shot=momentAt(t)?.key
+ if(shot==='cables')return 'Follow the wire around the wheel. Below, workers adjust the parallel wires in the growing cable.'
+ if(shot!=='rivet'||t<52.332)return null
+ if(t<fracture)return 'The gun meets the ceremonial gold rivet.'
+ if(t<replaced)return 'The gold breaks apart. The remnant is illustrative.'
+ return 'A steel rivet takes its place. Its shape is illustrative.'
+}
+
 export const chapters=[
 [.13,'The strait','Before the bridge, ferries carried people and automobiles between San Francisco and Marin. On January 5, crews began work on the new crossing.',
 'The path across the water','The hardest part of the crossing was the shipping channel. Even after construction, large vessels had to be able to sail into the bay. A suspension bridge could carry a roadway across 4,200 feet of open water with no support in between.',
@@ -44,7 +57,7 @@ export const events=[
 [liftEnd,'Once the joint is secure, the traveler can climb again. The crew repeats this work all the way to the top.'],
 [29.74,'The south tower is complete. The two towers stand 4,200 feet apart, ready for the first line across the strait.'],
 [32.84,'The catwalks are ready. Cable workers can now walk the route from shore to shore.'],
-[36,'Follow the loop around the wheel. Each main cable takes 61 strands, averaging 452 parallel wires apiece.'],
+[36,'Each main cable takes 61 strands, averaging 452 parallel wires apiece. Crews adjust the wires to share the load.'],
 [38.58,'As cable spinning continues, crews begin the approach viaduct on the Marin shore.'],
 [39.42,'On the catwalks, crews adjust each strand so it will carry its share of the load.'],
 [40.68,'The last wire is in place. Hydraulic compressors squeeze the strands into round cables before crews attach the suspender ropes.'],
@@ -52,7 +65,7 @@ export const events=[
 [43,'Crews work outward from both towers. Every 50 feet, a new pair of suspender ropes supports another steel floor beam.'],
 [43.97,'A safety net now stretches below the steelwork. Over the course of construction, it will catch 19 men.'],
 [44.7,'The steel floor is still an open grid. Barges bring more beams as the gap narrows.'],
-[45.65,'Kermit Moore dies when a traveling derrick overturns on October 21.'],
+[45.65,'A traveling derrick overturns on October 21. Kermit Moore is the project’s first fatality.'],
 [46,'The gap narrows to one beam. This lift from a barge is illustrative. Accounts disagree on the closing date.'],
 [47.42,'The steel floor now crosses the strait. The roadway still needs concrete, railings and lights.'],
 [48.58,'Crews begin paving the roadway. The steel skeleton will carry a concrete road 60 feet wide between the sidewalks.'],
@@ -82,7 +95,7 @@ export const photos=[
  {id:7,date:'June 1, 1934',title:'A line off the shore',text:'Follow the trestle from the staging yard to the offshore cranes. Crews are still building most of the south foundation underwater. Across the channel, the Marin tower is almost at full height.',source:'National Archives · 23935583',url:na+'23935583',t:17.01,ratio:1580/1228,crop:[.087,.082,.835,.886],split:45},
  {id:2,date:'July 16, 1934',title:'One tower stands',text:'The Marin tower reached its full height in June. In the foreground, the south tower site barely breaks the surface. The new concrete pylons by the fort mark the end of the suspended span.',source:'Charles M. Hiller · Library of Congress',url:loc+'99403559/',t:18.485,ratio:1500/1199,split:34},
  {id:3,date:'May 19, 1936',title:'Before the roadway',text:'The curved lines crossing the strait are the cable works and their narrow footbridges. Their shadows fall across the water. The straight timber trestle still runs out to the nearer tower.',source:'National Archives · 7455640',url:na+'7455640',t:40.58,ratio:1500/1165,split:54},
- {id:4,date:'November 12, 1936',title:'The last gap',text:'Two derricks face each other over the last stretch of open water. The steel will meet in about a week. The photograph records a fleet passage. The model shows the bridge works without the visiting fleet.',source:'U.S. Navy · NH 51386',url:commons+'US_Navy_aircraft_carriers_passing_under_the_Golden_Gate_Bridge_in_November_1936.jpg',t:46.3667,ratio:1500/1186,split:55},
+ {id:4,date:'November 12, 1936',title:'The last gap',text:'Two derricks face each other over the last stretch of open water. The steel will meet in about a week. The photograph records a fleet passage. The model shows the bridge works without the visiting fleet.',source:'U.S. Navy · NH 51386',url:commons+'US_Navy_aircraft_carriers_passing_under_the_Golden_Gate_Bridge_in_November_1936.jpg',t:46.3667,ratio:1500/1186,crop:[.024,.45,.41,.337],split:50},
  {id:5,date:'September 3, 1937',title:'The finished span',text:'From the Pacific side, the two towers frame the rising curve of the road. At right, the arch clears Fort Point. This photograph postdates the opening by three months. The model shows May 28.',source:'P. M. Bruner · Library of Congress',url:loc+'90707017/',t:52.91,ratio:1550/1173,split:39}
 ]
 export const references=[

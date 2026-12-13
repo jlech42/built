@@ -80,7 +80,20 @@ function webgl(gl){
  const mesh=catchNet.getAttribute('position')
  for(let i=0;i<mesh.count;i++)mesh.setZ(i,sag(2*mesh.getX(i),2*mesh.getY(i)))
  catchNet.computeVertexNormals()
- let geometry={catchNet,...garage(),...wardrobe(),masonry:masonry(),crown,cube:new T.BoxGeometry(),pipe:new T.CylinderGeometry(.5,.5,1,14),
+ // The fractured face is illustrative. Deform the end of a short
+ // shank in its own coordinates, keeping its buried end round.
+ const torn=new T.CylinderGeometry(.5,.5,1,48,5)
+ const shank=torn.attributes.position
+ for(let i=0;i<shank.count;i++){
+   const x=shank.getX(i),y=shank.getY(i),z=shank.getZ(i)
+   if(y<0)continue
+   const a=Math.atan2(z,x)
+   const r=Math.hypot(x,z),lip=.22*Math.sin(5*a)+.13*Math.cos(9*a)
+   const flare=1+y*(.24+lip)
+   shank.setXYZ(i,x*flare,y+y*(r*(lip+.23*Math.sin(16*a))+.56*x-.37),z*flare)
+ }
+ torn.computeVertexNormals()
+ let geometry={catchNet,torn,button:new T.SphereGeometry(.5,48,24),...garage(),...wardrobe(),masonry:masonry(),crown,cube:new T.BoxGeometry(),pipe:new T.CylinderGeometry(.5,.5,1,14),
    ring:new T.CylinderGeometry(.5,.5,1,28),rod:new T.CylinderGeometry(.5,.5,1,7),
    ball:new T.SphereGeometry(.5,9,6),disc:new T.SphereGeometry(.5,7,4),stone:new T.DodecahedronGeometry(.5,0),
    taper:new T.CylinderGeometry(.41,.5,1,12),

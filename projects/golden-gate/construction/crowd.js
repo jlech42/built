@@ -27,39 +27,48 @@ function shade(box,x,y,z,width,angle){
 export function ceremony({phase,box}){
  let seed=19370427
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- const mid=-span*.5
+ const mid=-span*.5,places=[]
  function guest(dx,z,sidewalk){
-   const x=mid+dx,angle=Math.atan2(z-13,-dx)+.36*(random()-.5)
-   const q=random(),style=q<.14?'felt':q<.27?'cloche':q<.39?'hair':q<.58?'overcoat':'hatband'
-   const h=(q<.27?.866:.916)+random()*.124
+   if(Math.hypot(dx,13-z)<4.7||places.some(([u,v])=>(dx-u)**2+(z-v)**2<.71**2))return
+   places.push([dx,z])
+   const x=mid+dx,angle=Math.atan2(z-13,-dx)+(random()-.5)*(random()<.22?1.83:.62)
+   const q=random(),style=q<.14?'felt':q<.27?'cloche':q<.36?'hair':q<.55?'overcoat':q<.65?'cap':q<.73?'waves':'hatband'
+   const h=(q<.27?.823:.874)+random()*.193
    const width=h*(.935+.176*random())
    const hue=outerwear[Math.floor(random()*outerwear.length)]
    box(hue,x,road(x)+(sidewalk?.368:.001),z,width,h,width,angle,'visitor','guest-'+style)
    shade(box,x,road(x)+(sidewalk?.368:.001),z,width,angle)
  }
  phase(51.84,52.84)
- for(let row=0;row<11;row++){
-   const radius=5.57+.836*row
-   const sweep=Math.acos((13-8.62)/radius)
-   const count=Math.floor(2*radius*sweep/.807)
-   for(let i=0;i<count;i++){
-     if(random()<.12)continue
-     const r=radius+.154*(random()-.5)
-     const a=sweep*((i+.375+.25*random())*2/count-1)
-     guest(r*Math.sin(a),13-r*Math.cos(a),false)
+ // Overlapping knots along the railing, thinning towards the road.
+ // Leave a wedge through the foreground to the press and ironworkers.
+ const groups=[[-11,6,3,2],[-7,5,3,4],[-2,6,4,3],[3,6,3.2,3],
+   [9,6.8,3.3,2],[13,4.8,2,2],[-5,.7,3,2],[1,1.6,3,2.7],
+   [-12,1.7,2,2],[5,-1,2,2],[16,2,2,1.6],[-2,-3,1.6,1.2]]
+ for(const [u,v,w,d] of groups){
+   for(let i=0;i<w*d*15;i++){
+     const x=u+w*(2*random()-1),z=v+d*(2*random()-1)
+     if(z>8.72||Math.abs(x+z-13)<.84+random()*.85)continue
+     if(((x-u)/w)**2+((z-v)/d)**2>random()+.58)continue
+     guest(x,z,false)
    }
  }
- for(let k of sides)for(let lane of [10.414,11.326,12.156]){
-   for(let i=0;i<9;i++)if(random()>.12)guest(k*(5.036+i*.857+.16*random()),lane+.173*(random()-.5),true)
+ for(const k of sides)for(let i=0;i<180;i++){
+   const dx=4.92+random()*10.7
+   if(Math.abs(dx-(k>0?9:11))<.69||dx>13&&random()<.75)continue
+   guest(k*dx,10.24+random()*2.02,true)
  }
 }
 
 export function parade({phase,box}){
  let seed=19370527
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const paths=[]
+ const period=walkingSeconds(52.87)
  function walker(x,z,direction,girth,height,hue,form,bearing,sidewalk,stays){
    const base=road(x)
    const velocity=direction*walkingPace(girth)
+   if(!sidewalk&&x>40&&x<145)paths.push([x,z,velocity])
    phase(52.84,stays?100:52.87,t=>{
      const dx=walkingSeconds(t)*velocity
      return [dx,road(x+dx)-base,sidewalk?Math.sign(z)*bypassOffset(x+dx):0]
@@ -96,14 +105,48 @@ export function parade({phase,box}){
        form=style<.24?'skirt':style<.42?'coat':style<.68?'fedora':style<.79?'longcoat':'suit'
      }
      const stays=sidewalk&&random()<.249&&x+distance<side-4&&x+distance> -span-side+4
-     if(lane<2&&x>88&&x<111)continue
+     if(!sidewalk&&x>62&&Math.min(x,x+distance)<111)continue
      walker(x,z,direction,girth,height,hue,form,bearing,sidewalk,stays)
    }
  }
- // Two children approach the newsreel camera in the last seconds of the
- // archival clip. The gesture and the companions behind them are imagined.
- walker(95.83,.568,1,.786,.75,0x344656,'greeting',.025)
- walker(95.65,-.58,1,.781,.743,0x864332,'ribbon',-.036)
- walker(92.165,1.655,1,.936,.931,0x394945,'felt',.097)
- walker(92.36,-1.614,1,.956,.991,0x403b33,'hatband',-.11)
+ // F-249 and F-255. Children slightly ahead of a group on the busy
+ // side, a pale strip of roadway, then smaller oncoming groups.
+ walker(95.51,1.45,1,.786,.75,0x344656,'greeting',.13)
+ walker(96.14,.48,1,.781,.743,0x864332,'ribbon',-.125)
+ walker(93.22,2.14,1,.936,.931,0x735b47,'felt',.19)
+ walker(92.47,.95,1,.956,.991,0x333941,'hatband',-.19)
+ walker(94.42,-.26,1,.922,.876,0x565858,'cloche',-.26)
+
+ // Check the closest approach over the whole shot, including pairs
+ // walking in opposite directions. No avoidance state survives a seek.
+ function clear(x,z,speed){
+   for(const [a,b,v] of paths){
+     if(Math.abs(b-z)>.7)continue
+     const dv=speed-v
+     const t=dv?Math.min(period,Math.max(0,(a-x)/dv)):0
+     if((x-a+t*dv)**2+(z-b)**2<.69**2)return false
+   }
+   return true
+ }
+ const target=paths.length+215
+ for(let i=0;i<530&&paths.length<target;i++){
+   const dense=random()<.63
+   const start=65+random()*36
+   const drift=start<91?.93+.78*Math.sin(start*.53):0
+   const center=dense?2.56-drift+random()*(5.52+drift):-7.91+random()*(5.43+drift)
+   const dir=random()<(dense?.91:.61)?1:-1
+   const count=2+Math.floor(random()*4)
+   for(let k=0;k<count;k++){
+     const x=start-1.13*Math.floor(k/2)+random()*.84
+     const z=center+(k%2?.47:-.47)+random()*.42-.21
+     if(Math.abs(z)>8.71||x>96&&Math.abs(z)<3.3||x>98&&Math.abs(z)<5.1)continue
+     const style=Math.floor(random()*7),child=random()<.075
+     const height=child?.62+.16*random():(style<3?.825:.87)+.196*random()
+     const width=height*(.911+random()*.167)
+     if(!clear(x,z,dir*walkingPace(width)))continue
+     const hue=outerwear[Math.floor(random()*outerwear.length)]
+     const bearing=(dir<0?Math.PI:0)+(k%2?1:-1)*(.055+.234*random())
+     walker(x,z,dir,width,height,hue,outfits[child?7:style],bearing)
+   }
+ }
 }
