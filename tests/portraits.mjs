@@ -86,7 +86,11 @@ function checkMatch(key){
     match(instances('rod')[0].center.clone().addScaledVector(instances('rod')[0].basis[1],.5),350,175)
     match(instances('box').find(({basis:[,y]})=>Math.abs(y.length()-.036)<1e-6).center,491,501)
   }else{
-    match(instances('skull')[0].center,365,365)
+    const head=instances('skull')[0]
+    match(head.center,365,365)
+    const towardLens=camera.position.clone().sub(head.center).normalize()
+    assert.ok(head.basis[2].clone().normalize().dot(towardLens)>.9)
+    match(instances('box').find(({basis:[x]})=>x.length()===19).center,381,237)
     match(instances('knuckles')[0].center,397,493)
     // The skyline uses approximate surveyed positions. Allow two percent
     // of frame width at the Chrysler spire, behind the worker.

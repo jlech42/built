@@ -104,7 +104,7 @@ URLs and credits, and [history.js](research/history.js) for the chapter citation
 | September 3–19 | S 254, 263, 271, 273, 278, 281 | Steel reaches 72 while arches are at 65 and stone at 51. The flag goes up on floor 86. S 281 counts 85 completed stories below the deck. |
 | October 16 | B | Stone up to level 81, bare crown |
 | October 27–30 | S 336, 338–339, 347, P, L | A crew hoists a stone eagle onto the south pier. The office above the sidewalk closes. The form of the hoist and scaffold is inferred. |
-| November 11–19 | S 367, P-46, P-47, D | Mast steel and upper ring. Use the architectural 1,250 ft instead of the 1,252 ft annotation. |
+| November 10–19 | S 366, 378, 380, P-46, P-47, D | Mast steel and upper ring. Use the architectural 1,250 ft instead of the 1,252 ft annotation. |
 | December 16 | S p. 79, K, M | An airship passes the mast. The size, angle, altitude and route are illustrative. No docking is shown. |
 | Winter to May 1, 1931 | S 398, 420, 422, D, E | Enclosure, fitting out, removal of temporary works and opening. Timing of individual panels, the dusk lighting and the waiting crowds are illustrative. |
 
@@ -232,10 +232,57 @@ clothing, timing and division of labour are illustrative.
   interpretations. The schedule still describes the leading crew.
 
 - At [185 seconds](http://127.0.0.1:8768/empire-state.html#t=185) the lens
-  starts near street level to count the doors between the fluted piers
-  (P, pp. 551–553 and L, pp. 14–15), then follows the piers upward.
+  moves across the street view, keeping the doors, lettering and sculpture
+  together between the fluted piers (P, pp. 551–553 and L, pp. 14–15).
   Sun angle, passing pedestrians and the build-up of the queue in the
   opening sequence are illustrative. The walkers do not establish occupancy.
+
+### Field notes · crews and dates
+
+The A numbers below are study register IDs for individual items in the
+[Starrett album](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html)
+(S above). All individual poses, clothing colours, hand and foot contacts,
+crew spacing and timing are illustrative.
+
+- **Steel pace.** A168, A180, A221 and A227 put the frame at floors 25,
+  32, 43 and 52 on June 21, July 8, July 26 and August 6. The consecutive
+  intervals average about 2.9, 4.3 and 5.7 floors per week. The caption
+  uses the middle interval. The model interpolates daily progress and
+  gives the July lift an early arrival at 43 on July 24.
+- **Derrick stations.** S 28 records nine early derricks. A172 places five
+  on floor 28 on June 25. Keeping five into early July and reducing to four
+  on July 8 are estimates. A221–222 distinguish the sixth-floor stone rigs
+  from the high steel. A248 places a derrick on 64 on August 26 and A260
+  records guy work on 82 on September 16. Using these as common working
+  levels, the plan positions and the intervening jumps are inferences.
+- **Mooring mast.** The September 19 flag on 86 (S 273) preceded the mast.
+  A366 gives 130 ft 5 in of tower on November 10. AP-46 dates the steel
+  topping to November 19. A378 and A380 show the lateral framing and
+  circular beacon support that day. The two fitters and planked stage at
+  160 seconds anticipate those details on November 17. F28 gives the
+  published design in February 1931.
+
+At 55–60 seconds the June 11 run combines sixth-floor portable rail
+(A130, June 6) and stone setting (A137, June 11) with a trolley and flatcar
+seen June 18 (A158–159). A159 locates its car at the first-floor hoist.
+The sixth-floor receiving station, grip bar, wheel profile and handoff
+are inferred. The stacks and working space draw on F08 and
+[M1, *Empires of Steel*](https://archive.org/details/EmpiresOfSteel) around 5:05.
+
+At 75–80.8 seconds a signalman faces the lift and a second man controls
+the load by line. The heater works at the forge, the catcher holds a can,
+and the bucker-up and gunman work opposite faces of one joint. Compare
+A121, A121-A and A288 with [O1, *Timewatch*](https://www.dailymotion.com/video/xbtx1by)
+at 6:45–7:38 and [S3](https://home.ccca-pnr.org/wp-content/uploads/2014/01/2013-1-bg-spring.pdf#page=11)
+for trade names. Their shared stage on 29 is a reconstruction. A405–406
+document signalling at a material hoist in December. The July hand signal
+is conjectural.
+
+In Hine's [H3](public/empire-state/archive/derrick.jpg) the figure near
+the left mast suggests a second worker at 87 seconds. His task on the line
+is uncertain. [H2](public/empire-state/archive/rest.jpg) guides the solitary
+sitter's turned head and the roof edge behind him at 135 seconds. The
+roof's identity and depth are unknown.
 
 ### Guiding the July column
 

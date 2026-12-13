@@ -2,7 +2,7 @@ import {momentAt} from './moments.js'
 import {studyCamera} from './studies.js'
 import {dolly} from '../../../engine/cameras/dolly.js'
 import {level,deck,clamp,mix,during} from '../research/survey.js'
-import {clock,day,state,opening} from '../construction/timeline.js'
+import {clock,day,state,opening,cartX} from '../construction/timeline.js'
 import {load} from '../construction/rigging.js'
 
 // Frames are expressed as [camera, aim, vertical field of view]. A shot is
@@ -17,9 +17,9 @@ const cuts=[
   cut(416,frame([114,70,-54],[5,-4,0],42),frame([139,72,-85],[2,2,0],39),1.95),
   cut(426,frame([126,49,-66],[5,11,0],41),frame([162,71,-119],[3,23,0],35),1.8),
   cut(521,frame([134,56,-114],[1,22,0],35),frame([149,74,-82],[3,37,0],37),1.82),
-  cut(609,frame([6,25.47,33.72],[-.53,23.75,27.68],34),frame([1.53,24.44,34.1],[-.48,23.84,27.68],32),1.62,true),
+  cut(609,frame([-6.24,24.87,31.19],[.65,23.71,27.68],36),frame([-2.45,24.34,33.35],[-.17,23.87,27.68],36),2.27,true),
   cut(618,frame([108,64,75],[21,36,4],38),frame([76,63,89],[14,48,1],39),1.58),
-  cut(625,frame([154,69,-61],[18,65,0],57),frame([183,87,-76],[7,73,0],51),1.42),
+  cut(625,frame([154,69,-61],[18,71,0],59),frame([183,87,-76],[7,73,0],51),1.42),
   cut(708,frame([172,144,-157],[0,89,0],38),frame([128,175,-144],[0,124,0],41),1.61),
   cut(724,frame([85,180,-68],[20,146,-17],39),frame([49,173,-44],[25,159,-20],39),1.58,true),
   cut(726,frame([23.2,162.8,-16.82],[27.9,161.57,-20.12],37),frame([24.52,162.22,-16.12],[27.66,161.27,-19.79],39),1.62,true),
@@ -36,7 +36,7 @@ const cuts=[
   cut(1210,frame([75,362,-84],[0,353,0],42),frame([73,360,-91],[0,354,0],41),1.28),
   cut(1216,frame([103,313,-140],[0,355,0],31),frame([113,315,-143],[0,355,0],30),1.87),
   cut(1217,frame([57,392,-63],[0,359,0],41),frame([101,404,-77],[0,348,0],38),1.42),
-  cut(305,frame([73,1.85,2.35],[65.65,2.58,0],64),frame([73,1.97,-1],[65.65,7.12,0],78),2.14,true),
+  cut(305,frame([91,6.6,9],[65.65,10.6,0],68),frame([90,4.6,-2],[65.65,10.5,0],65),1.48,true),
   {start:clock.onScreen(opening-4),a:frame([317,368,-388],[0,207,0],56),
     b:frame([448,245,-468],[0,210,0],49),portrait:1.45}
 ]
@@ -55,9 +55,20 @@ export function directed(t,aspect){
   const {start,a,b,portrait,close}=cuts[i]
   const u=clamp((seconds-start)/((cuts[i+1]?.start??clock.duration)-start))
   const v=dolly(a,b,u)
+  if(seconds>=158.5&&seconds<161){
+    const y=deck+51.94
+    const shot=frame([4.6-(seconds-158.5)*.91,y+3.1,-13.3],[0,y+1.36,-4.24],34)
+    return {...compose(shot,aspect,1.94,true),fx:.55,range:12,sun:[.78,.94,-.52]}
+  }
+  if(seconds>=77&&seconds<80.8){
+    const y=level(29),u=(seconds-77)/3.8
+    const scene=frame([18+4*u,y+2.9,-30.6],[19.28+.2*u,y+1.24,-22.5],49)
+    return {...compose(scene,aspect,3.03,true),fx:.502,range:12,sun:[.5,.93,-.72]}
+  }
   if(start===clock.onScreen(day(609))){
-    const x=-12+(seconds-50)*1.54
+    const x=cartX(seconds)
     v[0]+=x; v[3]+=x
+    return {...compose(v,aspect,portrait,true),fx:mix(.448,.601,u),range:9}
   }else if(start===clock.onScreen(day(806))){
     const {x,y}=load(t)
     v[1]+=y; v[4]+=y; v[3]+=(x-38.11)*.84
@@ -65,17 +76,18 @@ export function directed(t,aspect){
     // Follow the carved stone up, leaving headroom for the tackle.
     v[4]+=2.28*during(seconds-start,.6,3.12)
   }
+  if(start===clock.onScreen(day(407)))return {...compose(v,aspect,portrait),sun:[.34,1,-.49],range:86}
   if(start===clock.onScreen(day(305))){
-    // Give the doors a beat at eye level before tilting up the piers.
-    v[4]=mix(a[4],b[4],during(u,.46,1))
-    return {...compose(v,aspect,portrait,true),sun:[.82,1.06,.68],range:26}
+    return {...compose(v,aspect,portrait,true),fy:mix(.35,.411,during(aspect,.6,1.3)),sun:[.82,1.06,.68],range:38}
   }
   if(start===clock.onScreen(day(726))){
     // Stay on the same side of both men. At seating, cut along the
     // meeting faces for the first bolt before the Hine study takes over.
     const detail=seconds>=98.65
-    const shot=detail?frame([25.36,162.45,-17.48],[27.91,161.21,-19.99],35.5):v
-    return {...compose(shot,aspect,detail?1.79:portrait,true),range:6,sun:[.41,.9,.84]}
+    const shot=detail?frame([25.36,162.45,-17.48],[27.91,161.19,-19.99],43):v
+    const pose=compose(shot,aspect,detail?2.02:portrait,true)
+    if(detail)pose.fy-=.092
+    return {...pose,range:6,sun:[.41,.9,.84]}
   }
   return compose(v,aspect,portrait,close)
 }

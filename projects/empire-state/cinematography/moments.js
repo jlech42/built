@@ -8,7 +8,7 @@ export const moments=[
   ['derrick',85,90,'Who raised the derricks that raised the steel?'],
   ['iron',100,106,'Two men line up a splice beneath the derrick hook.'],
   ['icarus',121,129,'A coil of cable hangs below his boots. Beyond it, the East River.'],
-  ['rest',133,138,'Across Midtown, the Chrysler Building catches the light.']
+  ['rest',133,138,'Look at his seat on the flange and the hand resting above his knee.']
 ].map(([key,start,stop,caption])=>{
   const print=prints.find(item=>item.id===key)
   return {key,start,stop,caption,print,name:print.name,ratio:print.width/print.height,
@@ -21,7 +21,7 @@ export function momentAt(seconds){
   const f=(seconds-shot.start)/(shot.stop-shot.start)
   // Ease to a still before the negative develops. Resume motion after it clears.
   const u=.65*(1-Math.max(0,1-f/.5)**1.4)+.35*during(f,.835,1)
-  const iris=during(f,.20,.49)*(1-during(f,.835,1))
+  const iris=during(f,.20,shot.key==='derrick'?.4:.49)*(1-during(f,.835,1))
   const exposure=during(f,.50,.595)*(1-during(f,.74,.835))
   return {...shot,u,iris,exposure}
 }

@@ -59,7 +59,7 @@ for(const key of ['iron','derrick']){
     const steel=iron?onFloor:boomPlane()
     const palms=instances('round',painted(0x986739)),digits=instances('finger',painted(0x986739))
     const soles=instances('round',painted(0x201f1e)),heels=instances('box',painted(0x211b18))
-    const count=iron?6:2 // two hands and boots per person
+    const count=iron?6:4 // two hands and boots per person
     assert.deepEqual([palms.length,digits.length,soles.length,heels.length],[count,count*5,count,count])
     let planted=0
     function check(i,part,distances){
@@ -81,6 +81,14 @@ for(const key of ['iron','derrick']){
       const fingers=digits.slice(i*5,i*5+5).map(a=>clearance('finger',a,support))
       assert.ok(fingers.pop()>=-tolerance,'thumb intersects steel') // thumb curls clear
       check(i+2,'hand',[clearance('round',palms[i],support),...fingers])
+    }
+    if(!iron){
+      const step=instances('box',a=>Math.abs(a[0]-1.42)<1e-5&&Math.abs(a[5]-.12)<1e-5)[0]
+      const plane={normal:onFloor.normal,height:step[7]+.06}
+      for(const i of [2,3]){
+        assert.ok(Math.abs(clearance('round',soles[i],plane))<tolerance)
+        assert.ok(Math.abs(clearance('box',heels[i],plane))<tolerance)
+      }
     }
     if(!iron)assert.ok(planted>=3,'lost three-point contact at tick '+tick)
   }

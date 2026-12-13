@@ -148,6 +148,18 @@ function boom(b,u){
     cable(b,lerp(a,d,-.57),lerp(a,d,1.5),.021)
   }
   climber(b,u,front)
+  // H3, the small figure at the left mast. The step and purchase are
+  // inferred. A line through both hands continues to the masthead.
+  const left=station(40,24,19),p=local(add(left,Y,-5.62))
+  box(b,p(.58,-.06,0),1.42,.12,.65,edge)
+  bar(b,p(.18,-1.03,0),p(1.14,-.12,0),.095,.095,iron,Z)
+  const pull=.22*Math.sin(5*u)
+  const high=p(1.15,1.49+pull,.1),low=p(1.15,1.13+pull,.1)
+  cable(b,left,high,.042)
+  cable(b,high,p(1.15,-.04,.1),.042)
+  worker(b,{hip:p(.69,.8,0),shoulders:p(.65,1.32,0),front:X,
+    feet:sides.map(s=>({p:p(.69+.19*s,0,s*.151)})),hands:[{p:high},{p:low}],
+    cloth:0xa88764,pants:0x3e464d,cap:0x403728,tilt:.83,turn:.25})
 }
 
 function girder(b,x,z,len,h,w,along=false){
@@ -237,7 +249,7 @@ function joint(base,end,pole,a,b){
   const k=(dist*dist+a*a-b*b)/(2*dist)
   return add(add(base,axis,k),unit(add(pole,axis,-dot(axis,pole))),Math.sqrt(Math.max(0,a*a-k*k)))
 }
-function worker(b,{hip,shoulders,front,feet,hands,knees,cloth,pants,skin=0xcd895c,cap,tilt=0,turn=0}){
+export function worker(b,{hip,shoulders,front,feet,hands,knees,cloth,pants,skin=0xcd895c,cap,tilt=0,turn=0}){
   const f=unit(front),r=unit(cross(f,Y)),up=unit(sub(shoulders,hip))
   const side=unit(cross(unit(cross(up,r)),up)),chest=cross(up,side)
   const suit=local(hip,chest,up,side)
@@ -262,7 +274,7 @@ function worker(b,{hip,shoulders,front,feet,hands,knees,cloth,pants,skin=0xcd895
     part(b,'box',foot(-.057,.014,0),.101,.028,.098,0x211b18,dir,n,across)
     for(let j=0;j<4;j++)cable(b,foot(.086-j*.006,.113+j*.015,-.035),foot(.086-j*.006,.113+j*.015,.035),.007,0xa0825d)
     const base=add(shoulders,side,s*.177)
-    const {p:hand,dir:grip=f,n:normal=Y}=hands[i],lateral=cross(grip,normal)
+    const {p:hand,dir:grip=f,n:normal=Y,wrap}=hands[i],lateral=cross(grip,normal)
     const palm=local(hand,grip,normal,lateral),wrist=palm(-.048,.058,0)
     const elbow=joint(base,wrist,add(add(scale(Y,-1),r,.82*s),f,-.38),knees?.358:.332,knees?.332:.304)
     sphere(b,base,.191,cloth)
@@ -274,7 +286,7 @@ function worker(b,{hip,shoulders,front,feet,hands,knees,cloth,pants,skin=0xcd895
     part(b,'round',palm(-.011,.036,0),.137,.072,.105,glove,grip,normal,lateral)
     for(let j=0;j<4;j++){
       const v=(j-1.5)*.023
-      limb('finger',palm(.029,.013,v),palm(.106-.009*Math.abs(j-1.5),.013,v),1,glove)
+      limb('finger',palm(.029,.013,v),wrap?palm(.045,-.054,v):palm(.106-.009*Math.abs(j-1.5),.013,v),1,glove)
     }
     limb('finger',palm(-.035,.045,-s*.028),palm(.042,.019,-s*.066),1.22,glove)
     for(const sign of sides){
