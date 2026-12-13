@@ -335,9 +335,10 @@ function rest(g,u,b){
 
   // H2: register the unnamed roof behind the sitter in print space.
   // Depth and window spacing are illustrative, local to this study.
+  // Subdue the contrast between piers and glass behind the fingers.
   const roof=p(381,237,-566)
   for(const [width,dy,h] of [[31,-121,231],[32,-5,1],[27,-3,3],[19,-.75,1.5]]){
-    b.box(roof.x,roof.y+dy,roof.z,width,h,width*.61,0xb0a99a,M.office,3.1,3.5)
+    b.box(roof.x,roof.y+dy,roof.z,width,h,width*.61,0x7b7770,M.office,3.1,3.5)
   }
   if(figures.rest.pose){
     figures.rest.pose(breathe,gesture)

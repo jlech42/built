@@ -896,11 +896,11 @@ if '--supports' in sys.argv and '--export' not in sys.argv:
 
 # Seated study. Local zero is the top flange at plate (321,564).
 # Re-sample the original facial grid before its eye patches are cut away.
-# Keep the modelled mouth seam and nose, substituting downcast eyelids.
+# Keep the modelled mouth seam and nose, opening the eyes towards Hine.
 def seated_head(points,swatches):
-    axis=rotate(2,0,1.02)@rotate(1,2,.49)
+    axis=rotate(0,1,-.09)@rotate(2,0,.485)@rotate(1,2,.08)
     def h(x,y,z):
-        return V((193,761,174))+axis@V((x*1.055,y,z))
+        return V((180,779,174))+axis@V((x*1.055,y,z))
     height=face_count//face_width
     levels=sorted(set(range(0,height,3))|set(range(47,63,2))|{height-1})
     sample=[j*face_width+i for j in levels for i in range(0,face_width,2)]
@@ -913,17 +913,40 @@ def seated_head(points,swatches):
         rows[-1].append(h(x,y,z+2*G((y+34)/11)*G(x/11)))
     grid(rows,skin,caps=True)
     for j,i in enumerate(sample):
-        x,y,z=turn.T@(points[i]-center)
-        # Broken light under the visor, across the cheek and jaw.
-        shade=round(3*G((y-12)/28)*max(0,min(1,z/65)))
-        colors[start+j]=tint(swatches[i],0x342720,.06+.105*shade)
+        colors[start+j]=tint(swatches[i],0x402a21,.07)
     for s in (-1,1):
         def mark(x,y,d):
             return h(s*x,y,face_z(x,y)+d)
-        for y,r,col in [(13,4,hair),(-1,2.4,dark),(2,2,flush),(-6,1.8,flush)]:
-            sweep([mark(x,y+.10*(x-31)-.013*(x-31)**2,1.4)
-                   for x in np.linspace(13 if y==13 else 19,53 if y==13 else 44,16)],
-                  [r*(.14+sin(t*pi)**.5) for t in np.linspace(0,1,16)],col,n=6,steps=1)
+        # Lift the lids clear of the orbital hollow. The irises look back
+        # towards the lens as the face turns away from the line of the beam.
+        def eye(t,v):
+            span=max(0,1-t*t)**.68
+            x=31+14*t
+            y=.9+1.5*t+span*v*(6.2 if v>0 else 4.9)
+            z=face_z(x,y)
+            depth=max(z+.9,80-5*t-7*t*t-2.4*v*v)
+            return h(s*x,y,depth)
+        ts=np.linspace(-1,1,25)
+        start=len(vertices)
+        grid([[eye(t,v) for t in ts] for v in np.linspace(-1,1,9)],0xd0ba9e,False,s<0)
+        for j in range(9):
+            for i,t in enumerate(ts):
+                r=(14*t+s*3.1)**2+((j-4.5)*1.25)**2
+                if r<35:
+                    colors[start+j*len(ts)+i]=0x191411 if r<14 else 0x453527
+                if j==5 and abs(14*t+s*3.1+2*s)<1:
+                    colors[start+j*len(ts)+i]=0xe7cfaf
+        for v,r,col in [(1,1.65,dark),(-1,1.15,0xb57658)]:
+            def lid(t,u):
+                edge=eye(t,v)
+                x=31+14*t
+                y=.9+1.5*t+max(0,1-t*t)**.68*v*(6.2 if v>0 else 4.9)+v*6
+                return edge*(1-u)+mark(x,y,-1)*u+axis@Z*1.9*sin(u*pi)*(1-t*t)
+            grid([[lid(t,u) for t in ts] for u in np.linspace(0,1,5)],
+                 0xb77959,False,v*s<0)
+            sweep([eye(t,v) for t in ts],r,col,n=6,steps=1)
+        sweep([mark(x,14+.10*(x-31)-.012*(x-31)**2,1.4) for x in np.linspace(10,54,19)],
+              [1+3.3*sin(t*pi)**.5 for t in np.linspace(0,1,19)],hair,n=6,steps=1)
         sweep([mark(x,-41,1) for x in (7,10,14)],[.8,2.1,.6],dark,n=6)
         # Reuse the ear rims, omitting details hidden under the band.
         first=ears[int(s>0)][0]
@@ -931,52 +954,69 @@ def seated_head(points,swatches):
               for j in range(0,22,2)],skin,flip=s<0,caps=True)
     sweep([h(x,-65-.002*x*x,face_z(x,-65)+2.1)
            for x in np.linspace(-25,25,17)],1.5,0x5b3329,steps=1)
-    # Close hair under the band. A collapsed crown with stitched gores and
-    # a short curved peak leaves the nose and chin clear in silhouette.
-    grid([[h(*(turn.T@(crown(a,t)-center))) for a in np.arange(-36,36)*pi/36]
-          for t in np.linspace(0,.43,9)],hair)
-    def cap(a,y,w,d,shift):
-        ripple=(2.3*cos(8*a+.016*y)+1.5*sin(15*a-y*.036))*G((y-76)/49)
-        return h((w+ripple)*sin(a),y+14*cos(a)-6*sin(a),(d+ripple)*cos(a)+shift)
-    cloth=0x6a5842
-    loft([(18,76,105,-4),(21,82,112,-4),(39,83,115,-6),(53,93,126,-4),
-          (75,99,128,-3),(102,89,115,-8),(125,64,79,-14),(140,8,10,-12)],cap,cloth,48,3)
-    for y in (22,39):
-        sweep([cap(a,y,84,116,-5) for a in np.linspace(-pi,pi,49)],2.6,0x40352a,steps=1)
-    for a in np.arange(8)*pi/4:
-        sweep([cap(a,*row) for row in [(39,84,116,-6),(53,94,127,-4),(75,100,129,-3),
-               (102,90,116,-8),(125,65,80,-14),(140,8,10,-12)]],1.5,0x514435,n=5)
-    oval(h(0,140,-12),(10,5,10),welt,tuple(axis@e for e in (X,Y,Z)),10,5)
-    def peak(a,t):
-        return h(81*sin(a),24+16*cos(a)-8*t-6*sin(a),108*cos(a)+51*t*cos(a)**2-2)
-    for dy,flip,col in [(0,False,cloth),(-5,True,0x382f28)]:
-        grid([[peak(a,t)+axis@Y*dy for a in np.linspace(-1.49,1.49,33)]
-              for t in np.linspace(0,1,5)],col,False,not flip)
-    sweep([peak(a,1)-axis@Y*2.5 for a in np.linspace(-1.49,1.49,33)],3,0x433a2e,steps=1)
+    # The edge runs low behind the ear and turns up above the brow.
+    # Follow the skull with overlapping cloth folds and a dark tuck at
+    # the back. Neither the material nor the fastening is certain.
+    def wrap(a,y,w,d):
+        side=sin(a)
+        front=cos(a)
+        edge=13*front-6*side
+        ripple=G((y-54)/46)*(2*cos(5*a+.04*y)+2.8*sin(.21*y+1.7*sin(2*a)))
+        ripple+=2*sin(11*a+.027*y)*G((y-100)/27)
+        return h((w+ripple)*side,y+edge*G((y-29)/67),(d+ripple)*front-6)
+    def cropped(a,t):
+        x,y,z=turn.T@(crown(a,t)-center)
+        return h(x*(.99-.39*t),y,z-21*max(0,cos(a))**2)
+    grid([[cropped(a,t) for a in np.arange(-32,32)*pi/32]
+          for t in np.linspace(0,.19,6)],hair)
+    loft([(12,72,102),(17,81,111),(30,83,111),(46,85,112),(68,80,108),
+          (92,69,94),(114,53,70),(129,32,43),(135,6,9)],wrap,0x857661,48,3)
+    for y in (21,35):
+        sweep([wrap(a,y,84,112) for a in np.linspace(-pi,pi,49)],2.4,0x574c40,n=6,steps=1)
+    for i in range(3):
+        sweep([h(-49-i*6,24,-72),h(-52-i*6,51,-91+i*7),h(-52-i*5,98-6*i,-78+i*7)],
+              [9,16,8],0x46392e,axis@X,n=10)
 
 def seated_body():
-    # Spine curves forward above a compressed waistband. Carry the back
-    # up to the base of the skull and drop the nearer shoulder.
     side,_,front=axes(1.24)
     def spine(y):
         return V((-38+((y-227)/52)**2*1.69,y,105+.08*(y-200)))
-    def frame(x,y,z):
-        fold=G((y-431)/84)*(6*sin(.091*y+.027*x)+3*sin(.14*y-.019*x))
-        return spine(204+1.14*(y-338))+side*x+front*(z+fold)+Y*.036*x
-    def neck(a,y,w,d,x):
-        r=5*G((a-4.9)/.22)*G((y-690)/60)
-        return V((x,y,143+(y-580)*.15))+side*(w+r)*sin(a)+front*(d+r)*cos(a)
-    loft([(514,66,56,35),(598,78,73,70),(654,67,67,103),
-          (702,60,69,129),(755,62,68,169),(793,39,37,179)],neck,skin,32)
-    def cotton(a,y,w,d):
-        # Pull the far shoulder forward and ease the back above the belt.
-        lift=G((y-711)/92)
-        r=wrinkle(a,y,[(-1.78,404,59,12,12,.8),(-2.1,515,55,15,10,.93),
-                        (-2.64,583,-68,14,9,.78),(-.68,471,-45,12,11,1.04)])
-        return knit(a,y,w+r,d+r,frame)+front*(lift*16+min(0,cos(a))*14)
-    grid([[cotton(a,*row) for a in np.arange(56)*pi/28]
-          for row in spline(torso,5)],0x635f50,caps=True)
-    sweep([cotton(a,733,79,76) for a in np.linspace(-pi,pi,57)],6,0x443e35,steps=1)
+    # One skin from belt to hairline. Widen into the latissimus, then
+    # taper from the shoulder blades up the trapezius into the neck.
+    def torso_point(a,y,w,d,x):
+        lateral=sin(a)
+        q=abs(lateral)
+        forward=cos(a)
+        chest=max(0,forward)
+        back=max(0,-forward)
+        clavicle=607+21*q-9*sin(q*pi)
+        r=chest*(10*G((y-clavicle)/10)-6*G((y-clavicle-16)/14))
+        r+=chest*(13*G((y-535)/53)*G((q-.52)/.42)-5*G(q/.10)*G((y-535)/75))
+        r+=back*(13*G((y-527+24*q)/69)*G((q-.63)/.34)-7*G(q/.15)*G((y-469)/147))
+        r+=q**3*(7*G((y-448)/65)-4*G((y-314)/40))
+        r+=6*G((q-.32-.006*(y-635))/.13)*G((y-683)/49)*chest
+        c=V((x,y,105+.096*(y-200)))
+        return c+side*((w+r)*lateral)+front*((d+r)*forward)+Y*(5*lateral)
+    start=len(vertices)
+    loft([(189,146,118,-36),(236,148,117,-42),(308,147,121,-50),
+          (391,161,129,-48),(462,175,132,-27),(529,181,129,2),
+          (575,180,120,27),(603,165,108,46),(629,131,86,69),
+          (652,86,69,90),(684,64,61,118),(721,56,56,144),(773,43,43,161)],
+         torso_point,skin,56,4)
+    # Open two patches in the rib cage. Starting at the armpit, walk up
+    # one edge, over the collarbone and down the opposite side. Each
+    # boundary vertex also belongs to the last ring of the upper arm.
+    sockets=[]
+    for k in (14,46):
+        def at(i,j):
+            return start+j*56+k+i
+        cut={at(i,j) for i in range(-4,5) for j in range(18,30)}
+        faces[:]=[f for f in faces if cut.isdisjoint(f)]
+        rim=([at(-i,17) for i in range(5)]+[at(-5,j) for j in range(17,30)]+
+             [at(i,30) for i in range(-5,5)]+[at(5,j) for j in range(30,17,-1)]+
+             [at(i,17) for i in range(5,0,-1)])
+        sockets.append(rim)
+    seated_arms(sockets)
     def waistline(a,y,w,d):
         r=3*sin(9*a+.016*y)+2*sin(14*a-.023*y)
         return spine(y)+side*((w+r)*sin(a))+front*((d+r)*cos(a))
@@ -1034,7 +1074,49 @@ def seated_legs():
         sweep([pant(.04,*row) for row in spline([(-290,83,81),(-216,85,80),(-127,90,83),
                (-45,91,86),(48,98,92),(171,99,90),(290,112,93),(422,114,97)],4)],2.8,faded,steps=1)
 
-def resting_hand(wrist,near,muscle,limb):
+def join_shoulder(muscle,limb,rim,near,angles,hand_rows):
+    n=len(rim)
+    # Turn the upper rings up over the deltoid. The inside stops short
+    # at the armpit, while the outside reaches the crest of the shoulder.
+    inward=axes(1.24)[0]*(1 if near else -1)
+    phase=max(angles,key=lambda a:muscle(a,195,62,62)@inward)
+    arm_rows=[[muscle(a+phase,*row) for a in angles] for row in spline(limb[2:12],3)]
+    for t in np.linspace(.08,1,12):
+        row=[]
+        for a in angles:
+            lift=.5-.5*cos(a)
+            y=88+t*(66+161*lift)
+            r=50+10*G((y-157)/52)+24*G((y-279)/55)
+            row.append(muscle(a+phase,y,r,r-3))
+        arm_rows.append(row)
+    outer=arm_rows[-1]
+    for t in (.2,.4,.6,.8):
+        arm_rows.append([p*(1-t)+vertices[j]*t+Y*(sin(t*pi)*11*(1-cos(a)))
+                         for a,p,j in zip(angles,outer,rim)])
+    start=len(vertices)
+    grid(join_wrist(hand_rows,arm_rows),skin)
+    faces.append(tuple(range(start+n-1,start-1,-1)))
+    end=len(vertices)-n
+    for i in range(n):
+        k=(i+1)%n
+        faces.append((end+i,end+k,rim[k],rim[i]))
+    # Relax across the join itself while keeping the collar and arm
+    # profiles fixed outside a few rings either side of the socket.
+    neighbors={}
+    for face in faces:
+        for a,b in zip(face,face[1:]+face[:1]):
+            neighbors.setdefault(a,set()).add(b)
+            neighbors.setdefault(b,set()).add(a)
+    region=set(rim)
+    for _ in range(5):
+        region.update({j for i in region for j in neighbors[i]})
+    for _ in range(12):
+        updated={i:.36*vertices[i]+.64*sum(vertices[j] for j in neighbors[i])/len(neighbors[i])
+                 for i in region}
+        for i,v in updated.items():
+            vertices[i]=v
+
+def resting_hand(wrist,near,muscle,limb,rim):
     # Back of the near hand towards the camera, far palm down on denim.
     width,back=(Y,Z) if near else (-Z,Y)
     def hand(x,y,z):
@@ -1044,67 +1126,114 @@ def resting_hand(wrist,near,muscle,limb):
         z=d*cos(a)-.055*x
         for i in range(4):
             z+=max(cos(a),0)*(4*G((x-81)/15)+2*G((x-55)/29))*G((y-33+22*i)/6)
+        if not near:
+            z-=7*max(0,cos(a))*G((x-40)/43)
         return hand(x,y,z)
     # As on the cable, bridge corresponding rings, then soften the wrist.
-    angles=np.arange(32)*pi/16
+    n=len(rim)
+    angles=np.arange(n)*2*pi/n
     palm_rows=[(101,22,6),(96,36,13),(86,42,19),(68,44,23),(35,38,26),(8,32,29)]
     hand_rows=[[palm(a,*row) for a in angles] for row in spline(palm_rows,3)]
-    arm_rows=[[muscle(a,*row) for a in angles] for row in spline(limb[2:13],3)]
-    grid(join_wrist(hand_rows,arm_rows),skin,caps=True)
+    join_shoulder(muscle,limb,rim,near,angles,hand_rows)
+
+    def grip(u,v,z):
+        return hand(119+u*cos(.17)+v*sin(.17),13-u*sin(.17)+v*cos(.17),z)
     for i in range(4):
         y=32-21*i
         reach=(.95,1,.92,.75)[i]
-        drop=(11,17,22,25)[i]
-        def joint(u,v):
-            curl=(u/80)**2
-            return hand(79+u*reach-(i*4*curl if near else 0),
-                        y*(1+.0012*u)-(curl*drop if near else 0),
-                        v-(curl*(4+7*i) if near else 19*curl))
-        path=[(0,0,10),(16,1,11),(36,0,9),(44,0,10.5),(53,-2,9),
-              (65,-4,9.4),(76,-8,8.8),(83,-11,7),(87,-13,2.5)]
-        points=[joint(u,v) for u,v,_ in path]
-        sweep(points,[r*reach for _,_,r in path],skin,back,12,2)
+        if near:
+            # In the plane of the cigarette, pinch the paper between
+            # index and middle finger. Fold the other two into the palm.
+            if i<2:
+                s=1-2*i
+                path=[(-43,y-19,-6,10),(-24,12*s,0,11),(-7,13*s,0,10),
+                      (1,14*s,-2,10.7),(14,14*s,-4,9.6),(24,13*s,-6,9.4),
+                      (33,12*s,-11,8.6),(39,12*s,-16,7),(43,11*s,-22,3)]
+            else:
+                k=i-2
+                path=[(-43,-28-21*k,-6,10),(-24,-33-21*k,1,10),(-13,-35-20*k,1,10),
+                      (-2-6*k,-36-20*k,0,10.5),(8-8*k,-37-20*k,-6,9),
+                      (15-10*k,-38-19*k,-13,9),(17-11*k,-39-19*k,-24,8),
+                      (16-11*k,-39-19*k,-33,7),(14-11*k,-39-19*k,-36,3)]
+            points=[grip(u,v+(4 if i>=2 else 0),z) for u,v,z,_ in path]
+            radii=[r*(.9 if i==3 else 1) for *_,r in path]
+        else:
+            path=[(0,0,10),(16,1,11),(36,0,9),(44,0,10.5),(53,-2,9),
+                  (65,-4,9.4),(76,-8,8.8),(83,-11,7),(87,-13,2.5)]
+            points=[hand(79+u*reach,y*(1+.0012*u),v-19*(u/80)**2) for u,v,_ in path]
+            radii=[r*reach for _,_,r in path]
+        start=len(vertices)
+        sweep(points,radii,skin,back,12,2)
+        if near and i<2:
+            # Flatten the pads against tangent planes so even the
+            # diagonals of the exported triangles clear the cylinder.
+            axis=grip(1,0,-4)-grip(0,0,-4)
+            outward=grip(0,s,-4)-grip(0,0,-4)
+            for j in range(start,len(vertices)):
+                p=vertices[j]-grip(-12,0,-4)
+                if p@axis>-8:
+                    vertices[j]+=outward*max(0,5.92-p@outward)
         # A sliver of nail and a darker crease at the first joint.
-        sweep([points[5]+back*7*reach,points[6]+back*7*reach,points[7]+back*6*reach],
-              [2,4,2],0xd19173,width,6,2)
-        sweep([points[3]+width*y+back*(10.4-.065*y*y)*reach for y in (-6,0,6)],
+        if not near or i<2:
+            sweep([points[5]+back*7*reach,points[6]+back*7*reach,points[7]+back*6*reach],
+                  [2,4,2],0xd19173,width,6,2)
+        sweep([points[3]+width*v+back*(10.4-.065*v*v)*reach for v in (-6,0,6)],
               [.3,1,.3],flush,width,5,2)
-    sweep([hand(*p) for p in [(6,16,0),(28,30,-6),(48,43,-9),(67,50,-12),
-                              (88,46,-17),(106,39,-17),(110,36,-17)]],
+    thumb=([(6,16,0),(28,29,-10),(48,35,-17),(67,39,-23),
+            (88,35,-24),(106,24,-23),(110,21,-22)] if near else
+           [(6,16,0),(28,30,-6),(48,43,-9),(67,50,-12),
+            (88,46,-17),(106,39,-17),(110,36,-17)])
+    sweep([hand(*p) for p in thumb],
           [14,21,18,14,13,10,3],skin,back,14)
+    if near:
+        # Keep the paper and ash in the same moving mesh as the grip.
+        sweep([grip(0,0,-4),grip(84,0,-4)],5.7,0xfffbee,Z,12,1)
+        sweep([grip(84,0,-4),grip(88,0,-4)],[5.7,5.1],0xbb6741,Z,12,1)
 
-def seated_arms():
-    for near in (False,True):
-        shoulder=V((3,583,290) if near else (115,596,-9))
-        elbow=V((40,304,360) if near else (149,301,-67))
-        wrist=V((279,341,377) if near else (273,234,132))
+def seated_arms(sockets):
+    for near,rim in zip((False,True),sockets):
+        shoulder=V((24,580,274) if near else (115,586,-9))
+        elbow=V((57,332,347) if near else (149,301,-67))
+        wrist=V((285,373,377) if near else (273,234,132))
         muscle,limb=arm_sections(shoulder,elbow,wrist)
-        # Keep the rolls on the same muscular envelope as the sleeve.
-        def sleeve(a,y,w,d):
-            fold=3*sin(7*a+.015*y)+2*cos(11*a-.032*y)+wrinkle(a,y,[
-                (.4,222,42,11,8,.84),(2.2,179,-29,9,8,1.15),(-1.1,263,-45,9,7,1.12)])
-            return muscle(a,y+4*sin(a*3),w+fold,d+fold)
-        loft([(107,63,64),(133,72,71),(171,72,69),(211,74,73),(275,85,84),
-              (316,83,79),(350,68,66),(377,43,40),(386,8,7)],sleeve,0x635f50,36,4)
-        loft([(97,57,56),(96,68,70),(104,75,75),(118,74,74),(123,77,78),
-              (143,79,79),(150,74,73),(148,69,66)],sleeve,0x827961,36,2)
-        sweep([sleeve(a,122,76,76) for a in np.linspace(0,2*pi,37)],2.4,0x4f483b,steps=1)
-        resting_hand(wrist,near,muscle,limb)
+        def exposed(a,y,w,d):
+            # Broaden the shoulder into the back. Carve the inside of
+            # the elbow and bring out the ridge of the ulna.
+            p=muscle(a,y,w,d)
+            p+=Z*(1 if near else -1)*(8*G((y-280)/76)-34*G((y-374)/45))
+            p+=X*(8*G((y-159)/54)-6*G((y-37)/34))
+            p-=Y*(6*G((y+13)/29)*G((cos(a)-.65)/.37))
+            if near:
+                # Deltoid insertion, lateral head of the triceps and
+                # the bony point on the outside of the flexed elbow.
+                p+=Z*G((p[2]-344)/44)*(6*G((y-255)/42)-4*G((y-187)/26)
+                                       +5*G((y-130)/63)*G((p[0]-15)/27))
+                p+=V((-.64,-.66,.5))*8*G((p[0]-25)/22)*G((y-7)/31)
+            return p
+        resting_hand(wrist,near,exposed,limb,rim)
 
 def patina():
-    # Small palette ramps survive the textile shader. Cool the sunlit skin,
-    # warm the knuckles and work soot into cloth folds and the seat.
+    # Matte vertex colours. Give the shoulder blade and elbow warmer
+    # ridges, shade the armpit, jaw and inner arm, lift the finger planes.
     for i,(x,y,z) in enumerate(vertices):
         color=colors[i]
         if color==skin:
-            cuff=G((y-386)/58)
-            knuckle=G((x-367)/44)*G((y-342)/52)
-            shade=G((x-207)/84)*G((y-653)/66)
-            grain=sin(x*.19+y*.45)*sin(z*.37)
-            ochre=round(2*knuckle+.4*grain)
-            colors[i]=tint(0xb47a59-ochre*0x010706,0x392820,
-                           .07+.07*round(1+2*cuff+2*shade+grain*.65))
-        elif color in (denim,0x635f50,0x827961):
+            grain=sin(x*.168+y*.29)*sin(z*.18)
+            shade=G((x-26)/120)*G((y-459)/115)*G((z-245)/56)
+            shade+=G((x-164)/85)*G((y-661)/50)
+            shade+=.53*G((x-62)/43)*G((y-366)/22)*G((z-345)/47)
+            shade+=.6*G((x+23)/75)*G((y-488)/43)*G((z-268)/80)
+            warm=G((x-54)/65)*G((y-315)/55)+G((x-373)/54)*G((y-360)/52)
+            light=G((y-594)/49)*G((x-39)/79)+G((x-401)/98)*G((y-386)/58)
+            light+=.85*G((x-363)/24)*G((z-391)/20)*G((y-378)/41)
+            light+=.78*G((x-37)/22)*G((y-317)/24)*G((z-385)/32)
+            # The far hand sits in the shade of the near forearm.
+            shade+=G((y-234)/76)*G((z-105)/110)*G((x-356)/146)
+            shade+=.7*G((x+38)/56)*G((y-425)/135)*G((z-261)/103)
+            shade+=G((y-496)/104)*G((x-134)/102)*G(z/118)
+            value=round(2*light-5*shade+.55*grain)
+            colors[i]=0xaf7858+0x080604*value-0x010605*round(warm*2)
+        elif color==denim:
             wear=G((x-411)/95)*G((y-138)/120)
             shadow=G((y-9)/61)+G((x-10)/93)*G((y-254)/60)
             colors[i]+=0x040403*round(2*wear-2*shadow+.43*sin(y*.073+x*.037)+.41*sin(z*.106))
@@ -1140,7 +1269,6 @@ if '--export' in sys.argv:
     seated_head(original[0],original[2])
     seated_body()
     seated_legs()
-    seated_arms()
     patina()
     export('rest',*pack())
     vertices,faces,colors=original

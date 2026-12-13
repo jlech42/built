@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
-import {Vector3,Box3,Triangle,Ray} from '../engine/renderer/three.js'
+import {Vector3,Box3,Triangle,Ray,Matrix4,PerspectiveCamera} from '../engine/renderer/three.js'
 import {Batch} from '../projects/empire-state/models/kit.js'
 import {momentAt} from '../projects/empire-state/cinematography/moments.js'
+import {studyCamera} from '../projects/empire-state/cinematography/studies.js'
 
 const requests=[]
 const saved=globalThis.fetch
@@ -178,6 +179,64 @@ for(const seconds of [135,136.25,137.99,133.5]){
   }
 }
 
+// Recover the two rings of white paper and check the opposing pads
+// throughout the gesture, independently of the exporter's grip frame.
+const dye=seat.attributes.textile
+const paper=[],ash=new Set()
+for(let i=0;i<seated.count;i++){
+  const color=[dye.getX(i),dye.getY(i),dye.getZ(i)].reduce((c,x)=>256*c+Math.round(255*Math.sqrt(x)),0)
+  if(color===0xfffbee)paper.push(i)
+  if(color===0xbb6741)ash.add(i)
+}
+assert.equal(paper.length,24)
+const vertex=i=>new Vector3().fromBufferAttribute(seated,i)
+const center=ring=>ring.reduce((sum,i)=>sum.add(vertex(i)),new Vector3()).divideScalar(ring.length)
+for(const t of [133,134,135,135.5,137.9,135]){
+  sample(t)
+  const start=center(paper.slice(0,12)),end=center(paper.slice(12))
+  const length=start.distanceTo(end),radius=start.distanceTo(vertex(paper[0]))
+  assert.ok(Math.abs(length-.084)<.0001&&Math.abs(radius-.0057)<.0001)
+  const axis=end.clone().sub(start).normalize()
+  const normal=new Vector3(-axis.y,axis.x,0)
+  const gaps=[Infinity,Infinity]
+  for(let i=0;i<seated.count;i++){
+    if(seated.getZ(i)<.34||seated.getX(i)<.35||paper.includes(i)||ash.has(i))continue
+    const v=vertex(i).sub(start),along=v.dot(axis)
+    if(along<0||along>length)continue
+    const side=Number(v.dot(normal)>0)
+    gaps[side]=Math.min(gaps[side],v.addScaledVector(axis,-along).length()-radius)
+  }
+  for(const gap of gaps)assert.ok(gap>=0&&gap<.001,'Finger to paper '+gap)
+}
+
+// Project the fingertip silhouettes through the phone gate at the review
+// frame. Keep daylight between hands and paper beyond the raised fingers.
+const w=390,h=844
+const {eye,target,vertical,fx,fy,zoom}=studyCamera(momentAt(135),w/h)
+const camera=new PerspectiveCamera(vertical,w/h,.65,31500)
+camera.zoom=zoom
+camera.position.fromArray(eye)
+camera.lookAt(...target)
+camera.setViewOffset(w,h,(.5-fx)*w,(.5-fy)*h,w,h)
+camera.updateMatrixWorld()
+const a=batch.streams.rest.data
+const transform=new Matrix4().set(a[0],a[4],a[8],a[3],a[1],a[5],a[9],a[7],a[2],a[6],a[10],a[11],0,0,0,1)
+let nearBottom=-Infinity,farTop=Infinity,fingerTip=-Infinity,paperTip=-Infinity
+for(let i=0;i<seated.count;i++){
+  const p=vertex(i)
+  if(p.x<.32||p.y<.175||p.y>.5||ash.has(i))continue
+  const screen=p.clone().applyMatrix4(transform).project(camera)
+  const x=(1+screen.x)*w/2,y=(1-screen.y)*h/2
+  if(p.z<.2)farTop=Math.min(farTop,y)
+  if(p.z>.3&&p.y>.26){
+    nearBottom=Math.max(nearBottom,y)
+    if(paper.includes(i))paperTip=Math.max(paperTip,x)
+    else fingerTip=Math.max(fingerTip,x)
+  }
+}
+assert.ok(farTop-nearBottom>3&&farTop-nearBottom<10,'Separate hands at 135 s')
+assert.ok(paperTip-fingerTip>3&&paperTip-fingerTip<7,'Cigarette silhouette at 135 s')
+
 // Project the fixed lower body into the girder basis. Check the interiors
 // of both flanges and the web with a 0.01 mm allowance for float rounding.
 const across=new Vector3(1,0,-.43).normalize(),front=new Vector3().crossVectors(across,new Vector3(0,1,0))
@@ -204,4 +263,4 @@ for(const [top,bottom,width] of [[0,-.042,.39],[-.389,-.431,.39],[-.0205,-.3995,
     assert.ok(!steel.intersectsTriangle(triangle),'Girder intersection at triangle '+i/3)
   }
 }
-console.log('Passed lazy figure loads, fallback, cable grips, soles, seat and reverse seeks')
+console.log('Passed lazy figure loads, fallback, cable grips, soles, seat, cigarette, phone pose and reverse seeks')

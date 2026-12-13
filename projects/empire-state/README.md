@@ -193,19 +193,23 @@ facial features, fabric colours, finger positions and movements are inferred.
   two slopes of the main cable. Both boots bear on an inferred foot iron.
   The shoulders, elbows and head sway while the grips and soles stay fixed.
   The origin is (480, 402) on the 960-unit plate.
-- [A break above the city](public/empire-state/archive/rest.jpg) places
-  the sitter against a distant roof, one forearm crossing the torso above
-  the knees. The model leans forward with a lowered gaze. The soft cap,
-  rolled sleeves, belt tools and exact grip are interpretations. The print
-  leaves the clothing indistinct and the bright object at the fingertips
-  is omitted. The seat bears on the upper flange at plate (321, 564).
-  Both boots reach the lower ledge. The near arm lowers as the head bows.
-  The far hand stays on the thigh.
+- [A break above the city](public/empire-state/archive/rest.jpg) shows
+  a bare back and shoulders, the face turned out and a bright cigarette
+  above the knee. See [the collection entry](research/collection.mjs)
+  for the cigarette and the date range for Met 1987.1100.325. The model
+  interprets the head covering as folded cloth with a tuck behind the ear.
+  Its fastening, the precise gaze and the grip are uncertain. The seat
+  bears on the upper flange at plate (321, 564). Both boots reach the
+  lower ledge. The far hand rests on the thigh as the raised hand settles.
 
 [figure.py](models/figure.py) builds indexed surfaces in millimetres in
 the camera basis, Y up and Z towards Hine. The sitter reuses the Icarus
-facial grid, ear rims, hair, shirt, arm sections, wrist joins and boot lasts.
-A new spine curve, bent trouser sections and open hands fit the seated pose.
+facial grid, ear rims, hair, arm sections, wrist joins and boot lasts.
+The bare shoulders share vertices with the torso. Matte colour variations
+follow the clavicle, elbow and knuckles. The near index and middle fingers
+flatten against the paper, which turns with the forearm. Its diameter is
+slightly enlarged for legibility. The inferred background tower has less
+window contrast to separate the fingers from the façade.
 [figure.js](models/figure.js) decodes the gzip streams into indexed triangles
 and vertex colours for the existing textile shader. Each pose starts from
 the exported coordinates. Weighted motion and recomputed normals depend
@@ -243,8 +247,9 @@ blender=/Applications/Blender.app/Contents/MacOS/Blender
 [Figure tests](../../tests/figure.mjs) check the built binaries offline,
 including direct entry, fallback, both grips, foot iron, seat, boots and
 identical positions and normals on reverse seeks. The two files total
-590,597 bytes (440,411 and 150,186). Checks cover the main cable edges and
-the girder flange and web interiors. They leave some possible collisions
+573,518 bytes (440,411 and 133,107). Checks cover the main cable edges,
+girder flange and web interiors, cigarette contact and separation of
+the hands in a 390 × 844 projection at 135 seconds. They leave some possible collisions
 at the clips, secondary wires, tools and clothing untested. Local review
 used software previews of the meshes. Browser captures, phone readability
 and comparison with the photographs remain for the owner's review.

@@ -70,15 +70,15 @@ function swayPose(shape,position,base){
 }
 
 // The seat, boots and far hand stay supported. The free forearm pivots
-// about its elbow as the sitter settles. Fade the nod into the collar.
+// about its elbow as the sitter settles. Fade the turn into the neck.
 function seatedPose(shape,position,base){
   const moving=[]
   for(let i=0;i<base.length;i+=3){
     const x=base[i],y=base[i+1],z=base[i+2]
     if(y<=.25)continue
-    const breath=smooth((y-.3)/.28)
-    const head=smooth((y-.6)/.09)
-    const arm=smooth((z-.24)/.07)*smooth((y-.25)/.05)*smooth((.48-y)/.08)*smooth((x+.04)/.15)
+    const head=smooth((y-.61)/.08)
+    const arm=smooth((z-.24)/.07)*smooth((y-.25)/.05)*smooth((.49-y)/.05)*smooth((x+.04)/.15)
+    const breath=smooth((y-.3)/.28)*(1-arm)
     if(breath||arm)moving.push([i,breath,head,arm])
   }
   let previous,reach
@@ -87,11 +87,12 @@ function seatedPose(shape,position,base){
     previous=breathe
     reach=gesture
     const a=.16*gesture,c=Math.cos(a)-1,s=Math.sin(a)
-    const b=.11*gesture,h=Math.cos(b)-1,k=Math.sin(b)
+    const b=.3*gesture,h=Math.cos(b)-1,k=Math.sin(b)
     for(const [i,w,head,arm] of moving){
-      const x=base[i],y=base[i+1]
-      position.array[i]=x+w*breathe*.005+head*(h*(x-.13)-k*(y-.68))+arm*(c*(x-.04)-s*(y-.304))
-      position.array[i+1]=y+w*breathe*.003+head*(k*(x-.13)+h*(y-.68))+arm*(s*(x-.04)+c*(y-.304))
+      const x=base[i],y=base[i+1],z=base[i+2]
+      position.array[i]=x+w*breathe*.005+head*(h*(x-.15)+k*(z-.17))+arm*(c*(x-.057)-s*(y-.332))
+      position.array[i+1]=y+w*breathe*.003+arm*(s*(x-.057)+c*(y-.332))
+      position.array[i+2]=z+head*(h*(z-.17)-k*(x-.15))
     }
     position.needsUpdate=true
     shape.computeVertexNormals()
