@@ -6,6 +6,7 @@ import {fracture,replaced} from '../construction/ceremony.js'
 // These descriptions refer to what is visible in a directed close-up.
 export function detailCaption(t){
  const shot=momentAt(t)?.key
+ if(t>=41.307&&t<41.812)return 'Suspender ropes loop over the bolted band.'
  if(shot==='cables')return 'Follow the wire around the wheel. Below, workers adjust the parallel wires in the growing cable.'
  if(shot!=='rivet'||t<52.332)return null
  if(t<fracture)return 'The gun meets the ceremonial gold rivet.'

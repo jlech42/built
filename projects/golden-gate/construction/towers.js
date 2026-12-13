@@ -3,7 +3,7 @@ import {liftStart,liftEnd} from './timeline.js'
 import {receivingCourse,travelingFrame,forge,courseClosed} from './traveler.js'
 import {colors as C,progress,ease,mix,piers,top,halfWidth,sides,ft} from '../research/survey.js'
 import {liftingGang} from './hoist.js'
-const {red,lip,iron,dark,steel,coal,tar,timber,primer}=C
+const {red,lip,iron,dark,steel,coal,tar,timber,wood,planks,primer}=C
 // Column sections step back at the struts. Constant 90 ft cable and leg centers.
 // WCN July 1935, pp.181–185 and Strauss's patent 2,054,995, figures 1–3.
 export const struts=[116.2,156.3,189.8,219.12]
@@ -139,6 +139,21 @@ export function towers(kit){
        let delay=(j+1)*(north?.58:.42)
        phase(begin+delay,Math.min(topped+delay,finish),t=>[0,Math.min(219.6,lift(t-delay)+3.4),0])
        platform(x,0,z,16.63-j*1.08,10.3-j*.32,2,1.375)
+       // An outside ladder passes the lip of both decks. Offset the
+       // second run to the other end of the leg, clear of the forge.
+       const lx=x+(j?-1:1)*(9.18-j*.54),lz=z+side*3.21
+       near(334,()=>{
+         for(let k of sides){
+           box(wood,lx,-.31,lz+k*.32,.116,4.26,.108)
+           for(let h of [0,-2.03])box(coal,lx+(j?.23:-.23),h,lz+k*.32,.51,.126,.112)
+         }
+         for(let n=0;n<12;n++)box(planks,lx,n*.317-2.01,lz,.104,.082,.61)
+         for(let k of sides)for(let n=-2;n<=2;n++){
+           const u=x+n*(16.63-j*1.08+1.375)/6
+           const v=z+k*(10.3-j*.32+1.375)/2
+           beam(wood,u,-2.18,v,u+2.72,-.21,v,.123)
+         }
+       })
        if(j===0)forge(kit,x-4.249,z+side*5.132,.117)
        for(let k of sides){
          for(let n of [-6,0,6])line(coal,x+n,0,z+k*5.36,x+n,13.55,z+k*4.48,.073)

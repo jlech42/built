@@ -3,9 +3,8 @@ import {$} from '../../../engine/interface/ui.js'
 import {sound} from './sound.js'
 import {month,pos,duration,liftTime,fromTick} from '../construction/timeline.js'
 import {moments} from '../cinematography/moments.js'
-import {titleStart,titleEnd} from '../cinematography/cinematography.js'
 import {phaseAt,phases,cameras} from '../lift/motion.js'
-import {chapters,events,detailCaption,about,credits,references,link} from '../research/history.js'
+import {chapters,events,detailCaption,about,credits,references,link,sources} from '../research/history.js'
 import {archive,nearest} from './archive.js'
 import {plate} from './plates.js'
 
@@ -40,7 +39,7 @@ const scene={
     world.querySelector('video')?.addEventListener('seeked',refresh)
   },
   get ready(){return !lost},
-  get titleDuration(){return model?.accelerated?16:0},
+  get titleDuration(){return model?.titleDuration??0},
   draw({p,intro,mode,layer,titleTime,setViews}){
     const t=month(p),lifting=!intro&&liftTime(t)!==null
     const options=!lifting?bridgeViews:model.liveLift?liftViews:recordedViews
@@ -48,7 +47,7 @@ const scene={
     if(options===recordedViews)$('cameras').hidden=true
     if(!intro)model.draw(t,1+options.findIndex(v=>v.id===mode),layer)
     else if(model.accelerated){
-      model.draw(titleStart+(titleEnd-titleStart)*titleTime/16,'title',false)
+      model.drawTitle(titleTime)
       document.body.classList.add('live-title')
     }
   }
@@ -81,7 +80,7 @@ player({
   notes(i){
     const [,,,title,one,two]=chapters[i]
     return '<h3>'+title+'</h3>'+plate(i)+'<p>'+one+'</p><p>'+two+'</p>'+
-      link(...references[i])
+      link(...references[i])+(chapters[i][0]===41.55?link('District key dates · Kermit Moore',sources.key):'')
   },
   archive:archive((...args)=>model?.draw(...args))
 })

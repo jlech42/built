@@ -25,6 +25,66 @@ On December 13, 2026 the [research register](research/README.md) expanded from 2
 
 Local verification with `node --run test` passed, including 11/11 generated scene links and both gallery and scene returns. Browser review remains manual. Open each `?scene=` key on desktop and phone, check Field notes and follow its record back to the paused shot. Compare the November gap and opening film via their separate exhibit links. Close without seeking and scrub backwards across the two opening days. Check the five link-only pages with scripts disabled.
 
+### Third frame review · December 13, 2026
+
+The following IDs identify study sources. The links lead to the public
+records or exhibits. Camera paths, individual workers and tool positions
+are illustrative throughout.
+
+- **Trestle, 17–21 s.** [P31, NPS](https://commons.wikimedia.org/wiki/File:Fort_Point_and_Golden_Gate_Bridge_construction.jpg)
+  shows the paired tracks. [J, Crocker, January 1935](https://www.usmodernist.org/WCN/WCN-1935-01.pdf#page=36)
+  describes the offshore work. The running boards under the signal crew
+  and the gesture seen from the advancing end are inferred. Portrait follows
+  the crew. Landscape pairs the trestle head with the floating crane.
+- **Drainage, 80–85 s.** J, pp. 7 and 9, gives the floor elevation.
+  [B22, District photograph 22](https://www.goldengate.org/exhibits/a-bathtub-for-the-south-tower/)
+  shows inspection wells among forms and reinforcement at a later stage.
+  The well locations, collars, sounding line and brackets are illustrative.
+  The overhead shot keeps the water outside the wall visible during drainage.
+  The late November drawdown follows
+  [K, District key dates](https://www.goldengate.org/bridge/history-research/moments-events/key-dates/).
+  J dates a pumping view December 2. The exposed bed is an interpretation
+  of this interval.
+- **Tower access, 98–142 s.** [T26–T27, District photographs 26–27](https://www.goldengate.org/exhibits/worlds-tallest-bridge-towers/)
+  show several levels of staging at the stepped cells.
+  [L, July 1935, pp. 184–185](https://www.usmodernist.org/WCN/WCN-1935-07.pdf#page=41)
+  describes the traveler and riveting work. The ladder runs, bracing and
+  return under the receiving gallery are inferred. Portrait holds the full
+  traveler. Landscape cuts from the scaffold to both booms before the lift.
+- **Footwalk, 161–165 s.** T24 in the same tower exhibit shows transverse
+  slats, narrow walking boards and several edge lines. [P16, NARA](https://commons.wikimedia.org/wiki/File:California_-_San_Francisco_-_NARA_-_23935573.jpg)
+  shows links between walks. The spacing, line fastenings and worker
+  gripping the line are illustrative. The photographs do not establish
+  the function of each rope.
+- **Compression, 198–200 s.** [S29–S30, District photographs 29–30](https://www.goldengate.org/exhibits/spinning-the-main-cables/)
+  have conflicting captions. The chain, toothed wheels and timber bearers
+  follow Huggins CHS.Huggins.012 (S29). Identifying this as compression
+  equipment is provisional. The control handle, casing, pitch and drive
+  layout are inferred. The links show routing only. The wider carriage
+  carries its own rails. Opening and replacing the footwalk rails locally
+  for its passage is a staging assumption.
+- **Load transfer, 201–203 s.** S30 suggests bolted flanges.
+  [H36–H37, District photographs 36–37](https://www.goldengate.org/exhibits/hanging-the-roadway-deck/)
+  show hanging pairs and the rope path over a band. Each band follows
+  local compression. The loops appear before the associated floor beam.
+  The selected joint, bolt spacing, color and interval between operations
+  are illustrative. See [Q, District statistics](https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/)
+  for rope dimensions.
+- **Access over the gap, 228–237 s.** [P45, NPS](https://commons.wikimedia.org/wiki/File:View_of_Golden_Gate_Bridge_construction.jpg)
+  shows working paths and a cross-link during deck erection. The print
+  has no precise date. The model strips the low walks back to an outboard
+  tread clear of the girder ends and removes it before the final pick.
+  This order and the removal dates are inferred. K gives the October 21
+  derrick accident and identifies Kermit Moore as the first worker killed.
+- **Ceremony, 281–291 s.** [R1, Marin County Free Library](https://contentdm.marinlibrary.org/digital/collection/ggb/id/0/)
+  documents the presentation and [R2](https://contentdm.marinlibrary.org/digital/collection/ggb/id/25/)
+  shows invited guests. Their grouping here is illustrative. K describes
+  the gold breaking up. [A39, District photograph 39](https://www.goldengate.org/exhibits/all-in-a-days-work/)
+  provides a comparison for raised steel heads on the tower. The rolled
+  shoulders on the railing, chipped paint around the die mark and asymmetric
+  mushrooming of the gold are inferred. Neither ceremony print resolves
+  the fractured face.
+
 ### Second frame review · December 13, 2026
 
 - **Fort Point, 60 s.** The low view follows [Sturtevant’s May 31 photograph](references/public/archive8.jpg)

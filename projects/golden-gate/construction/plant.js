@@ -62,10 +62,15 @@ export function railCrane(kit){
  box(timber,x,9.057,0,5.901,.209,6.43)
  derrick(x,h,0,angle,s,incline,coal,-5.62)
  cab(kit,x,h,0,angle,s,incline)
+ // Project the side steps from the moving truck under the signal crew.
+ for(const k of sides){
+   box(timber,6.52,8.46,k*3.49,11.487,.165,.87)
+   for(const u of [1.04,11.91])line(coal,u,8.346,k*3.49,x,8.875,k*2.64,.194)
+ }
  for(let i=0;i<8;i++){
    const k=i%2?1:-1,slot=Math.floor(i/2)
    const xx=slot<2?1.25+slot*1.39:10.25+(slot-2)*1.28
-   person(xx,7.952,k*3.519,i,Math.PI+.52*k,false,false,0,slot===0&&k===1?'signal':slot===1?'lean':'stand')
+   person(xx,8.5425,k*3.519,i,Math.PI+.52*k,false,false,0,slot===0&&k===1?'signal':slot===1?'lean':'stand')
  }
  near(163,()=>{
    for(let k of sides){

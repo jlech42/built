@@ -144,6 +144,28 @@ export function fender(kit){
    pipe(coal,x,floor+.422,z,.912,.926)
    pipe(steel,x,floor+.869,z,1.106,.148)
    pipe(tar,x,floor+.937,z,.831,.047)
+   // Project the lining above the collar. Keep the bore dark and open.
+   for(let n=0;n<12;n++){
+     const at=i=>[x+.409*Math.cos(i*Math.PI/6),floor+1.31,z+.409*Math.sin(i*Math.PI/6)]
+     beam(n%3?steel:coal,...at(n),...at(n+1),.057,.799)
+     beam(tar,...at(n),...at(n+1),.098,.089)
+   }
+ }
+ // Sounding stage on the inside wall.
+ box(wood,13.47,.83,2.52,2.52,.25,3.69)
+ for(let v of [1.06,3.92]){
+   beam(coal,12.3,.705,v,15.19,-1.92,v,.241)
+   box(timber,13.68,.643,v,2.98,.204,.224)
+ }
+ box(0xcaba93,12.59,.955,2.38,1,1,1,Math.PI,'visitor','level')
+ line(steel,12.1,2.11,2.05,12.1,2.11,2.71,.054)
+ line(rope,12.1,2.11,2.38,12.1,floor+.31,2.38,.04)
+ pipe(coal,12.1,floor+.21,2.38,.159,.389)
+ for(let v of [-8.4,8.4]){
+   for(let h of [-2.46,-6.7]){
+     box(timber,14.38,h,v,1.355,.179,8.415)
+     for(let k of [-1,0,1])beam(steel,13.8,h-.09,v+4.2*k,15.14,h-1.47,v+4.2*k,.137)
+   }
  }
  // Interior framing stands on the drained bed. Connect stakes, walers
  // and line shafts visibly, so falling water reveals a complete enclosure.

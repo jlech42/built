@@ -41,21 +41,21 @@ export function ceremony({phase,box}){
  }
  phase(51.84,52.84)
  // Overlapping knots along the railing, thinning towards the road.
- // Leave a wedge through the foreground to the press and ironworkers.
+ // Keep the clearing local to the tools. Guests fill in behind the front rank.
  const groups=[[-11,6,3,2],[-7,5,3,4],[-2,6,4,3],[3,6,3.2,3],
-   [9,6.8,3.3,2],[13,4.8,2,2],[-5,.7,3,2],[1,1.6,3,2.7],
-   [-12,1.7,2,2],[5,-1,2,2],[16,2,2,1.6],[-2,-3,1.6,1.2]]
+   [9,6.8,3.3,2],[7,3.8,3,2.7],[-5,.7,3,2],[1,1.6,3,2.7],
+   [-12,1.7,2,2],[4,.2,2,2],[10,5,2,2],[-2,-1,2,2]]
  for(const [u,v,w,d] of groups){
    for(let i=0;i<w*d*15;i++){
      const x=u+w*(2*random()-1),z=v+d*(2*random()-1)
-     if(z>8.72||Math.abs(x+z-13)<.84+random()*.85)continue
+     if(z>8.72)continue
      if(((x-u)/w)**2+((z-v)/d)**2>random()+.58)continue
      guest(x,z,false)
    }
  }
  for(const k of sides)for(let i=0;i<180;i++){
-   const dx=4.92+random()*10.7
-   if(Math.abs(dx-(k>0?9:11))<.69||dx>13&&random()<.75)continue
+   const dx=4.72+random()*8.1
+   if(dx>10&&random()<.71)continue
    guest(k*dx,10.24+random()*2.02,true)
  }
 }

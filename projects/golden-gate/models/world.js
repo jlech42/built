@@ -1,3 +1,4 @@
+import {remnant} from './remnant.js'
 import {sag} from '../construction/span.js'
 import {directedView} from '../lift/motion.js'
 import {onScreen,liftTime} from '../construction/timeline.js'
@@ -6,7 +7,7 @@ import {insert,recordedInsert} from '../../../engine/renderer/insert.js'
 import {landscape,daylight} from './bay.js'
 import {build,progress,mix,clamp,ease} from './model.js?v=2'
 import {dimensions} from '../interface/dimensions.js'
-import {compose} from '../cinematography/cinematography.js'
+import {compose,titleStart,titleEnd} from '../cinematography/cinematography.js'
 import {garage} from '../construction/coachwork.js'
 import {wardrobe,walking} from '../construction/figures.js'
 import {animateBatch} from './batches.js'
@@ -80,19 +81,7 @@ function webgl(gl){
  const mesh=catchNet.getAttribute('position')
  for(let i=0;i<mesh.count;i++)mesh.setZ(i,sag(2*mesh.getX(i),2*mesh.getY(i)))
  catchNet.computeVertexNormals()
- // The fractured face is illustrative. Deform the end of a short
- // shank in its own coordinates, keeping its buried end round.
- const torn=new T.CylinderGeometry(.5,.5,1,48,5)
- const shank=torn.attributes.position
- for(let i=0;i<shank.count;i++){
-   const x=shank.getX(i),y=shank.getY(i),z=shank.getZ(i)
-   if(y<0)continue
-   const a=Math.atan2(z,x)
-   const r=Math.hypot(x,z),lip=.22*Math.sin(5*a)+.13*Math.cos(9*a)
-   const flare=1+y*(.24+lip)
-   shank.setXYZ(i,x*flare,y+y*(r*(lip+.23*Math.sin(16*a))+.56*x-.37),z*flare)
- }
- torn.computeVertexNormals()
+ const torn=remnant()
  let geometry={catchNet,torn,button:new T.SphereGeometry(.5,48,24),...garage(),...wardrobe(),masonry:masonry(),crown,cube:new T.BoxGeometry(),pipe:new T.CylinderGeometry(.5,.5,1,14),
    ring:new T.CylinderGeometry(.5,.5,1,28),rod:new T.CylinderGeometry(.5,.5,1,7),
    ball:new T.SphereGeometry(.5,9,6),disc:new T.SphereGeometry(.5,7,4),stone:new T.DodecahedronGeometry(.5,0),
@@ -172,6 +161,11 @@ function webgl(gl){
 const gl=canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance'})
 export let liveLift=false
 export const accelerated=!!gl
+// Keep camera and construction imports behind the player's prepare step.
+export const titleDuration=accelerated?16:0
+export function drawTitle(seconds){
+ if(accelerated)draw(titleStart+(titleEnd-titleStart)*seconds/titleDuration,'title',false)
+}
 export const ready=gl?webgl(gl):import('./software.js').then(async module=>{
    const fallback=await module.software(canvas,cam,parts,transform)
    resize=()=>fallback.resize(W,H)

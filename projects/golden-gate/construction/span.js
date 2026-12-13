@@ -123,7 +123,7 @@ export function suspend(kit){
      // Near midspan its boards would otherwise pass through the deck steel.
      const clearance=Math.min(y-road(x),Y-road(X))
      const offset=Math.abs((x+X+span)*.5)-span*.5
-     const removed=clearance<6?rolled(Math.abs(offset),offset<0)-.28:46.612+Math.abs(i-65)*.0231
+     const removed=clearance<6?rolled(Math.abs(offset),offset<0)-.14:46.612+Math.abs(i-65)*.0231
      // The first rope is hauled up from the strait before the footwalks grow
      // out from shore. The line remains continuous as the low point rises.
      if(x>=-span-.01&&X<.01){
@@ -144,23 +144,59 @@ export function suspend(kit){
      for(let s of sides){
        const zz=z+s*1.624
        for(let v of [.612,1.54])line(rope,x,y-2.754,z+s*v,X,Y-2.754,z+s*v,.102)
-       beam(wood,x,y-2.679,z+s*.741,X,Y-2.679,z+s*.741,.847,.094)
+       beam(wood,x,y-2.552,z+s*1.041,X,Y-2.552,z+s*1.041,.482,.094)
        beam(timber,x,y-2.72,zz,X,Y-2.72,zz,.205)
-       for(let offset of [1.16,1.84])beam(rope,x,y-offset,zz,X,Y-offset,zz,.082)
-       for(let n=0;n<3;n++)box(timber,mix(x,X,n/3),mix(y,Y,n/3)-1.97,zz,.107,1.637,.13)
      }
+     // The wider press platform carries its own rails. Clear one bay
+     // ahead of the carriage, restoring the lines as its tail passes.
+     const dates=[pressDate(x),pressDate(X)]
+     for(const [start,end] of [[walk,Math.min(...dates)-.006],[Math.max(...dates)+.006,removed]]){
+       phase(start,end)
+       for(let s of sides){
+         const zz=z+s*1.624
+         for(let offset of [1.16,1.84,2.273])beam(rope,x,y-offset,zz,X,Y-offset,zz,.082)
+         for(let n=0;n<3;n++)box(timber,mix(x,X,n/3),mix(y,Y,n/3)-1.97,zz,.107,1.637,.13)
+       }
+     }
+     phase(walk,removed)
      near(324,()=>{
-       for(let n=0;n<19;n++){
-         let at=n/19
-         box(n%3?planks:timber,mix(x,X,at),mix(y,Y,at)-2.636,z,.265,.125,3.34)
+       const count=i>=26&&i<=30?39:19
+       for(let n=0;n<count;n++){
+         const at=(n+.5)/count
+         box(n%3?planks:timber,mix(x,X,at),mix(y,Y,at)-2.636,z,count===39?.167:.265,.125,3.34)
        }
      })
+     // Strip the middle clear of the floor beam, keeping the outer
+     // tread and its bearer beyond the girder tips until the last lift.
+     if(clearance<6&&removed<46.458&&x>=-span&&X<=0){
+       phase(removed,46.458)
+       const v=z+j*1.624
+       beam(timber,x,y-2.552,z+j*1.041,X,Y-2.552,z+j*1.041,.482,.094)
+       beam(coal,x,y-2.709,z+j*1.041,X,Y-2.709,z+j*1.041,.287,.225)
+       line(rope,x,y-1.16,v,X,Y-1.16,v,.082)
+       for(let n=0;n<3;n++){
+         const u=mix(x,X,n/3),h=mix(y,Y,n/3)
+         box(timber,u,h-2.65,z+j*1.253,.097,.131,.86)
+         line(steel,u,h-2.65,v,u,h-1.16,v,.078)
+       }
+     }
+     if(j===1&&i===28){
+       // Hands on a separate line just below the upper guard rope.
+       phase(32.84,33)
+       const foot=mix(y,Y,.63)-2.505
+       box(0xd0b892,mix(x,X,.63),foot,z+1.134,1,1,1,-Math.PI/2,'visitor','level')
+       line(steel,x,y-1.35,z+1.624,X,Y-1.35,z+1.624,.05)
+       for(const n of [0,1/3,2/3,1]){
+         const u=mix(x,X,n),h=mix(y,Y,n)
+         line(timber,u,h-1.35,z+1.55,u,h-1.35,z+1.705,.134)
+       }
+     }
      if(i%6===3){
        phase(Math.max(walk,32.83),40.84)
        station(kit,x,y,z,j)
      }
      if(i%12===6&&j===1){
-       phase(Math.max(32.71,walk),Math.min(removed,45.66))
+       phase(Math.max(32.71,walk),Math.min(removed,46.458))
        box(timber,x,y-2.743,0,1.13,.205,halfWidth*2)
        for(let dir of sides){
          box(coal,x+.559*dir,y-1.61,0,.079,.079,halfWidth*2)

@@ -2,7 +2,7 @@
 // riding on a machine, must give the same camera after a reverse seek.
 import {mix,clamp,progress,road,cable,span,halfWidth,ease} from '../research/survey.js'
 import {arm} from '../construction/span.js'
-import {shuttle,pressAt} from '../construction/spinning.js'
+import {shuttle,pressAt,grade} from '../construction/spinning.js'
 import {joint,gathering,approach,replaced,clear} from '../construction/ceremony.js'
 import {liftingHeight,pavingAt,reach} from '../construction/floor.js'
 import {liftStart,liftEnd,onScreen,duration} from '../construction/timeline.js'
@@ -17,7 +17,7 @@ const aerial=[-621,87,1924,1.238,612,.486,.443,0,37]
 const low=[-12,68,604,.806,8,.669,.477,0,39]
 const angles=[null,wide,north,deck,point,aerial,low]
 
-function director(t){
+function director(t,portrait){
  const glide=(lo,hi,a,b)=>dolly(a,b,progress(t,lo,hi))
  // A crossing at water level. Track the outbound ferry, then leave it to
  // discover the trestle advancing out of the yard on the opposite shore.
@@ -31,7 +31,14 @@ function director(t){
    const x=342-67.27*(t-2.08),z=-84+13.14*(t-2.08)
    return glide(3.96,6,[x+4,13.2,47,2.12,18.5,.636,.466,z-1.3,42],[x+4,11.1,29,2.51,9.2,.655,.442,z-1.3,42])
  }
- if(t<7.42)return glide(6,7.42,[62,11,181,1.363,56,.543,.449,-29,33],[26,10,119,1.186,30,.643,.458,-23,34])
+ // Portrait follows the signal crew. The wide view includes the barge.
+ if(portrait&&t<7){
+   const run=Math.min(50,(t-2.08)/.096)*335.28/51
+   const x=342-Math.cos(.193)*run,z=-84+Math.sin(.193)*run
+   return glide(6,7,lens([x-9,11,z+8],[x+2,9.81,z+2.7],39,.59,.44),
+     lens([x-5.6,9.96,z+6.4],[x+2,9.61,z+2.81],38,.59,.44))
+ }
+ if(t<7.42)return glide(portrait?7:6,7.42,[62,11,181,1.363,56,.543,.449,-29,33],[26,10,119,1.186,30,.643,.458,-23,34])
  if(t<7.82)return glide(7.42,7.82,lens([107,13,-67],[135.53,5.6,-43.65],36,.612,.445),lens([116,8.5,-63],[134.2,5,-43.6],39,.627,.445))
  if(t<9.96)return glide(7.82,9.96,[61,11,160,1.37,53,.644,.428,-31,36],[27,13,122,1.1,38,.641,.442,-24,37])
  if(t<10.2)return glide(9.96,10.2,lens([134,4.1,2],[185,5.9,-53],33,.623,.426),lens([144,3.2,-13],[184,5.6,-53],34,.637,.446))
@@ -58,8 +65,9 @@ function director(t){
  if(t<24.22)return glide(22.84,24.22,[0,4,113,.665,49,.608,.417,0,34],[0,9,121,.374,26,.601,.449,0,35])
  if(t<26.2)return glide(24.22,26.2,[0,21,168,.928,9,.624,.47,0,35],[0,59,239,.469,34,.655,.44,0,36])
 
- // Approach from the east, matching the direction and height of the first
- // lens in The Lift. Switch back above the receiving cell as the crew bolts up.
+ // Cut from the galleries to the full rig before the lift.
+ if(!portrait&&t<26.82)return glide(26.2,liftStart,lens([55,85,-61],[1,72,-13],40,.622,.443),
+   lens([24,126,-46],[1,116,-13],43,.614,.428))
  if(t<liftStart)return glide(26.2,liftStart,lens([166,121,-145],[0,97,-6],36,.648,.462),lens([135,162,-72],[0,143,-4],37,.619,.463))
  if(t<liftEnd)return lens([116,171,-62],[0,147,-4],37,.614,.442)
  if(t<29.74)return glide(liftEnd,29.74,lens([48,155,-49],[0,140,-11],42,.64,.436),lens([180,221,-133],[0,188,0],38,.657,.426))
@@ -69,8 +77,9 @@ function director(t){
  // then pace a single spinning wheel as it passes the adjusting station.
  if(t<32.84)return glide(31.04,32.84,[-640,104,1468,.742,257,.475,.43,0,36],[-640,99,1387,.59,209,.492,.411,0,36])
  if(t<33){
-   const x=mix(-546,-559,progress(t,32.84,33))
-   return lens([x,cable(x)-.396,halfWidth+.41],[x-48,cable(x-48)-.79,halfWidth],53,.615,.494)
+   const x=mix(-546,-549,progress(t,32.84,33))
+   return lens([x,cable(x)-.59,halfWidth-.57],[x-8,cable(x-8)-(portrait?1.68:.68),halfWidth+.55],
+     portrait?51:53,.549,portrait?.438:.465)
  }
  if(t<35.62)return glide(33,35.62,[0,158,371,.673,226,.696,.422,0,33],[-31,189,182,.42,231,.697,.431,4,37])
  if(t<36.44){
@@ -91,11 +100,16 @@ function director(t){
    return glide(39.42,40.68,lens([x-6.41,y+.57,16.67],[x-.09,y-.36,14.96],36,.631,.401),lens([x-3.03,y+.12,16.35],[x-.19,y-.32,14.96],42,.648,.392))
  }
  if(t<41.264)return glide(40.68,41.264,[-279,126,404,.754,185,.64,.411,0,35],[-232,136,352,.661,158,.651,.429,3,36])
- if(t<41.298){
+ if(t<41.307){
    const x=pressAt(t,1),y=cable(x),z=halfWidth
-   return glide(41.264,41.298,lens([x+9.94,y+4,z+8.4],[x,y-.45,z],34,.623,.435),lens([x+6.49,y+.99,z+6.94],[x,y-.41,z],39,.622,.435))
+   return glide(41.264,41.307,lens([x+7.9,y+7.9*grade(x)-1.12,z+5],[x,y-.54,z+.24],36,.607,.42),
+     lens([x+6.7,y+6.7*grade(x)-.96,z+3.25],[x,y-.54,z+.24],42,.591,.417))
  }
- if(t<41.812)return glide(41.298,41.812,[-21,117,368,.728,131,.7,.44,0,35],[-63,112,311,.576,114,.687,.427,0,35])
+ if(t<41.812){
+   const x=-152.4,y=cable(x),z=halfWidth
+   return glide(41.307,41.812,lens([x-2.6,y+1.63,z+3.32],[x,y+.04,z],43,.614,.43),
+     lens([x-1.78,y+.31,z+3.5],[x,y-.24,z],45,.596,.446))
+ }
 
  // The derricks work from the towers toward midspan. Stay close to the
  // barge and keep the incoming beam in view as it clears the water.
@@ -153,8 +167,8 @@ function director(t){
  return glide(52.889,52.91,[0,106,524,.453,141,.743,.43,0,34],wide)
 }
 const closeLenses=[[3.96,6],[7.42,7.82],[9.96,10.2],[15.05,16.22],[18.11,19.89],
- [21.74,22.84],[liftEnd,29.74],[32.84,33],[35.62,36.86],[39.42,40.68],
- [41.264,41.298],[41.812,44.7],[46.458,47.42],[50.48,50.516],[gathering,52.889]]
+ [6,7],[21.74,22.84],[liftEnd,29.74],[32.84,33],[35.62,36.86],[39.42,40.68],
+ [41.264,44.7],[46.458,47.42],[50.48,50.516],[gathering,52.889]]
 const closeShot=t=>closeLenses.some(([a,b])=>t>=a&&t<b)
 // An introductory pass over the late-summer works. The timeline itself
 // always opens on the January 1933 ferry, even after returning to the title.
@@ -171,7 +185,7 @@ function title(t,aspect){
 }
 export function compose(t,mode,aspect){
  if(mode==='title')return title(t,aspect)
- let [x,y,d,theta,h,sx,sy,z,fov]=angles[mode]||director(t)
+ let [x,y,d,theta,h,sx,sy,z,fov]=angles[mode]||director(t,aspect<1)
  const narrow=clamp((1.39-aspect)*1.32)
  // Portrait compositions in which a simple crop loses one of the two
  // endpoints. Frame the tramway down its axis and look along the final gap.

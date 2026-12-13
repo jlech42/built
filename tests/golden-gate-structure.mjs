@@ -31,6 +31,41 @@ export function verifyStructure(parts){
  assert.deepEqual(perimeterAt(0),perimeterAt(1))
  assert.equal(parts.filter(p=>p.start===21.74&&p.end===22.84&&p.shape==='pipe'&&close(size(p),.912)).length,8)
 
+ // Keep the signal crew on the moving truck, including at the #t=20 cut.
+ const signal=parts.find(p=>p.shape==='signal'&&p.end===7)
+ const step=parts.find(p=>p.motion===signal.motion&&close(size(p),11.487))
+ same(step.m[13]+size(step,4)/2,signal.m[13])
+ // J and B22. Inspection tubes project above all eight collars.
+ const linings=parts.filter(p=>p.start===21.74&&p.end===22.84&&close(size(p,8),.799))
+ assert.equal(linings.length,8*12)
+ assert.ok(linings.every(p=>p.m[13]+size(p,8)/2>floor+1.6))
+ const sounder=parts.find(p=>p.shape==='level'&&p.start===21.74)
+ assert.ok(parts.some(p=>p.shape==='rod'&&close(p.m[12],sounder.m[12]-.49)&&
+   close(p.m[13],sounder.m[13]+1.155)&&close(p.m[14],sounder.m[14])))
+ // T26–27. A ladder follows each of the two moving galleries per leg.
+ const rungs=parts.filter(p=>p.motion&&close(size(p),.104)&&close(size(p,8),.61)&&close(size(p,4),.082))
+ assert.equal(new Set(rungs.map(p=>p.motion)).size,8)
+ for(const move of new Set(rungs.map(p=>p.motion))){
+   const ys=rungs.filter(p=>p.motion===move).map(p=>p.m[13])
+   assert.equal(ys.length,12)
+   assert.ok(Math.min(...ys)<-2&&Math.max(...ys)>1)
+ }
+ // T24. Put both boots over the narrow walk and both gloves on the rail.
+ const hand=parts.find(p=>p.shape==='level'&&p.start===32.84).m
+ const under=parts.find(p=>close(size(p),.482)&&p.start<=32.84&&p.end>33&&
+   Math.abs(hand[12]-p.m[12])<7.62&&Math.abs(hand[14]-p.m[14])<.16)
+ const at=p=>p.m[13]+(hand[12]-p.m[12])*p.m[5]/p.m[4]
+ same(at(under)+.047,hand[13])
+ const rail=parts.find(p=>p.start===32.84&&p.shape==='rod'&&close(p.m[14],hand[14]+.49)&&close(size(p),.05))
+ same(at(rail),hand[13]+1.155)
+ // P45. A narrower tread bridges the gap without occupying the beam seats.
+ const paths=parts.filter(p=>p.end===46.458&&close(size(p),.482))
+ assert.ok(paths.length>=20)
+ for(const p of paths){
+   assert.ok(Math.abs(p.m[14])-.241>27.71/2)
+   assert.ok(parts.some(b=>b.end===p.start&&close(b.m[12],p.m[12])&&close(b.m[14],p.m[14])&&close(size(b),.482)))
+ }
+
  // A live east-leg shop unit matches the study's true pose all the way
  // through the cut, including backward seeks and the seat instant.
  const webs=parts.filter(p=>p.motion&&p.end===liftEnd&&close(size(p,4),length)&&close(size(p,8),2*cell))
@@ -61,12 +96,41 @@ export function verifyStructure(parts){
      same(round[5]+loose[5],Math.hypot(b-a,cable(b)-cable(a)))
    }
  }
+ // Clear one bay ahead of the press and return the rails behind it.
+ const guards=parts.filter(p=>close(size(p),.082)&&close(p.m[14],halfWidth+1.624)&&
+   close(p.m[12],-152.4-7.62))
+ const visible=t=>guards.filter(p=>p.start<=t&&t<p.end).length
+ assert.deepEqual([39,pressDate(-152.4-7.62),42].map(visible),[3,0,3])
+ // S29. Each pin joins exactly two plates, including at the six turns.
+ const chain=parts.filter(p=>p.c===0x514639&&p.start===40.692)
+ assert.equal(chain.length,4*2*6*12)
+ const endsAt=new Map()
+ for(const p of chain){
+   if(!endsAt.has(p.motion))endsAt.set(p.motion,new Map())
+   const joints=endsAt.get(p.motion)
+   for(const side of [-1,1]){
+     const key=[0,1,2].map(i=>Math.round((p.m[12+i]+side*.5*p.m[4+i]*(1-.009/size(p,4)))*1e5)).join()
+     joints.set(key,(joints.get(key)||0)+1)
+   }
+ }
+ for(const joints of endsAt.values())assert.ok([...joints.values()].every(n=>n===2))
  const bands=parts.filter(p=>p.shape==='rod'&&close(size(p),1.104))
  const legs=parts.filter(p=>p.shape==='rod'&&!p.radius&&close(size(p),ropeDiameter))
  assert.equal(bands.length,250)
  assert.equal(legs.length,bands.length*4)
  for(const p of bands)assert.ok(p.start>pressDate(p.m[12]))
 
+ // H37 and S30. The insert spans bare wire, band and two complete loops.
+ const hero=bands.find(p=>close(p.m[12],-152.4)&&p.m[14]>0)
+ const loops=parts.filter(p=>p.radius===221&&close(size(p),ropeDiameter)&&Math.abs(p.m[12]+152.4)<.4&&p.m[14]>0)
+ assert.equal(loops.length,14)
+ assert.ok(hero.start>41.307&&loops.every(p=>p.start>hero.start&&p.start<41.55))
+ for(const side of [-1,1]){
+   const rope=loops.filter(p=>Math.sign(p.m[12]-hero.m[12])===side)
+   assert.equal(rope.length,7)
+   assert.ok(rope[0].m[14]>halfWidth+.55&&rope.at(-1).m[14]<halfWidth-.55)
+   assert.ok(rope[3].m[13]>hero.m[13]+side*.255*(cable(-152.3)-cable(-152.5))*5+.59)
+ }
  // Only one center girder. Its installed web takes over at the exact
  // elevation and plan position of the moving one.
  const girders=parts.filter(p=>close(size(p,8),27.42)&&close(size(p),.243))
