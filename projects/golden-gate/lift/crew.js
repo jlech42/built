@@ -219,9 +219,14 @@ function lookout(scene,m,s){
     skull.rotation.set(-.13-.155*moving+.036*Math.sin(t),-.16+.27*Math.cos(.76*t),-.05)
   }
 }
-export function crew(scene,m){
+export function* crew(scene,m){
   const receive=ironworker(scene,m,-.783,.093,4.132,-.31)
-  const lookouts=both.map(s=>lookout(scene,m,s))
+  yield
+  const lookouts=[]
+  for(const s of both){
+    lookouts.push(lookout(scene,m,s))
+    yield
+  }
   const others=[]
   for(let [x,y,z,a] of [[-4.83,.09,2.76,-.67],[-27.88,-12.19,6.21,-2],[-15.95,jump+.31,2.88,-.78],[-12.12,jump+.31,3.18,-2.6],[-.25,-12.19,6.21,-2.9],[-24.3,jump+.31,3.02,-1.8]]){
     const g=group(scene,x,y,z)

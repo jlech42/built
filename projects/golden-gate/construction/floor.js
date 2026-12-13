@@ -37,7 +37,7 @@ export function liftingHeight(t,start,pick,end,at){
 // Lift the beam by two bridles. Keep the hook, the falls from the boom,
 // both bridles and the permanent girder on the same working line. Like
 // the other picks, the last one is illustrative within the compressed time.
-export function rigFloor(kit,move,j,start,pick,end){
+export function rigFloor(kit,move,j,start,pick,end,paired=false){
  const {phase,box,line}=kit
  const pose=t=>{
    const [x,h]=move(t)
@@ -47,7 +47,9 @@ export function rigFloor(kit,move,j,start,pick,end){
    const [x,high,low]=pose(t),bottom=low+4.21
    return [x,(high+bottom)*.5,0,high-bottom]
  })
- for(let s of sides)box(coal,reach,0,s*.139,.081,1,.081)
+ // The two falls have a lit side and a shaded side. Tag only the
+ // moving lines for minimum-width rendering in the distant paired picks.
+ for(let s of sides)box(paired&&s===j?0xd2c9ad:coal,reach,0,s*.139,.081,1,.081).hoist=paired
  const block=t=>{const [x,,low]=pose(t);return [x,low,0]}
  phase(start,end,block)
  box(tar,reach,4.21,0,.494,.576,.491)
@@ -55,7 +57,7 @@ export function rigFloor(kit,move,j,start,pick,end){
  line(iron,reach,4.028,0,reach,3.741,0,.176)
  phase(pick,end,block)
  for(let k of sides){
-   line(rope,reach,3.78,0,reach,1.64,k*7.21,.096)
+   line(paired?0xbab19a:rope,reach,3.78,0,reach,1.64,k*7.21,.096).hoist=paired
    line(tar,reach,3.87,0,reach,1.72,k*7.21,.049)
    line(coal,reach-.306,1.56,k*7.21,reach+.306,1.56,k*7.21,.235)
    for(let side of sides){

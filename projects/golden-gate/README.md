@@ -126,10 +126,16 @@ and frame rate await review. No study images were added.
 ### Reading the work fronts · December 13, 2026
 
 - **Closing the gap.** Stop at 232 s for October and at 234 s for November.
-  The [November 12 view](references/public/archive4.jpg) shows facing derricks.
-  It does not establish which derrick made the last pick, how the beam arrived
+  The [November 12 view](references/public/archive4.jpg) and
+  [P43, US Navy NH 51386](https://commons.wikimedia.org/wiki/File:US_Navy_aircraft_carriers_passing_under_the_Golden_Gate_Bridge_in_November_1936.jpg)
+  show facing derricks.
+  Neither establishes which derrick made the last pick, how the beam arrived
   or the precise size of the opening. The earlier paired lifts, the advance
   of the travelers, and the single south-side pick from a barge are illustrative.
+  The wide view exaggerates the width and light on the paired hoist lines
+  so they remain visible over water. The camera then turns toward broadside
+  to separate the hanger ends from the outboard walks. P45 above supports
+  the presence of the walks during erection. Their removal date remains uncertain.
   Follow the center web from the deck of the barge at 237.29 s to its seat
   at about 244.06 s. The join date remains disputed below.
 - **Net.** The [District’s Safety First account](https://www.goldengate.org/bridge/history-research/bridge-construction/construction/)
@@ -210,10 +216,15 @@ The landscape and portrait title images come from that same camera.
   scene for 38 seconds in spring 1935. It keeps one WebGL context, one set of
   controls and one playhead. The camera menu switches to the six lift
   angles during that shot and returns to the bridge views at either cut.
+  The lift code loads with the main view. Idle preparation starts at 80.2 s
+  and builds the second terrain mesh from the same elevation buffer.
+  Seeking into the lift finishes any remaining work before choosing a camera.
 - The [bay](models/bay.js) combines terrain, low clouds, wakes and breaking
   water. [Instance batches](models/batches.js) retain stationary geometry
   between installation or removal dates. The CPU fallback draws simpler
   surfaces, detailed nearby silhouettes and a seekable recording of the lift.
+  The ten bay WebP maps keep the JPEG dimensions, embedded profiles and
+  shader sampling. The originals remain available for shared references.
 - [Engineering notes and credits](research/history.js) distinguish historical
   evidence from illustrative decisions. Archive camera 6 was refit to the
   January 1934 print using the pier, legs, headland, shoreline and island.

@@ -65,10 +65,10 @@ function director(t,portrait){
  if(t<24.22)return glide(22.84,24.22,[0,4,113,.665,49,.608,.417,0,34],[0,9,121,.374,26,.601,.449,0,35])
  if(t<26.2)return glide(24.22,26.2,[0,21,168,.928,9,.624,.47,0,35],[0,59,239,.469,34,.655,.44,0,36])
 
- // Cut from the galleries to the full rig before the lift.
- if(!portrait&&t<26.82)return glide(26.2,liftStart,lens([55,85,-61],[1,72,-13],40,.622,.443),
-   lens([24,126,-46],[1,116,-13],43,.614,.428))
- if(t<liftStart)return glide(26.2,liftStart,lens([166,121,-145],[0,97,-6],36,.648,.462),lens([135,162,-72],[0,143,-4],37,.619,.463))
+ // Keep the traveler and suspended steel together until the cut.
+ if(t<liftStart)return glide(26.2,liftStart,
+   lens(portrait?[166,121,-145]:[109,119,-151],[0,97,-6],36,.648,.462),
+   lens([135,162,-72],[0,143,-4],37,.619,.463))
  if(t<liftEnd)return lens([116,171,-62],[0,147,-4],37,.614,.442)
  if(t<29.74)return glide(liftEnd,29.74,lens([48,155,-49],[0,140,-11],42,.64,.436),lens([180,221,-133],[0,188,0],38,.657,.426))
  if(t<31.04)return glide(29.74,31.04,[0,112,547,.704,115,.692,.449,0,35],wide)
@@ -128,7 +128,11 @@ function director(t,portrait){
  if(t<45.65)return glide(44.7,45.65,[0,108,601,.619,181,.742,.405,0,34],[-74,111,616,.46,210,.691,.416,0,35])
  if(t<46)return [-640,83,487,1.576,221,.549,.404,0,33]
  if(t<46.34)return glide(46,46.34,[-640,83,336,1.576,147,.549,.404,0,33],[-640,83,245,1.461,128,.597,.418,0,34])
- if(t<46.458)return glide(46.34,46.458,[-640,56,181,1.09,125,.579,.427,0,42],[-640,49,169,1.31,91,.584,.422,0,43])
+ // Look between the truss ends. Separate the two lines of sockets
+ // and keep each outer tread above its own free ends.
+ if(t<46.458)return glide(46.34,46.458,
+   lens([-596,122,140],[-640,55,0],50,.579,.449),
+   lens([-613,115,123],[-640,53,0],56,.584,.463))
  if(t<46.534){
    const x=-span/2,y=liftingHeight(t,46.34,46.458,46.568,x)
    return glide(46.458,46.534,[x,y+4,56,1.994,13,.585,.455,0,39],[x,y+9.2,58,2.151,51,.609,.422,0,43])
@@ -204,7 +208,7 @@ export function compose(t,mode,aspect){
    }else if(t>=45.65&&t<46.458){
      portrait=t<46?lens([-96,319,334],[-640,84,0],48,.483,.368):
        t<46.34?lens([-312,208,167],[-640,84,0],45,.493,.344):
-       dolly(lens([-495,166,128],[-640,58,0],47,.5,.36),lens([-536,118,138],[-640,52,0],51,.5,.36),progress(t,46.34,46.458))
+       dolly(lens([-578,123,145],[-640,56,0],58,.5,.375),lens([-603,115,124],[-640,53,0],66,.5,.38),progress(t,46.34,46.458))
    }
    if(portrait)return dolly([x,y,d,theta,h,sx,sy,z,fov],portrait,narrow)
  }

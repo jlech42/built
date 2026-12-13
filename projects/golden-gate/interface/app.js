@@ -36,12 +36,13 @@ const scene={
     }
     canvas.addEventListener('webglcontextlost',()=>status(true))
     canvas.addEventListener('webglcontextrestored',()=>status(false))
-    world.querySelector('video')?.addEventListener('seeked',refresh)
+    world.addEventListener('seeked',refresh,true)
   },
   get ready(){return !lost},
   get titleDuration(){return model?.titleDuration??0},
   draw({p,intro,mode,layer,titleTime,setViews}){
     const t=month(p),lifting=!intro&&liftTime(t)!==null
+    if(!intro)model.prepareLift?.(t)
     const options=!lifting?bridgeViews:model.liveLift?liftViews:recordedViews
     setViews(options)
     if(options===recordedViews)$('cameras').hidden=true

@@ -11,7 +11,7 @@ import {steelHeight} from '../projects/golden-gate/construction/towers.js'
 import {remnant} from '../projects/golden-gate/models/remnant.js'
 import {shuttle,grade,pressAt} from '../projects/golden-gate/construction/spinning.js'
 import {liftingHeight} from '../projects/golden-gate/construction/floor.js'
-import {span,halfWidth,cable} from '../projects/golden-gate/research/survey.js'
+import {span,halfWidth,cable,road} from '../projects/golden-gate/research/survey.js'
 import {chapters,photos,events,detailCaption} from '../projects/golden-gate/research/history.js'
 
 // The chapter list, URL, range control and film must all land on the
@@ -99,11 +99,24 @@ for(const aspect of [390/844,1.6,16/9]){
  if(aspect>1)frame(month(20/duration),[[-41,1,-35],[-51,27,-35],[32,8,-24],[43,28,-27]])
  // Boom tips, blocks and hanging steel before the cut into the lift.
  frame(month(104/duration),[[0,166,-23.63],[0,165,24.27],[0,124,-23.63],[0,105,24.27]])
- if(aspect<1)frame(month(100/duration),[[0,134,-20.27],[0,135,19.3],[0,98,-20.27]])
+ frame(month(100/duration),[[0,134,-20.27],[0,135,19.3],[0,98,-20.27]])
  frame(month(100/duration),[[9.18,79.54,-16.926],[9.18,83.1,-16.926],[0,81.55,-19]])
  frame(month(60/duration),[[343,61,16],[343,61,-16],[433,20,4],[463,4,24]])
  frame(month(184/duration),[[0,227,0],[-span,227,0]])
  frame(month(240/duration),[[-625,73,-16]])
+ // Look through the opening from the phone and both laptop frames.
+ // At the socket, the ray must pass under its own walk and clear the
+ // entire opposite cable assembly (above one, below the other).
+ for(let n=0;n<=12;n++){
+   const t=46.34+.11799*n/12,x=-span/2,y=road(x)-1.54
+   frame(t,[[x-15,104,0],[x+15,104,0],[x,y,halfWidth],[x,y,-halfWidth]])
+   for(const s of [-1,1]){
+     const z=s*halfWidth,eye=camera.position
+     const ray=at=>y+(eye.y-y)*(at-z)/(eye.z-z)
+     assert.ok(ray(z+s*1.19)<cable(x)-2.8215-.45)
+     assert.ok(s>0?ray(-z)<cable(x)-4:ray(-z)>cable(x)+1)
+   }
+ }
  for(let n=0;n<72;n++){
    const t=36.44+.42*n/72,x=shuttle(t),y=cable(x)+1.477,a=Math.atan(grade(x))
    const at=(u,v)=>[x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a),halfWidth-.62]

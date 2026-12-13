@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {ft,span,road,cable,halfWidth,ends} from '../projects/golden-gate/research/survey.js'
 import {liftAt,seat,cell,centre,length} from '../projects/golden-gate/lift/motion.js'
-import {liftStart,liftEnd,liftTime} from '../projects/golden-gate/construction/timeline.js'
+import {liftStart,liftEnd,liftTime,month,duration} from '../projects/golden-gate/construction/timeline.js'
+import {resolveHoist} from '../projects/golden-gate/models/batches.js'
 import {perimeterAt,pours,bents,dismount,returnToSite,floor,stage,crest,wall,radius,straight} from '../projects/golden-gate/construction/fender.js'
 import {housing,bay,frame,stations,marinGrade,northLength} from '../projects/golden-gate/construction/marin.js'
 import {shuttle,pressAt,pressDate,compressionChord,ropeDiameter} from '../projects/golden-gate/construction/spinning.js'
@@ -154,6 +155,31 @@ export function verifyStructure(parts){
  same(waiting.motion(46.34)[0]+waiting.m[12],-span/2)
  same(waiting.motion(beam.start)[1]+waiting.m[13],cradle)
  const active=t=>girders.filter(p=>p.motion&&p.start<=t&&p.end>t)
+ // At 232 s both moving girders have falls from the boom to the
+ // block. Distance compensation must leave both contacts fixed.
+ const wide=month(232/duration)
+ assert.equal(active(wide).length,2)
+ for(const g of active(wide)){
+   const [base,web]=g.motion(wide)
+   const rig=parts.filter(p=>p.hoist&&p.start<=wide&&wide<p.end&&close(p.m[12],g.m[12]))
+   assert.equal(rig.length,4)
+   const falls=rig.filter(p=>p.shape==='cube')
+   assert.equal(falls.length,2)
+   assert.ok(falls.find(p=>p.m[14]>0).c>falls.find(p=>p.m[14]<0).c)
+   for(const fall of falls){
+     const [x,y,,length]=fall.motion(wide)
+     same(x,base)
+     same(y-length/2,web+4.21)
+     same(y+length/2,road(x)+2.24+(1.14+27.43*Math.sin(.941))*.867)
+     const m=fall.m.slice()
+     resolveHoist(m,0,{x:m[12],y:0,z:20})
+     assert.deepEqual(m,fall.m)
+     resolveHoist(m,0,{x:m[12],y:0,z:500})
+     assert.ok(Math.abs(m[0])>.5&&Math.abs(m[0])<1)
+     assert.deepEqual(m.slice(4,8),fall.m.slice(4,8))
+     assert.deepEqual(m.slice(12),fall.m.slice(12))
+   }
+ }
  for(const t of [46.34,46.3667,46.458,46.51,46.5679,46.34])assert.equal(active(t).length,1)
  for(const k of [-1,1]){
    const next=girders.find(p=>!p.motion&&close(p.m[12],-span/2+k*50*ft))

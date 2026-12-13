@@ -2,6 +2,7 @@
 // and the same construction intervals with a smaller, software depth buffer.
 import * as T from '../../../engine/renderer/three.js'
 import {onScreen} from '../construction/timeline.js'
+import {resolveHoist} from './batches.js'
 import {profiles} from './profiles.js'
 import {masonry} from './fort.js'
 import {clamp} from '../research/survey.js'
@@ -30,7 +31,7 @@ async function relief(){
 
 async function skyMap(){
  const photo=new Image()
- photo.src='bay/clouds.jpg'
+ photo.src='bay/clouds.webp'
  await photo.decode()
  const c=document.createElement('canvas')
  c.width=1024;c.height=512
@@ -202,6 +203,7 @@ export async function software(canvas,cam,parts,transform){
      let m=p.m,r=radius
      if(p.motion){
        moved.set(m);transform(moved,0,p.motion.v);m=moved
+       if(p.hoist&&!survey)resolveHoist(m,0,cam.position)
        if(p.motion.v.length>3)r=.5*size(m)
      }
      const x=m[12],y=m[13],d=m[14]

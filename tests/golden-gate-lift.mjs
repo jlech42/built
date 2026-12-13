@@ -8,6 +8,7 @@ import {
 } from '../projects/golden-gate/lift/motion.js'
 import {steel} from '../projects/golden-gate/lift/steel.js'
 import {crew} from '../projects/golden-gate/lift/crew.js'
+import {finish} from '../projects/golden-gate/lift/render.js'
 import {onScreen,liftStart,liftTime,month,duration as storyDuration} from '../projects/golden-gate/construction/timeline.js'
 
 assert.equal(duration,38)
@@ -77,7 +78,7 @@ for(let i=0;i<=duration*60;i++){
 // Check the actual articulated hierarchy, including all moving lines and the
 // worker's gesture. Sampling the timeline alone cannot catch accumulated poses.
 const m=new Proxy({}, {get:(o,key)=>o[key]??=new T.MeshStandardMaterial()})
-const scene=new T.Scene(), move=steel(scene,m), gesture=crew(scene,m)
+const scene=new T.Scene(), move=finish(steel(scene,m)), gesture=finish(crew(scene,m))
 function frame(t){
   move(t)
   gesture(t)

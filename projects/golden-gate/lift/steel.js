@@ -347,7 +347,7 @@ function tackle(g,m){
   }
   k.finish()
 }
-export function steel(scene,m){
+export function* steel(scene,m){
   const rig=group(scene), fixed=kit(rig,m)
   rig.name='tower'
   const {box,bar,rope,wood}=fixed
@@ -364,6 +364,7 @@ export function steel(scene,m){
     }
     // Outside shell steps in towards the corners.
     column(fixed,cx,-2*length,0,3,11,false,2)
+    yield
     for(let i of both){
       column(fixed,cx+2.5*cell*i,-2*length,0,2,3,false,cx===east&&i===1?1:2)
       if(cx===west||i===-1)column(fixed,cx+2.5*cell*i,0,0,2,3,false)
@@ -373,6 +374,7 @@ export function steel(scene,m){
       // A tall wall to the left of the staging, shorter sections behind.
       column(fixed,cx,0,-3*cell,3,3,false)
     }else column(fixed,cx,0,0,3,7,false)
+    yield
     for(let y of [-12.3,-24.6]){
       for(let j of both){
         wood(0x926641,cx,y,j*6.353,9.77,.22,1.128)
@@ -395,10 +397,13 @@ export function steel(scene,m){
   column(fixed,0,-length,0,2,3,true)
   splice(rig,fixed,m)
   stage(fixed,rig,m)
+  yield
   const traveler=kit(group(rig,0,jump,0),m)
   derrickBase(traveler)
   traveler.finish()
+  yield
   fixed.finish()
+  yield
   const load=group(scene),plates=kit(load,m)
   load.name='section'
   column(plates,0,0,0)

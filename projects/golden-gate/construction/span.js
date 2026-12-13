@@ -441,7 +441,7 @@ export function suspend(kit){
      const beats=[41.812,...[12,22,32,40].map(i=>rolled(panel*i,true))]
      for(let i=0;i<beats.length-1;i++){
        const start=beats[i],finish=beats[i+1],pick=i?mix(start,finish,.292):start
-       rigFloor(kit,f,j,start,pick,finish)
+       rigFloor(kit,f,j,start,pick,finish,i===beats.length-2)
      }
      // Only one girder belongs on the center line. The San Francisco
      // derrick lowers its empty hook and picks it before the barge leaves.

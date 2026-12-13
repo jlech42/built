@@ -5,30 +5,54 @@ import {centre, north, seat, ferryAt} from './motion.js'
 
 // Convert the surveyed model's south/up/west into this camera's east/up/south.
 // Retain the full sampling grid on the headlands, thin the distant ridges.
-function headlands(buffer){
+function* headlands(buffer){
   const [w,h]=new Uint16Array(buffer,0,2), n=w*h
   const south=new Int16Array(buffer,4,w),west=new Int16Array(buffer,4+w*2,h)
   const off=4+2*(w+h)
   const heights=new Int16Array(buffer,off,n),ao=new Uint8Array(buffer,off+n*2,n)
-  const pts=[],light=[],tris=[]
   const columns=[],rows=[]
   for(let x=0;x<w;x+=south[x]<-3400||south[x]>-300?3:1)columns.push(x)
   for(let y=0;y<h;y+=Math.abs(west[y])>2200?3:1)rows.push(y)
-  const stride=columns.length
-  for(let j=0;j<rows.length;j++)for(let i=0;i<stride;i++){
-    const k=columns[i]+rows[j]*w
-    const a=pts.length/3,b=a-1,c=b-stride,d=a-stride
-    pts.push(centre-west[rows[j]],heights[k]/32-seat,south[columns[i]])
-    light.push(ao[k]/255)
-    if(i&&j&&Math.max(pts[a*3+1],pts[b*3+1],pts[c*3+1],pts[d*3+1])>-seat-.1){
-      tris.push(a,c,b,c,a,d)
-    }
+  const stride=columns.length,count=stride*rows.length
+  const pts=new Float32Array(count*3),light=new Float32Array(count),tris=new Uint32Array(count*6)
+  // Accumulate the same area-weighted normals as computeVertexNormals,
+  // one strip at a time so the full grid never blocks a playback frame.
+  const normals=new Float32Array(count*3)
+  const ab=new T.Vector3(),cb=new T.Vector3(),origin=new T.Vector3()
+  let used=0
+  function vertex(i){
+    tris[used++]=i
+    normals[3*i]+=cb.x
+    normals[3*i+1]+=cb.y
+    normals[3*i+2]+=cb.z
   }
+  function face(a,b,c){
+    origin.fromArray(pts,3*b)
+    ab.fromArray(pts,3*a).sub(origin)
+    cb.fromArray(pts,3*c).sub(origin).cross(ab)
+    vertex(a);vertex(b);vertex(c)
+  }
+  for(let j=0;j<rows.length;j++){
+   if(j%64===0)yield
+   for(let i=0;i<stride;i++){
+    const k=columns[i]+rows[j]*w
+    const a=j*stride+i,b=a-1,c=b-stride,d=a-stride
+    pts[3*a]=centre-west[rows[j]]
+    pts[3*a+1]=heights[k]/32-seat
+    pts[3*a+2]=south[columns[i]]
+    light[a]=ao[k]/255
+    if(i&&j&&Math.max(pts[a*3+1],pts[b*3+1],pts[c*3+1],pts[d*3+1])>-seat-.1){
+      face(a,c,b);face(c,a,d)
+    }
+   }
+  }
+  yield
   const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(pts,3))
-  geo.setAttribute('cavity',new T.Float32BufferAttribute(light,1))
-  geo.setIndex(tris)
-  geo.computeVertexNormals()
+  geo.setAttribute('position',new T.BufferAttribute(pts,3))
+  geo.setAttribute('cavity',new T.BufferAttribute(light,1))
+  geo.setIndex(new T.BufferAttribute(tris.slice(0,used),1))
+  geo.setAttribute('normal',new T.BufferAttribute(normals,3))
+  geo.normalizeNormals()
   return geo
 }
 
@@ -238,12 +262,10 @@ export function fullPass(uniforms,fragmentShader){
   quad.frustumCulled=false
   return quad
 }
-export async function bay(textures){
-  const scene=new T.Scene()
+export async function loadBay(){
   const loader=new T.TextureLoader()
   async function texture(name) {
-    if(textures?.[name]?.value)return textures[name].value
-    const t=await loader.loadAsync('bay/'+name+'.jpg')
+    const t=await loader.loadAsync('bay/'+name+'.webp')
     t.wrapS=t.wrapT=T.RepeatWrapping
     return t
   }
@@ -252,6 +274,14 @@ export async function bay(textures){
     if(!r.ok)throw Error('Missing terrain file '+name)
     return r.arrayBuffer()
   }
+  const maps=await Promise.all([binary('ridges'),binary('swell'),binary('shore'),
+    ...['clouds','scrub','outcrop','bluff'].map(texture)])
+  return bay(...maps)
+}
+
+// The embedded shot gets the main scene's decoded data synchronously.
+export function* bay(dem,wave,shore,clouds,scrub,rock,cliffs){
+  const scene=new T.Scene()
   function data(array,w,h,format,repeat){
     const t=new T.DataTexture(new Uint8Array(array),w,h,format)
     t.minFilter=T.LinearMipMapLinearFilter;t.magFilter=T.LinearFilter
@@ -259,8 +289,6 @@ export async function bay(textures){
     t.generateMipmaps=true;t.needsUpdate=true
     return t
   }
-  const [dem,wave,shore,clouds,scrub,rock,cliffs]=await Promise.all([
-    binary('ridges'),textures?.waves?.value||binary('swell'),textures?.shore?.value||binary('shore'),...['clouds','scrub','outcrop','bluff'].map(texture)])
   const sun=new T.Vector3(.94,.413,.164).normalize()
   const u={viewRay:{value:new T.Matrix4()},sec:{value:0},datum:{value:seat},
     sun:{value:sun},boat:{value:new T.Vector3()},clouds:{value:clouds},scrub:{value:scrub},
@@ -268,7 +296,9 @@ export async function bay(textures){
     shore:{value:shore.isTexture?shore:data(shore,1200,960,T.RedFormat,false)}}
   const sky=fullPass(u,sea)
   sky.renderOrder=-1000
-  scene.add(sky,new T.Mesh(headlands(dem),new T.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:landscape})))
+  const land=yield* headlands(dem)
+  scene.add(sky,new T.Mesh(land,new T.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:landscape})))
+  yield
   const farCam=new T.PerspectiveCamera(35,1,30,26000)
   const target=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1,T.UnsignedIntType)})
   const fogTarget=new T.WebGLRenderTarget(1,1,{depthBuffer:false})

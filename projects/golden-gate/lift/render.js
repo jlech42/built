@@ -1,18 +1,21 @@
+import {liftStart,liftEnd} from '../construction/timeline.js'
 import * as T from '../../../engine/renderer/three.js'
 import {steel} from './steel.js'
 import {crew} from './crew.js'
 import {shot,seat} from './motion.js'
-import {bay, fullPass} from './bay.js'
+import {bay, loadBay, fullPass} from './bay.js'
 
 // Instance-space metres keep surface wear attached to a moving section.
-async function surfaces(textures){
+async function loadSurfaces(){
   const loader=new T.TextureLoader()
   const [rust,grain]=await Promise.all(['steel','timber'].map(async id=>{
-    if(textures?.[id]?.value)return textures[id].value
-    const t=await loader.loadAsync('bay/'+id+'.jpg')
+    const t=await loader.loadAsync('bay/'+id+'.webp')
     t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4
     return t
   }))
+  return surfaces(rust,grain)
+}
+function surfaces(rust,grain){
   const lit=(color,roughness=.68,metalness=.02,vertexColors=false)=>
     new T.MeshStandardMaterial({color,roughness,metalness,vertexColors})
   const metal=lit(0xffffff,.58,.16), timber=lit(0xffffff,.9)
@@ -181,14 +184,54 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }
 `
+// Standalone export and direct seeks use the same construction order as
+// idle preparation. Finish the remaining steps before drawing the first pose.
+export function finish(steps){
+  let step
+  do{step=steps.next()}while(!step.done)
+  return step.value
+}
+export function prewarm(steps,schedule){
+ let queued=false
+ function run(){
+   if(!steps)return
+   if(steps.next().done)steps=null
+   else schedule(run)
+ }
+ return t=>{
+   if(!steps)return
+   if(t>=liftStart&&t<liftEnd){
+     finish(steps)
+     steps=null
+   }else if(!queued&&t>=21.74&&t<31.04){
+     queued=true
+     schedule(run)
+   }
+ }
+}
+
 // The chapter and the standalone player share the same model and motion.
-export async function createScene(canvas,shared){
+export async function createScene(canvas){
+  const [m,env]=await Promise.all([loadSurfaces(),loadBay()])
+  return finish(sceneFor(canvas,m,env))
+}
+
+export function sharedScene(canvas,renderer,u,ridges){
+  if(!ridges)throw Error('Terrain unavailable for the lift')
+  const env=bay(ridges,u.waves.value,u.shore.value,u.clouds.value,u.scrub.value,u.outcrop.value,u.bluff.value)
+  return sceneFor(canvas,surfaces(u.steel.value,u.timber.value),env,renderer)
+}
+
+function* sceneFor(canvas,m,environment,shared){
+  const env=yield* environment
+  yield
   const gl=canvas.getContext('webgl2',{antialias:false,powerPreference:'high-performance'})
   if(!gl)throw Error('WebGL 2 unavailable')
-  const renderer=shared?.renderer||new T.WebGLRenderer({canvas,context:gl,powerPreference:'high-performance'})
+  const renderer=shared||new T.WebGLRenderer({canvas,context:gl,powerPreference:'high-performance'})
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.2,320)
-  const [m,env]=await Promise.all([surfaces(shared?.textures),bay(shared?.textures)])
-  const move=steel(scene,m), pose=crew(scene,m)
+  const move=yield* steel(scene,m)
+  yield
+  const pose=yield* crew(scene,m)
   const key=new T.DirectionalLight(0xffedce,6.41)
   const bounce=new T.HemisphereLight(0xcbdffb,0xd6a87a,.713)
   const fill=new T.DirectionalLight(0xffdcbc,.73)

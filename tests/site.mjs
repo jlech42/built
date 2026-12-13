@@ -206,7 +206,12 @@ function firstFrame(page, titleLimit, liveLimit) {
   // prepare() imports world.js, which also imports the bridge lift.
   for (const url of dynamic) include(url)
   if (page === 'golden-gate') {
-    for (const name of readdirSync(resolve(root,'bay'))) include('bay/'+name)
+    // Count the bridge's active maps once. Liberty still uses the JPEGs.
+    const maps = readdirSync(resolve(root,'bay'))
+    for (const name of maps) {
+      if (name.endsWith('.jpg') && maps.includes(name.slice(0,-4)+'.webp')) continue
+      include('bay/'+name)
+    }
   }
   if (page === 'statue-of-liberty') {
     include('statue-of-liberty/copper.bin')
@@ -215,6 +220,6 @@ function firstFrame(page, titleLimit, liveLimit) {
   if (liveLimit) budget('live',liveLimit)
 }
 firstFrame('index',710_000)
-firstFrame('golden-gate',750_000,11_900_000)
+firstFrame('golden-gate',750_000,9_663_003)
 firstFrame('empire-state',1_690_000,1_790_000)
 firstFrame('statue-of-liberty',400_000,6_000_000)

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import './golden-gate-lift.mjs'
+import './golden-gate-loading.mjs'
 import {verifyStructure} from './golden-gate-structure.mjs'
 import {verifyCameras} from './golden-gate-direction.mjs'
 import {verifyCrowds} from './golden-gate-crowds.mjs'
