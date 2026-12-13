@@ -8,7 +8,7 @@ function highlights(){
   const filename=i=>'reel/'+shots[i].dataset.film+(phone.matches?'-phone':'')
   const toggle=$('toggle'),browse=document.querySelector('.browse')
   const pause=icon('M7 5h3v14H7zM15 5h3v14h-3z','currentColor')
-  const cues=[{project:1,year:1930},{project:0,year:1936},{project:6,year:1886}]
+  const cues=[{project:0,year:1936},{project:1,year:1930},{project:6,year:1886}]
   let current=0,visible=false,wantsPlay=!media.matches&&!navigator.connection?.saveData
   let posterReady=false
   const canRun=()=>posterReady&&wantsPlay&&visible&&!document.hidden&&!dialog.open

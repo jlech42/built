@@ -56,8 +56,12 @@ async function test(){
   const highlights=home.querySelectorAll('#reel-nav button')
   const browse=home.querySelector('.browse')
   check(highlights.length===3,'Film controls')
-  for(const [index,page] of [playable[1],playable[0],playable[2]].entries()){
+  check(home.querySelector('.shot.active').dataset.film==='bridge'&&highlights[0].getAttribute('aria-pressed')==='true','Bridge opens the reel')
+  for(const [index,page] of playable.entries()){
     highlights[index].click()
+    check(home.querySelector('.shot.active').dataset.film===['bridge','iron','copper'][index],'Film matches progress button')
+    check(highlights[index].getAttribute('aria-label')==='Show '+home.querySelector('#scene cite').textContent,'Film button matches caption')
+    check(home.querySelector('#scene span').textContent===['1936','1930','1886'][index],'Film year')
     check(home.getElementById('scene').getAttribute('href')===page,'Film caption opens the correct project')
     check(browse.getAttribute('href')===page&&browse.textContent==='Rewind the '+home.querySelector('#scene cite').textContent,'Rewind link matches film')
     check(home.querySelector('#hero .active video').paused,'Manual selection respects pause')

@@ -31,7 +31,13 @@ for (const alias of ['built-mark.svg','empire-state/mark.svg']) {
 const home=readFileSync(resolve(root,'index.html'),'utf8')
 assert.equal(home.match(/<nav [^>]+>(.*?)<\/nav>/s)[1].replace(/\s+</g,'<').trim(),
   '<a href="#collection">Reconstructions</a><a href="archive.html">Archive</a><button data-page="about">About</button>')
-assert.match(home,/<a class="browse" href="empire-state.html">Rewind the Empire State Building<\/a>/)
+const films=['bridge','iron','copper']
+assert.deepEqual([...home.matchAll(/data-film="([^"]+)"/g)].map(m=>m[1]),films)
+assert.deepEqual([...home.matchAll(/<link rel="preload" as="image" href="([^"]+)"/g)].map(m=>m[1]),
+  ['reel/bridge-phone.webp','reel/bridge.webp'])
+assert.match(home,/<div class="shot active" data-film="bridge"><picture><source [^>]*srcset="reel\/bridge-phone\.webp" width="800" height="880"><img src="reel\/bridge\.webp" width="1870" height="880"/)
+assert.match(home,/<a class="browse" href="golden-gate\.html">Rewind the Golden Gate Bridge<\/a>/)
+assert.match(home,/<a id="scene" href="golden-gate\.html"><cite>Golden Gate Bridge<\/cite><span>1936<\/span><\/a>/)
 assert.match(home,/<a class="archive-link" href="#collection">Explore the collection<\/a>/)
 assert.match(home,/data-page="search" aria-label="Search projects"/)
 assert.deepEqual([...home.matchAll(/<section (?:id|class)="([^"]+)"/g)].map(m=>m[1]),
@@ -82,7 +88,7 @@ for (const page of ['index','golden-gate','empire-state','statue-of-liberty','so
 }
 for (const file of ['index.html','golden-gate.html','rights.html',
   'film.jpg','opening.mp4','strauss.jpg','bay/clouds.jpg']) check(root,file)
-for (const key of ['iron','bridge','copper']){
+for (const key of films){
   for (const suffix of ['.mp4','.webp','-phone.mp4','-phone.webp','-card.webp']){
     check(root,'reel/'+key+suffix)
   }

@@ -97,7 +97,9 @@ async function record(page,{id,key,left,cropWidth=800},out){
       if(i===0){
         const first=sharp(frame).resize(w,h)
         await first.clone().webp({quality:89}).toFile(join(out,key+'.webp'))
-        await first.extract({left,top:0,width:cropWidth,height:h}).webp({quality:88}).toFile(join(out,key+'-phone.webp'))
+        // Keep the opening poster within the homepage portrait load budget.
+        const phoneOptions=key==='bridge'?{quality:78,effort:6}:{quality:88}
+        await first.extract({left,top:0,width:cropWidth,height:h}).webp(phoneOptions).toFile(join(out,key+'-phone.webp'))
       }
       if(!proc.stdin.write(frame))await once(proc.stdin,'drain')
     }
