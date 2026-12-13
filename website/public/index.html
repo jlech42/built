@@ -11,6 +11,8 @@
 <link rel="preload" as="font" type="font/ttf" href="serif.ttf" crossorigin>
 <link rel="preload" as="font" type="font/ttf" href="italic.ttf" crossorigin>
 <link rel="stylesheet" href="built.css">
+<script defer src="built.js"></script>
+<script defer src="home.js"></script>
 </head>
 <body id="top">
 <header>
@@ -28,7 +30,7 @@
 <main>
 <section id="hero" aria-labelledby="headline">
   <div class="reel" aria-hidden="true">
-    <div class="shot active" data-film="iron"><picture><source media="(max-width: 560px) and (orientation: portrait)" srcset="reel/iron-phone.webp"><img src="reel/iron.webp" fetchpriority="high" alt=""></picture><video muted playsinline preload="none"></video></div>
+    <div class="shot active" data-film="iron"><picture><source media="(max-width: 560px) and (orientation: portrait)" srcset="reel/iron-phone.webp" width="800" height="880"><img src="reel/iron.webp" width="1870" height="880" fetchpriority="high" alt=""></picture><video muted playsinline preload="none"></video></div>
     <div class="shot" data-film="bridge"><video muted playsinline preload="none"></video></div>
     <div class="shot" data-film="copper"><video muted playsinline preload="none"></video></div>
   </div>
@@ -89,7 +91,5 @@
   <a href="#top">Back to top</a>
 </footer>
 <dialog><button id="close" aria-label="Close"></button><article></article></dialog>
-<script src="built.js"></script>
-<script src="home.js"></script>
 </body>
 </html>

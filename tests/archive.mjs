@@ -58,20 +58,43 @@ for(const id of ['golden-gate','empire-state','statue-of-liberty']){
 }
 const encoded=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 assert.ok(projects.some(p=>p.id==='empire-state'),'Discover the Empire State catalogue')
+const statue=projects.find(p=>p.id==='statue-of-liberty')
+assert.ok(statue,'Discover the Liberty research collection')
+const statueRegister=readFileSync('projects/statue-of-liberty/research/README.md','utf8')
+const linkedShots=new Set()
 for(const project of projects){
   const player=project.id+'.html'
   const links=read(player).match(/<template id="records">(.*?)<\/template>/s)[1]
-  for(const r of project.records){
-    const name=project.path(r)
+  function checkPage(item){
+    const name=project.path(item)
+    assert.equal(name,project.id+'-'+item.id+'.html')
     assert.ok(index.includes('href="'+name+'"'),name)
     const html=read(name)
+    if(project===statue)assert.ok(html.includes('<h1>'+encoded(item.title)+'</h1>'),name)
+    return {name,html}
+  }
+  for(const r of project.records){
+    const {name,html}=checkPage(r)
     assert.ok(html.includes('href="'+encoded(r.url)+'"'),name)
     assert.ok(html.includes('rel="canonical"') && html.includes('/'+name),name)
     if(r.video)assert.ok(html.includes('src="'+r.video+'"') && html.includes('poster="'+r.image+'"'))
     else if(r.image)assert.ok(html.includes('src="'+r.image+'"'))
     else assert.ok(html.includes('Link only'))
     for(const id of r.related)assert.ok(html.includes('href="'+project.path(project.byId.get(id))+'"'),name)
-    if(project===bridge && r.scene)assert.ok(moments.some(m=>m.key===r.scene),r.scene)
+    if(project===bridge && r.scene){
+      assert.ok(moments.some(m=>m.key===r.scene),r.scene)
+      assert.ok(!linkedShots.has(r.scene),'Duplicate Field notes link for '+r.scene)
+      linkedShots.add(r.scene)
+    }
+    if(!r.plate && (project===bridge || project===statue))assert.doesNotMatch(html,/#archive=/)
+    if(project===statue){
+      if(r.plate){
+        assert.ok(html.includes('src="'+r.image+'"'),name)
+        const digest=createHash('sha256').update(readFileSync('dist/'+r.image)).digest('hex')
+        assert.ok(statueRegister.split('\n').some(line=>line.startsWith('| '+r.id+' |') &&
+          line.includes(r.url) && line.includes(digest)),r.id)
+      }else assert.match(html,/Link only/)
+    }
     // A matched photograph has two independent routes back into the player.
     for(const [kind,fragment,label] of [
       ['scene','?scene=','The record behind this scene: '+encoded(r.title)],
@@ -88,9 +111,7 @@ for(const project of projects){
     }
   }
   for(const story of project.stories){
-    const name=project.path(story)
-    assert.ok(index.includes('href="'+name+'"'),name)
-    const html=read(name)
+    const {name,html}=checkPage(story)
     for(const [id] of story.sections){
       const entry=project.path(project.byId.get(id))
       assert.ok(html.includes('href="'+entry+'"'),entry)
@@ -98,6 +119,9 @@ for(const project of projects){
     }
   }
 }
+console.log(`Golden Gate Field notes: ${linkedShots.size}/${moments.length} shots linked`)
+// List any deliberately unlinked scenes here with their evidence gaps.
+assert.deepEqual(moments.filter(m=>!linkedShots.has(m.key)).map(m=>m.key),[])
 assert.equal(bridge.byId.get('hiller').precision,'year')
 assert.equal(bridge.byId.get('hiller').plate,undefined)
 assert.equal(bridge.byId.get('kent').access,'Link only')

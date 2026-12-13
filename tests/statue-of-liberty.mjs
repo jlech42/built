@@ -10,6 +10,28 @@ import {hammerAngle} from '../projects/statue-of-liberty/models/atelier.js'
 import {fleet} from '../projects/statue-of-liberty/models/grounds.js'
 import {bays,liftState,splitBay} from '../projects/statue-of-liberty/models/panels.js'
 import {surface} from '../projects/statue-of-liberty/models/surface.js'
+import {archive} from '../projects/statue-of-liberty/interface/archive.js'
+import {projectCatalogue} from '../website/archive.mjs'
+
+const catalogue=await projectCatalogue('statue-of-liberty')
+assert.deepEqual(catalogue.records.filter(r=>r.plate).map(r=>r.plate).sort(),['14921','14922','14924'])
+for(const [id,plate,creator,precision] of [
+  ['robe','14921','Pierre Petit','range'],
+  ['yard','14922','Albert Fernique','range'],
+  ['head','14924','Unidentified photographer','year']
+]){
+  const record=catalogue.byId.get(id)
+  assert.equal(record.plate,plate)
+  assert.equal(record.creator,creator)
+  assert.equal(record.precision,precision)
+  assert.equal(record.image,archive.items.find(item=>item.id===plate).src)
+  assert.ok(record.compare && record.alt && record.rights)
+}
+for(const record of catalogue.records){
+  assert.equal(record.scene,undefined)
+  if(!record.plate)assert.ok(!record.image && !record.video,record.id)
+}
+for(const id of ['workshop','pedestal'])assert.ok(catalogue.stories.some(s=>s.id===id))
 
 const at=t=>stage(clock.pos(t))
 const base='dist/statue-of-liberty/'

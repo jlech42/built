@@ -17,6 +17,8 @@ assert.throws(()=>createClock([[10,2],[10,0]]), RangeError)
 assert.ok(Object.keys(garage()).length)
 assert.ok(Object.keys(wardrobe()).length)
 const root = resolve('dist')
+assert.deepEqual(readdirSync(root,{recursive:true}).filter(path =>
+  path.split(sep).some(part => /^eiffel-tower(?:$|[.-])/.test(part))), [], 'Eiffel research must stay unpublished')
 function check(dir, file) {
   const path = resolve(dir, file)
   assert.ok(path.startsWith(root+sep) && statSync(path).isFile(), path)
@@ -37,7 +39,7 @@ for(const file of ['index.html','built.js','home.js','built.css']){
   assert.doesNotMatch(readFileSync(resolve(root,file),'utf8'),
     /atlas|timeline|topojson|land\.json|#(?:filter|choices|map)\b|data-(?:filter|place)|["'](?:filter|choices)["']|available now|<sup/i,file)
 }
-for(const file of ['land.json','topo.js','topo-license.txt','world-atlas-license.txt'])
+for(const file of ['cover.jpg','history.jpg','bay.jpg','steelworker.jpg','anton.ttf','land.json','topo.js','topo-license.txt','world-atlas-license.txt'])
   assert.ok(!readdirSync(root).includes(file),file)
 check(root,'favicon.ico')
 for (const [dest,src] of [
@@ -76,7 +78,7 @@ for (const page of ['index','golden-gate','empire-state','statue-of-liberty','so
   assert.equal(meta['og:image:width'],'1200')
   assert.equal(meta['og:image:height'],'630')
 }
-for (const file of ['index.html','golden-gate.html','rights.html','cover.jpg',
+for (const file of ['index.html','golden-gate.html','rights.html',
   'film.jpg','opening.mp4','strauss.jpg','bay/clouds.jpg']) check(root,file)
 for (const key of ['iron','bridge','copper']){
   for (const suffix of ['.mp4','.webp','-phone.mp4','-phone.webp','-card.webp']){
@@ -95,3 +97,79 @@ for (const file of readdirSync(root,{recursive:true})) {
     check(file.endsWith('.css') ? dirname(resolve(root,file)) : root,name)
 }
 console.log('Passed build paths, renderer state, clock bounds, vehicles and people')
+
+// Cold portrait visit (390×844). Count unique uncompressed URLs, including
+// eager scripts and cards even if paint wins the race. A title can paint
+// before scene.prepare completes, so also cap the first live WebGL frame.
+function firstFrame(page, titleLimit, liveLimit) {
+  const origin = 'https://builtbyhumans.world'
+  const requests = new Set(), dynamic = new Set()
+  let bytes = 0
+  function include(ref, base = origin) {
+    if (!ref || ref.startsWith('data:')) return
+    const url = new URL(ref, base)
+    assert.equal(url.origin, origin, ref)
+    if (requests.has(url.href)) return
+    requests.add(url.href)
+    const file = resolve(root, url.pathname.slice(1))
+    bytes += statSync(file).size
+    if (file.endsWith('.css')) {
+      const css = readFileSync(file,'utf8')
+      for (const [,path] of css.matchAll(/(?:url\(\s*|@import\s+)["']?([^"')\s]+)/g)) include(path,url)
+    }
+    if (file.endsWith('.js')) {
+      const js = readFileSync(file,'utf8')
+      for (const [,kind,path] of js.matchAll(/\b(from\s*|import\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {
+        if (!kind.includes('(')) include(path,url)
+        else if (path !== './software.js') dynamic.add(new URL(path,url).href)
+      }
+    }
+  }
+  const html = readFileSync(resolve(root,page+'.html'),'utf8')
+  include(page+'.html')
+  // Both current picture sources match portrait. Ignore the fallback img.
+  const markup = html.replace(/<picture\b[^>]*>(.*?)<\/picture>/gs, (_,body) => {
+    const source = body.match(/<source\b[^>]*srcset="([^"]+)"/)
+    if (!source) return body
+    include(source[1])
+    return ''
+  })
+  for (const [,tag,attrs] of markup.matchAll(/<(link|script|img|video|source)\b([^>]*)>/g)) {
+    const a = Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(([,k,v])=>[k,v]))
+    if (tag === 'link') {
+      if (['stylesheet','preload','modulepreload'].includes(a.rel) && !a.media?.startsWith('not all')) include(a.href)
+    } else if (tag === 'video') {
+      include(a.poster)
+      if (a.preload !== 'none' || /\bautoplay\b/.test(attrs)) include(a.src)
+    } else if (a.loading !== 'lazy') include(a.src)
+  }
+  if (page === 'index') {
+    // built.js populates all three project cards on startup. The MP4s
+    // have no initial source and home.js waits for the picture to paint.
+    for (const name of readdirSync(resolve(root,'reel'))) if (name.endsWith('-card.webp')) include('reel/'+name)
+    assert.equal(html.match(/<video muted playsinline preload="none"><\/video>/g)?.length,3)
+    const script = readFileSync(resolve(root,'home.js'),'utf8')
+    assert.match(script,/canRun=\(\)=>posterReady&&/)
+    assert.match(script,/\.decode\(\).*?requestAnimationFrame\(.*?posterReady=true/s)
+  }
+  function budget(stage, limit) {
+    const label = page+' '+stage+' '+requests.size+' requests, '+bytes+' / '+limit+' bytes'
+    assert.ok(bytes <= limit, label)
+    console.log(label)
+  }
+  budget('title',titleLimit)
+  // prepare() imports world.js, which also imports the bridge lift.
+  for (const url of dynamic) include(url)
+  if (page === 'golden-gate') {
+    for (const name of readdirSync(resolve(root,'bay'))) include('bay/'+name)
+  }
+  if (page === 'statue-of-liberty') {
+    include('statue-of-liberty/copper.bin')
+    for (const name of ['clouds','concrete','timber','scrub']) include('bay/'+name+'.jpg')
+  }
+  if (liveLimit) budget('live',liveLimit)
+}
+firstFrame('index',710_000)
+firstFrame('golden-gate',750_000,11_900_000)
+firstFrame('empire-state',1_690_000,1_790_000)
+firstFrame('statue-of-liberty',395_000,6_000_000)
