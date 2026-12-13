@@ -174,6 +174,82 @@ landmarks. The Chrysler spire falls about 17 pixels right of the print at
 faces. The checks cover selected contacts and leave other collisions possible.
 The two dated architectural fits remain separate from these studies.
 
+### Sculpted ironworkers after Lewis Hine
+
+Pause on [Icarus at 125 seconds](http://127.0.0.1:8768/empire-state.html#t=125)
+and [the seated worker at 135](http://127.0.0.1:8768/empire-state.html#t=135).
+The print starts to cover the latter at 135.5. For the old procedural
+versions, add `?figure=0` before the time fragment. The live studies use
+the sculpts by default. Distant crews, the hook study, recorded fallback,
+archive comparisons and chapter art are unchanged by this pass.
+
+These are reconstructions after Hine. Neither face represents an identified
+individual. The photographs constrain the silhouettes and landmarks. Depth,
+facial features, fabric colours, finger positions and movements are inferred.
+
+- [Icarus](../../website/public/icarus.jpg) shows swept hair, a sleeveless
+  V-neck shirt and bib overalls. The nearer hand appears bare. The model
+  also leaves the partly obscured high hand bare. The hands wrap around
+  two slopes of the main cable. Both boots bear on an inferred foot iron.
+  The shoulders, elbows and head sway while the grips and soles stay fixed.
+  The origin is (480, 402) on the 960-unit plate.
+- [A break above the city](public/empire-state/archive/rest.jpg) places
+  the sitter against a distant roof, one forearm crossing the torso above
+  the knees. The model leans forward with a lowered gaze. The soft cap,
+  rolled sleeves, belt tools and exact grip are interpretations. The print
+  leaves the clothing indistinct and the bright object at the fingertips
+  is omitted. The seat bears on the upper flange at plate (321, 564).
+  Both boots reach the lower ledge. The near arm lowers as the head bows.
+  The far hand stays on the thigh.
+
+[figure.py](models/figure.py) builds indexed surfaces in millimetres in
+the camera basis, Y up and Z towards Hine. The sitter reuses the Icarus
+facial grid, ear rims, hair, shirt, arm sections, wrist joins and boot lasts.
+A new spine curve, bent trouser sections and open hands fit the seated pose.
+[figure.js](models/figure.js) decodes the gzip streams into indexed triangles
+and vertex colours for the existing textile shader. Each pose starts from
+the exported coordinates. Weighted motion and recomputed normals depend
+only on the playhead.
+
+[World](models/world.js) gives [portraits](models/portraits.js) the story
+time and a redraw callback. Each binary is requested on its own, starting
+three seconds before the study or on direct entry. The one second after
+each study also allows a reverse approach. The title requests neither.
+The procedural worker remains visible while loading or on failure. A
+paused study redraws on success unless the viewer has moved on.
+
+Regenerate both files from the repository root with Blender 5.2.5's
+bundled Python and NumPy. This geometry-only route avoids the Metal
+probe that crashed Blender in the sandbox. Building the site uses the
+prepared files and requires no Blender installation.
+
+```sh
+/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13 projects/empire-state/models/figure.py --geometry-only --export
+node --run test
+```
+
+For the owner's optional Icarus review outside the sandbox, the full Blender
+path renders six Cycles CPU views in `tests/output/figure/`. It adds the
+cable, foot iron, procedural bump maps, per-vertex skin roughness and
+transparent corneal domes. The player uses only opaque geometry.
+
+```sh
+mkdir -p tests/output/figure/tmp
+export TMPDIR="$PWD/tests/output/figure/tmp" BLENDER_USER_RESOURCES="$PWD/tests/output/figure/tmp"
+blender=/Applications/Blender.app/Contents/MacOS/Blender
+"$blender" --background --factory-startup --python-exit-code 1 --python projects/empire-state/models/figure.py -- --all --supports --final
+```
+
+[Figure tests](../../tests/figure.mjs) check the built binaries offline,
+including direct entry, fallback, both grips, foot iron, seat, boots and
+identical positions and normals on reverse seeks. The two files total
+590,597 bytes (440,411 and 150,186). Checks cover the main cable edges and
+the girder flange and web interiors. They leave some possible collisions
+at the clips, secondary wires, tools and clothing untested. Local review
+used software previews of the meshes. Browser captures, phone readability
+and comparison with the photographs remain for the owner's review.
+No release or publication was made for this pass.
+
 ## Creative decisions
 
 | Review | Evidence or preview | Decision and uncertainty |
