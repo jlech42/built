@@ -16,7 +16,7 @@ for(const [slug,chapters] of [
   assert.doesNotMatch(page,/<!-- player:|data-icon=|d="undefined"/,slug)
   const ids=[...page.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1])
   assert.equal(new Set(ids).size,ids.length,'Duplicate id in '+slug)
-  for(const id of ['stage','home','chapters','archive','begin','play','speed','view','seek','sheet','collection','divider']){
+  for(const id of ['stage','back','chapters','archive','begin','play','speed','view','seek','sheet','collection','divider']){
     assert.ok(ids.includes(id),slug+' lacks '+id)
   }
   for(const [,id] of page.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g)){

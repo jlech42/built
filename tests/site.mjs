@@ -42,7 +42,8 @@ for (const page of ['index','golden-gate','empire-state','statue-of-liberty','li
   assert.match(html,/<link rel="icon" [^>]*href="built-by-humans-mark\.svg"/,page)
   assert.match(html,/<link rel="icon" [^>]*href="favicon-96x96.png"/,page)
   assert.match(html,/<link rel="apple-touch-icon" [^>]*href="apple-touch-icon.png"/,page)
-  assert.equal(html.split(pathData+' fill="currentColor"').length-1,page==='index'?2:1,page)
+  const marks = {index:2, lift:1, 'sound-credits':1}
+  assert.equal(html.split(pathData+' fill="currentColor"').length-1,marks[page]??0,page)
   const meta = Object.fromEntries([...html.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]*)"/g)].map(([,key,value])=>[key,value]))
   const title = html.match(/<title>([^<]+)<\/title>/)[1]
   assert.ok(title.includes('Built by Humans'),page)

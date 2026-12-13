@@ -34,7 +34,6 @@ export function player(project){
   }
   coarse.addEventListener('change',prompt)
   prompt()
-  $('home').querySelector('span').textContent=document.querySelector('h1').textContent
   function hint(text){
     clearTimeout(notice)
     $('hint').textContent=text
@@ -121,7 +120,7 @@ export function player(project){
     intro=on
     root.classList.toggle('title',on)
     $('intro').hidden=!on
-    $('story').hidden=$('controls').hidden=$('home').hidden=on
+    $('story').hidden=$('controls').hidden=on
     $('hint').hidden=true
     rail.leave()
   }
@@ -183,7 +182,6 @@ export function player(project){
   }
   $('play').onclick=$('begin').onclick=toggle
   $('scroll').onclick=()=>{go(0);$('play').focus({preventScroll:true})}
-  $('home').onclick=home
   $('prev').onclick=()=>skip(-1)
   $('next').onclick=()=>skip(1)
   $('clean').onclick=()=>clean(true)

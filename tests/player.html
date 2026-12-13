@@ -34,10 +34,12 @@ async function test(name){
   for(let i=0;i<150&&get('body.loading');i++)await wait(80)
   check(!get('body.loading,body.unavailable'),'Scene preparation')
   check(visible('#begin')&&!visible('#play')&&position()===0,'Title')
-  check(get('.wordmark').getAttribute('href')==='./#collection','Return link')
+  check(get('#back').getAttribute('href')==='./#collection','Return link')
   check(get('#duration').textContent===get('#total').textContent,'Running time')
   check(get('#sound').getAttribute('aria-pressed')==='false','Starts muted')
+  check(visible('#back')&&get('#back').textContent.trim()==='Back to collection','Collection label')
   click('#begin')
+  check(visible('#back'),'Collection link during playback')
   check(get('#play').getAttribute('aria-label')==='Pause','Play')
   click('#chapters')
   check(get('#play').getAttribute('aria-label')==='Play','Pause for reading')
@@ -111,7 +113,8 @@ async function test(name){
   click('#clean')
   check(!visible('#transport')&&visible('#restore'),'Hide controls')
   key('Escape')
-  click('#home')
+  click('#chapters')
+  click('[data-home]')
   check(visible('#begin')&&!visible('#story'),'Return to title')
 }
 async function run(){

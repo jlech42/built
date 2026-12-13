@@ -133,9 +133,10 @@ async function run(){
     set('#seek',Math.round((start-1)*100000/198))
     check(get('#plate').hidden&&!get('body').classList.contains('study'),'Leave print')
   }
-  act('#home')
+  act('#chapters')
+  act('[data-home]')
   check(get('body').classList.contains('title'),'Return to title')
-  check(get('.wordmark').href===new URL('./#collection',location.href).href,'Return link')
+  check(get('#back').href===new URL('./#collection',location.href).href,'Return link')
   out.textContent='PASS'
 }
 window.onload=()=>run().catch(e=>{out.textContent='FAIL '+e.message})
