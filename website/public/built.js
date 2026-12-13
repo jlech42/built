@@ -73,8 +73,9 @@ function show(key){
   <a href="mailto:hello@builtbyhumans.world?subject=Helping%20with%20Built%20by%20Humans">Get in touch</a>
  </div>
  <div class="credits"><h3>Image credits</h3>
- <p>The opening film and all three playable covers come from our 3D reconstructions. Each project credits its archival sources.</p>
- <p>The Statue of Liberty model adapts <a href="https://zenodo.org/records/10307962" target="_blank" rel="noopener">gomeasure3d’s replica scan</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We simplified and divided the mesh, scaled it and added a copper finish.</p></div>`
+ <p>The opening film and the three playable covers come from our 3D reconstructions. Archival photographs are credited beside each image.</p>
+ <p>The Statue of Liberty model adapts <a href="https://zenodo.org/records/10307962" target="_blank" rel="noopener"><cite>Statue of Liberty 3D Scan</cite></a> by gomeasure3d (2019) under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We cropped, simplified and divided the mesh, scaled it and added a copper finish.</p>
+ <p><a href="rights.html">Full rights and credits →</a></p></div>`
  else if(key==='search')body='<h2>Search projects</h2><input type="search" id="query" aria-label="Search by name, city or date" placeholder="Name, city or year"><div class="rows" id="results">'+cards(ids)+'</div>'
  article.className=key==='about'?'about':''
  article.innerHTML=body;dialog.setAttribute('aria-label',article.querySelector('h2').textContent)

@@ -33,7 +33,9 @@ async function exploreProjects(doc){
   const heading=dialog.querySelector('h2').textContent
   check(heading==='How it was actually built.'&&dialog.getAttribute('aria-label')===heading,'About heading and accessible name')
   check(dialog.querySelector('p a[href="archive.html"]')?.textContent==='the records behind it','About archive link')
+  check(dialog.querySelector('.credits a[href="rights.html"]:not([target])')?.textContent==='Full rights and credits →','About rights link')
   for(const [name,url] of [
+    ['Statue of Liberty 3D Scan','https://zenodo.org/records/10307962'],
     ['jlech','https://jlech.com'],
     ['Correct a detail','https://github.com/jlech42/built/issues/new?template=historical-correction.yml'],
     ['Suggest a structure','https://github.com/jlech42/built/issues/new?template=propose-structure.yml']
