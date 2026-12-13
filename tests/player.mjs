@@ -70,7 +70,7 @@ for(const [slug,chapters] of [
   assert.match(ending,/data-panel="archive"[^>]*>.*Explore the archive/)
   assert.match(ending,/href="\.\/#collection">Watch another reconstruction/)
   assert.match(ending,/id="replay">.*Replay/)
-  for(const id of ['stage','back','chapters','archive','begin','play','speed','view','seek','rewind','sheet','collection','divider']){
+  for(const id of ['stage','back','chapters','archive','begin','play','speed','view','seek','when','rewind','sheet','collection','divider','attribution','jump']){
     assert.ok(ids.includes(id),slug+' lacks '+id)
   }
   for(const [,id] of page.matchAll(/aria-(?:controls|labelledby)="([^"]+)"/g)){

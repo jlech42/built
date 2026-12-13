@@ -77,8 +77,11 @@ export function gallery({items,renderMatch}, {pause,jump,refresh,available,match
     replica.classList.toggle('mono',on)
     $('gray').setAttribute('aria-pressed',on)
   }
+  let instructed=false
   function plate(item){
     comparison(!!item.match)
+    const [,,w,h]=item.crop||[0,0,1,1]
+    mount.style.setProperty('--ratio',item.ratio*w/h)
     print.src=item.src
     print.alt=item.alt||item.name+' · '+item.date
     replica.replaceChildren()
@@ -133,10 +136,12 @@ export function gallery({items,renderMatch}, {pause,jump,refresh,available,match
     const thumb=contact.children[index]
     contact.scrollLeft=thumb.offsetLeft-(contact.clientWidth-thumb.offsetWidth)/2
     $('count').textContent=pad(index+1)+' / '+pad(group.length)
+    $('attribution').textContent=item.credit||''
+    if(!item.credit&&item.links.length)$('attribution').innerHTML=external(...item.links[0])
     $('description').innerHTML='<div class="eyebrow">'+item.date+'</div><h3>'+item.name+'</h3>'+
-      (item.match?'<p class="instruction">Drag the divider to compare. '+(item.note||'The camera match is approximate.')+'</p>':'')+
-      '<p>'+item.caption+'</p>'+(item.credit?'<p class="credit">'+item.credit+'</p>':'')+
-      '<div class="sources">'+item.links.map(([url,text])=>external(url,text)).join('')+' '+
+      (item.match?'<p class="instruction">'+(instructed?'':'Drag the divider to compare. ')+(item.note||'The camera match is approximate.')+'</p>':'')+
+      '<p>'+item.caption+'</p>'+
+      '<div class="sources">'+item.links.slice(item.credit?0:1).map(([url,text])=>external(url,text)).join('')+' '+
       recordLink('plate-'+item.id)+'</div>'
     $('jump').hidden=item.p==null||!available()
     frame.hidden=$('enlarge').hidden=!!item.video
@@ -180,7 +185,7 @@ export function gallery({items,renderMatch}, {pause,jump,refresh,available,match
     const x=panX,y=panY
     return event=>fit(scale,(.5+x+(e.clientX-event.clientX)/w)/sx,(.5+y+(e.clientY-event.clientY)/h)/sy)
   }
-  const wipe=value=>{split=setDivider($,value)}
+  const wipe=value=>{instructed=true;split=setDivider($,value)}
   bindRange(divider,{change:wipe,pan,scroll:()=>!large})
   divider.onkeydown=e=>{
     if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.ctrlKey||e.metaKey||e.altKey)return

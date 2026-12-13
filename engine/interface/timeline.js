@@ -19,9 +19,20 @@ export function timeline({duration,chapters,marks,fromTick,describe},go){
     marksRow.append(b)
     return b
   })
+  const when=$('when')
+  let position=0,width=0,label=0,bounds=[]
+  // Cache all measurements on resize. The moving date takes precedence
+  // over nearby calendar shortcuts, including at either end of the rail.
+  function place(){
+    const left=clamp(position*width-label/2,0,width-label)
+    for(const [button,start,end] of bounds){
+      button.classList.toggle('near',start<left+label+20&&end>left-20)
+    }
+  }
   function arrange(){
     // Retain both endpoints and as many historical labels as will fit.
-    const width=marksRow.clientWidth,end=width-stamps.at(-1).offsetWidth
+    width=marksRow.clientWidth
+    const end=width-stamps.at(-1).offsetWidth
     let edge=stamps[0].offsetWidth
     for(let i=1;i<stamps.length-1;i++){
       const b=stamps[i]
@@ -30,14 +41,25 @@ export function timeline({duration,chapters,marks,fromTick,describe},go){
       b.hidden=x-r<edge+12||x+r>end-12
       if(!b.hidden)edge=x+r
     }
+    const origin=marksRow.getBoundingClientRect().left
+    bounds=stamps.filter(b=>!b.hidden).map(b=>{
+      const r=b.getBoundingClientRect(),x=r.left-origin
+      return [b,x,x+r.width]
+    })
+    place()
   }
+  new ResizeObserver(([entry])=>{label=entry.contentRect.width;place()}).observe(when)
   new ResizeObserver(arrange).observe(marksRow)
   document.fonts.ready.then(arrange)
   let previous
-  function update(p,description){
+  function update(p,description,date){
+    content(when,date)
+    position=p
+    place()
     const value=Math.round(p*max)
     if(Number(input.value)!==value)input.value=value
     scrub.style.setProperty('--p',100*p+'%')
+    when.style.setProperty('--x',100*p+'cqw')
     if(description!==previous){
       input.setAttribute('aria-valuetext',description)
       previous=description

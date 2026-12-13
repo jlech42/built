@@ -49,12 +49,22 @@ export function rates(change){
   $('speeds').innerHTML=choices.map(n=>
     '<button aria-pressed="'+(n===1)+'" data-rate="'+n+'">'+n+'×<i>'+icon('check')+'</i></button>'
   ).join('')
+  const compact=matchMedia('(max-width:600px) and (max-aspect-ratio:11/10)')
+  function layout(){
+    const target=compact.matches?$('speeds'):$('tools')
+    target.append($('clean'),$('full'))
+    const title=compact.matches?'Playback and display':'Playback speed'
+    $('speeds').setAttribute('aria-label',title)
+    label($('speed'),title+' · '+$('speed').textContent)
+  }
+  compact.addEventListener('change',layout)
+  layout()
   $('speeds').onclick=e=>{
     const b=e.target.closest('button')
-    if(!b)return
-    for(const item of $('speeds').children)item.setAttribute('aria-pressed',item===b)
+    if(!b?.dataset.rate)return
+    for(const item of $('speeds').querySelectorAll('[data-rate]'))item.setAttribute('aria-pressed',item===b)
     $('speed').textContent=b.textContent
-    label($('speed'),'Playback speed · '+b.textContent)
+    label($('speed'),$('speeds').getAttribute('aria-label')+' · '+b.textContent)
     change(Number(b.dataset.rate))
   }
 }
