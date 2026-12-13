@@ -6,15 +6,8 @@ a.wordmark{
 .wordmark>svg{width:24px;height:24px;flex:none;transform:translateY(-1px)}
 @media(hover:hover){
   a.wordmark:hover{color:#a64324}
-  /* The film can be as dark as the terracotta. Keep the light paper local
-     to the hovered wordmark without moving the header or enlarging the link. */
-  :is(header,footer) a.wordmark{position:relative;isolation:isolate}
-  :is(header,footer) a.wordmark::before{
-    content:"";position:absolute;inset:0 -10px;z-index:-1;pointer-events:none;
-    background:#f6f4ee;border-radius:2px;opacity:0;transition:opacity .2s
-  }
-  a.wordmark:hover::before{opacity:1}
+  :is(header,footer) a.wordmark:hover{color:#ef8159}
 }
 @media(prefers-reduced-motion:reduce){
-  a.wordmark,:is(header,footer) a.wordmark::before{transition:none}
+  a.wordmark{transition:none}
 }
