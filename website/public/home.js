@@ -198,6 +198,3 @@ function approach(element,load){
 }
 highlights()
 archive()
-for(const template of document.querySelectorAll('#cards template')){
-  approach(template.parentElement,()=>template.replaceWith(template.content))
-}

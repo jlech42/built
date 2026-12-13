@@ -41,11 +41,7 @@ function cards(indices,search=false){
    if(!page)return `<div class="planned">${details(i)}</div>`
    const {key,duration,question,story,title}=covers.get(page)
    const yard=key==='copper'?'<source srcset="statue-of-liberty/still4.webp">':''
-   const picture=`<picture><source media="(max-width: 560px)" srcset="reel/${key}-small.webp">${yard}<img src="reel/${key}-card.webp" alt="" decoding="async"></picture>`
-   // Keep a real static cover without scripting. The template is inert until
-   // its reserved frame approaches the viewport.
-   const cover=search||key==='bridge'?picture:
-     `<template>${picture}</template><noscript><img loading="lazy" src="reel/${key}-small.webp" alt=""></noscript>`
+   const cover=`<picture><source media="(max-width: 560px)" srcset="reel/${key}-small.webp">${yard}<img src="reel/${key}-card.webp" alt="" decoding="async"></picture>`
    const art=`<span class="art">${cover}<span class="duration">${play}${duration}</span></span>`
    const copy=`<div class="copy"><h3>${name(i)}</h3><small>${data[i][1]} <i class="when"><span>·</span> ${data[i][2]}</i></small>${search?'':'<p>'+question+'</p>'}</div>`
    const related=suggest?`<a class="suggestion" href="${story}"><span>Archive story</span>${title} →</a>`:''
