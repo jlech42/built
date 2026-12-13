@@ -75,6 +75,9 @@ export function player(project){
     showPlayback(running&&!cue.active)
     render(p-offset/duration)
   }
+  function studyPrint(chapter,p,mode){
+    return mode==='story'&&chapter.shots?.find(s=>p>=s.p&&p<s.end)?.print
+  }
   function render(p){
     if($('collection').open){panels.paint();return}
     const index=rail.chapterAt(p)
@@ -93,7 +96,10 @@ export function player(project){
     action(live||info.action?.archive?info.action:null)
     const command=playing?'Pause':p>=1?'Replay':'Play'
     if($('play').getAttribute('aria-label')!==command)label($('play'),command,command.toLowerCase(),'Space')
-    rail.update(p,intro?'Title':info.date+' · '+heading)
+    // A study's placement in the edit cannot date the exposure.
+    const print=studyPrint(chapters[index],p,view.mode)
+    const date=print?print.date+' · Exact day unknown':info.date
+    rail.update(p,intro?'Title':date+' · '+heading,date)
     const pose=view.state
     if(prepared){
       scene.draw({...pose,p,index,intro,titleTime,running:playing,speed})
@@ -210,7 +216,7 @@ export function player(project){
     $('restore').hidden=!on
     $('hint').hidden=true
     menu.close()
-    $(on?'restore':'clean').focus({preventScroll:true})
+    $(on?'restore':$('clean').closest('.popup')?'speed':'clean').focus({preventScroll:true})
   }
   $('play').onclick=$('begin').onclick=$('replay').onclick=toggle
   document.addEventListener('focusin',e=>{if(e.target.closest('.popup'))dismissEnding()})
@@ -232,6 +238,7 @@ export function player(project){
   }
   $('full').hidden=!document.fullscreenEnabled
   $('full').onclick=async()=>{
+    menu.close(true)
     try{
       if(document.fullscreenElement)await document.exitFullscreen()
       else await document.documentElement.requestFullscreen()

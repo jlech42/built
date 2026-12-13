@@ -102,9 +102,11 @@ dialog h2{font-size:clamp(2.6rem,3.8vw,4rem)}
 }
 #photoLabel{left:14px}
 #modelLabel{right:14px}
-.seam{position:absolute;left:var(--cut);width:2px;height:100%;background:var(--paper);top:0;transform:translateX(-50%);box-shadow:0 1px 6px #0004}
-.seam i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--ink);background:var(--paper);width:46px;height:46px;border-radius:50%;box-shadow:0 1px 12px #0003}
+.seam{position:absolute;left:var(--cut);width:1.5px;height:100%;background:var(--paper);top:0;transform:translateX(-50%);box-shadow:0 1px 6px #0004}
+.seam i{position:absolute;left:50%;top:82%;transform:translate(-50%,-50%);color:var(--ink);background:var(--paper);width:39px;height:39px;border-radius:50%;box-shadow:0 1px 12px #0003}
 #guide{cursor:ew-resize}
+#guide:active .seam i,#imageFrame:has(#guide:active) #enlarge{opacity:0}
+#guide:active .seam{box-shadow:none;width:1px}
 #guide:has(:focus-visible) .seam i{outline:3px solid var(--orange);outline-offset:3px}
 #enlarge{position:absolute;bottom:12px;right:12px;background:#141c20c9;color:var(--paper)}
 #enlarge:hover{background:var(--coal);color:var(--accent)}
@@ -123,7 +125,9 @@ dialog h2{font-size:clamp(2.6rem,3.8vw,4rem)}
 #count{margin-right:auto;font-size:.92rem;letter-spacing:.085em;font-variant-numeric:tabular-nums}
 #description h3{font-size:clamp(2.75rem,4vw,5.15rem);line-height:1.01;margin:.3em 0 .35em;text-wrap:balance}
 #description p{font-size:clamp(1rem,1.17vw,1.31rem);line-height:1.55;color:#d6d8d0;text-wrap:pretty}
-#description .credit{font-size:.9rem;color:#bdc1b7;margin-top:1.3em}
+#attribution a{text-decoration:underline;text-underline-offset:4px}
+#attribution svg{width:1em;height:1em}
+#attribution{font-size:.88rem;color:#d3d6cb;margin-top:1em}
 #description .instruction{font-size:.94rem;color:var(--paper);margin-bottom:1.1em}
 #description .sources{margin-top:.97rem}
 #description a{font-size:.91rem;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#fff6;margin:.35rem 0;line-height:1.48}
@@ -142,17 +146,34 @@ dialog h2{font-size:clamp(2.6rem,3.8vw,4rem)}
 #zoom button{min-width:44px}
 #zoom .line{margin-inline:7px}
 @media(max-aspect-ratio:11/10){
-  #spread{display:block;overflow:auto;padding:20px var(--pad) calc(28px + env(safe-area-inset-bottom))}
-  #showcase{gap:15px;height:min(51dvh,110vw)}
-  #showcase:has(video){height:min(55dvh,68vw)}
+  #collection:not(.large) #spread{
+    display:flex;flex-direction:column;gap:0;overflow:auto;
+    padding:14px var(--pad) calc(28px + env(safe-area-inset-bottom))
+  }
   #contact button{flex-basis:61px;height:51px}
-  #wallText{max-height:none;overflow:visible;padding:0;margin:1.5rem auto 0;max-width:620px}
-  .paging{float:right;border:0;margin:-10px 0 0 10px;padding:0;gap:6px}
+  #wallText{
+    display:flex;flex-direction:column;width:100%;max-width:620px;
+    max-height:none;overflow:visible;padding:0;margin:0 auto
+  }
+  .paging{position:relative;align-self:flex-end;border:0;margin:0 0 -38px;padding:0;gap:6px}
   .paging button{width:38px;min-height:38px;height:38px}
   #count{font-size:.78rem}
-  #description h3{clear:both;font-size:clamp(2.52rem,9vw,4rem);padding-top:.4em;margin-top:0}
-  #description .eyebrow{padding-top:3px}
-  #description .credit{margin-top:1rem}
+  #description h3{font-size:clamp(2.52rem,9vw,4rem);padding-top:.2em;margin-top:0}
+  #description .eyebrow{padding:3px 138px 0 0;min-height:38px}
+  #spread>*{flex:none}
+  #collection:not(.large) #showcase{display:contents}
+  #collection:not(.large) #mount{flex:none;height:min(46dvh,calc((100vw - 2 * var(--pad)) / var(--ratio,1)))}
+  #collection:not(.large) #mount:has(video){height:min(45dvh,58vw)}
+  #contact{flex:none;order:2;margin-top:20px}
+  #gray{align-self:start}
+  #returnRow{
+    order:-1;display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:12px 0;border-bottom:1px solid #fff4;margin-bottom:14px
+  }
+  #attribution{font-size:.8rem;line-height:1.38;margin:0}
+  #jump{margin:0;white-space:nowrap;font-size:.85rem;padding:0 11px;gap:5px;min-height:44px}
+  #description .instruction{margin-bottom:.7em}
+  #description p{line-height:1.45}
   #enlarge{bottom:8px;right:7px}
   #sections{gap:3.5vw}
   .seam i{width:40px;height:40px}
@@ -178,7 +199,7 @@ dialog h2{font-size:clamp(2.6rem,3.8vw,4rem)}
 }
 @media(max-width:440px){
   #count{display:none}
-  #description .eyebrow{font-size:.65rem;gap:.68em}
+  #description .eyebrow{padding-right:88px;font-size:.65rem;gap:.68em}
 }
 @media(max-width:365px){
   .archiveBar{gap:7px}

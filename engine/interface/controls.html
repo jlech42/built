@@ -34,7 +34,7 @@
       <button id="prev" aria-label="Previous chapter" title="Previous chapter"><i data-icon="prev"></i></button>
       <button id="play" aria-label="Play" title="Play (Space)"><i data-icon="play"></i></button>
       <button id="next" aria-label="Next chapter" title="Next chapter"><i data-icon="next"></i></button>
-      <div id="runtime"><span id="elapsed">0:00</span><span aria-hidden="true"> / </span><span id="total"></span></div>
+      <div id="runtime">Story <span id="elapsed">0:00</span><span aria-hidden="true"> / </span><span id="total"></span></div>
     </div>
     <div id="tools">
       <div class="menu" id="cameras">
@@ -51,11 +51,12 @@
   </div>
   <div id="scrub">
     <div id="rail" aria-hidden="true">
-      <div id="ticks"></div><div id="running"></div><div id="markers"></div><div id="pin"></div>
+      <div id="running"></div><div id="markers"></div><div id="pin"></div>
+      <span id="when"></span>
       <span id="tip" hidden></span>
     </div>
     <span id="rewind" role="status" aria-live="polite"></span>
-    <input id="seek" type="range" min="0" max="100000" step="1" value="0" aria-label="Construction timeline">
+    <input id="seek" type="range" min="0" max="100000" step="1" value="0" aria-label="Story time">
   </div>
   <div id="months"></div>
 </footer>

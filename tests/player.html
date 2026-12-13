@@ -79,6 +79,18 @@ async function test(name,id){
   check(position()===Math.round(exhibit.p*100000)&&visible('#caption')&&
     get('#play').getAttribute('aria-label')==='Play','Paused at linked exhibit')
   check(!visible('#ending'),'No ending on entry')
+  const study=name==='empire-state'
+  const seconds=study?87:name==='statue-of-liberty'?22:null
+  if(seconds){
+    const {clock}=await import('./projects/'+name+(study?'/construction/timeline.js':'/construction/sequence.js'))
+    const tick=Math.round(seconds/clock.duration*100000)
+    for(const from of [tick-5000,tick+5000]){
+      seek(from)
+      seek(tick)
+      check(get('#when').textContent===(study?'During construction · Exact day unknown':'Paris · 1878'),
+        'Editorial time must not imply an exposure date')
+    }
+  }
   checking('Title and Begin')
   key('Home')
   check(visible('#begin')&&!visible('#play')&&position()===0,'Title')
@@ -172,8 +184,27 @@ async function test(name,id){
     for(const v of [0,97000,3000,100000]){
       seek(v)
       check(position()===v,'Timeline')
+      if(height>500){
+        const date=get('#when').getBoundingClientRect(),rail=get('#rail').getBoundingClientRect()
+        check(visible('#when')&&date.left>=rail.left-1&&date.right<=rail.right+1&&date.bottom<=height,
+          'Date within timeline bounds')
+      }
       check(!visible('#ending'),'No ending on scrub')
       check(get('#story').getBoundingClientRect().bottom<=get('#controls').getBoundingClientRect().top,'Caption space')
+    }
+    if(width===375){
+      click('#speed')
+      click('#speeds #clean')
+      click('#restore')
+      check(frame.contentDocument.activeElement===get('#speed'),'Restore to visible controls')
+      click('#archive')
+      const bounds=selector=>get(selector).getBoundingClientRect()
+      check(visible('#attribution')&&get('#attribution').textContent.trim()&&visible('#jump')&&
+        bounds('#returnRow').top>=bounds('#mount').bottom-1&&bounds('#returnRow').bottom<=height,
+        'Phone attribution and story link')
+      check(bounds('#contact').top>=bounds('#description').bottom&&bounds('#contact').height>0,
+        'Phone thumbnails follow the description')
+      await closeArchive()
     }
     await finish()
     const card=get('#ending').getBoundingClientRect()
