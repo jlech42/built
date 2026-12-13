@@ -166,6 +166,19 @@ function stage(k,root,m){
   for(let y of [.64,1.08])wood(0xb99369,-4.57,y,4.824,4.45,.112,.071,-.011,0,-.004)
   for(let x of [-6.65,-4.24,-2.51])for(let y of [.64,1.08])disk(iron,x,y,4.864,.03,.024,.03,h)
   wood(0x8c6340,-4.08,.147,4.833,6.04,.104,.059)
+  // A lower return under the rear half of the access gallery (T26–27).
+  // Keep the ladder away from the incoming section and its guide lines.
+  for(let x of [-6.59,-4.18]){
+    box(iron,x,-2.29,3.21,.143,.173,3.57)
+    bar(rail,[x,-4.28,1.61],[x,-2.34,4.79],.112,.131)
+    box(rail,x,-3.22,1.74,.16,2.32,.17)
+  }
+  for(let i=0;i<6;i++)wood(i%2?0x876344:0xa47b4e,-5.21,-2.16,3.31+i*.254,3.76,.091,.245)
+  for(let x of [-6.25,-5.68]){
+    wood(0x895f3d,x,-.65,4.99,.09,3.83,.096)
+    for(let y of [-2.24,-.08])box(iron,x,y,4.84,.071,.097,.41)
+  }
+  for(let i=0;i<11;i++)wood(0xb99369,-5.965,-2.03+.308*i,4.99,.59,.069,.086)
   // Wire rope and temporary bolts at the joint.
   const coil=[]
   for(let i=0;i<=164;i++){

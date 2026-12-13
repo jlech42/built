@@ -65,6 +65,15 @@ const railPaint=/* glsl */`
   float chips=smoothstep(.63,.77,pigment*.65+tooth*.52);
   diffuseColor.rgb*=.73+.35*pigment+.18*tooth;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.089,.046,.027),chips*.76);
+  if(extent.x>.1){
+    float dist=length(metric.xy-vec2(0.,.112));
+    float scar=1.-smoothstep(.0003,.003,abs(dist-.017)+.008*(.53-tooth)+.006*(.49-pigment));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.19,.138,.091),scar);
+    chips=max(chips,scar);
+  }else{
+    // Darken the rolled heel where light is occluded by the plate.
+    diffuseColor.rgb*=.51+.49*smoothstep(.06,.6,-sideNormal.z);
+  }
   bump=.00018*tooth+.00023*pigment-.00019*chips;
   glint=.03+.09*pigment-.15*chips;
 `
@@ -147,7 +156,7 @@ export function surfaces(u,walk,air){
    const stockFinish={railPaint,fresh,paint:plate,concrete:formed,deck:timberFace,cable:rope}[kind]
    const polished=kind==='machined'||kind==='gilt'
    const m=new T.MeshStandardMaterial({
-     roughness:kind==='fresh'?.39:polished?.29:kind==='paint'?.618:kind==='cable'?.536:.824,
+     roughness:kind==='railPaint'?.48:kind==='fresh'?.39:polished?.29:kind==='paint'?.618:kind==='cable'?.536:.824,
      metalness:polished?.67:kind==='paint'?.12:kind==='cable'?.36:.022,
      transparent:plastic,depthWrite:!plastic,side:plastic?T.DoubleSide:T.FrontSide
    })

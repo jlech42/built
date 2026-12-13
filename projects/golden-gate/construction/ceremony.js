@@ -57,8 +57,8 @@ export function lastRivet(kit){
    const head=(u,v,c=red)=>{
      // A low rolled edge at the seat, with one continuous convex cap.
      const d=.039+.0006*Math.sin(167*u+39*v)
-     ball(iron,x+u,y+v,z-.001,d+.002,d+.002,.004,'button','railPaint')
-     ball(c,x+u,y+v,z-.001,d,d,.032,'button',u||v?'railPaint':'machined')
+     ball(0x39251e,x+u,y+v,z-.001,d+.004,d+.004,.007,'button','railPaint')
+     ball(c,x+u,y+v,z-.004,d,d,.035,'button',u||v?'railPaint':'machined')
    }
    for(const s of [-1,0,1])for(let i=0;i<4;i++)if(s||i)head(s*.079,-i*.081,i===3?primer:red)
    phase(gathering,replaced)
@@ -69,7 +69,7 @@ export function lastRivet(kit){
    ball(gold,x,y,z-.032,.026,.026,.009,'button','gilt')
    phase(fracture,replaced)
    // A short remnant in the hole while the tool draws back.
-   beam(0xd69b35,x,y,z+.006,x,y,z-.002,.023,.023,'gilt','torn')
+   beam(0xd69b35,x,y,z+.006,x,y,z-.002,.027,.027,'gilt','torn')
    phase(replaced)
    head(0,0,0x746452)
    // A battered air hammer, retaining sleeve and concave die.

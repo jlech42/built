@@ -35,7 +35,7 @@ export function verifyCrowds(parts){
  }
  // Pavers and tools travel in one rigid frame. The pose shader leaves
  // both soles and the fingers at the ends of the forearms locked to it.
- const paving=people.filter(p=>['level','spread'].includes(p.shape))
+ const paving=people.filter(p=>p.start>=48.58&&['level','spread'].includes(p.shape))
  assert.equal(paving.length,10)
  const rig=parts.filter(p=>p.motion===paving[0].motion)
  const grips=rig.filter(p=>p.shape==='rod'&&Math.abs(p.m[6])>.6&&Math.abs(p.m[6])<.66)
@@ -58,6 +58,7 @@ export function verifyCrowds(parts){
  }
  const guests=people.filter(p=>p.shape.startsWith('guest-'))
  assert.ok(guests.length>=200)
+ assert.ok(guests.filter(({m})=>Math.abs(m[12]+span/2+m[14]-13)<.8&&m[14]<9).length>=9)
  for(const {start,end,m} of guests){
    assert.equal(start,gathering);assert.equal(end,52.84)
    const x=m[12],z=m[14],dx=-span*.5-x,dz=13-z

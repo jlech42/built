@@ -127,6 +127,11 @@ export function compressor(kit,k,z){
    for(let u of [-3,-1,1,3])box(coal,u,-1.832,s*2.55,.079,1.081,.083)
    box(steel,0,-1.316,s*2.55,6.44,.061,.068)
  }
+ // Timber packers below the two bearing frames, stepping inwards.
+ for(let s of sides){
+   for(let i=0;i<4;i++)box(i%2?wood:timber,s*.72,-1.923+i*.211,0,.57,.21,2.19-i*.23)
+   box(steel,s*.72,-1.128,0,.47,.136,1.37)
+ }
  // Six sprockets and their common drive are visible on the District
  // photograph of the press (Spinning the Main Cables, image 029).
  for(let i=0;i<6;i++){
@@ -141,15 +146,29 @@ export function compressor(kit,k,z){
          const b=i*Math.PI/7
          box(coal,.887*end,y+.194*Math.sin(b),v+.194*Math.cos(b),.077,.063,.058)
        }
-       const p=b=>[end*.9,1.027*Math.sin(b),1.027*Math.cos(b)]
-       line(tar,...p(a),...p(a+Math.PI/3),.056)
+       // Join the pitch circles along the common tangent, then
+       // wrap through sixty degrees to reach the next straight run.
+       const offset=(u,b)=>[.976*end,.808*Math.sin(u)+.232*Math.sin(b),.808*Math.cos(u)+.232*Math.cos(b)]
+       const corner=a+Math.PI/6
+       const left=offset(a,corner),right=offset(a+Math.PI/3,corner)
+       const link=(p,q)=>{
+         beam(0x514639,...p,...q,.073,.061)
+         line(0xaf9874,p[0]-.053,p[1],p[2],p[0]+.053,p[1],p[2],.046)
+       }
+       const run=n=>left.map((v,j)=>mix(v,right[j],n/9))
+       for(let n=0;n<9;n++)link(run(n),run(n+1))
+       for(let n=0;n<3;n++)link(offset(a,corner-(3-n)*Math.PI/9),offset(a,corner-(2-n)*Math.PI/9))
      })
    }
  }
- for(let i=0;i<5;i++){
-   const u=(i-2)*1.09,b=i%2?-1:1
-   person(u,-2.36,b*1.78,i,b*Math.PI/2,false,false,0,i%2?'brace':'lean')
- }
+ // Leave the control in view and the uphill worker clear of the bearer.
+ const crew=[[-2.04,1.76],[-1.09,-1.78],[-.34,1.91],[1.38,-1.18],[-2.82,2.12]]
+ crew.forEach(([u,v],i)=>{
+   person(u,-2.36,v,i,Math.sign(v)*Math.PI/2,false,false,0,i===2?'level':i%2?'brace':'lean')
+ })
+ line(steel,-.65,-1.205,1.42,-.03,-1.205,1.42,.054)
+ line(coal,-.34,-1.205,1.42,-.34,-1.823,1.03,.075)
+ box(tar,-.34,-1.9,1.03,.43,.64,.298)
 }
 
 // Each rope in a pair runs over a groove in the band to a pair of
@@ -164,30 +183,41 @@ export function suspender(kit,x,y,z,Y,a){
  phase(a)
  line(iron,...at(-.59),...at(.59),1.104,'paint')
  near(395,()=>{
-   for(let l of [-.583,-.341,.281,.516])line(primer,...at(l),...at(l+.064),1.204,'paint')
+   for(let l of [-.583,-.373,.309,.516])line(primer,...at(l),...at(l+.064),1.204,'paint')
  })
  near(89,()=>{
    for(let k of sides){
      beam(iron,x-.57,y-.57*incline-.065,z+.51*k,x+.57,y+.57*incline-.065,z+.51*k,.261,.156)
-     for(let u of [-.45,-.151,.151,.45])box(red,x+u,y+u*incline-.02,z+.552*k,.138,.271,.151)
+     for(let u of [-.45,-.121,.121,.45]){
+       const h=y+u*incline,v=z+.574*k
+       box(red,x+u,h-.02,v,.138,.271,.151)
+       if(Math.abs(x+152.4)<.01){
+         line(steel,x+u,h-.233,v,x+u,h+.194,v,.061)
+         for(let j of sides)line(coal,x+u,h+.133*j,v,x+u,h+.184*j,v,.105)
+       }
+     }
    }
  })
  // The first floor beams in the side spans go in at 41.55. The press
  // must have passed and both loops must be in place by then.
  phase(a+.025)
  for(let k of sides){
-   const u=k*.255,h=y+u*incline
+   const u=k*.255,h=y+u*incline,detail=Math.abs(x+152.4)<.01
    // Resolve both sides of the loop so the ropes meet the cable band,
    // including the short connections on either side of the center point.
    for(let b of sides){
-     const v=z+.515*b
+     const v=z+.616*b
      line(primer,x+u,h+.026,v,x+u,Y-1.26,z+.135*b,ropeDiameter)
+     if(detail)near(48,()=>{
+       const drop=2.27/(h+.026-Y+1.26)
+       line(0xb4a387,x+u,h+.026,v,x+u,h-2.244,v-.481*b*drop,ropeDiameter+.004,'cable')
+     })
      near(201,()=>line(iron,x+u,Y-.67,z+.135*b,x+u,Y-1.639,z+.135*b,.177))
    }
    near(221,()=>{
      for(let i=0;i<7;i++){
-       const p=n=>[x+u,h+.026+.584*Math.sin(n*Math.PI/7),z+.515*Math.cos(n*Math.PI/7)]
-       line(red,...p(i),...p(i+1),ropeDiameter)
+       const p=n=>[x+u,h+.026+.607*Math.sin(n*Math.PI/7),z+.616*Math.cos(n*Math.PI/7)]
+       line(detail?0xb4a387:primer,...p(i),...p(i+1),ropeDiameter,detail?'cable':'paint')
      }
      box(iron,x+u,Y-1.54,z,.274,.285,.564)
      box(primer,x+u,Y-1.384,z,.298,.108,.62)

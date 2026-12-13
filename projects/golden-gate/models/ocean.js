@@ -244,7 +244,7 @@ function outlets(scene,u){
 export function ocean(scene,u,shadow){
  Object.assign(u,{marin:{value:0},drain:{value:0},fender:{value:0},pumping:{value:new T.Vector2()}})
  const jets=outlets(scene,u)
- const start=pours.at(-1),end=22.84
+ const start=pours.at(-1),end=22.81
  const begin=onScreen(start),stop=onScreen(end)
  const water=basin=>new T.ShaderMaterial({
    uniforms:{...u,basin:{value:basin}},vertexShader:oceanVS,fragmentShader:air+shadow+oceanFS
