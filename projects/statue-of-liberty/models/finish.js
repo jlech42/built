@@ -1,4 +1,5 @@
 import * as T from '../../../engine/renderer/three.js'
+import {picks,usingDerrick} from '../construction/sequence.js'
 
 // World-scale aggregate, salt stains and weathering, including on instanced faces.
 export function weather(mesh,map,scale=.24,strength=.6){
@@ -72,9 +73,9 @@ export function rig(scene,figures){
  group.add(team)
  team.position.z=-.65
  return (s,base)=>{
-   group.visible=s.i>=13&&s.i<=16&&s.skin<.94
+   group.visible=usingDerrick(s)
    if(!group.visible)return
-   const cycle=s.i===13?s.u*2:s.u*3
+   const cycle=s.u*picks(s.i)
    const v=cycle%1,ease=x=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,x)))
    const lift=ease(v/.69),slew=ease((v-.54)/.46)
    const arm=Math.max(0,Math.min(1,(s.skin-.5)*3))

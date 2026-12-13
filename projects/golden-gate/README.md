@@ -132,7 +132,9 @@ Reviewed on December 12, 2026. The five illustrations in
 [the gallery](lift/gallery.js) are AI-generated studies. Only the gallery uses
 them. The film, opening stills and the interactive view all use the same 3D
 geometry. The study reuses the bridge project’s survey, landscape data, textures
-and ferry. Its audio is synthesized.
+and ferry. The study and the main timeline share a [hoist sequence](lift/sound.js).
+Its [mix](../../library/audio/README.md) combines recorded rigging and waves
+with a synthesized motor and a layered steel contact. Sound starts muted.
 
 | Source | How it constrained the work |
 | --- | --- |

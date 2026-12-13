@@ -126,7 +126,9 @@ Field notes for chapters five and six jump to the recorded July and September le
 
 The live scene uses the repository's Three.js build, optics, timeline, dolly,
 vehicles, pedestrian models, mixer and archive divider. The project owns the
-camera cuts, lighting, motion, geometry and synthesized sounds. The title art
+camera cuts, lighting, motion, geometry and [sound cues](interface/audio.js).
+The [mix](../../library/audio/README.md) follows the climb out of the excavation.
+It starts muted. The title art
 is separate from the model. WebGL2 draws the story directly. If unavailable,
 the player requests a 1,088 by 656, 15 fps H.264 recording on first use.
 Without either decoder the nine chapter stills and archive remain available.

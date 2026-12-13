@@ -5,7 +5,7 @@ import {wardrobe} from '../../../library/workers/people.js'
 import * as T from '../../../engine/renderer/three.js'
 import * as site from './site.js'
 import {surface} from './surface.js'
-import {stage,ramp} from '../construction/sequence.js'
+import {stage,ramp,stoneSeat} from '../construction/sequence.js'
 
 export async function world(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
@@ -157,7 +157,7 @@ export async function world(canvas){
    block.visible=i>=10
    crew.visible=i===10||i===11
    crew.position.y=winch.position.y=site.plinth
-   const drop=i===10?3.3*(1-ramp(s.u,.03,.79))**2:0
+   const drop=i===10?3.3*(1-ramp(s.u,.03,stoneSeat))**2:0
    block.position.set(.6875,site.plinth-.30+drop,5.5)
    winchCable.scale.y=6-drop
    winchCable.position.set(.68,site.plinth+3+drop/2,5.5)

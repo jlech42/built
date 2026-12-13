@@ -1,7 +1,8 @@
 import {icon} from '../../../engine/interface/icons.js'
 import {duration,phaseAt,cameras,phases,clock,directedView,titleTime} from './motion.js'
 import {gallery} from './gallery.js'
-import {makeSound} from './sound.js'
+import {study} from './sound.js'
+import {soundtrack} from '../../../engine/audio/soundtrack.js'
 
 const $=id=>document.getElementById(id)
 const canvas=$('scene'), film=$('film'), seek=$('seek'), status=$('status')
@@ -13,7 +14,9 @@ const clamp=t=>Math.max(0,Math.min(duration,t))
 const format=t=>'0:'+String(Math.floor(t)).padStart(2,'0')
 let title=true, playing=false, ready=false, recorded=false, scene
 let t=0, target=0, mode=0, painted='', frame=0, last=0, quality=1, changed=0
-let soundtrack, sound=false
+const track=soundtrack(study)
+const webAudio=!!(window.AudioContext||window.webkitAudioContext)
+let sound=false
 for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.dataset.icon)
 $('clean').innerHTML=icon('show').replace('</svg>','<path d="M3 3l18 18"/></svg>')
 for(let i=1;i<phases.length;i++){
@@ -54,7 +57,7 @@ function sync(){
   $('play').setAttribute('aria-label',state[0].toUpperCase()+state.slice(1))
   if(!playing){
     if(recorded)film.pause()
-    soundtrack?.update(t,false)
+    else track.update(t,false)
   }
   request()
 }
@@ -104,7 +107,7 @@ function paint(now){
     if(!title)update()
     painted=key
   }
-  if(playing&&sound&&!recorded)soundtrack.update(t,true)
+  if(playing&&!recorded)track.update(t,true)
   if(playing||target!==t){
     if(!recorded&&dt>.043&&quality>.6){
       if(++changed>9){changed=0;quality=Math.max(.56,quality*.78);resize()}
@@ -130,8 +133,8 @@ async function toggle(){
   if(title||t===duration)t=0
   title=false;playing=true;target=t
   last=performance.now();sync()
-  if(sound&&!recorded)await soundtrack.resume()
-  if(recorded){
+  if(!recorded)track.update(t,true)
+  else{
     film.currentTime=t
     try{await film.play()}catch(e){if(e.name!=='AbortError'){pause();status.textContent='Press play to resume the film.'}}
   }
@@ -156,15 +159,10 @@ $('demo').onclick=()=>{
 for(const b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close()
 $('journal').onclick=e=>{if(e.clientX<$('journal').getBoundingClientRect().left)$('journal').close()}
 document.addEventListener('click',e=>{if(!e.target.closest('.views'))menu(false)})
-$('audio').hidden=!window.AudioContext
-$('audio').onclick=async()=>{
-  sound=!sound
+$('audio').hidden=!webAudio
+$('audio').onclick=()=>{
+  sound=recorded?!sound:track.toggle()
   if(recorded)film.muted=!sound
-  else {
-    soundtrack??=makeSound()
-    if(sound)await soundtrack.resume()
-    soundtrack.update(t,sound&&playing)
-  }
   $('audio').innerHTML=icon(sound?'volume':'mute')
   $('audio').setAttribute('aria-pressed',sound)
   $('audio').setAttribute('aria-label',sound?'Mute sound':'Enable sound')
@@ -230,6 +228,7 @@ document.addEventListener('keydown',e=>{
     jump(target+(['arrowright','arrowup'].includes(key)?1:-1)*(e.shiftKey?5:1))
   }
   if(key==='home'||key==='end'){e.preventDefault();jump(key==='home'?0:duration)}
+  if(key==='m'&&!e.repeat&&!$('audio').hidden)$('audio').click()
   if(key==='f'&&!$('full').hidden)$('full').click()
   if(key==='h'&&!title)hide($('restore').hidden)
 })

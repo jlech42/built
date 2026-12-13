@@ -1,4 +1,5 @@
 import './renderer.mjs'
+import './audio.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync, readdirSync, statSync} from 'node:fs'
 import {dirname, resolve, sep} from 'node:path'

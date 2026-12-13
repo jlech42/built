@@ -1,15 +1,15 @@
 import {comparison} from './compare.js'
-import {soundscape} from './audio.js'
+import {sound} from './audio.js'
 import {world} from '../models/world.js'
 import {chapters,clock,stage} from '../construction/sequence.js'
 import {icon} from '../../../engine/interface/icons.js'
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),dialog=document.querySelector('dialog'),article=document.querySelector('article')
-let fallback=false,request,sound,audible=false
+let fallback=false,request
 $('audio').innerHTML=icon('mute')
-$('audio').hidden=!window.AudioContext
+$('audio').hidden=!(window.AudioContext||window.webkitAudioContext)
+$('audio').title='Sound (M)'
 $('audio').onclick=()=>{
- sound??=soundscape()
- audible=!audible
+ const audible=sound.toggle()
  $('audio').setAttribute('aria-pressed',audible)
  $('audio').ariaLabel=audible?'Mute sound':'Enable sound'
  $('audio').innerHTML=icon(audible?'volume':'mute')
@@ -25,7 +25,7 @@ function marks(){
 }
 function update(){
  const {i,t}=stage(p),[,,label,title,text]=chapters[i]
- sound?.(audible&&playing&&!document.hidden,i,p*clock.duration)
+ sound.update(p*clock.duration,playing&&!document.hidden,Math.min(1,zoom))
  const key=[intro,i,playing,cut,p===1].join()
  if(key!==prevKey){
    document.body.classList.toggle('intro',intro)
@@ -81,6 +81,7 @@ window.onresize=()=>{marks();update()}
 window.addEventListener('wheel',e=>{if(!dialog.open&&!e.ctrlKey&&e.deltaY){e.preventDefault();seek(p+Math.max(-.035,Math.min(.035,e.deltaY*(e.deltaMode?16:1)*.00018)))}},{passive:false})
 window.onkeydown=e=>{
  if(dialog.open||e.target.tagName==='INPUT'&&e.code!=='Space'||e.target.tagName==='BUTTON'&&e.code==='Space')return
+ if(e.key.toLowerCase()==='m'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat&&!$('audio').hidden)$('audio').click()
  if(e.code==='Space'){e.preventDefault();toggle()}
  if(e.key==='ArrowRight'||e.key==='ArrowLeft')seek(p+(e.key==='ArrowLeft'?-.012:.012))
  if(e.key==='Home'){pause();reset();intro=true;p=0;update()}
@@ -120,8 +121,9 @@ article.onclick=e=>{
 }
 $('notes').onclick=()=>open(`<h2>Building Liberty</h2>
 <p>${fallback?'This browser is showing one still per chapter.':''} Play or scroll through the years. Drag sideways to orbit and vertically to zoom. Use Cutaway to uncover the iron support. Space toggles play, the arrow keys seek and Home returns to the portrait.</p>
-<p>The milestones follow the National Park Service. The installation sequence follows the <a href="https://www.nps.gov/stli/learn/historyculture/liberty-island-a-chronology.htm">NPS chronology</a> and the <a href="https://www.npshistory.com/handbooks/historical/11/hh11g.htm">historical handbook</a>. The intermediate dates, lifts, dismantling, color, vessel, scenery and weather are interpretations. The opening study shows the proposed figure. Exhibition pieces and synthesized sounds are illustrative. The foundation started in 1883 and pedestal work overlapped the Paris assembly. We join it in 1885.</p>
+<p>The milestones follow the National Park Service. The installation sequence follows the <a href="https://www.nps.gov/stli/learn/historyculture/liberty-island-a-chronology.htm">NPS chronology</a> and the <a href="https://www.npshistory.com/handbooks/historical/11/hh11g.htm">historical handbook</a>. The intermediate dates, lifts, dismantling, color, vessel, scenery and weather are interpretations. The opening study shows the proposed figure. Exhibition pieces and sounds are illustrative. The foundation started in 1883 and pedestal work overlapped the Paris assembly. We join it in 1885.</p>
 <p>The figure uses a scaled, cropped and simplified scan of a replica. Fine details, including the torch, differ from the 1886 original. The iron and stonework are schematic. Photographs come from the Library of Congress.</p>
+<p>Hammer blows on wood and metal combine to suggest copper being shaped over a timber form. <a href="sound-credits.html" target="_blank" rel="noopener">Sound credits ↗</a></p>
 <p><a href="https://zenodo.org/records/10307962" target="_blank" rel="noopener">Statue of Liberty 3D Scan · gomeasure3d</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <p><a href="https://www.nps.gov/stli/learn/historyculture/places_creating_statue.htm">NPS · Construction history</a><br><a href="https://www.nps.gov/stli/learn/historyculture/statue-statistics.htm">Dimensions and materials</a><br><a href="https://npgallery.nps.gov/pdfhost/docs/NRHP/Text/66000058.pdf#page=9">National Register · Pedestal</a></p>`)
 marks();update()

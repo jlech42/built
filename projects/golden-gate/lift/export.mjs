@@ -37,15 +37,17 @@ try{
     await writeFile(join(work,file),Buffer.from(data,'base64'))
   }
   const samples=await page.evaluate(async ({hz,duration})=>{
-    const {makeSound}=await import('./projects/golden-gate/lift/sound.js')
+    const {study}=await import('./projects/golden-gate/lift/sound.js')
+    const {createTrack}=await import('./engine/audio/soundtrack.js')
     const ctx=new OfflineAudioContext(2,duration*hz,hz)
-    const mixer=makeSound(ctx)
-    for(let i=0;i<duration*30;i++)mixer.update(i/30,i/30<duration-.4,i/30)
+    const mixer=createTrack(ctx,study)
+    await Promise.all([...study.layers,...study.cues].map(part=>mixer.load(part.name)))
+    for(let i=0;i<duration*30;i++)mixer.update(i/30,1,i/30)
     const audio=await ctx.startRendering()
     const interleaved=new Int16Array(audio.length*2)
     for(let side=0;side<2;side++){
       const wave=audio.getChannelData(side)
-      for(let i=0;i<wave.length;i++)interleaved[2*i+side]=Math.tanh(wave[i]*2.4)*32000
+      for(let i=0;i<wave.length;i++)interleaved[2*i+side]=Math.max(-1,Math.min(1,wave[i]))*32767
     }
     let s=''
     const bytes=new Uint8Array(interleaved.buffer)

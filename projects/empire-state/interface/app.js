@@ -4,11 +4,11 @@ import {clamp} from '../research/survey.js'
 import {$,icons,label} from './icons.js'
 import {guideCaption} from '../cinematography/levels.js'
 import {stage} from './stage.js'
-import {ambience} from './audio.js'
+import {sound} from './audio.js'
 import {exhibits} from './archive.js'
 
 icons()
-const scene=stage(returnToFilm), sound=ambience()
+const scene=stage(returnToFilm)
 const {duration}=clock,root=document.body,seek=$('seek')
 const appearance=window.matchMedia('(prefers-reduced-motion: reduce)')
 let seconds=0,running=false,intro=true,mode='story',angle=0,zoom=1,frame=false
@@ -81,10 +81,11 @@ function draw(){
   }
   playIcon()
   scene.draw({t,chapter:c.i,running,speed,mode,angle,zoom,frame})
-  sound.update(t,seconds,running&&scene.ready&&!document.hidden)
+  sound.update(seconds,running&&scene.ready&&!document.hidden,mode==='wide'||mode==='guide'?.38:1)
 }
 function pause(paint=true){
   running=false
+  sound.update(seconds,false)
   target=null
   last=0
   if(raf)cancelAnimationFrame(raf)
@@ -149,13 +150,13 @@ $('speed').onclick=()=>{
   label('speed','Playback speed '+speed+'×')
   draw()
 }
-$('sound').onclick=async()=>{
+$('sound').hidden=!(window.AudioContext||window.webkitAudioContext)
+$('sound').onclick=()=>{
   try{
-    const on=await sound.toggle()
+    const on=sound.toggle()
     $('sound').setAttribute('aria-pressed',on)
     label('sound',on?'Mute sound':'Enable sound',on?'sound':'mute')
     if(!running)hint(on?'Sound on during playback':'Sound off')
-    sound.update(at(),seconds,running&&scene.ready&&!document.hidden)
   }catch{hint('Sound is unavailable in this browser.')}
 }
 function clean(on){
@@ -315,7 +316,7 @@ document.addEventListener('keydown',e=>{
   }else if(k==='Home')go(0)
   else if(k==='End')go(duration)
   else if(k.toLowerCase()==='h'&&!intro)clean(!root.classList.contains('clean'))
-  else if(k.toLowerCase()==='m')$('sound').click()
+  else if(k.toLowerCase()==='m'&&!e.repeat&&!$('sound').hidden)$('sound').click()
   else if(k.toLowerCase()==='f'&&!$('full').hidden)$('full').click()
   else if(k.toLowerCase()==='c')exhibit.open('chapters')
   else if(k.toLowerCase()==='a')exhibit.open('archive')

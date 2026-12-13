@@ -28,7 +28,7 @@ Set `PORT` to use another loopback port.
 | --- | --- |
 | website/public | Collection, atlas, search, previews and navigation |
 | engine | Renderer and Three.js, clock, camera interpolation, comparison divider, audio mixer and icons |
-| library | Fonts, 1930s vehicle geometry and pedestrian models |
+| library | Fonts, [sound recordings and credits](library/audio/README.md), 1930s vehicle geometry and pedestrian models |
 | projects/golden-gate | Survey, evidence, model, temporary works, camera direction, archive, interface and soundscape |
 | [projects/empire-state](projects/empire-state/README.md) | Tower and city, dated trades, lifts, floor guide, matched prints, player and offline renders |
 | [projects/statue-of-liberty](projects/statue-of-liberty/README.md) | Statue, construction in France and New York, cutaway, archive and player |

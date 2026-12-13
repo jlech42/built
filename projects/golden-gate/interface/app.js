@@ -1,4 +1,4 @@
-import './sound.js'
+import {sound} from './sound.js'
 import {month,pos,years,duration,liftTime,fromTick} from '../construction/timeline.js'
 import {moments,momentAt,stamp} from '../cinematography/moments.js'
 import {phaseAt,phases} from '../lift/motion.js'
@@ -90,7 +90,7 @@ function update(){
  $$('#marks button').forEach((b,i)=>b.classList.toggle('current',Math.floor(t/12)===i))
  prevKey=key
  }
- window.soundscape.update(t,Boolean(playing&&draw),lift)
+ sound.update(p*duration,Boolean(playing&&draw),mode===0?1:.32)
  if(draw&&!intro)draw(t,mode,labels)
 }
 function frame(now){
@@ -157,8 +157,9 @@ function menu(id,choices,fun){
 menu('speeds',['1×','0.5×','2×','4×'],s=>{speed=parseFloat(s);$('speed').textContent=s})
 menu('views',['Director’s view','Fixed panorama','Marin tower','Roadway','Fort Point','Aerial view','Water level'],(s,i)=>{mode=i;$('view').querySelector('span').textContent=s})
 $('measure').onclick=()=>{labels=!labels;set($('measure'),'pressed',labels);$('measure').title=(labels?'Hide':'Show')+' dimensions';update()}
-$('sound').onclick=()=>{let on=soundscape.toggle();$('sound').innerHTML=icon(on?'volume':'mute');set($('sound'),'pressed',on);set($('sound'),'label',on?'Mute sound':'Enable sound');$('sound').title=on?'Mute sound':'Enable sound'}
-$('sound').title='Enable sound'
+$('sound').hidden=!(window.AudioContext||window.webkitAudioContext)
+$('sound').onclick=()=>{let on=sound.toggle();$('sound').innerHTML=icon(on?'volume':'mute');set($('sound'),'pressed',on);set($('sound'),'label',on?'Mute sound':'Enable sound');$('sound').title=on?'Mute sound':'Enable sound'}
+$('sound').title='Enable sound (M)'
 function hide(v){
  const active=!!(v&&draw&&!intro)
  document.body.classList.toggle('clean',active)
@@ -213,6 +214,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.key==='Home'){e.preventDefault();seek(0,true)}
  if(e.key==='End'){e.preventDefault();seek(1)}
+ if(e.key.toLowerCase()==='m'&&!e.repeat&&!$('sound').hidden)$('sound').click()
  if(e.key.toLowerCase()==='f')$('full').click()
  if(e.key.toLowerCase()==='h')hide(!document.body.classList.contains('clean'))
 })

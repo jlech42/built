@@ -68,7 +68,7 @@ async function recording(capture){
   const work=await mkdtemp(join(tmpdir(),'built-empire-'))
   const file=join(work,'fallback.mp4'),fps=15
   // Short keyframe intervals keep backwards scrubbing responsive. Audio
-  // is synthesized by the player in both versions, so this file is silent.
+  // is mixed by the player in both versions, so this file is silent.
   const encoder=spawn(process.env.FFMPEG||'ffmpeg',[
     '-nostdin','-loglevel','error','-f','image2pipe','-framerate',String(fps),
     '-vcodec','mjpeg','-i','-','-an','-c:v','libx264','-preset','medium','-crf','25',

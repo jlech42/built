@@ -119,4 +119,6 @@ export const about=`<h3>Exploring the bridge</h3><p>Play the sequence, turn the 
  ['Opening reel · Prelinger Archives',sources.reel]
 ].map(a=>'<p class="source">'+link(...a)+'</p>').join('')+`
 <h3>Landscape and materials</h3><p>United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data courtesy of NOAA. Distributed through ${link('Mapzen terrain tiles','https://registry.opendata.aws/terrain-tiles/')}.</p>
-<p>Cloud panorama and surface textures from ${link('Poly Haven','https://polyhaven.com/')} under CC0. The reconstruction uses Kloppenheim 06 Pure Sky, Aerial Grass Rock, Aerial Ground Rock, Coast Land Rocks 01, Rock Face 04, Concrete Wall 004, Rusty Metal 02 and Weathered Planks.</p>`
+<p>Cloud panorama and surface textures from ${link('Poly Haven','https://polyhaven.com/')} under CC0. The reconstruction uses Kloppenheim 06 Pure Sky, Aerial Grass Rock, Aerial Ground Rock, Coast Land Rocks 01, Rock Face 04, Concrete Wall 004, Rusty Metal 02 and Weathered Planks.</p>
+<h3>Sound</h3><p>The sounds of the strait, the crews and the opening are reconstructions made with field recordings, film effects and synthesis.</p>
+<p class="source">${link('Sound credits','sound-credits.html')}</p>`

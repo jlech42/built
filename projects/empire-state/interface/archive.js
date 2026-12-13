@@ -36,13 +36,15 @@ const help=`
     <h4>Reading the evidence</h4>
     <p>The builders’ dated photographs, the architects’ plans and the published elevations anchor the timeline. Dates between records are interpolated. Watch how the open frame, metal trim and limestone rise at different rates.</p>
     <p>The model shows the original 1,250-foot tower. The later broadcast antenna is omitted. The frame, work platforms, setbacks and mast are simplified. The engineers’ documents refer to several roof and platform heights. Here, floor 86 is the outdoor deck at 1,050 feet.</p>
-    <p>Camera positions are estimates fitted to the prints. Crew movements, hoist routes, floor-by-floor timing, surrounding city, weather and opening lights are illustrative. The workers are representative figures. Sound is synthesized. The title image is an AI-generated illustration.</p>
+    <p>Camera positions are estimates fitted to the prints. Crew movements, hoist routes, floor-by-floor timing, surrounding city, sounds, weather and opening lights are illustrative. The workers are representative figures. The title image is an AI-generated illustration.</p>
     <button class="backLink" data-action="sources">Sources and credits <i>${icon('right')}</i></button>
   </div>`
 const bibliography='<div class="essay"><p>The letters in the field notes refer to these records. Page numbers use the printed editions.</p>'+
   sources.map(([id,name,credit,url])=>external(url,'<span><small>'+id+'</small>'+name+'<em>'+credit+'</em></span>')).join('')+
   '<h4>Image credits</h4><p>Photographs and drawings published in 1930 are reproduced from <em>The Architectural Forum</em>, via USModernist and Wikimedia Commons. The archive credits each creator and links to its source. The Preus Museum identifies no known copyright restrictions on the two Hine studies. The Met image is CC0.</p>'+
-  '<p>The two comparison views and chapter images were rendered from this reconstruction. The original prints retain their proportions. Drag the divider to see differences in the equipment, surrounding blocks and progress of individual crews.</p></div>'
+  '<p>The two comparison views and chapter images were rendered from this reconstruction. The original prints retain their proportions. Drag the divider to see differences in the equipment, surrounding blocks and progress of individual crews.</p>'+
+  '<h4>Sound</h4><p>Vintage traffic and riveting effects help recreate the climb from the street to the steelwork.</p>'+
+  external('sound-credits.html','Sound credits')+'</div>'
 
 export function exhibits({getTime,exitTitle,openDate,pause}){
   const sheet=$('sheet'),gallery=$('collection'),zoom=$('zoom'),paper=$('paper')

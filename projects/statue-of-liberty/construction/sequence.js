@@ -23,6 +23,10 @@ export const chapters=[
  [1886.82,10,'New York · 28 October 1886','Liberty unveiled','The veil falls. Hundreds of vessels pass the island in rain and fog. It will take decades for the copper to turn its familiar green.']
 ]
 export const clock=createClock([...chapters.map(([t,s])=>[t,s]),[1886.83,0]])
+// Fractions of the shot shared by visible work and its sound.
+export const stoneSeat=.79, unveil=.32
+export const picks=i=>i===13?2:3
+export const usingDerrick=s=>s.i>=13&&s.i<=16&&s.skin<.94
 export const ramp=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)))
 export function stage(p){
  const t=clock.at(p), i=chapters.findLastIndex(([start])=>t>=start-1e-8)
@@ -31,6 +35,6 @@ export function stage(p){
  const skin=ny?.82*ramp(t,1886.5,1886.77)+.18*ramp(t,1886.77,1886.80):ramp(t,1881.5,1884.41)*(1-ramp(t,1885.04,1885.24))
  const scaffold=paris?1-ramp(t,1884.38,1884.5)+ramp(t,1884.96,1885.08)-ramp(t,1885.26,1885.36):0
  const u=ramp(t,chapters[i][0],chapters[i+1]?.[0]??1886.83)
- const veil=i===17?ramp(u,0,.2):i===18?1-ramp(u,.08,.32):0
+ const veil=i===17?ramp(u,0,.2):i===18?1-ramp(u,.08,unveil):0
  return {i,t,u,veil,ny,paris,frame,skin,scaffold,base:ny?.52+.48*ramp(t,1885.458,1886.304):0}
 }

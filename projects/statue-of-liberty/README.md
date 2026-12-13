@@ -8,7 +8,9 @@ the first assembly inside the scaffold at the Paris workshop.
 `node --run start`. The shared clock maps 156 seconds to 19 chapters.
 The slider, scroll wheel and keyboard all seek the same sequence. Drag the
 canvas horizontally to orbit or vertically to change framing. Cutaway removes
-a sector of copper. Ambient sound is synthesized and starts muted.
+a sector of copper. The [sound cues](interface/audio.js) follow the work from
+hammering in Paris to the unveiling in the rain. The [mix](../../library/audio/README.md)
+starts muted.
 The final 94 seconds cover the arrival in New York, installation and unveiling.
 Use Compare to drag between each historical photograph and a render made with
 its own camera. Arrow keys adjust the split. Home and End show either side.
