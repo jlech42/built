@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import {statSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {Matrix4,PerspectiveCamera,Vector3,Mesh,Raycaster,SphereGeometry} from '../engine/renderer/three.js'
-import {clock,cues,end,opening,day,dateLabel,state,timeAt} from '../projects/empire-state/construction/timeline.js'
+import {cartX,clock,cues,end,opening,day,dateLabel,state,timeAt} from '../projects/empire-state/construction/timeline.js'
 import {ft,lot,deck,summit,level,plates,plate} from '../projects/empire-state/research/survey.js'
 import {chapters,chapterAt,beats,captionAt} from '../projects/empire-state/research/history.js'
 import {prints,sources} from '../projects/empire-state/research/archive.js'
@@ -18,7 +18,8 @@ import {firstBolt,plant,lift,load,boomTip,basementLift,bearing} from '../project
 import {carvedStone} from '../projects/empire-state/construction/avenue.js'
 import {footings} from '../projects/empire-state/construction/site.js'
 import {axes,lineZ,pick,flange,tower} from '../projects/empire-state/construction/frame.js'
-import {crew,workwear} from '../projects/empire-state/models/crew.js'
+import {rail,crew,workwear} from '../projects/empire-state/models/crew.js'
+import {crown} from '../projects/empire-state/construction/crown.js'
 import {action} from '../projects/empire-state/models/world.js'
 import {flight} from '../projects/empire-state/models/flyby.js'
 import {Batch,stride} from '../projects/empire-state/models/kit.js'
@@ -188,13 +189,22 @@ for(let tick=0;tick<=225;tick++){
   crew(arms,state(t))
   // Four flat soles, each fully supported on a different board.
   const boards=new Set(),boxes=arms.boxes.data
-  for(let i=0;i<arms.boxes.count*stride;i+=stride){
-    if(Math.abs(boxes[i+5]-.026)>.00001)continue
-    const span=(j,k)=>Math.abs(boxes[j+k])+Math.abs(boxes[j+k+8])
+  const soles=arms.streams.sole.data
+  assert.equal(arms.streams.sole.count,4)
+  const bounds=garments.sole.attributes.position
+  for(let i=0;i<4*stride;i+=stride){
     for(let j=0;j<arms.boxes.count*stride;j+=stride){
       if(boxes[j+15]!==10)continue
-      if([0,2].some(k=>2*Math.abs(boxes[i+3+4*k]-boxes[j+3+4*k])+span(i,k)>span(j,k)))continue
-      close(boxes[i+7]-.013,boxes[j+7]+boxes[j+5]/2,.00002)
+      let supported=true
+      for(let k=0;k<bounds.count;k++){
+        if(bounds.getY(k)>-.49)continue
+        for(const axis of [0,2]){
+          const p=soles[i+3+4*axis]+bounds.getX(k)*soles[i+axis]+bounds.getZ(k)*soles[i+8+axis]
+          if(2*Math.abs(p-boxes[j+3+4*axis])>boxes[j+5*axis])supported=false
+        }
+      }
+      if(!supported)continue
+      close(soles[i+7]-.013,boxes[j+7]+boxes[j+5]/2,.00002)
       boards.add(j)
     }
   }
@@ -311,7 +321,7 @@ function hashBatch(moving){
 }
 const times=[0,bearing.bed-.56,bearing.col-.75,day(407),day(609),day(726)+.23,day(726)+.58,
   day(726)+.93,day(819),day(919)+.52,day(1016),day(1027)+.48,day(1027)+.81,day(1028),day(1119),
-  day(1216)+.2,day(1216)+.77,day(113),opening,end,...[30,75,98.45,98.76,99,99.5,99.8,185,188].map(s=>timeAt(s/clock.duration))]
+  day(1216)+.2,day(1216)+.77,day(113),opening,end,...[30,55,59.75,75,78,87,135,160,98.45,98.76,99,99.5,99.8,185,188].map(s=>timeAt(s/clock.duration))]
 const hashes=times.map(t=>digest(t))
 assert.equal(new Set(hashes).size,times.length)
 assert.notEqual(digest(times[4],true),hashes[4])
@@ -357,8 +367,69 @@ for(const aspect of [.46,1.6]){
       const cap=new Vector3(faces[i+3],faces[i+7]+.2,faces[i+11]).project(cam)
       assert.ok(Math.abs(cap.x)<.87&&cap.y<.92,[seconds,aspect,cap.x,cap.y].join(" "))
     }
+    const soles=arms.streams.sole.data
+    for(let j=0;j<4*stride;j+=stride){
+      const pt=new Vector3(soles[j+3],soles[j+7],soles[j+11]).project(cam)
+      assert.ok(Math.abs(pt.x)<.84&&pt.y>-.47)
+    }
     const plate=new Vector3(pick.x,pick.y-.24,pick.z+.264).project(cam)
     assert.ok(plate.y>-.63)
+  }
+}
+// Dated evidence constrains the plant, not the exact bay coordinates.
+close(state(day(1110)).mast*200,130+5/12)
+assert.equal(state(day(625)).steel,28)
+for(const [date,floor,total] of [[401,null,9],[625,28,5],[826,64,1],[916,82,1]]){
+  moving.reset()
+  plant(moving,state(day(date)),true)
+  const a=moving.boxes.data
+  let seats=0
+  for(let i=0;i<moving.boxes.count*stride;i+=stride){
+    if(Math.abs(a[i]-2.9)<.001&&Math.abs(a[i+10]-2.71)<.001&&
+      Math.abs(a[i+7]-.18-(floor?level(floor):-8.65))<.0001)seats++
+  }
+  if(date===401||date===625)assert.equal(seats,total)
+  else assert.ok(seats>=total)
+}
+// The handle and the worker advance together, then the receiver's palms
+// settle on the top of the load. At least one sole bears on the plank.
+function spheres(color){
+  const {data,count}=moving.streams.round,points=[]
+  for(let i=0;i<count*stride;i+=stride){
+    if(Math.round(data[i+12]*255)===color)points.push(new Vector3(data[i+3],data[i+7],data[i+11]))
+  }
+  return points
+}
+for(let tick=5300;tick<6200;tick+=5){
+  const seconds=tick/100,t=timeAt(seconds/clock.duration)
+  moving.reset()
+  rail(moving,state(t))
+  const palms=spheres(0x98),feet=spheres(0x20)
+  assert.equal(palms.length,4)
+  for(const p of palms.slice(0,2)){
+    close(p.x,cartX(seconds)-.865,.00001)
+    close(p.y,level(6)+1.1155+.036,.00001)
+  }
+  if(seconds>=59.75)for(const p of palms.slice(2)){
+    close(p.y-.036,level(6)+1.365,.00001)
+    assert.ok(Math.abs(p.x-cartX(seconds))<.79)
+  }
+  close(Math.min(feet[0].y,feet[1].y)-.015,level(6)+.106,.00001)
+}
+for(const [seconds,count] of [[55,2],[77,6],[79,6],[80.7,6],[160,2]]){
+  const t=timeAt(seconds/clock.duration),s=state(t)
+  moving.reset()
+  if(seconds===55)rail(moving,s)
+  else if(seconds===160)crown(moving,s,false)
+  else plant(moving,s,false)
+  const faces=moving.streams.face
+  assert.equal(faces.count,count)
+  for(const aspect of [.46,1.6]){
+    const cam=storyLens(t,aspect),a=faces.data
+    for(let j=0;j<count*stride;j+=stride){
+      const pt=new Vector3(a[j+3],a[j+7],a[j+11]).project(cam)
+      assert.ok(Math.abs(pt.x)<.91&&Math.abs(pt.y)<.7)
+    }
   }
 }
 // Sample every masthead and boom tip through the July wide shot.
@@ -376,7 +447,7 @@ for(let seconds=70;seconds<77;seconds+=.25){
       const point=new Vector3(a[j+3],a[j+7],a[j+11]).project(cam)
       assert.ok(point.y<.88&&Math.abs(point.x)<1,'derrick clipped at '+seconds)
     }
-    assert.equal(heads,8)
+    assert.equal(heads,10)
   }
 }
 

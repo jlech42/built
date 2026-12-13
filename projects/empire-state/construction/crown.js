@@ -1,6 +1,7 @@
 import {deck,summit,plate,during} from '../research/survey.js'
 import {surface as M} from '../models/kit.js'
-import {day} from './timeline.js'
+import {fitters} from '../models/trades.js'
+import {day,clock} from './timeline.js'
 const turn=Math.PI*2
 const silver=0xb6b7b6, aluminum=0xd4d0c5, charcoal=0x3c3735,glass=0x55666a
 
@@ -46,6 +47,18 @@ export function crown(b,s,cutaway){
       b.beam(dx,deck+base+h,dz,x,deck+base+h,z,.25,.28,charcoal)
       b.beam(dx,deck+base,dz,x,deck+base+h,z,.12,.12,charcoal)
     }
+  }
+  // A378, A380. Model the lateral supports and open circular head
+  // before the glass and aluminum skin closes over them.
+  if(top>=49.2&&skin<49.2){
+    for(let j=0;j<24;j++){
+      const node=(i,y,r)=>[r*Math.sin(i*turn/24),deck+y,r*Math.cos(i*turn/24)]
+      const h=Math.min(54.6,top)
+      for(const y of [49.2,h])b.beam(...node(j,y,4.31),...node(j+1,y,4.31),.19,.24,silver)
+      if(j%3===0)b.beam(...node(j,49.2,3.55),...node(j,49.2,4.31),.22,.25,charcoal)
+      if(h>49.2)b.beam(...node(j,49.2,4.31),...node(j,h,4.31),.118,.14,charcoal)
+    }
+    if(!cutaway&&top>53&&s.t<day(1120))fitters(b,deck+51.94,clock.onScreen(s.t))
   }
   const levels=[[0,3.7,20,16],[3.7,6.4,19.2,15.3],[6.4,8.9,17.5,14.6],[8.9,11.5,16,14],[11.5,14.1,14,13]]
   for(const [lo,hi,w,d] of levels){

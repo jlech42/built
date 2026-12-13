@@ -1,3 +1,4 @@
+import {gang} from '../models/trades.js'
 import {plate,level,rng,clamp,mix,during,halfDepth} from '../research/survey.js'
 import {colors as C,axes,column,pick,stub,flange} from './frame.js'
 import {surface as M} from '../models/kit.js'
@@ -44,7 +45,7 @@ function lattice(b,foot,head,w,steps,fine,pickup=false){
       mix(z,q,f)+m*(i*c+j*a*(v-y)/L)]
   }
   for(const i of both)for(const j of both){
-    b.beam(...at(0,i,j),...at(1,i,j),pickup?.15:.093,pickup?.14:.085,pickup?0xc89b68:edge)
+    b.beam(...at(0,i,j),...at(1,i,j),pickup?.194:.093,pickup?.18:.085,pickup?0xe3b87c:edge)
     for(let k=0;k<steps;k++){
       const f=k/steps,h=(k+1)/steps
       const arg=k%2?i:-i
@@ -69,7 +70,7 @@ function derrick(b,x,y,z,hook,length,detail=false,anchors=[],pickup=false){
   }
   b.box(x,y+.18,z,2.9,.36,2.71,C.web,M.steel)
   b.rod(x,y+.6,z,.82,.55,0x252323,M.steel)
-  lattice(b,[x,y+.69,z],mast,.86,12,detail)
+  lattice(b,[x,y+.69,z],mast,pickup?1.07:.86,12,detail,pickup)
   lattice(b,base,tip,pickup?1.02:.82,15,detail,pickup)
   for(const point of anchors)b.cable(mast,point,.043,rope)
   for(const s of both){
@@ -122,9 +123,12 @@ export function plant(b,s,cutaway){
   if(transfer)landing(b,t)
   if(t<day(1010)){
     const low=n<2
-    const baseHeight=low?-8.65:level(Math.max(1,n-2))
+    const five=t>=day(625)&&t<day(708)
+    const floor=five?Math.max(28,n-2):t>=day(826)&&t<day(827)?64:t>=day(916)&&t<day(918)?82:Math.max(1,n-2)
+    const baseHeight=low?-8.65:level(floor)
     const places=low?[[18,-10],[-18,10],[18,10],[-18,-10],[0,0],[49,-11],[-49,11],[49,11],[-49,-11]]:
        n<18?[[16,-9],[-16,9],[16,9],[-16,-9],[39,-9],[-39,9]]:[[12,-8],[-12,8],[12,8],[-12,-8]]
+    if(five)places.push([-24,0])
     const cnt=low?clamp(1+Math.floor(t*.69),1,9): t>day(919)?Math.max(1,4-Math.floor((t-day(919))/5)):places.length
     for(let j=0;j<cnt;j++){
       // The album records the loss of one west-end derrick on April 8.
@@ -148,12 +152,20 @@ export function plant(b,s,cutaway){
         hook[2]=mix(hook[2],-17.55,u)
         hook[1]=mix(hook[1],level(0)+2.74,during(t,day(414),day(416)))
       }
+      const working=j===0&&time>=74&&time<80.8
+      if(working){
+        const swingIn=during(time,74,75)
+        hook[0]=mix(hook[0],15.9+1.2*Math.sin(time),swingIn)
+        hook[2]=mix(hook[2],-25.6,swingIn)
+        hook[1]=mix(hook[1],pivot+11+1.3*Math.sin(time*1.6),swingIn)
+      }
       const anchors=[[x-ox*10,pivot,z-oz*5],[x+ox*7,pivot,z-oz*7],[x-ox*3,pivot,z+oz*5]]
       derrick(b,x,pivot,z,hook,len,hero,anchors,j===0&&t>=day(407)&&t<day(416))
       if(!hero&&!relay&&!pit?.active&&j%2===0&&t<day(918)){
         const [hx,hy,hz]=hook
-        const bearing=(angle+.76)*(receive?1-during(t,day(412),day(414)):1)
+        const bearing=working?mix(angle+.76,.16,during(time,74,75)):(angle+.76)*(receive?1-during(t,day(412),day(414)):1)
         const w=j===0?6.4:4.6
+        if(working&&!cutaway)gang(b,time,[hx+3*Math.cos(bearing),hy-2.07,hz-3*Math.sin(bearing)])
         for(const k of both){
           b.cable(hook,[hx+Math.cos(bearing)*w*.33*k,hy-1.84,hz-Math.sin(bearing)*w*.33*k],.044)
           b.box(hx,hy-2.07+k*.22,hz,w,.075,.31,C.edge,M.steel,0,0,bearing)
@@ -197,7 +209,7 @@ export function plant(b,s,cutaway){
     const heights=[Math.min(71,Math.floor(steel)-4),Math.floor(s.trim)-1, Math.floor(s.stone)-1]
     for(const [j,fl] of heights.entries()){
       if(fl<6||fl>84||j===0&&t>day(1109)||j===1&&t>day(1105))continue
-      scaffold(b,fl,j)
+      if(!(fl===29&&j===0))scaffold(b,fl,j)
     }
     if(s.t<day(1119))hoist(b,s,time)
     if(s.concrete>=21&&t<day(806))transferHoist(b,time)

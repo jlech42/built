@@ -1,7 +1,8 @@
+import {station} from './trades.js'
 import * as T from '../../../engine/renderer/three.js'
 import {rng,during,mix,level,plate} from '../research/survey.js'
 import {surface as M,tone} from './kit.js'
-import {day,clock} from '../construction/timeline.js'
+import {day,clock,cartX} from '../construction/timeline.js'
 import {pick,flange,stub} from '../construction/frame.js'
 import {carvedStone} from '../construction/avenue.js'
 import {lift,bearing,firstBolt,boltMesh} from '../construction/rigging.js'
@@ -39,6 +40,7 @@ export function workwear(){
     palm:loft([[-.5,.036,.033],[-.32,.054,.036],[.2,.055,.038],[.44,.046,.03],[.5,.033,.02]]),
     cap:loft([[-.5,.099,.108],[-.42,.116,.116],[-.21,.152,.12,.013],[.17,.15,.114,.016],[.4,.112,.101],[.5,.069,.069]],.031),
     face:loft([[-.5,.071,.053,.025],[-.38,.085,.066,.022],[-.28,.088,.078,.017],[-.06,.103,.088],[.19,.107,.087,-.002],[.33,.094,.078,-.008],[.47,.079,.066,-.012],[.50,.046,.041,-.012]]),
+    sole:loft([[-.5,.148,.058],[-.14,.161,.064],[.5,.16,.064]]),
     boot:loft([[-.5,.153,.063,.04],[-.43,.16,.065,.04],[-.11,.159,.065,.04],[.11,.103,.068],[.5,.079,.069,-.013]]),
   }
 }
@@ -132,7 +134,7 @@ function ironworker(b,x,y,z,yaw,shirt,pants,phase,toneId,reach,guide,walking=fal
     part('boot',foot,1,.187,1,0x422c1c)
     if(splice){
       // Flat outsole with a separate cuff and welt. Keep the cuff off the toe.
-      b.box(...at(step+.039,.013,lateral),.29,.026,.12,tar,0,0,0,yaw)
+      part('sole',[step+.039,.013,lateral],1,.026,1,0x38291f)
       oval([step+.04,.034,lateral],.334,.031,.143,0x654635)
       oval([step-.014,.19,lateral],.168,.122,.143,tone(pants,.8))
     }else if(!walking)oval([step+.04,.018,s*.151],.341,.047,.149,tar)
@@ -233,12 +235,6 @@ export function crew(b,s){
   }
 }
 
-// Short runs of portable rail with a loaded stone car, based on S 130, 159,
-// 146 and 327. The run and its cadence are illustrative.
-export function cartX(time){
-  if(time>=50&&time<=64)return -12+(time-50)*1.54
-  return time<50?-12+7*(1-Math.cos((time-50)*.26)):9.56-9*(1-Math.cos((time-64)*.29))
-}
 export function rail(b,s){
   const time=clock.onScreen(s.t)
   const f=s.t<day(623)?6:s.t<day(721)?12:s.t<day(816)?25:s.t<day(913)?37:s.t<day(1004)?72:85
@@ -248,11 +244,13 @@ export function rail(b,s){
   for(let j=-18;j<19;j++)b.box(j,y+.031,z,.143,.065,1.26,0x745a3e,M.timber)
   for(let i=0;i<4;i++){
     const k=(i%2)*2-1,l=(i<2?1:-1)
-    b.cable([x+k*.58,y+.31,z+l*.376],[x+k*.58,y+.31,z+l*.5],.31,0x322e29)
-    b.cable([x+k*.58,y+.31,z+l*.53],[x+k*.58,y+.31,z+l*.48],.095,0xab8b5c)
+    b.cable([x+k*.58,y+.32,z+l*.376],[x+k*.58,y+.32,z+l*.5],.31,0x322e29)
+    b.cable([x+k*.58,y+.32,z+l*.371],[x+k*.58,y+.32,z+l*.398],.387,0x65584b,M.metal)
+    b.cable([x+k*.58,y+.32,z+l*.53],[x+k*.58,y+.32,z+l*.48],.095,0xab8b5c)
   }
   b.box(x,y+.51,z,1.68,.18,1.12,0x65412c,M.timber)
-  b.box(x,y+.988,z,1.59,.75,.86,0xd2c6af,M.limestone)
+  for(const k of both)b.box(x+k*.397,y+.9825,z,.787,.765,.86,k<0?0xceb995:0xdacbb1,M.limestone)
+  if(time>=53&&time<62){station(b,x,y,z);return}
   const yaw=cartX(time+.01)>x?0:Math.PI
   ironworker(b,x-Math.cos(yaw)*1.57,y+.065,z+.084,yaw,0x93795c,0x3d3c38,time,0,.93,-.22,true)
 }

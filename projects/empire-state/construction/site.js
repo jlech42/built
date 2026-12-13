@@ -259,9 +259,9 @@ export function traffic(b,s,time){
   // Passing traffic along Fifth, separate from the opening-day queue.
   if(s.t>=day(305)&&s.t<opening-4){
     for(const [lane,dir] of [[67.51,1],[68.29,-1]]){
-      for(const [i,start] of [-26,-15,-9,-4.6,3.47,5.3,13,19.6,21.1,29].entries()){
-        const z=loop(start+(dir<0?2.6:0)+dir*(time-185)*1.21,68)
-        if(Math.abs(z)>33)continue
+      for(const [i,start] of [-9,-7.3,-4.7,3.47,5.3].entries()){
+        const z=start+(dir<0?1.1:0)+dir*(time-185)*1.07
+        if(dir<0&&i===0)continue
         const scale=.91+.033*(i%4)
         b.part(styles[(i+dir+1)%5]).block(lane,.13,z,scale,scale,scale,
           colors[(i+dir+1)%6],0,0,0,-dir*Math.PI/2)

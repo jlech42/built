@@ -25,7 +25,7 @@ function schedule(knots){
   }
 }
 const frame=schedule([[317,-3],[401,-2],[407,-1],[410,0],[416,1],[421,2],[426,4],[521,12],
-  [604,16],[609,20],[614,22],[618,23],[621,25],[625,27],[708,32],[724,43],[726,43],[806,52],[827,66],[903,72],[918,84],[919,86]])
+  [604,16],[609,20],[614,22],[618,23],[621,25],[625,28],[708,32],[724,43],[726,43],[806,52],[827,66],[903,72],[918,84],[919,86]])
 // Floor arches had their own pace. S 98–99, 104, 113–114, 154 and 254
 // distinguish the casting of a slab from decking or stripping its forms.
 const concrete=schedule([[317,-3],[407,-2],[412,-1],[414,0],[428,1],[508,2],[512,2.85],[522,6],
@@ -33,7 +33,7 @@ const concrete=schedule([[317,-3],[407,-2],[412,-1],[414,0],[428,1],[508,2],[512
 const trim=schedule([[604,5],[606,6],[611,8],[618,9],[625,16],[708,24],[726,35],[806,44],[827,55],[903,60],[919,71],[1016,84],[1029,86]])
 const stone=schedule([[606,6],[614,6.72],[618,8],[621,9],[625,12],[708,20],[726,29],[806,37],[827,49],[903,51],[919,65],[1016,81],[1030,85],[1108,86]])
 const base=schedule([[715,0],[722,1.9],[726,2.4],[827,4.6],[1011,5],[1106,6]])
-const mast=schedule([[1016,0],[1026,.12],[1111,.64],[1119,1]])
+const mast=schedule([[1016,0],[1026,.12],[1110,(130+5/12)/200],[1119,1]])
 const panels=schedule([[1119,0],[1210,.17],[105,.57],[220,.96],[305,1]])
 // Stagger the footings from the Fifth Avenue end, with the first grillage
 // on April 1. The precise order of neighboring pits is estimated.
@@ -57,3 +57,15 @@ export const cues=[
 ]
 export const clock=createClock([...cues.map(([code,len])=>[day(code),len]),[opening-4,2.5],[opening,3.5],[end,0]])
 export const timeAt=p=>Math.round(clock.at(clamp(p))*1e8)/1e8
+
+// Short runs of portable rail with a loaded stone car, based on S 130, 159,
+// 146 and 327. The run and its cadence are illustrative.
+export function cartX(time){
+  if(time>=50&&time<=59.25)return -12+(time-50)*1.54
+  if(time<=59.75&&time>59.25){
+    const u=(time-59.25)*2
+    return 2.245+.77*(u+u*u-u*u*u)
+  }
+  if(time>=59.75&&time<=64)return 3.015
+  return time<50?-12+7*(1-Math.cos((time-50)*.26)):3.015-7*(1-Math.cos((time-64)*.29))
+}

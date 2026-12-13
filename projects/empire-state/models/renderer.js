@@ -126,7 +126,7 @@ export function renderer(canvas,gl,extra={}){
     const endLight=during(seconds,clock.duration-6,clock.duration)
     u.twilight.value=survey?0:endLight*.86
     u.opacityLight.value=survey?0:during(t,opening+.2,end-.06)
-    u.veil.value=pose.moment==='icarus'?.42:pose.moment==='rest'?.75:survey?.72:1+.23*Math.sin(t*.053)-.24*endLight
+    u.veil.value=pose.moment==='icarus'?.42:pose.moment==='rest'?1.1:survey?.72:1+.23*Math.sin(t*.053)-.24*endLight
     u.phase.value=u.clock.value=seconds
     // Slightly lower, warmer light as the weather changes.
     const azimuth=.43+.58*Math.sin(t*.022)

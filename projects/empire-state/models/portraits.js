@@ -38,7 +38,7 @@ export function portraitCamera(key,u,aspect){
   const target=offset(at,up,(horizon-height*.5)/stations[key].scale*(1-size))
   const fx=.5+(seat?.19:.035)*narrow+.115*during(aspect,1.27,1.69)
   return {eye:eye.toArray(),target:target.toArray(),vertical:360/Math.PI*Math.atan(.5*height/focal),
-    fx,fy:horizon/height,close:true,sun:seat?[.92,.77,.54]:[.11,.51,-1]}
+    fx,fy:horizon/height,close:true,sun:seat?[.22,.69,.96]:[.11,.51,-1]}
 }
 
 // Ring sections in metres. The body faces +Z, with the profile's long
@@ -293,7 +293,7 @@ function icarus(g,u){
   line(deck(-.64,1.599,.12),deck(-1.57,.79,.12),.021,wire)
 }
 
-function rest(g,u){
+function rest(g,u,b){
   const {p,right,back,box,ball,line,limb,arc,place}=g
   const breathe=Math.sin((u-.65)*9),gesture=1-during(u,0,.62)+.32*during(u,.7,1)
   const across=right.clone().addScaledVector(back,-.43).normalize(),front=cross(across,up)
@@ -303,11 +303,11 @@ function rest(g,u){
   // Top and bottom flanges, web, splice angles and individual rivet heads.
   block(2,-.21,0,5,.379,.028,0x353337)
   for(const y of [-.021,-.41])block(2,y,0,5,.042,.39)
-  block(-.584,-.84,0,.024,4.12,.458)
+  block(-.615,-.80,0,.024,4.20,.458)
   for(const s of sides){
-    block(-.584,-.84,.21*s,.48,4.12,.041)
+    block(-.615,-.80,.21*s,.54,4.20,.041)
     for(const i of sides)for(let j=0;j<15;j++){
-      const o=at(-.584+i*.155,1.095-.085*j,s*.234)
+      const o=at(-.615+i*.178,1.17-.089*j,s*.234)
       ball(o,.054,.054,.035,j>=4||i<0?edge:0x232327,up,front)
     }
   }
@@ -326,6 +326,12 @@ function rest(g,u){
   }
   line(p(816,1050,.88),p(1130,-50,.88),.035,wire)
 
+  // H2: register the unnamed roof behind the sitter in print space.
+  // Depth and window spacing are illustrative, local to this study.
+  const roof=p(381,237,-566)
+  for(const [width,dy,h] of [[31,-121,231],[32,-5,1],[27,-3,3],[19,-.75,1.5]]){
+    b.box(roof.x,roof.y+dy,roof.z,width,h,width*.61,0xb0a99a,M.office,3.1,3.5)
+  }
   const f=right.clone().addScaledVector(back,.4).normalize()
   const hip=p(313,535,.012),neck=p(336+breathe*2,396,.049)
   for(const near of [false,true]){
@@ -339,8 +345,8 @@ function rest(g,u){
   const belt=p(313,510,.015)
   place('rod',belt,up,f,.315,.052,.253,leather)
   const headPos=p(365+2*breathe,365-4*gesture,.076)
-  head(g,neck,headPos,right.clone().addScaledVector(back,.73-.52*gesture),
-    up.clone().addScaledVector(right,.325-.13*gesture).normalize(),true)
+  head(g,neck,headPos,right.clone().multiplyScalar(.35+.67*gesture).addScaledVector(back,1),
+    up.clone().addScaledVector(right,.065+.18*gesture).normalize(),true)
   const hand=p(409-5*gesture,493-17*gesture,.249)
   const wrist=p(384,496-15*gesture,.24)
   arm(g,p(315+2*breathe,423,.204),p(327,495,.24),wrist,f)
@@ -374,6 +380,6 @@ function rest(g,u){
 
 export function portraits(b,key,u){
   const g=painter(b,key)
-  if(key==='rest')rest(g,u)
+  if(key==='rest')rest(g,u,b)
   else icarus(g,u)
 }
