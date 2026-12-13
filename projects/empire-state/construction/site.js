@@ -44,6 +44,8 @@ function sidewalk(b,t){
     b.box(0,3,z,width,3.35,.12,0x504a3d,M.timber)
     b.box(0,5.54,z+k*2.19,width+4,1.22,.15,0x795340,M.timber)
     for(let x=-64;x<67;x+=3.9){
+      b.beam(x,3.42,z+k*2,x+1.32,4.77,z+k*2,.17,.17,wood,M.timber)
+      b.beam(x,3.42,z+k*2,x-1.32,4.77,z+k*2,.17,.17,wood,M.timber)
       for(const a of both)b.box(x,2.51,z+a*2,.23,5,.23,wood,M.timber)
       b.box(x,4.57,z,.28,.26,4.5,C.web,M.steel)
     }
@@ -54,9 +56,23 @@ function sidewalk(b,t){
   }
   b.box(67,4.63,0,4.7,.45,64,wood,M.timber)
   for(let z=-30;z<32;z+=3.65)for(const x of [64.9,69])b.box(x,2.35,z,.24,4.7,.24,wood,M.timber)
+  for(let z=-30;z<30;z+=3.65){
+    b.beam(69,3.1,z,69,4.41,z+1.34,.16,.18,wood,M.timber)
+    b.beam(69,3.1,z,69,4.41,z-1.34,.16,.18,wood,M.timber)
+  }
   if(t>=day(1031))return
   b.box(67,6.5,-3,4.53,3.37,48,0x817264,M.masonry,2.3,3.5)
   b.box(67,8.22,-3,4.95,.25,48.4,0x3f3d37,M.roof)
+  // Tar-paper seams, wood sash surrounds and stove flues on the temporary
+  // offices are illustrative. They leave with the office after October.
+  for(let z=-26;z<=20;z+=2.3){
+    b.box(67,8.362,z,4.91,.053,.085,0x211f1c,M.roof)
+    b.box(69.31,6.48,z,.11,3.23,.12,wood,M.timber)
+  }
+  for(let z=-24;z<18;z+=12){
+    b.rod(66.1,9.06,z,.163,1.52,C.web,M.steel)
+    b.part('cone').block(66.1,9.91,z,.69,.33,.69,C.web,M.steel)
+  }
 }
 function grillage(b,x,y,z,size,detail){
   for(const k of [-1,0,1]){
@@ -172,15 +188,37 @@ export function traffic(b,s,time){
   const random=rng(3141),audience=rng(501)
   const colors=[0x2e302c,0x463f36,0x272932,0x334945,0x612f26,0x9f6c24]
   const styles=['fedora','skirt','suit','coat','longcoat']
+  // Platoons pass the two junctions in alternating phases. The distance
+  // from 33rd to 34th gives one full cycle. The cars remain on their own
+  // lanes through the junction, even when the viewer reverses the clock.
+  const spacing=39.62+45.7,travel=time*7.21
+  const loop=(v,span)=>(v+span*.5)%span-span*.5
+  const cars=rng(194)
   for(const k of both){
-    for(let i=0;i<13;i++){
-      const start=(i+random()*.48)*23
-      const x=(start+time*7.65)%300-150
-      const z=(start+time*6.37)%300-150
-      const color=colors[Math.floor(random()*colors.length)]
-      b.part(Math.abs(z)<48&&s.t>=day(305)?['sedan','coupe','saloon'][i%3]:i%4?'touring':'sedan').block(80-k*(2.36+3.4*(i%2)),0,k*z,1,1,1,color,0,0,0,-k*Math.PI/2)
-      for(const side of both)if(Math.abs(k*x-80)>12)
-        b.part(i%3?'touring':'coupe').block(k*x,0,side>0?39.62+k*1.74:-45.7+k*4.81,1,1,1,color,0,0,0,k<0?Math.PI:0)
+    for(let i=0;i<6;i++){
+      for(let row=0;row<3;row++){
+        const a=i*spacing+travel+9*(row-1)
+        const x=80+k*loop(a+spacing/2+3*cars(),6*spacing)
+        const z=-45.7+k*loop(a+2*cars(),6*spacing)
+        const color=colors[Math.floor(cars()*colors.length)]
+        const model=Math.abs(z)<62&&s.t>=day(305)?['sedan','coupe','saloon'][i%3]:'touring'
+        b.part(model).block(80-k*(2.14+(row===1?3.42:0)),0,z,1,1,1,color,0,0,0,-k*Math.PI/2)
+        if(row!==1)b.part('touring').block(x,0,39.62+k*1.74,1,1,1,color,0,0,0,k<0?Math.PI:0)
+        b.part('touring').block(x,0,-45.7+k*(row===1?5.37:2.02),1,1,1,colors[(row+i)%6],0,0,0,k<0?Math.PI:0)
+      }
+    }
+    for(let i=-9;i<=9;i++){
+      if(cars()<.27)continue
+      b.part('touring').block(i*6.3+cars(),0,-45.7+k*9.8,1,1,1,colors[(i+12)%6],0,0,0,k<0?Math.PI:0)
+    }
+    // Two local trains on the Sixth Avenue elevated west of the block.
+    const track=-215+k*2.21
+    for(let i=-2;i<=2;i++){
+      const z=k*loop(10.8*time+910+351*(k+1),1850)+i*15.6
+      b.box(track,9.64,z,2.18,.93,14.21,0x292529,M.steel)
+      b.box(track,11.42,z,2.84,2.77,15.07,0x46524a,M.office,1.22,2.36)
+      b.box(track,12.92,z,2.94,.26,15.17,0x4a4037,M.roof)
+      b.box(track,13.17,z,1.74,.32,14.19,0x564f46,M.roof)
     }
     for(let i=0;i<60;i++){
       const dx=random()*164, dz=random()*120

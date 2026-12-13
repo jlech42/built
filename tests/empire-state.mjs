@@ -1,3 +1,9 @@
+import './portraits.mjs'
+import './highsteel.mjs'
+import {moments,momentAt,gate} from '../projects/empire-state/cinematography/moments.js'
+import {studyCamera} from '../projects/empire-state/cinematography/studies.js'
+import {highsteel} from '../projects/empire-state/models/highsteel.js'
+import {portraits} from '../projects/empire-state/models/portraits.js'
 import assert from 'node:assert/strict'
 import {statSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -189,6 +195,9 @@ const moving=new Batch()
 function digest(t,frame=false){
   moving.reset()
   action(moving,state(t),frame)
+  return hashBatch(moving)
+}
+function hashBatch(moving){
   const hash=createHash('sha256')
   for(const name of Object.keys(moving.streams).sort()){
     const stream=moving.streams[name]
@@ -206,6 +215,44 @@ const hashes=times.map(t=>digest(t))
 assert.equal(new Set(hashes).size,times.length)
 assert.notEqual(digest(times[4],true),hashes[4])
 for(let i=times.length-1;i>=0;i--)assert.equal(digest(times[i]),hashes[i])
+
+// Story and archive share the original print's optical center and scale.
+assert.equal(moments.length,4)
+for(const shot of moments){
+  const {key,start,stop,still,ratio}=shot
+  assert.equal(momentAt(start).key,key)
+  assert.equal(momentAt(stop),null)
+  assert.equal(shot.print.code,undefined)
+  const m=momentAt(still)
+  close(m.u,.65)
+  close(m.exposure,1)
+  const original=studyCamera(m,ratio,true)
+  for(const aspect of [.45,.75,1,1.6,2.4]){
+    const {x,y,width,height}=gate(m,aspect)
+    const t=timeAt(still/clock.duration)
+    const projected=cameraFor(t,aspect)
+    close(width*aspect/height,ratio)
+    close(projected.zoom,height)
+    close(projected.fx,x+width*(original.fx-.5))
+    close(projected.fy,y+height*(original.fy-.5))
+    assert.equal(cameraFor(t,aspect,'work').moment,undefined)
+    assert.equal(cameraFor(t,aspect,'wide').moment,undefined)
+  }
+  const build=['iron','derrick'].includes(key)?highsteel:portraits
+  function seek(f){
+    const sample=momentAt(start+f*(stop-start))
+    moving.reset()
+    build(moving,key,sample.u)
+    return hashBatch(moving)
+  }
+  const samples=[0,.22,.5,.65,.83,.96]
+  const poses=samples.map(seek)
+  assert.equal(poses[2],poses[3])
+  assert.equal(poses[3],poses[4])
+  assert.equal(new Set(poses).size,4)
+  assert.deepEqual(samples.reverse().map(seek),poses.reverse())
+  assert.ok(statSync('dist/empire-state/archive/'+key+'-model.webp').size>10000)
+}
 
 for(const aspect of [.45,.75,1,1.6,2.4]){
   for(let s=0;s<=clock.duration;s+=.5){
@@ -269,4 +316,4 @@ for(const p of prints){
 assert.ok(sources.every(s=>new URL(s[3]).protocol==='https:'))
 assert.ok(statSync('dist/empire-state/fallback.mp4').size>100000)
 assert.match(readFileSync('dist/built.js','utf8'),/['"]Empire State\|Building['"],\s*['"]empire-state\.html['"]/)
-console.log('Passed Empire State dimensions, trade sequence, hoist clearance, glove contact, reverse playback, floor guides, camera fits and archive')
+console.log('Passed Empire State dimensions, trade sequence, hoist clearance, glove contact, reverse playback, floor guides, Hine portraits, camera fits and archive')

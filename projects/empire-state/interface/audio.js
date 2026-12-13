@@ -47,7 +47,7 @@ export const tower = score(({layer, bed, cue}) => {
   bed('mallets', at(416), rail, .24, {side:-.22, offset:5.6, cutoff:2900})
   bed('yard', at(618), at(724), .38, {side:-.36, offset:5.87, rate:.91, cutoff:3200})
   bed('mallets', at(727), relay, .29, {side:.24, offset:4.85, rate:1.09})
-  bed('yard', at(827), flag, .22, {side:.39, offset:8.4, rate:1.12, cutoff:2100})
+  bed('yard', at(827), 121.7, .22, {side:.39, offset:8.4, rate:1.12, cutoff:2100})
   bed('mallets', at(1016), eagle, .21, {side:-.41, offset:2.11, cutoff:2400})
   bed('yard', at(1111), at(1210), .21, {side:.41, rate:.83, cutoff:2800})
   bed('mallets', at(1217), street, .16, {rate:.85, offset:8, side:.4, cutoff:1500})
@@ -58,15 +58,15 @@ export const tower = score(({layer, bed, cue}) => {
     [426,1.3,-.47,1.24],[426,4.83,-.36,.73],[521,3.28,.6,1.57],
     [618,.8,.47,1.42],[625,1.6,-.41,1.67],[625,5.1,.31,.66],
     [708,2.42,.51,1.31],[724,.13,-.48,.58],[727,1.8,.37,1.4],
-    [827,.94,-.36,1.5],[827,5.5,-.23,1.03],[917,2.7,.42,1.36],
-    [920,1.38,-.52,.85],[1111,2.42,.38,1.52],[1111,5.36,.28,.93]
+    [827,.94,-.36,1.5],[827,5.5,-.23,1.03],
+    [1111,2.42,.38,1.52],[1111,5.36,.28,.93]
   ]) {
     cue('riveter', at(date)+offset, .34, {side, length, rate:.97+side*.23, cutoff:3150+side*1450})
   }
   for (const [date, delay, side] of [
     [407,5.5,.37],[426,3.06,-.21],[521,1.31,.43],[521,6.59,.22],
     [618,5.91,-.55],[708,6.12,-.38],[727,4.12,.25],[827,4.12,-.28],
-    [920,3.57,.34],[1119,.41,-.16],[1119,5.18,.43],[1210,.25,.21]
+    [1119,.41,-.16],[1119,5.18,.43],[1210,.25,.21]
   ]) {
     cue('iron', at(date)+delay, .46, {side, rate:1.01+side*.46, cutoff:3300})
   }
@@ -75,7 +75,10 @@ export const tower = score(({layer, bed, cue}) => {
   bed('rail', rail-.17, at(618)+.24, .57, {side:-.31, to:.36, rate:.88, close:true})
   cue('links', rail+.56, .31, {side:.28, close:true})
   cue('stone', rail+6.75, .27, {side:-.27, cutoff:2900, close:true})
-  bed('rail', at(917), flag, .17, {side:.46, rate:1.06, cutoff:1100})
+  // The work recedes as Hine's subjects hold still against the sky.
+  bed('air', 120.45, flag, .23, {side:-.32,cutoff:760,fade:1.38})
+  cue('strain',121.4,.18,{side:.2,rate:.82,cutoff:1950,close:true})
+  cue('links',86.19,.21,{side:-.21,rate:.79,cutoff:2400,close:true})
   cue('chisel', at(618)+2.97, .35, {side:-.31, cutoff:3000})
   cue('chisel', at(1016)+1.37, .33, {side:.38, rate:.89, cutoff:2600})
 

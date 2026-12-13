@@ -1,3 +1,4 @@
+import {landmarks} from './cityLandmarks.js'
 import {Batch, surface as M, tone} from './kit.js'
 import {rng,lot} from '../research/survey.js'
 // Manhattan street grid. This is a period setting, not a parcel survey.
@@ -12,12 +13,18 @@ export function midtown(){
   const city=new Batch(),far=new Batch(), street=new Batch(),puffs=[]
   function waterTower(b,x,y,z,s){
     const h=y+1.67*s, r=1.7*s
-    for(const i of sides)for(const j of sides)b.box(x+i*r*.56,y+1*s,z+j*r*.56,.16,2*s,.16,B)
+    if(Math.hypot(x,z)>400)b.box(x,y+.84*s,z,r,1.68*s,r,B)
+    else for(const i of sides)for(const j of sides)b.box(x+i*r*.56,y+s,z+j*r*.56,.16,2*s,.16,B)
     b.rod(x,h+1.83*s,z,r,3.7*s,0x75543e,M.tank)
     b.part('cone').block(x,h+4.2*s,z,r*2.35,1.11*s,r*2.35,B)
     b.rod(x,h,z,r*1.12,.17,B)
+    if(Math.hypot(x,z)<207)for(const k of sides){
+      b.beam(x-r*.55,y,z+k*r*.56,x+r*.55,h,z+k*r*.56,.12,.11,B)
+      b.beam(x+r*.55,y,z+k*r*.56,x-r*.55,h,z+k*r*.56,.12,.11,B)
+      b.rod(x,h+s*(1.9+k*1.13),z,r+.043,.098,B,M.steel)
+    }
   }
-  const decor=rng(37)
+  const decor=rng(37), detail=rng(42), distant=rng(161)
   function roof(b,x,y,z,w,d,close){
     const size=Math.min(7,w*.26,d*.27)
     const side=decor()<.5?-1:1
@@ -45,6 +52,16 @@ export function midtown(){
         for(let k=0;k<4;k++)
           b.box(q-wide*.5+(k+.5)*wide/4,y+1.02,r,wide*.25-.08,.16,1.91,0x695f53,M.glass)
       }else b.box(q,y+.63,r,1,.9,5,0x574d43,M.roof)
+    }
+    // Stagger the banks of skylights on deep loft roofs. Cap the vents
+    // separately so that even distant roofs pick up the raking light.
+    if(close&&w>13&&d>15&&detail()<.63){
+      const q=x+side*w*.18
+      for(let i=-1;i<=1;i++){
+        const z1=z+d*.31
+        b.box(q+2.03*i,y+.33,z1,1.92,.66,2.68,B,M.roof)
+        for(const k of sides)b.beam(q+2.03*i,y+1.21,z1,q+2.03*i+.91*k,y+.67,z1,2.62,.115,0x516572,M.glass)
+      }
     }
     if(close){
       for(const k of sides){
@@ -103,21 +120,32 @@ export function midtown(){
       }
       base=y
     }
-    if(type===2||type===5){
+    if(type===2&&height<125){
       const h=(.17+decor()*.16)*Math.min(110,height)
-      const metal=type===2?0x5c6d60:0x68523e
-      for(let i=0;i<6;i++){
-        const size=1-i*.132
-        b.box(ox,height+h*(i+.5)/6,oz,a*size,h/6+.04,e*size,metal,M.metal)
-      }
+      const metal=0x5c6d60
+      b.box(ox,height+h*.5,oz,a,h,e,metal,M.metal,-1,.23)
       b.rod(ox,height+h+3,oz,.35,6,B)
-    }else if(b===city)roof(b,ox,height,oz,a,e,close)
+    }else if(b===far){
+      if(Math.hypot(ox,oz)<1380&&distant()<.68){
+        const h=2.2+distant()*4
+        b.box(ox+a*.19,height+h/2,oz-e*.16,Math.min(7,a*.28),h,Math.min(6,e*.29),B,M.roof)
+      }
+    }else{
+      roof(b,ox,height,oz,a,e,close)
+      if(height>65){
+        for(let i=0;i<=6;i++)for(const k of sides){
+          b.box(ox+a*(i/6-.5),height*.87,oz+k*e/2,.57,height*.27,.76,tone(shade,1.12))
+          b.box(ox+k*a/2,height*.87,oz+e*(i/6-.5),.76,height*.27,.57,tone(shade,1.12))
+        }
+      }
+    }
   }
   // Street plane has a real hole between 33rd and 34th. The block to its
   // west stays intact throughout excavation and the two basement levels.
   const [w,d]=lot
   for(const s of sides){
-    street.box(s*(w*.5+1200),-.34,0,2400,.55,5500,0x605950,M.asphalt)
+    const span=(s>0?1660:2250)-w*.5
+    street.box(s*(w+span)/2,-.34,0,span,.55,5500,0x605950,M.asphalt)
     street.box(0,-.34,s*(d*.5+1375),w,.55,2750,0x605950,M.asphalt)
     street.box(0,.03,s*(d*.5+1.8),w,.22,3.6,0xa8a096,M.concrete)
   }
@@ -127,6 +155,7 @@ export function midtown(){
     for(let i=0;i<avenues.length-1;i++){
       const left=avenues[i]+15.24,right=avenues[i+1]-15.24
       if(Math.abs(z)>2000&&i<3)continue
+      if(i===8&&j>=8&&j<=10||i===9&&j===7)continue // Madison Square and New York Life
       if(i===7&&(j===-8||j===-9))continue // Bryant Park and the library
       const near=Math.abs(z)<280&&left<325&&right>-300
       const batch=Math.abs(z)<545&&left<600&&right>-630?city:far
@@ -142,16 +171,22 @@ export function midtown(){
           const depth=outside?30:15+random()*15
           const a=x+width/2, c=z+side*(d/2-depth/2)
           const gap=random()<.15?1.7:.22
-          const stepped=random()<(j<-1&&j>-22?.099:.043)&&width>=19
+          // Concentrate the high skyline around the office and garment
+          // districts. The waterfront falls away to a lower industrial belt.
+          const core=j<-4&&j>-19&&a>-680&&a<640
+          const stepped=random()<(core?.073:.025)&&width>=19
           let h=Math.floor(3+random()**1.45*9+random()**2*5)*3.28
           if(stepped) h=53+random()**2*86
           if(near)h=Math.min(h,Math.hypot(a,c)<146?36:56)
           if((j===-1||j===1)&&Math.abs(a)<75)h=Math.max(17,Math.min(h,30))
           if(Math.abs(z)<170&&a>82&&a<240)h=Math.min(h,29)
           if(j===1&&a>92&&a<129)h=44
-          if(Math.abs(a)>920)h*=.63
-          const landmark=(j===-8&&(Math.abs(a-455)<33||Math.abs(a-551)<39)) ||
-            (j===-9&&Math.abs(a-551)<37)||(j===-6&&a>90&&a<162)||
+          if(Math.abs(a)>920)h*=.51
+          if(!core&&stepped&&Math.abs(a)>650)h*=.72
+          const landmark=(j===-8&&i===10&&x+width>417) ||
+            (j===-9&&i===11&&x<589)||(j===-6&&a>90&&a<162)||
+            (j===0&&i===4&&x+width>-889)||
+            (j===10&&i===9)||(j===9&&i===9&&x<263&&side===1)||
             (j===-11&&Math.abs(a-367)<48)||(j===-10&&Math.abs(a-411)<21)
           if(!landmark)building(batch,a,c,width-gap,depth,h,near,stepped,choose(stepped?tower:color))
           x+=width
@@ -161,14 +196,10 @@ export function midtown(){
   }
   // Eastern Midtown. Distinctive period landmarks behind the high steel.
   building(city,133,-486,57,54,164,false,true,0x9c836c)
-  building(city,455,-634,64,52,198,false,true,0xb19372)
   building(city,367,-870,96,57,172,false,true,0xb9a488)
   building(city,411,-805,46,41,130,false,true,0xb6a483)
-  building(city,145,435,60,56,166,false,true,0xbaaf9c)
   building(city,-425,-720,61,51,133,false,true,0xa18971)
-  city.box(-118,1,-684,163,2,136,0x555b36,M.trees)
-  city.box(14,12,-684,92,24,136,0xd4c8a8,M.office,4,8)
-  chrysler(city,551,-690)
+  landmarks(city)
   // The layered skyline continues across the water in long low bands.
   for(const s of sides){
     for(let i=0;i<178;i++){
@@ -177,24 +208,51 @@ export function midtown(){
       far.box(x,h/2,z,w,h,90,choose(color),M.office,3.3,3.91)
     }
   }
+  // Continue the low industrial shore beyond the East River so water
+  // reads between two banks when looking southeast from the high steel.
+  far.box(3330,-.47,0,2070,1.36,8000,0x696052,M.asphalt)
+  for(let j=-44;j<45;j++){
+    for(let i=0;i<8;i++){
+      const x=2345+i*88+distant()*28,z=81*j+distant()*16
+      const h=6+distant()**1.64*26
+      far.box(x,h/2,z,34+distant()*52,h,35+distant()*37,choose(color),M.masonry,3.2,3.74)
+      if(distant()<.16)far.box(x,h+11,z,3.3,22,3.3,0x563931,M.brick)
+    }
+  }
   // A thin edge of piers, the Hudson and a band of the Jersey shore.
   for(const s of sides){
     const shore=s>0?1660:2250
     far.box(s*(shore+930),-.18,0,1860,.24,7000,0x5d757c,M.water)
     for(let i=-22;i<23;i++){
-      const x=s*(shore+55),z=i*104
-      far.box(x,1,z,186,2,44,0x95826c)
-      far.box(x,6,z,157,11,30,0x675d53,M.masonry,4,3.2)
+      const span=85+distant()*113
+      const x=s*(shore-39+span*.5),z=i*104
+      far.box(x,1,z,span,2,44,0x95826c)
+      if(distant()<.81)far.box(x,6,z,span-21,11,30,0x675d53,M.masonry,4,3.2)
+      if(distant()<.34){
+        const ship=x+s*(157+distant()*220)
+        far.box(ship,3,z,21,7,97,0x353632)
+        far.box(ship,8,z-7,18,7,63,0xaaa49a,M.office,3,3)
+        far.rod(ship,18,z,3.3,14,0x723f34)
+        for(const k of sides)far.rod(ship,14,z+37*k,.37,19,B)
+      }
     }
   }
   far.box(0,-16.8,0,25000,1.6,25000,0x868580,M.roof)
   // Fixturing and corner lamps along the three public sides.
   for(const s of sides)for(let i=-3;i<=3;i++){
-    const x=i*20,z=s*33.2
+    const x=i*20,z=s*33.94
     street.rod(x,3.4,z,.094,6.8,0x303838)
     street.cable([x,6.77,z],[x,7.1,z+s*1.45],.084)
-    street.rod(x,6.94,z+s*1.45,.24,.33,0xe1b675,M.luminous,.34)
+    street.rod(x,6.94,z+s*1.45,.24,.33,0xe1b675,M.luminous,.34,1)
     street.rod(x,.68,z,.19,1.34,0x303838)
+  }
+  for(const x of [68.44,91.96])for(const z of [-62,-33.5,33.5,50]){
+    street.rod(x,3.62,z,.123,7.24,0x263630,M.metal)
+    street.rod(x,1.09,z,.222,2.18,0x263630,M.metal)
+    for(const k of sides){
+      street.cable([x,7.11,z],[x,7.65,z+1.34*k],.092)
+      street.part('round').block(x,7.92,z+1.34*k,.51,.66,.51,0xf8ecd4,M.luminous,.74,1)
+    }
   }
   // The elevated line west of the site, with an open steel deck.
   city.box(-215,8.4,0,9.55,.81,2600,0x473d35,M.timber)
@@ -207,21 +265,4 @@ export function midtown(){
     }
   }
   return {city,far,street,puffs}
-}
-
-function chrysler(b,x,z){
-  // Stylized 1930 profile. Stacked arches narrow toward the needle.
-  for(const [h,w] of [[75,64],[129,46],[184,34],[215,29],[239,23]]){
-    b.box(x,h/2,z,w,h,w,0xcac0ae,M.office,2.8,3.4)
-  }
-  for(let i=0;i<7;i++){
-    const rad=16-i*1.64,y=230+i*7
-    b.rod(x,y,z,rad,13,0xb7b6ae,M.metal)
-    for(let k=0;k<4;k++)for(let j=-6;j<=6;j++){
-      const a=k*Math.PI/2,t=j/6
-      const h=Math.sqrt(1-.94*t*t)*rad
-      b.box(x+Math.cos(a)*rad*t+Math.sin(a)*rad*.85,y+h*.5,z-Math.sin(a)*rad*t+Math.cos(a)*rad*.85,rad*.18,h+4,.95,0xd1cec7,M.metal,0,0,a)
-    }
-  }
-  b.part('cone').block(x,296,z,5.7,46,5.7,0xa5a8a2,M.metal)
 }

@@ -1,3 +1,4 @@
+import {moments,momentAt} from '../cinematography/moments.js'
 import {player} from '../../../engine/interface/player.js'
 import {clock,day,opening,dateLabel,timeAt} from '../construction/timeline.js'
 import {captionAt,chapters} from '../research/history.js'
@@ -30,9 +31,17 @@ player({
   views:[{id:'guide',name:'Floor guide'},{id:'wide',name:'Whole building',orbit:true},{id:'work',name:'Working floor',orbit:true}],
   layer:{id:'frame',icon:'frame',name:'Steel frame',requiresOrbit:'wide'},
   marks:months.map(([t,label],i)=>[i===months.length-1?1:clock.pos(t),label]),
-  chapters:chapters.map(c=>({p:clock.pos(c.t),name:c.name,date:dateLabel(c.t,true),image:'empire-state/chapters/'+(c.i+1)+'.webp'})),
+  chapters:chapters.map(c=>({
+    shots:moments.filter(m=>m.p>=clock.pos(c.t)&&m.p<(chapters[c.i+1]?clock.pos(chapters[c.i+1].t):1)),
+    p:clock.pos(c.t),name:c.name,date:dateLabel(c.t,true),image:'empire-state/chapters/'+(c.i+1)+'.webp'})),
   describe(p,i,mode){
     const t=timeAt(p),guide=mode==='guide'
+    const shot=mode==='story'&&momentAt(p*clock.duration)
+    if(shot)return {
+      date:shot.exposure>.5?'Lewis Hine · '+(shot.print.date==='1930'?'The Met':'Preus Museum'):'After Lewis Hine · 3D',
+      title:shot.name,caption:shot.caption,
+      action:{id:shot.key,icon:'compare',text:'Compare photo',archive:true}
+    }
     let action
     if(guide)action={id:'story',icon:'cam',text:'Story view',camera:'story'}
     else if(i===4||i===5)action={id:'guide',icon:'level',text:'Floor guide',camera:'guide'}

@@ -1,3 +1,5 @@
+import {momentAt} from '../cinematography/moments.js'
+import {projection} from './exposure.js'
 import {levelView} from '../cinematography/levels.js'
 import {annotate} from './annotations.js'
 import {cameraFor} from '../cinematography/director.js'
@@ -6,7 +8,7 @@ import {clamp} from '../research/survey.js'
 import {$} from '../../../engine/interface/ui.js'
 
 export function stage(onRecorded){
-  const canvas=$('model')
+  const canvas=$('model'),expose=projection()
   let model,film,media,request,playingFilm=false,first=true,lastWidth,lastHeight,scale=1
   let width=0,height=0,slow=0,previous=0
   function recorded(){
@@ -50,7 +52,8 @@ export function stage(onRecorded){
   function video({t,running,speed,chapter}){
     if(film.hidden){
       const still=$('world').querySelector('img')
-      const src='empire-state/chapters/'+(chapter+1)+'.webp'
+      const shot=momentAt(clock.onScreen(t))
+      const src=shot?'empire-state/archive/'+shot.key+'-model.webp':'empire-state/chapters/'+(chapter+1)+'.webp'
       if(still.getAttribute('src')!==src)still.src=src
       return
     }
@@ -84,6 +87,8 @@ export function stage(onRecorded){
   }
   function draw(params){
     request=params
+    if(!width||!height)measure()
+    expose(params,width/height,film)
     if(film){
       $('loading').hidden=film.hidden||film.readyState>=2||document.body.classList.contains('title')
       return video(params)
@@ -100,7 +105,6 @@ export function stage(onRecorded){
       if(slow>9&&scale>.68){scale*=.84;slow=0}
     }
     previous=running?now:0
-    if(!width||!height)measure()
     // Increase detail on pause. Limit multisample memory at large sizes.
     const pixels=running?2200000*scale*scale:3400000
     const dpr=clamp(Math.min(window.devicePixelRatio||1,Math.sqrt(pixels/(width*height))),.35,2)
@@ -120,7 +124,7 @@ export function stage(onRecorded){
   }
   new ResizeObserver(()=>{
     measure()
-    if(request&&model)draw(request)
+    if(request)draw(request)
   }).observe($('stage'))
   return {prepare,draw,get ready(){return Boolean(model||film&&(film.readyState>=2||film.hidden))},get live(){return Boolean(model)}}
 }

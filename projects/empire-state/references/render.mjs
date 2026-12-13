@@ -6,6 +6,7 @@ import {once} from 'node:events'
 import {mkdtemp,writeFile,copyFile,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {moments} from '../cinematography/moments.js'
 import {clock} from '../construction/timeline.js'
 
 const stills=process.argv.includes('--stills'),movie=process.argv.includes('--movie')
@@ -24,6 +25,8 @@ try{
   page.on('console',msg=>{if(msg.type()==='error')error=new Error(msg.text())})
   await page.evaluate(async duration=>{
     const {world}=await import('./projects/empire-state/models/world.js')
+    const {studyCamera}=await import('./projects/empire-state/cinematography/studies.js')
+    const {momentAt}=await import('./projects/empire-state/cinematography/moments.js')
     const {cameraFor}=await import('./projects/empire-state/cinematography/director.js')
     const {matches}=await import('./projects/empire-state/cinematography/photographs.js')
     const {clock,day,timeAt}=await import('./projects/empire-state/construction/timeline.js')
@@ -36,7 +39,7 @@ try{
       if(gl.isContextLost())throw Error('WebGL context lost')
       const match=photo&&matches[photo]
       const t=match?day(match.code):timeAt(seconds/duration)
-      const pose=match||cameraFor(t,width/height)
+      const pose=match||(photo?studyCamera(momentAt(seconds),width/height,true):cameraFor(t,width/height))
       if(center)pose.fx=pose.fy=.5
       if(width!==canvas.width||height!==canvas.height)scene.resize(width,height)
       scene.draw(t,pose,{survey:!!match})
@@ -57,6 +60,9 @@ try{
     }
     for(const [i,seconds] of [5,17.1,50,57,96.8,119,131.4,159,196.9].entries()){
       await write('chapters/'+(i+1),{seconds,width:304,height:195,center:true,quality:.89})
+    }
+    for(const {key,still,print} of moments){
+      await write('archive/'+key+'-model',{photo:key,seconds:still,width:print.width,height:print.height,quality:.94})
     }
     await write('archive/june-model',{photo:'june',width:1310,height:1505,quality:.93})
     await write('archive/october-model',{photo:'october',width:1026,height:2242,quality:.93})

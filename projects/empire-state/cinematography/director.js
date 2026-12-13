@@ -1,3 +1,5 @@
+import {momentAt} from './moments.js'
+import {studyCamera} from './studies.js'
 import {dolly} from '../../../engine/cameras/dolly.js'
 import {level,deck,clamp,mix,during} from '../research/survey.js'
 import {clock,day,state,opening} from '../construction/timeline.js'
@@ -8,7 +10,7 @@ import {load} from '../construction/rigging.js'
 const frame=(eye,target,vertical)=>[...eye,...target,vertical]
 const cut=(code,a,b,portrait=1.41,close=false)=>({start:clock.onScreen(day(code)),a,b,portrait,close})
 const cuts=[
-  cut(317,frame([148,99,-143],[4,-3,0],37),frame([104,78,-91],[10,-4,0],38),1.96),
+  cut(317,frame([236,218,-286],[0,27,0],44),frame([101,67,-79],[11,-5,0],39),1.81),
   cut(326,frame([88,29,-48],[31,-2,-4],47),frame([65,22,-41],[27,-5,-4],48),1.39),
   cut(401,frame([37.6,-2.1,-14.8],[27.9,-9.53,-8.6],39),frame([33.6,-5,-13],[27.9,-8.6,-8.6],43),1.46,true),
   cut(407,frame([64,26,-32],[26,-6,-2],44),frame([78,49,-64],[8,-3,-3],40),1.65),
@@ -35,8 +37,8 @@ const cuts=[
   cut(1216,frame([103,313,-140],[0,355,0],31),frame([113,315,-143],[0,355,0],30),1.87),
   cut(1217,frame([57,392,-63],[0,359,0],41),frame([101,404,-77],[0,348,0],38),1.42),
   cut(305,frame([91.5,11.8,24],[65,12,0],54),frame([92,4.8,6],[65,11,0],57),1.62,true),
-  {start:clock.onScreen(opening-4),a:frame([372,289,-383],[0,205,0],54),
-    b:frame([407,282,-438],[0,206,0],50),portrait:1.45}
+  {start:clock.onScreen(opening-4),a:frame([317,368,-388],[0,207,0],56),
+    b:frame([448,245,-468],[0,210,0],49),portrait:1.45}
 ]
 const easeFov=(f,m)=>360/Math.PI*Math.atan(Math.tan(f*Math.PI/360)*m)
 export function compose(v,aspect,portrait,close=false){
@@ -47,6 +49,8 @@ export function compose(v,aspect,portrait,close=false){
 }
 export function directed(t,aspect){
   const seconds=clock.onScreen(t)
+  const moment=momentAt(seconds)
+  if(moment)return studyCamera(moment,aspect)
   const i=Math.max(0,cuts.findLastIndex(c=>c.start<=seconds+1e-7))
   const {start,a,b,portrait,close}=cuts[i]
   const u=clamp((seconds-start)/((cuts[i+1]?.start??clock.duration)-start))

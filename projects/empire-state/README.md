@@ -66,7 +66,15 @@ URLs and credits, and [history.js](research/history.js) for the chapter citation
   official construction start and opening, reference only.
 - H · Lewis Hine photographs via Wikimedia Commons. Preus Museum Flickr Commons,
   6620250731 and 6620241865, no known copyright restrictions. The Met, object
-  265382, CC0. Collection dates are not exposure dates. Use these as context.
+  265382 and [Icarus, 265154](https://www.metmuseum.org/art/collection/search/265154),
+  [CC0 via Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Icarus,_Empire_State_Building_MET_DT1655.jpg).
+  Treat the four studies as composition references. The dates of individual exposures remain unknown.
+- Midtown profiles, reference only. The Skyscraper Museum on the [Chrysler Building](https://old.skyscraper.org/EXHIBITIONS/TEN_TOPS/chrysler.php)
+  and [Metropolitan Life](https://old.skyscraper.org/EXHIBITIONS/TEN_TOPS/metlife.php), city records on
+  [Chanin](https://www.nyc.gov/assets/lpc/downloads/pdf/presentation-materials/20240625/374-Lexington-Avenue.pdf#page=3),
+  [New York Life](https://s-media.nyc.gov/agencies/lpc/lp/2067.pdf#page=6) and the
+  [New Yorker Hotel](https://www.nyc.gov/assets/planning/download/pdf/plans/hudson-yards/hy_chap9_t_fgeis_final.pdf#page=58).
+  The skyline, shoreline and relative spacing are approximate.
 - The title is an AI-generated illustration commissioned for this page.
   The crane cabins, skyline and levels are illustrative. Never treat it as evidence.
 
@@ -102,9 +110,9 @@ The caption describes the operation shown. Its apparent duration is compressed.
 | First steel | 15–38 | Follow the crossing beams to their concrete bearing, then seat a column. |
 | The base | 38–53 | The low block fills the site and leaves a roof for the trades. |
 | The work train | 53–77 | Follow the flatcar at floor six. Compare A with the exposed steel in the June reconstruction. |
-| The rising frame | 77–106 | Change from the July splice to the floor guide without changing dates. |
-| Above Midtown | 106–129 | Track a beam from 25 to 52. Check the next dated trade levels on September 3. |
-| Topping out | 129–138 | Watch the flag above the open steel, then pull back to see the unfinished stonework. |
+| The rising frame | 77–106 | Climb the derrick and look up through the beams on either side of the July splice. Switch to the floor guide to see the work below. |
+| Above Midtown | 106–129 | Track a beam from 25 to 52. Follow the camera out onto the cable in Icarus. |
+| Topping out | 129–138 | Watch the flag above the open steel, then stop beside a seated worker looking out over Midtown. |
 | The mast | 138–169 | Compare B. Drop to the entrance for the eagle, then return to the steel tower. |
 | The final months | 169–198 | At 171.5 seconds an airship passes. See the entrance at street level and the original silhouette at dusk. |
 
@@ -115,13 +123,50 @@ and finishes. Floor guide projects the dated leading levels onto the model.
 On narrow screens its separate lens reserves room for the labels and caption.
 Field notes for chapters five and six jump to the recorded July and September levels.
 
+### Four studies after Lewis Hine
+
+The Chapters menu jumps to each scene. Play through the approach, pause on
+the print, use Compare photo, then drag back into the model. The archive also
+links back to each approach. Story view stages these as illustrations. Whole
+building, Working floor and Floor guide stay on the dated construction model.
+
+| Scene | Start | Original visible | Inspection point |
+| --- | ---: | ---: | --- |
+| [Jumping the derrick](http://127.0.0.1:8768/empire-state.html?scene=derrick) | 85 | 88.25 | Hands and boots along the inclined lattice |
+| [Girders and workers](http://127.0.0.1:8768/empire-state.html?scene=iron) | 100 | 103.9 | Hands at the splice and the hook crossing the beam |
+| [Icarus](http://127.0.0.1:8768/empire-state.html?scene=icarus) | 121 | 126.2 | Grip on the line and soles on an inferred foot iron |
+| [A break above the city](http://127.0.0.1:8768/empire-state.html?scene=rest) | 133 | 136.25 | Seat on the flange and Chrysler spire in the distance |
+
+[Moments](cinematography/moments.js) maps seconds to pose and exposure.
+[Studies](cinematography/studies.js) fits the lens first to the original print
+and then to the player. [Exposure](interface/exposure.js) uses the same rectangle
+for the print and undoes the recorded framing for other screen sizes.
+The actor holds while the image fades in and out. The archival pixels stay
+outside the canvas so a fresh render can be compared against the original.
+
+[High steel](models/highsteel.js) stages the two upward shots on isolated
+sets against sky. Their local coordinates do not establish a floor elevation.
+[Portraits](models/portraits.js) projects landmarks measured on 960-pixel
+prints back into the city, with inferred depth, rigging and poses.
+[City landmarks](models/cityLandmarks.js) supplies the neighboring towers.
+The stopped-down lens keeps the river and Chrysler visible. The treatments of
+street traffic, moving trains, distant piers and the dusk lights are illustrative.
+
+[Contact tests](../../tests/highsteel.mjs) sample 241 poses per high-steel shot
+against the support planes. [Portrait tests](../../tests/portraits.mjs) check
+the fingers, soles and seated contact in both directions, plus six projected
+landmarks. The Chrysler spire falls about 17 pixels right of the print at
+960 pixels wide. Other differences include the hook, distant rooflines and
+faces. The checks cover selected contacts and leave other collisions possible.
+The two dated architectural fits remain separate from these studies.
+
 ## Creative decisions
 
 | Review | Evidence or preview | Decision and uncertainty |
 | --- | --- | --- |
 | Research | S 221 and Knickerbocker's June and October views | Make the overlapping trades visible. Fit the massing to the roof edges, setbacks and central recess. Exact camera stations and daily sequences are unknown. |
 | Visual prototype | Two-story lift, before and after the July splice, June print and portrait view | Follow the same component in both directions. Keep the work at hand in focus and offer the wider floor guide for context. |
-| Finished experience | Nine chapters, two photo comparisons, floor labels and archive | The visitor can inspect a dated view and return to it from the archive. The entrance carving and winter flight add changes of scale. The choices remain open for creative review. |
+| Finished experience | Nine chapters, two dated photo comparisons and four Hine studies, floor labels and archive | The visitor can inspect a dated view and return to it from the archive. The entrance carving and winter flight add changes of scale. The choices remain open for creative review. |
 
 ## Rendering and verification
 
@@ -209,6 +254,20 @@ the reconstruction. The design choices and estimates above remain provisional.
 - Accepted for source control on December 12, 2026. Performance baseline
   was `4f69895`. The review covered the local build. A public deployment
   and rollback target remain unverified.
+
+### Hine release · December 12, 2026
+
+[Built by Humans](https://builtbyhumans.jlech.chatgpt.site/empire-state.html?scene=icarus)
+version 16, Sites source commit `92a88e1b115aa4bb8abb39d4c8239bb261cb51c3`.
+The preceding public version was 15. The Sites source history is separate
+from GitHub. The public check loaded all four shots, played into Icarus,
+opened its archive comparison and verified the three open collection links.
+
+The repository tests, three Chrome walkthroughs, shared player and recorded
+Empire State walkthrough passed locally. Desktop and mobile emulation covered
+the print reveal, rewind, mouse and touch drags, phone rotation and 320-pixel
+layout. The fallback, chapter stills, six comparisons and homepage crops were
+rendered again. Physical phones and non-Chromium browsers remain untested.
 
 ## Retrospective
 

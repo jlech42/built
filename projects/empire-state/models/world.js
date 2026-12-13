@@ -1,3 +1,5 @@
+import {portraits,portraitShapes} from './portraits.js'
+import {highsteel,highsteelShapes} from './highsteel.js'
 import {renderer} from './renderer.js'
 import {Batch} from './kit.js'
 import {tower} from '../construction/frame.js'
@@ -21,7 +23,7 @@ export function action(b,s,frame=false){
   traffic(b,s,clock.onScreen(s.t))
 }
 export function world(canvas,gl){
-  const screen=renderer(canvas,gl,{...garage(),...wardrobe(),...workwear(),envelope:envelope()})
+  const screen=renderer(canvas,gl,{...garage(),...wardrobe(),...workwear(),...portraitShapes(),...highsteelShapes(),envelope:envelope()})
   const {city,far,street,puffs}=midtown()
   screen.chimneys(puffs)
   screen.add(city,{order:6})()
@@ -30,14 +32,19 @@ export function world(canvas,gl){
   screen.add(excavation(),{order:4})()
   const layers=tower().map(({b,key,count,cutaway})=>({draw:screen.add(b,{order:cutaway?0:1}),key,count,cutaway}))
   const moving=new Batch(), show=screen.add(moving,{moving:true,order:2})
-  let lastTime,previous
+  let lastTime,previous,lastStudy
   function draw(t,pose,{frame=false,survey=false}={}){
-    const change=t!==lastTime||previous!==frame
+    const change=t!==lastTime||previous!==frame||lastStudy!==pose.moment
     const s=state(t)
     if(change){
       for(const layer of layers)layer.draw(layer.cutaway&&frame?0:layer.count(s))
       moving.reset()
       action(moving,s,frame)
+      if(pose.moment){
+        const insert=['icarus','rest'].includes(pose.moment)?portraits:highsteel
+        insert(moving,pose.moment,pose.u)
+      }
+      lastStudy=pose.moment
       show()
       lastTime=t;previous=frame
     }

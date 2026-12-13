@@ -100,6 +100,7 @@ export function renderer(canvas,gl,extra={}){
     const {eye,target,vertical,fx=.5,fy=.5}=pose
     camera.focus=Math.hypot(eye[0]-target[0],eye[1]-target[1],eye[2]-target[2])
     camera.fov=vertical
+    camera.zoom=pose.zoom??1
     camera.position.fromArray(eye); camera.lookAt(...target)
     camera.setViewOffset(width,height,(.5-fx)*width,(.5-fy)*height,width,height)
     const lightDir=u.sun.value
@@ -107,14 +108,15 @@ export function renderer(canvas,gl,extra={}){
     const endLight=during(seconds,clock.duration-6,clock.duration)
     u.twilight.value=survey?0:endLight*.86
     u.opacityLight.value=survey?0:during(t,opening+.2,end-.06)
-    u.veil.value=survey?.72:1+.23*Math.sin(t*.053)-.24*endLight
+    u.veil.value=pose.moment==='icarus'?.42:pose.moment==='rest'?.75:survey?.72:1+.23*Math.sin(t*.053)-.24*endLight
     u.phase.value=u.clock.value=seconds
     // Slightly lower, warmer light as the weather changes.
     const azimuth=.43+.58*Math.sin(t*.022)
     lightDir.set(Math.cos(azimuth),.72+.33*Math.cos(t*.03)-.4*endLight,Math.sin(azimuth)).normalize()
-    const key=[t,survey,pose.close].join('/')
+    if(pose.sun)lightDir.fromArray(pose.sun).normalize()
+    const key=[t,survey,pose.close,pose.moment].join('/')
     if(key!==previous||refresh){
-      const range=pose.close?73:190
+      const range=pose.range??(pose.moment?5:pose.close?73:190)
       const at=new T.Vector3(...(pose.close?target:[0,Math.max(0,Math.min(190,s.steel*2.2+8)),0]))
       light.left=light.bottom=-range; light.right=light.top=range
       light.position.copy(at).addScaledVector(lightDir,800)
@@ -127,7 +129,9 @@ export function renderer(canvas,gl,extra={}){
       u.shade.value=shadow.depthTexture
       previous=key
     }
-    post.capture(camera,survey)
+    // Stop down for the long views past the steel. The rivers and the
+    // neighbouring towers are visual landmarks in Hine's compositions.
+    post.capture(camera,survey,pose.moment==='icarus'?.28:pose.moment==='rest'?.35:1)
     r.render(scene,camera)
     post.show()
   }

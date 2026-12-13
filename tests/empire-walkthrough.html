@@ -98,7 +98,7 @@ async function run(){
   await until(()=>get('#sheet').open,'Back to field notes')
   act('#sheet .close')
   act('#archive')
-  for(let i=0;i<6;i++){
+  for(let i=0;i<7;i++){
     await until(()=>get('#print').complete&&get('#print').naturalWidth,'Photograph')
     check(get('#description a').href.startsWith('https://'),'Source')
     if(!get('#guide').hidden)await until(()=>get('#replica img').complete&&get('#replica img').naturalWidth,'Camera match')
@@ -117,6 +117,22 @@ async function run(){
   check(!get('#guide').hidden&&get('#print').src.endsWith('/october.jpg'),'Second comparison')
   act('#jump')
   check(get('#date').textContent==='October 16, 1930','Return from archive')
+  for(const [key,start,still] of [['derrick',85,88.25],['iron',100,103.9],['icarus',121,126.2],['rest',133,136.25]]){
+    act('#chapters')
+    act('[data-scene="'+key+'"]')
+    check(Math.abs(get('#seek').value*198/100000-start)<.002,'Jump to '+key)
+    await until(()=>get('#plate img')?.naturalWidth,'Loaded '+key)
+    check(+get('#plate img').style.opacity===0,'Model first')
+    set('#seek',Math.round(still*100000/198))
+    check(+get('#plate img').style.opacity===1&&get('#date').textContent.includes('Hine'),'Exposure')
+    act('#compare')
+    await until(()=>get('#replica img')?.naturalWidth,'Matched '+key)
+    check(get('#replica img').src.endsWith('/'+key+'-model.webp'),'Right plate')
+    act('#jump')
+    check(+get('#plate img').style.opacity===0,'Rewind to reconstruction')
+    set('#seek',Math.round((start-1)*100000/198))
+    check(get('#plate').hidden&&!get('body').classList.contains('study'),'Leave print')
+  }
   act('#home')
   check(get('body').classList.contains('title'),'Return to title')
   check(get('.wordmark').href===new URL('./#collection',location.href).href,'Return link')

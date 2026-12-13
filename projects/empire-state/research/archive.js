@@ -17,6 +17,7 @@ export const sources=[
   ['M','Dirigible Docked on Empire State Building','The Metropolitan Museum of Art · A 1930 photographic composite','https://www.metmuseum.org/art/collection/search/294832'],
   ['L','Empire State Building designation report','NYC Landmarks Preservation Commission · LP-2000, pp. 14–17','https://s-media.nyc.gov/agencies/lpc/lp/2000.pdf'],
   ['E','History of the Empire State Building','Empire State Building · Construction and opening chronology','https://www.esbnyc.com/about/history'],
+  ['H','Icarus, Empire State Building','Lewis Hine · The Metropolitan Museum of Art, 1930','https://www.metmuseum.org/art/collection/search/265154'],
   ['H','Empire State Building','Lewis Hine · The Metropolitan Museum of Art, 1987.1100.325',met],
   ['H','Jumping the derrick','Lewis Hine · Preus Museum, NMFF.000835','https://www.flickr.com/photos/preusmuseum/6620250731/'],
   ['H','Girders and workers','Lewis Hine · Preus Museum, NMFF.003711','https://www.flickr.com/photos/preusmuseum/6620241865/']
@@ -40,6 +41,9 @@ export const prints=[
   ['rest',1680,1336,'A break above the city','1930',
     'A worker rests beside a riveted column. Beyond him, the Chrysler Building gives the eye a second measure of height. The photograph records the work site from the workers’ own level.',
     'Lewis Hine · The Metropolitan Museum of Art, 1987.1100.325. CC0. Via Wikimedia Commons.',met],
+  ['icarus',1900,1520,'Icarus','1930',
+    'Hine frames the worker against open sky. Follow the loop from his hand down past his feet. Far below, Manhattan meets the East River. The model estimates the position of the line and the distant shore.',
+    'Lewis Hine · Icarus, Empire State Building. The Metropolitan Museum of Art, 1987.1100.119. CC0. Via Wikimedia Commons.','https://www.metmuseum.org/art/collection/search/265154'],
   ['elevation',1680,2700,'The 34th Street elevation','July 1930',
     'The paired wings step inward as the tower rises. Follow the labels up the drawing from the sixth-floor setback to the observation levels.',
     'Shreve, Lamb & Harmon · The Architectural Forum, July 1930, p. 98.',journal('1930-07',108)],
@@ -51,6 +55,6 @@ export const prints=[
     'Two wings flank the central elevator core. This narrower outline repeats through much of the office tower.',shl,plan('30th')],
   ['61st',1135,916,'The sixty-first floor','June 1930',
     'Look for the dimensions on the outer edges. The tower measures 185 feet 10 inches by 133 feet 10 inches here. Those lengths anchor the scale of the upper model.',shl,plan('61st')]
-].map(([id,width,height,name,date,caption,credit,url,code],index)=>({
-  id,width,height,name,date,caption,credit,url,code,plan:index>=6,src:'empire-state/archive/'+id+'.jpg'
+].map(([id,width,height,name,date,caption,credit,url,code])=>({
+  id,width,height,name,date,caption,credit,url,code,plan:['elevation','ground','7th','30th','61st'].includes(id),src:id==='icarus'?'icarus.jpg':'empire-state/archive/'+id+'.jpg'
 }))

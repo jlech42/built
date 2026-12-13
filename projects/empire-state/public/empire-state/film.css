@@ -30,3 +30,40 @@
   #levels small{font-size:.54rem}
   #levels span{font-size:1.28rem}
 }
+
+/* Hine's contact prints dissolve at the same scale and lens shift as the model. */
+#plate{
+  position:absolute;pointer-events:none;z-index:-2;background:none;
+  box-shadow:0 0 0 calc(var(--iris)*1px) rgb(245 237 219 / var(--iris)),
+             0 0 0 150vmax rgb(13 17 20 / calc(.92*var(--iris)))
+}
+#plate img{display:block;width:100%;height:100%}
+.study #world{filter:grayscale(var(--silver))}
+.study #light{
+  z-index:-3;
+  background:linear-gradient(180deg,#091015aa,transparent 24%,transparent 66%,#071018e6),
+    linear-gradient(90deg,#071018de,transparent 61%)
+}
+.study #heading{font-size:clamp(2.9rem,min(4.5vw,8vh),6rem);font-style:italic}
+.study #story{width:32vw}
+.study #cover{transition:none}
+.study #caption{max-width:21em}
+.study.fallback #world :is(video,img){height:100%;mask-image:none;object-fit:fill}
+@media(max-aspect-ratio:11/10){
+  .study #story{width:calc(100% - 2*var(--pad))}
+  .study #heading{font-size:min(10vw,6.1vh)}
+  .study #caption{max-width:32em}
+  .study #light{background:linear-gradient(#071018a8,transparent 23%,transparent 41%,#071018be 59%,#071018 93%)}
+}
+@media(min-aspect-ratio:11/10) and (max-width:980px){
+  .study .storyLinks{gap:12px;font-size:.8rem}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .study #heading{font-size:min(4.4vw,7.2vh)}
+  .study #caption{font-size:.79rem}
+}
+
+@media(max-height:630px) and (max-aspect-ratio:11/10){
+  .study #story #heading{font-size:5.25vh;margin:.16em 0}
+  .study #caption{font-size:.89rem;line-height:1.32}
+}

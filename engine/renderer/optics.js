@@ -12,7 +12,7 @@ export function optics(renderer,{film=false}={}){
  // free them on a restored context. Three recreates them on the next bind.
  renderer.domElement.addEventListener('webglcontextlost',()=>rt.dispose())
  const u={picture:{value:rt.texture},depth:{value:rt.depthTexture},
-   size:{value:new T.Vector2(8,8)},clip:{value:new T.Vector2()},focus:{value:1},plane:{value:1},archive:{value:0}}
+   size:{value:new T.Vector2(8,8)},clip:{value:new T.Vector2()},focus:{value:1},plane:{value:1},aperture:{value:1},archive:{value:0}}
  const shader=new T.ShaderMaterial({uniforms:u,defines:film?{FILM:1}:{},depthWrite:false,depthTest:false,
    vertexShader:`varying vec2 st;
      void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
@@ -20,7 +20,7 @@ export function optics(renderer,{film=false}={}){
     varying vec2 st;
     uniform vec2 size,clip;
     uniform sampler2D picture,depth;
-    uniform float focus,archive,plane;
+    uniform float focus,archive,plane,aperture;
     float distanceAt(vec2 p){
       float z=textureLod(depth,p,0.).r;
       return clip.x/(1.-z*(1.-clip.x/clip.y));
@@ -80,7 +80,7 @@ export function optics(renderer,{film=false}={}){
        if(archive<.5){
          float close=1.-smoothstep(9.,145.,plane);
          float blur=abs(1.-plane/max(z,.2));
-         float coc=clamp(close*smoothstep(.14,1.06,blur)*size.y*.00275,0.,3.6);
+         float coc=clamp(aperture*close*smoothstep(.14,1.06,blur)*size.y*.00275,0.,3.6);
          // Depth-limited defocus. A near wire should still read as a wire
          // when its projected width drops below a pixel against the bay.
          if(coc>.18){
@@ -137,7 +137,8 @@ export function optics(renderer,{film=false}={}){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
  scene.add(new T.Mesh(new T.PlaneGeometry(2,2),shader))
  return {
-   capture(cam,survey){
+   capture(cam,survey,aperture=1){
+     u.aperture.value=aperture
      const size=renderer.getDrawingBufferSize(u.size.value)
      rt.setSize(size.x,size.y)
      u.clip.value.set(cam.near,cam.far)
