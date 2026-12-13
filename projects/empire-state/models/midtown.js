@@ -18,7 +18,7 @@ export function midtown(){
     b.rod(x,h+1.83*s,z,r,3.7*s,0x75543e,M.tank)
     b.part('cone').block(x,h+4.2*s,z,r*2.35,1.11*s,r*2.35,B)
     b.rod(x,h,z,r*1.12,.17,B)
-    if(Math.hypot(x,z)<207)for(const k of sides){
+    if(Math.hypot(x,z)<318)for(const k of sides){
       b.beam(x-r*.55,y,z+k*r*.56,x+r*.55,h,z+k*r*.56,.12,.11,B)
       b.beam(x+r*.55,y,z+k*r*.56,x-r*.55,h,z+k*r*.56,.12,.11,B)
       b.rod(x,h+s*(1.9+k*1.13),z,r+.043,.098,B,M.steel)
@@ -45,7 +45,7 @@ export function midtown(){
           b.box(q,y+h,r,1.55,.21,1.1,0x3f342e)
           for(let k=-1;k<2;k++)b.rod(q+k*.4,y+h+.36,r,.143,.54,0x6d5346)
         }
-        if(decor()<.17)puffs.push([q,y+h+.6,r])
+        if(decor()<(close?.36:.22))puffs.push([q,y+h+.6,r])
       }else if(i===1){
         const wide=2.1+decor()*2.3
         b.box(q,y+.48,r,wide,.96,2.1,0x5c5550,M.roof)
@@ -100,13 +100,17 @@ export function midtown(){
         b.box(ox,y-.177,oz,a+.75,.35,e+.75,tone(shade,1.08))
         b.box(ox,y-.71,oz,a+.38,.22,e+.38,tone(shade,.68))
         if(close&&base===0){
+          if(shape===2||shape===4)for(let j=1;j<w/4;j++){
+            const q=x-w/2+j*4
+            for(const s of sides)b.box(q,y*.5,z+s*d/2,.42,y,.37,tone(shade,1.085))
+          }
           b.box(x,2.9,z,w+.22,5.8,d+.22,tone(shade,.78),M.office,3.97,5.8)
           b.box(x,5.76,z,w+.45,.41,d+.45,shade)
           if(shape<4){
             const count=Math.floor(w/5.5), awning=[0x77392a,0x355249,0x4b4e55,0x857055][shape]
             for(const s of sides)for(let k=0;k<count;k++){
               const t=x+((k+.5)/count-.5)*w
-              b.box(t,3.93,z+s*(d/2+.62),w/count-.48,.46,1.41,awning,M.timber)
+              b.box(t,3.93,z+s*(d/2+.62),w/count-.48,.46,1.41,awning,M.timber,1)
               b.box(t,3.61,z+s*(d/2+1.22),w/count-.48,.32,.23,awning)
             }
           }
@@ -119,6 +123,21 @@ export function midtown(){
         }
       }
       base=y
+    }
+    // Street-facing roof parapets and open sign backs. Independent of
+    // the seeded parcel sequence and without invented advertising.
+    if(b===city&&type===6&&w>13){
+      const side=z<0?1:-1,r=z+side*(d/2-.24)
+      b.box(x,height+.49,r,w,.98,.39,tone(shade,.73))
+      b.box(x,height+1,r,w+.2,.17,.61,shade)
+      if(close&&shape===1){
+        for(const k of [-4,0,4]){
+          b.box(x+k,height+2,r,.16,4,.19,B)
+          b.beam(x+k,height,r-3*side,x+k,height+3.8,r,.15,.14,B)
+        }
+        for(let i=-4;i<=4;i++)b.box(x+i,height+2.77,r+.09*side,.82,1.67,.12,0x834a36)
+        for(const h of [2,3.51])b.box(x,height+h,r,9,.12,.1,B)
+      }
     }
     if(type===2&&height<125){
       const h=(.17+decor()*.16)*Math.min(110,height)

@@ -47,7 +47,7 @@ export function renderer(canvas,gl,extra={}){
   const shadow=new T.WebGLRenderTarget(2048,2048,{depthTexture:new T.DepthTexture(2048,2048)})
   const u={
     phase:{value:0},grain:{value:texture()},sun:{value:new T.Vector3()},lightProjection:{value:new T.Matrix4()},
-    pixel:{value:.2},shade:{value:null},clock:{value:0},veil:{value:1},twilight:{value:0},opacityLight:{value:0}
+    slabTop:{value:0},pixel:{value:.2},shade:{value:null},clock:{value:0},veil:{value:1},twilight:{value:0},opacityLight:{value:0}
   }
   const material=new T.ShaderMaterial({vertexShader,fragmentShader,uniforms:u})
   const depth=new T.ShaderMaterial({
@@ -126,7 +126,8 @@ export function renderer(canvas,gl,extra={}){
     const endLight=during(seconds,clock.duration-6,clock.duration)
     u.twilight.value=survey?0:endLight*.86
     u.opacityLight.value=survey?0:during(t,opening+.2,end-.06)
-    u.veil.value=pose.moment==='icarus'?.42:pose.moment==='rest'?1.1:survey?.72:1+.23*Math.sin(t*.053)-.24*endLight
+    u.veil.value=pose.moment==='icarus'?.32:pose.moment==='rest'?1.1:survey?.72:1+.23*Math.sin(t*.053)-.24*endLight
+    u.slabTop.value=Math.floor(s.concrete+.00001)
     u.phase.value=u.clock.value=seconds
     // Slightly lower, warmer light as the weather changes.
     const azimuth=.43+.58*Math.sin(t*.022)

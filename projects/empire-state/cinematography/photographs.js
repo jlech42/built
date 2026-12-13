@@ -4,8 +4,8 @@
 export const matches={
   june:{
     width:1664,height:1912,code:609,
-    eye:[111.021,53.163,-64.807],target:[2.621,63.473,3.521],
-    vertical:61.722,fx:.62501,fy:.23494
+    eye:[106.00565,52.4336,-61.96081],target:[-4.99673,56.44336,1.7767],
+    vertical:65.49906,fx:.6678683,fy:.2879068
   },
   october:{
     width:1215,height:2655,code:1016,

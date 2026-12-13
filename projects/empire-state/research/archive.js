@@ -27,7 +27,7 @@ export const prints=[
     'Look down between the cables. Broad steel bases, crossed like stacks of railroad ties, sit in the pit. The first columns will soon disappear beneath the street floor.',
     'Knickerbocker · The Architectural Forum, August 1930, p. 241.',journal('1930-08-2',49),407],
   ['june',1664,1912,'The first setback','June 9, 1930',
-    'Start at the front corner of the low roof. Count the exposed floors above it. Nearly 30,000 tons of steel were in place by the date of this photograph.',
+    'Start at the front corner of the low roof. The stacks and the extent of stonework are estimates. Nearly 30,000 tons of steel were in place by the date of this photograph.',
     'Knickerbocker · The Architectural Forum, August 1930, p. 245.',journal('1930-08-2',53),609],
   ['iron',1680,1336,'Girders and workers','During construction',
     'The rows of holes in the steel mark the next connections. Two men work at a splice while a hook hangs just above them. This study informed the scale and posture of the crew in the column lift.',

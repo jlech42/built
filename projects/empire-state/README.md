@@ -229,7 +229,9 @@ clothing, timing and division of labour are illustrative.
   paired hoist heads at the 21st-floor setback on July 8. The July 4 view
   anticipates that evidence. The route from the sixth floor, opposing cars,
   short runs of raised staging and one-floor lag in some stone bays are
-  interpretations. The schedule still describes the leading crew.
+  interpretations. The July 4 interpolation shows twelve leading stone
+  courses above the setback, stories 6 through 17. A180 records 20 on
+  July 8. The July 4 value is an estimate.
 
 - At [185 seconds](http://127.0.0.1:8768/empire-state.html#t=185) the lens
   moves across the street view, keeping the doors, lettering and sculpture
@@ -259,7 +261,7 @@ crew spacing and timing are illustrative.
   A366 gives 130 ft 5 in of tower on November 10. AP-46 dates the steel
   topping to November 19. A378 and A380 show the lateral framing and
   circular beacon support that day. The two fitters and planked stage at
-  160 seconds anticipate those details on November 17. F28 gives the
+  159 seconds anticipate those details before November 19. F28 gives the
   published design in February 1931.
 
 At 55–60 seconds the June 11 run combines sixth-floor portable rail
@@ -283,6 +285,48 @@ the left mast suggests a second worker at 87 seconds. His task on the line
 is uncertain. [H2](public/empire-state/archive/rest.jpg) guides the solitary
 sitter's turned head and the roof edge behind him at 135 seconds. The
 roof's identity and depth are unknown.
+
+### Field notes · street, setback and skyline
+
+- **8 and 30 seconds.** A21, A25 and A26 bracket the excavation and
+  concrete deliveries. M1 at 01:35 and 01:55 shows rough ground and
+  handling a base in separate shots. The sequence of individual pours,
+  spoil ridges and gaps in the April protection deck is illustrative.
+  The April 7 view (F11) predates the April 14 decking evidence (A67).
+  A141 and A185 show basement work still in progress in June and July.
+- **June comparison.** [F15 and measured camera residuals](research/README.md#june-9-camera-residuals)
+  guide the two roof edges and exposed frame. The raised timber run
+  and the piles behind the corner interpret F15 and M1 at 05:05.
+  A137 places setting work on the sixth story on June 11. Only selected
+  bays carry early stone and trim in the June 9 view. Exact bays and
+  the relative darkness of the slab interiors are estimates.
+- **82–85 seconds.** [A215, p. 48, image 270](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html)
+  records material hoisted to 26 on 33rd Street on July 24. The camera
+  anticipates this record as it approaches that date. The steel pick,
+  projected landing and path are illustrative. M1 at 02:45 informs the
+  street context. The August 6 relay (A231–232) is a separate operation.
+- **103, 125 and 135 seconds.** H4 guides the two heads over the joint.
+  H1 guides the slope of the far shore and H2 the gap below the boots.
+  Their inferred cameras and poses cannot establish a survey location.
+- **159–160 seconds.** The close view interprets a brace at the upper
+  framing (A378, A380). The tools, strokes, joints and individual poses
+  are illustrative. The following wide view restores the deck and tip
+  together. The November 17 height is interpolated between A366 and
+  AP-46. The mast section in F17 is a design reference.
+- **Midtown and Fifth Avenue.** F11, F15, H1 and H2 inform the roof
+  silhouettes, street walls and haze. [R2, Rivers collection, box 2,
+  folder 19](https://sirismm.si.edu/EADpdfs/NMAH.AC.0360.pdf#page=8)
+  identifies the Sixth Avenue elevated line in the background of a
+  riveting view. Its westward alignment is approximate. Individual
+  parapets, tank stands, unlettered sign frames, awnings and chimney
+  plumes are illustrative. The photographs cannot establish fuel or
+  the tenants of these model parcels.
+- **Surface treatment.** [F08–10, *Architectural Forum*, July 1930,
+  pp. 102–104](https://www.usmodernist.org/AF/AF-1930-07.pdf#page=112)
+  and A165 distinguish dull cast aluminium spandrels from reflective
+  chrome-nickel trim. The limestone joint spacing, runoff marks, skin
+  tones and reflected light in the three doors at 185 seconds are
+  artistic estimates. All variation is procedural.
 
 ### Guiding the July column
 
@@ -384,7 +428,7 @@ rendered again. Physical phones and non-Chromium browsers remain untested.
   visible mesh. Reuse the method with the actual thickness of the next prop.
 - The [June and October cameras](cinematography/photographs.js) fit several
   known edges at different depths. [Tests](../../tests/empire-state.mjs) check
-  six projected landmarks within two percent of the corresponding image axis.
+  six June and three October landmarks within two percent of each image axis.
   These points constrain the massing. The derricks and neighboring rooftops
   still diverge from the originals. A shared street survey would help the next
   Manhattan project.

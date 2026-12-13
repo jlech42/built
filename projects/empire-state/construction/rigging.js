@@ -111,6 +111,11 @@ function members(b,s){
   }
 }
 
+// S 215. The 33rd Street landing is separate from the August relay.
+export function streetPick(time){
+  const y=level(26),up=during(time,82,84),inward=during(time,83.9,84.65)
+  return [20,y-8+11.6*up-1.0725*during(time,84.65,85),29.8-3.45*inward]
+}
 export function plant(b,s,cutaway){
   const {t,steel}=s, time=clock.onScreen(t)
   const active=t>=day(724)&&t<day(728)
@@ -144,7 +149,13 @@ export function plant(b,s,cutaway){
       const reach=len*(.63+.071*Math.cos(j*2.3+time*.16))
       // Lower one load onto the timber sleepers in the planked bay.
       const receive=j===0&&t>=day(412)&&t<day(416)
-      const hook=pit?.active?pit.hook:relay?load(t).hook:hero?lift(t).hook:
+      const street=j===2&&time>=82&&t<day(725)
+      if(street){
+        const h=level(26)
+        for(const a of [17,23])b.beam(a,h-3.7,22,a,h,27.8,.22,.23,C.web)
+        b.box(20,h+.05,25,7,.30,5.6,wood,M.timber)
+      }
+      const hook=street?streetPick(time):pit?.active?pit.hook:relay?load(t).hook:hero?lift(t).hook:
         [x+ox*reach*Math.cos(angle),pivot+len*(.44+.23*Math.sin(Math.PI*f)),z+oz*reach*Math.sin(angle)]
       if(receive){
         const u=during(t,day(412),day(414))
@@ -163,7 +174,7 @@ export function plant(b,s,cutaway){
       derrick(b,x,pivot,z,hook,len,hero,anchors,j===0&&t>=day(407)&&t<day(416))
       if(!hero&&!relay&&!pit?.active&&j%2===0&&t<day(918)){
         const [hx,hy,hz]=hook
-        const bearing=working?mix(angle+.76,.16,during(time,74,75)):(angle+.76)*(receive?1-during(t,day(412),day(414)):1)
+        const bearing=street?0:working?mix(angle+.76,.16,during(time,74,75)):(angle+.76)*(receive?1-during(t,day(412),day(414)):1)
         const w=j===0?6.4:4.6
         if(working&&!cutaway)gang(b,time,[hx+3*Math.cos(bearing),hy-2.07,hz-3*Math.sin(bearing)])
         for(const k of both){
@@ -360,11 +371,21 @@ export function boltMesh(b,a,d,f){
 // derricks. Its stone setters still worked on the base in July (S 221).
 function supply(b,s,time){
   const rand=rng(221),y=level(6)
+  // F15, M1 05:05. Keep the near corner and car route clear.
+  if(s.t<day(625)){
+    for(let i=0;i<12;i++)b.box(59.6,y+.22,4+i*.68,8,.44,.66,wood,M.timber)
+    for(let j=0;j<2;j++)b.box(59.6,y+.55+j*.22,4.6,8.3,.22,.57,C.web,M.steel)
+    for(let i=0;i<32;i++){
+      const x=-42+(i%8)*11,z=-26.1-Math.floor(i/8)*1.04
+      for(let j=0;j<1+i%5;j++)b.box(x,y+.138+j*.275,z,6+i%4,.275,.64,j%3?C.web:wood,j%3?M.steel:M.timber,0,0,.03*Math.sin(i))
+    }
+  }
   for(const side of both){
     const x=54*side
     for(let i=0;i<28;i++){
       const a=x+(rand()-.36)*7,z=rand()*47-23
       const count=1+Math.floor(rand()*3)
+      if(side>0&&s.t<day(625)&&a>54.7&&z>3&&z<12.4)continue
       if(side>0&&a<55&&z>-11&&z< -1)continue
       for(let k=0;k<count;k++){
         b.box(a,y+.14+k*.28,z,1.62,.27,.85,i%2?0xcebd9e:0x7e5843,i%2?M.limestone:M.timber)
@@ -372,7 +393,7 @@ function supply(b,s,time){
     }
     for(let i=0;i<9;i++){
       const z=-24+rand()*48
-      b.part('suit').block(59*side,y,z,.99,.99,.99,i%2?0x806d5d:0x4a4e58,0,0,0,side)
+      b.part('suit').block(59*side,y+(s.t<day(625)&&side>0&&z>3.66&&z<11.82?.44:0),z,.99,.99,.99,i%2?0x806d5d:0x4a4e58,0,0,0,side)
     }
     if(s.t<day(715)||s.t>day(910))continue
     const z=side*16,mast=[x,y,z]

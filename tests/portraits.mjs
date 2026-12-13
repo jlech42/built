@@ -82,6 +82,20 @@ function checkMatch(key){
     assert(Math.abs((1+p.x)*width/2-x)<epsilon&&Math.abs((1-p.y)*height/2-y)<epsilon)
   }
   if(key==='icarus'){
+    // H1. Project the opposite shore at both margins of the print.
+    function bank(x){
+      const d=new Vector3(x,0,0).unproject(camera).sub(camera.position)
+      const shore=camera.position.clone().addScaledVector(d,(2295-camera.position.x)/d.x)
+      shore.y=0
+      return (1-shore.project(camera).y)*height/2
+    }
+    // H1. The bright New York Life pyramid must clear the print.
+    const roof=instances('box',city).find(({center})=>center.equals(new Vector3(291,166,555)))
+    for(const side of [-1,1])for(const end of [-1,1]){
+      const edge=roof.center.clone().addScaledVector(roof.basis[0],side/2).addScaledVector(roof.basis[2],end/2)
+      assert.ok(edge.project(camera).x>1)
+    }
+    assert.ok(bank(-1)-bank(1)>65&&bank(0)>530&&bank(0)<580)
     match(instances('skull')[0].center,448,249)
     match(instances('rod')[0].center.clone().addScaledVector(instances('rod')[0].basis[1],.5),350,175)
     match(instances('box').find(({basis:[,y]})=>Math.abs(y.length()-.036)<1e-6).center,491,501)

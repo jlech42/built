@@ -14,7 +14,7 @@ import {ft,lot,deck,summit,level,plates,plate} from '../projects/empire-state/re
 import {chapters,chapterAt,beats,captionAt} from '../projects/empire-state/research/history.js'
 import {prints,sources} from '../projects/empire-state/research/archive.js'
 import {drilled} from '../projects/empire-state/models/renderer.js'
-import {firstBolt,plant,lift,load,boomTip,basementLift,bearing} from '../projects/empire-state/construction/rigging.js'
+import {streetPick,firstBolt,plant,lift,load,boomTip,basementLift,bearing} from '../projects/empire-state/construction/rigging.js'
 import {carvedStone} from '../projects/empire-state/construction/avenue.js'
 import {footings} from '../projects/empire-state/construction/site.js'
 import {axes,lineZ,pick,flange,tower} from '../projects/empire-state/construction/frame.js'
@@ -321,17 +321,36 @@ function hashBatch(moving){
 }
 const times=[0,bearing.bed-.56,bearing.col-.75,day(407),day(609),day(726)+.23,day(726)+.58,
   day(726)+.93,day(819),day(919)+.52,day(1016),day(1027)+.48,day(1027)+.81,day(1028),day(1119),
-  day(1216)+.2,day(1216)+.77,day(113),opening,end,...[30,55,59.75,75,78,87,135,160,98.45,98.76,99,99.5,99.8,185,188].map(s=>timeAt(s/clock.duration))]
+  day(1216)+.2,day(1216)+.77,day(113),opening,end,...[30,55,59.75,75,78,82.2,84.8,87,135,159,160,98.45,98.76,99,99.5,99.8,185,188].map(s=>timeAt(s/clock.duration))]
 const hashes=times.map(t=>digest(t))
 assert.equal(new Set(hashes).size,times.length)
 assert.notEqual(digest(times[4],true),hashes[4])
 for(let i=times.length-1;i>=0;i--)assert.equal(digest(times[i]),hashes[i])
 
+// F15. Neither the lower stories nor the first setback can be fully enclosed.
+const june=state(day(609))
+for(const key of ['base','windows','trim','stone']){
+  const stream=layers.find(l=>l.key===key),n=stream.count(june)
+  if(key==='base'||key==='windows')assert.equal(n,0)
+  else assert.ok(n>0&&n<stream.count(state(day(618)))*.2)
+}
+digest(june.t)
+let stock=0,stage=0
+for(let i=0;i<moving.boxes.count*stride;i+=stride){
+  const a=moving.boxes.data
+  if(a[i+7]<level(6)||a[i+7]>level(6)+1.5)continue
+  if(a[i+11]<-26&&a[i]>5)stock++
+  if(a[i+3]>59&&a[i]===8)stage++
+}
+assert.ok(stock>=90&&stage===12)
 // The April plate is still open. Both deep voids and planked bays must
 // survive the switch from the first basement beams to the street floor.
 const april=state(timeAt(30/clock.duration))
 assert.equal(layers.find(l=>l.key==='concrete').count(april),0)
 assert.ok(footings().some(p=>p.col>april.t))
+const openPits=footings().filter(p=>p.pour>day(326))
+assert.ok(openPits.length>footings().length/3&&openPits.length<footings().length*2/3)
+assert.ok(footings().every(p=>p.pour+1.7<=p.bed))
 digest(april.t)
 let planks=0
 for(let j=0;j<moving.boxes.count*stride;j+=stride){
@@ -348,6 +367,22 @@ function storyLens(t,aspect){
   return cam
 }
 for(const aspect of [.46,1.6]){
+  // Both the roof datum and the upper steel must survive the return from the detail.
+  const mastTime=timeAt(160/clock.duration),wide=storyLens(mastTime,aspect)
+  const bottom=new Vector3(0,deck,0).project(wide)
+  const top=new Vector3(0,deck+state(mastTime).mast*(summit-deck),0).project(wide)
+  assert.ok(bottom.y>-.62&&top.y<.81&&top.y-bottom.y>1)
+  for(let tick=820;tick<850;tick++){
+    const seconds=tick/10,cam=storyLens(timeAt(seconds/clock.duration),aspect)
+    const [x,y,z]=streetPick(seconds)
+    const base=y-2.3275
+    if(z<28)assert.ok(base>=level(26)+.2-1e-6)
+    for(const side of [-1,1]){
+      const load=new Vector3(x+side*2.3,base,z).project(cam)
+      assert.ok(Math.abs(load.x)<.92&&load.y>-.8&&load.y<.8)
+    }
+  }
+  close(streetPick(85)[1]-2.3275,level(26)+.2)
   const basement=storyLens(april.t,aspect)
   const pivot=[18,-7.55,-10]
   const tip=new Vector3(...boomTip(pivot,[31.8,0,-17.55],21)).project(basement)
@@ -416,11 +451,11 @@ for(let tick=5300;tick<6200;tick+=5){
   }
   close(Math.min(feet[0].y,feet[1].y)-.015,level(6)+.106,.00001)
 }
-for(const [seconds,count] of [[55,2],[77,6],[79,6],[80.7,6],[160,2]]){
+for(const [seconds,count] of [[55,2],[77,6],[79,6],[80.7,6],[159,2],[160,2]]){
   const t=timeAt(seconds/clock.duration),s=state(t)
   moving.reset()
   if(seconds===55)rail(moving,s)
-  else if(seconds===160)crown(moving,s,false)
+  else if(seconds>=159)crown(moving,s,false)
   else plant(moving,s,false)
   const faces=moving.streams.face
   assert.equal(faces.count,count)
@@ -432,6 +467,16 @@ for(const [seconds,count] of [[55,2],[77,6],[79,6],[80.7,6],[160,2]]){
     }
   }
 }
+// Count the actual limestone streams above the setback in the July 4 view.
+const front=state(timeAt(75/clock.duration)),courses=new Set()
+for(const layer of layers.filter(l=>l.key==='stone')){
+  const data=layer.b.boxes.data
+  for(let i=0;i<layer.count(front)*stride;i+=stride){
+    if(data[i+15]===7)courses.add(data[i+16])
+  }
+}
+assert.deepEqual([...courses].sort((a,b)=>a-b),Array.from({length:12},(_,i)=>6+i))
+assert.equal(layers.find(l=>l.key==='base').count(front),0)
 // Sample every masthead and boom tip through the July wide shot.
 for(let seconds=70;seconds<77;seconds+=.25){
   const t=timeAt(seconds/clock.duration)
@@ -527,7 +572,8 @@ for(const [w,h] of [[320,590],[393,852],[770,1000],[1024,768],[1280,800],[760,35
 // Reproject landmarks onto the uncropped scans, measured in normalized
 // image coordinates. Do not accept a centered camera or a stretched print.
 const controls={
-  june:[[64.77,6,-30.48,451/827,730/950],[64.77,6,30.48,8/827,565/950],[47.7,20,-20.42,487/827,68/950]],
+  june:[[64.77,6,-30.48,451/827,730/950],[64.77,6,30.48,8/827,565/950],[47.7,20,-20.42,487/827,68/950],
+    [47.7,20,20.42,208/827,119/950],[47.7,8,-20.42,477/827,529/950],[47.7,13,-20.42,482/827,331/950]],
   october:[[47.7,21,-20.42,326/435,681/950],[28.32,72,20.4,209/435,178/950],[21.3,86,13.4,214/435,67/950]]
 }
 for(const [id,c] of Object.entries(matches)){
@@ -541,6 +587,10 @@ for(const [id,c] of Object.entries(matches)){
   for(const [x,f,z,u,v] of controls[id]){
     const p=new Vector3(x,level(f),z).project(cam)
     close(.5+.5*p.x,u,.02); close(.5-.5*p.y,v,.02)
+    if(id==='june'){
+      close((.5+.5*p.x-u)*827,0,7)
+      close((.5-.5*p.y-v)*950,0,3)
+    }
   }
   assert.ok(statSync('dist/empire-state/archive/'+id+'-model.webp').size>10000)
 }
