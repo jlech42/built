@@ -1,5 +1,39 @@
 import {$,clamp} from './ui.js'
 
+export function rewindCue(node,events=document,storage=()=>localStorage){
+  const key='built.rewind',listeners=new AbortController()
+  let saved=false,copy=''
+  function remember(){
+    if(saved)return true
+    saved=true
+    try{storage().setItem(key,'1');return true}catch{return false}
+  }
+  function cancel(){
+    copy=''
+    listeners.abort()
+    node.textContent=''
+  }
+  function start(keyboard){
+    if(listeners.signal.aborted)return
+    try{if(storage().getItem(key))return}catch{return}
+    copy=keyboard?'Left arrow rewinds, right arrow advances':'Drag to rewind or fast-forward'
+    for(const type of ['pointerdown','keydown','wheel','click','input','visibilitychange']){
+      events.addEventListener(type,dismiss,{capture:true,signal:listeners.signal})
+    }
+    events.addEventListener('pointermove',e=>{
+      if(e.movementX||e.movementY)dismiss()
+    },{signal:listeners.signal})
+  }
+  function offset(seconds,reduced){
+    if(!copy||seconds<2.5)return 0
+    if(seconds>=5.5||!remember()){cancel();return 0}
+    if(!node.textContent)node.textContent=copy
+    return reduced?0:2.4*Math.sin(Math.PI*(seconds-2.5)/3)**2
+  }
+  function dismiss(){if(copy||!saved){remember();cancel()}}
+  return {start,cancel,offset,dismiss,get active(){return !!copy}}
+}
+
 // Passive viewing keeps the historical caption. H is a separate, explicit
 // choice to hide everything, including that caption, even while paused.
 export function playbackControls(menu){

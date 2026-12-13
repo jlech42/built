@@ -2,7 +2,7 @@ import {$,content,clamp,label} from './ui.js'
 import {icon} from './icons.js'
 import {timeline} from './timeline.js'
 import {menus,rates,cameras} from './views.js'
-import {controls,playbackControls} from './input.js'
+import {controls,playbackControls,rewindCue} from './input.js'
 import {exhibits} from './exhibits.js'
 
 // One normalized playhead. Projects translate it into their own dates,
@@ -21,7 +21,8 @@ export function player(project){
     ending.hidden=true
   }
   const showPlayback=playbackControls(menu)
-  const rail=timeline(project,go)
+  const cue=rewindCue($('rewind'))
+  const rail=timeline(project,where=>{cue.dismiss();go(where)})
   const view=cameras(project,()=>{menu.close(true);paint()})
   const panels=exhibits(project,{
     position:()=>({p,index:rail.chapterAt(p),intro,mode:view.mode}),
@@ -66,7 +67,15 @@ export function player(project){
     }
   }
   function paint(){
-    showPlayback(playing&&prepared&&scene.ready!==false)
+    const running=playing&&prepared&&scene.ready!==false
+    // The bridge exposes acceleration through its live title duration.
+    if(cue.active&&prepared&&(!running||!(scene.live??scene.titleDuration)))cue.cancel()
+    // Only the displayed frame takes the detour. Never seek the clock.
+    const offset=cue.offset(p*duration,reduce.matches)
+    showPlayback(running&&!cue.active)
+    render(p-offset/duration)
+  }
+  function render(p){
     if($('collection').open){panels.paint();return}
     const index=rail.chapterAt(p)
     if(index!==previousIndex){
@@ -164,16 +173,18 @@ export function player(project){
     paint()
     if(run)schedule()
   }
-  function toggle(){
+  function toggle(event){
     if(failed){location.reload();return}
     if(playing){pause();return}
     const focus=intro
+    if(intro)cue.start(!event?.detail)
     if(p===1)view.home()
     go(p>=1?0:p,true)
     if(focus)$('play').focus({preventScroll:true})
   }
   function shift(seconds,immediate=false){
     if(failed||!seconds||intro&&seconds<0)return
+    cue.dismiss()
     if(seconds<0)dismissEnding()
     const start=target??p
     if(!start&&seconds<0){home();return}
@@ -241,6 +252,7 @@ export function player(project){
   function followLink(initial=false){
     const link=new URLSearchParams(location.hash.slice(1))
     const sceneKey=new URLSearchParams(location.search).get('scene')
+    if(sceneKey!==null||link.has('t')||link.has('archive')||link.has('compare'))cue.cancel()
     const shot=sceneKey&&chapters.flatMap(c=>c.shots||[]).find(s=>s.key===sceneKey)
     const time=Number(link.get('t'))
     if(shot||link.has('t')&&Number.isFinite(time)){
