@@ -1,5 +1,5 @@
 // Link readers fetch the HTML without playing the films or running JavaScript.
-const origin = 'https://builtbyhumans.jlech.chatgpt.site/'
+const origin = 'https://builtbyhumans.world/'
 const captions = {
   collection: 'The Empire State Building under construction, the Golden Gate Bridge and the Statue of Liberty in copper, with the Built by Humans arch.',
   'empire-state': 'Derricks above the steel frame of the Empire State Building at sunset.',
