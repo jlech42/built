@@ -2,6 +2,7 @@
 // clear of the city. Nothing here sets an elevation or a floor in the survey.
 import * as T from '../../../engine/renderer/three.js'
 import {surface as M,tone} from './kit.js'
+import {poseConnectors} from './portraits.js'
 import {during} from '../research/survey.js'
 
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],sides=[-1,1],stage=1200
@@ -249,7 +250,7 @@ function joint(base,end,pole,a,b){
   const k=(dist*dist+a*a-b*b)/(2*dist)
   return add(add(base,axis,k),unit(add(pole,axis,-dot(axis,pole))),Math.sqrt(Math.max(0,a*a-k*k)))
 }
-export function worker(b,{hip,shoulders,front,feet,hands,knees,cloth,pants,skin=0xcd895c,cap,tilt=0,turn=0}){
+export function worker(b,{hip,shoulders,front,feet,hands,knees,cloth,pants,skin=0xcd895c,cap,tilt=0,turn=0,sculpt}){
   const f=unit(front),r=unit(cross(f,Y)),up=unit(sub(shoulders,hip))
   const side=unit(cross(unit(cross(up,r)),up)),chest=cross(up,side)
   const suit=local(hip,chest,up,side)
@@ -298,6 +299,11 @@ export function worker(b,{hip,shoulders,front,feet,hands,knees,cloth,pants,skin=
   const face=unit(add(f,r,turn)),ear=cross(face,Y)
   const nose=unit(add(face,Y,tilt)),crown=cross(ear,nose)
   const center=add(add(neck,crown,.115),face,.04),head=local(center,nose,crown,ear)
+  if(sculpt){
+    cable(b,shoulders,head(-.043,-.116,0),.123,0x97644a)
+    part(b,sculpt,center,1,1,1,0xffffff,scale(ear,-1),crown,nose)
+    return
+  }
   cable(b,shoulders,center,.142,skin)
   const detail=(name,x,y,z,w,h,d,c)=>part(b,name,head(x,y,z),w,h,d,c,nose,crown,ear,c===skin?M.skin:0)
   detail('face',0,0,0,1,.237,1,skin)
@@ -315,7 +321,7 @@ export function worker(b,{hip,shoulders,front,feet,hands,knees,cloth,pants,skin=
     detail('round',0,.154,0,.022,.016,.022,tone(cap,.76))
   }else detail('round',.012,.088,0,.222,.111,.204,0x372820)
 }
-function connectors(b,u){
+function proceduralConnectors(b,u){
   const dip=during(u,.1,.48)-during(u,.67,1)
   worker(b,{hip:[2.155,.904,-6.837],shoulders:[2.024-.092*dip,1.39-.034*dip,-6.901],
     front:[-1,0,.09],feet:[{p:[2.14,0,-6.655],dir:[0,0,-1]},{p:[2.164,0,-7.03],dir:[0,0,-1]}],
@@ -326,10 +332,16 @@ function connectors(b,u){
     front:[-1,0,-.54],knees:[.25,0,-1],feet:[{p:[2.12,0,-4.75],dir:[0,0,-1]},{p:[2.25,0,-5.046],dir:[0,0,-1]}],
     hands:[{p:[2.064,0,-5.394],dir:[0,0,-1]},{p:[2.178,0,-5.628],dir:[0,0,-1]}],
     cloth:0xa47351,pants:0x424145,tilt:.03+.2*Math.sin(7*u),turn:-.48})
+}
+function connectors(b,u){
+  const loaded=poseConnectors(u)
+  if(loaded)part(b,'iron',[2,.8,-6],1,1,1,0xffffff)
+  else proceduralConnectors(b,u)
   worker(b,{hip:[2.847,-1.73,-5.13],shoulders:[2.803,-1.22,-5.15],front:[-1,0,-.52],
     feet:[{p:[2.67,-2.64,-5.02]},{p:[2.98,-2.64,-5.31]}],
     hands:[{p:[2.56,-1.78,-4.94]},{p:[2.61,-1.78,-5.45]}],
-    cloth:0xcac1aa,pants:0x494445,cap:0x67533f,tilt:.05+.39*Math.sin(5*u),turn:.28})
+    cloth:0xcac1aa,pants:0x494445,cap:0x67533f,tilt:-.29+.19*Math.sin(5*u),turn:-.47,
+    sculpt:loaded?'spliceHead':null})
   box(b,[2.82,-2.664,-5.13],.88,.048,2.4,blue)
 }
 function climber(b,u,{pt,normal,axis,half}){

@@ -3,7 +3,9 @@ import './audio.mjs'
 import './player.mjs'
 import './archive.mjs'
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 import {readFileSync, readdirSync, statSync} from 'node:fs'
+import {gzipSync} from 'node:zlib'
 import {dirname, resolve, sep} from 'node:path'
 import {runInNewContext} from 'node:vm'
 import {createClock} from '../engine/timeline/clock.js'
@@ -11,6 +13,7 @@ import {garage} from '../library/vehicles/cars.js'
 import {wardrobe} from '../library/workers/people.js'
 import {beats} from '../projects/golden-gate/construction/timeline.js'
 import {clipTime,frameCount,fps} from '../website/timelapse-shots.mjs'
+import {modelData} from '../dist/model-data.js'
 
 assert.equal(fps,30)
 assert.equal(frameCount,840)
@@ -36,6 +39,50 @@ assert.throws(()=>createClock([[10,2],[10,0]]), RangeError)
 assert.ok(Object.keys(garage()).length)
 assert.ok(Object.keys(wardrobe()).length)
 const root = resolve('dist')
+const headers = readFileSync(resolve(root,'_headers'),'utf8')
+assert.equal(headers,readFileSync('website/public/_headers','utf8'))
+assert.deepEqual(headers.trimEnd().split(/\r?\n/),[
+  '/*',
+  '  Strict-Transport-Security: max-age=15552000',
+  '  X-Content-Type-Options: nosniff',
+  '  Referrer-Policy: strict-origin-when-cross-origin'
+])
+assert.equal(readFileSync(resolve(root,'_redirects'),'utf8').trim(),'/ /index.html 200')
+
+// Exercise the shipped loader with the real gzip streams. Check Fetch's
+// integrity metadata independently for both representations.
+const bayFiles = ['ridges','shore','swell'].map(name=>'bay/'+name+'.bin')
+const copper = 'statue-of-liberty/copper.bin'
+const savedFetch = globalThis.fetch
+try {
+  for (const path of [...bayFiles,copper]) {
+    const source = path===copper ? 'projects/statue-of-liberty/public/' : 'projects/golden-gate/materials/public/'
+    const original = readFileSync(source+path)
+    const requests = []
+    globalThis.fetch = (url,{integrity})=>{
+      requests.push(url)
+      const file = readFileSync(resolve(root,url))
+      assert.equal(integrity,'sha256-'+createHash('sha256').update(file).digest('base64'))
+      return new Response(file)
+    }
+    assert.deepEqual(Buffer.from(await modelData(path)),original)
+    assert.deepEqual(Buffer.from(await modelData(path,false)),original)
+    assert.deepEqual(requests,[path+'.gz',path])
+    const size = statSync(resolve(root,path+'.gz')).size
+    assert.ok(size<original.length,path)
+    console.log(path,original.length,'->',size,'bytes')
+  }
+  globalThis.fetch = ()=>new Response(null,{status:404})
+  await assert.rejects(modelData(copper),/404/)
+  globalThis.fetch = ()=>new Response(gzipSync('short'))
+  await assert.rejects(modelData(copper),/Invalid length/)
+  const damaged = readFileSync(resolve(root,copper+'.gz'))
+  damaged[damaged.length-8] ^= 1 // CRC32, with the correct uncompressed length
+  globalThis.fetch = ()=>new Response(damaged)
+  await assert.rejects(modelData(copper))
+} finally {
+  globalThis.fetch = savedFetch
+}
 assert.deepEqual(readdirSync(root,{recursive:true}).filter(path =>
   path.split(sep).some(part => /^eiffel-tower(?:$|[.-])/.test(part))), [], 'Eiffel research must stay unpublished')
 function check(dir, file) {
@@ -145,7 +192,7 @@ for (const file of readdirSync(root,{recursive:true})) {
 }
 console.log('Passed build paths, renderer state, clock bounds, vehicles and people')
 
-// Cold portrait visit (390×844). Count unique uncompressed URLs, including
+// Cold portrait visit (390×844). Count unique files at their built sizes, including
 // eager scripts and cards even if paint wins the race. A title can paint
 // before scene.prepare completes, so also cap the first live WebGL frame.
 function firstFrame(page, titleLimit, liveLimit) {
@@ -206,20 +253,21 @@ function firstFrame(page, titleLimit, liveLimit) {
   // prepare() imports world.js, which also imports the bridge lift.
   for (const url of dynamic) include(url)
   if (page === 'golden-gate') {
-    // Count the bridge's active maps once. Liberty still uses the JPEGs.
+    // Count gzip and WebP once. Raw binaries and legacy JPEGs remain public.
     const maps = readdirSync(resolve(root,'bay'))
     for (const name of maps) {
       if (name.endsWith('.jpg') && maps.includes(name.slice(0,-4)+'.webp')) continue
-      include('bay/'+name)
+      if (!bayFiles.includes('bay/'+name)) include('bay/'+name)
     }
   }
   if (page === 'statue-of-liberty') {
-    include('statue-of-liberty/copper.bin')
+    include(copper+'.gz')
     for (const name of ['clouds','concrete','timber','scrub']) include('bay/'+name+'.jpg')
   }
   if (liveLimit) budget('live',liveLimit)
 }
 firstFrame('index',710_000)
-firstFrame('golden-gate',750_000,9_663_003)
-firstFrame('empire-state',1_690_000,1_790_000)
-firstFrame('statue-of-liberty',400_000,6_000_000)
+// Live caps are fixed at the measured totals plus 3%, rounded up to whole bytes.
+firstFrame('golden-gate',750_000,6_536_708)
+firstFrame('empire-state',1_690_000,1_476_148)
+firstFrame('statue-of-liberty',400_000,4_712_059)

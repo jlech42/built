@@ -60,8 +60,9 @@ export function equipment({place,box,pipe,ball,beam,line,near,random}){
        L(rope,.3,12,k*.1,1+dx,1.14+dy,k*.37,.094)
        L(tar,-4.93,1.2,k*2.17,1.5,1,k*2.15,.27)
        for(let j of sides){
-         L(c,...point(0,j,k),...point(.47,j,k),.16)
-         L(c,...point(.47,j,k),...point(1,j,k),.145)
+         const lower=L(c,...point(0,j,k),...point(.47,j,k),.16)
+         const upper=L(c,...point(.47,j,k),...point(1,j,k),.145)
+         if(drop===false)lower.hoist=upper.hoist='boom'
        }
        for(let i=0;i<17;i++){
          let a=i/17,b=(i+1)/17,j=i%2?1:-1

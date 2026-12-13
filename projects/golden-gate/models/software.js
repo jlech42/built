@@ -1,6 +1,7 @@
 // For browsers without WebGL2. This path renders the same surveyed site
 // and the same construction intervals with a smaller, software depth buffer.
 import * as T from '../../../engine/renderer/three.js'
+import {modelData} from '../../../model-data.js'
 import {onScreen} from '../construction/timeline.js'
 import {resolveHoist} from './batches.js'
 import {profiles} from './profiles.js'
@@ -8,7 +9,7 @@ import {masonry} from './fort.js'
 import {clamp} from '../research/survey.js'
 
 async function relief(){
- const data=await (await fetch('bay/ridges.bin')).arrayBuffer()
+ const data=await modelData('bay/ridges.bin')
  const [nx,nz]=new Uint16Array(data,0,2)
  const x=new Int16Array(data,4,nx),z=new Int16Array(data,4+nx*2,nz)
  const offset=4+2*(nx+nz),h=new Int16Array(data,offset,nx*nz)
@@ -43,7 +44,7 @@ const faces=[[0,4,6,2],[1,3,7,5],[0,1,5,4],[2,6,7,3],[0,2,3,1],[4,5,7,6]]
 const rgb=(r,g,b)=>(255<<24)|(Math.min(255,b)<<16)|(Math.min(255,g)<<8)|Math.min(255,r)
 export async function software(canvas,cam,parts,transform){
  const ctx=canvas.getContext('2d',{alpha:false})
- const [land,sky,sea]=await Promise.all([relief(),skyMap(),fetch('bay/swell.bin').then(r=>r.arrayBuffer()).then(b=>new Uint8Array(b))])
+ const [land,sky,sea]=await Promise.all([relief(),skyMap(),modelData('bay/swell.bin').then(b=>new Uint8Array(b))])
  const brick=masonry().attributes.position
  const pv=new T.Matrix4(),moved=new Float64Array(16)
  const points=Array.from({length:8},()=>({X:0,Y:0,r:0}))
@@ -203,7 +204,7 @@ export async function software(canvas,cam,parts,transform){
      let m=p.m,r=radius
      if(p.motion){
        moved.set(m);transform(moved,0,p.motion.v);m=moved
-       if(p.hoist&&!survey)resolveHoist(m,0,cam.position)
+       if(p.hoist&&!survey)resolveHoist(m,0,cam.position,p.hoist,t)
        if(p.motion.v.length>3)r=.5*size(m)
      }
      const x=m[12],y=m[13],d=m[14]

@@ -1,4 +1,5 @@
 import * as T from '../../../engine/renderer/three.js'
+import {modelData} from '../../../model-data.js'
 import {kit,group,both,seeded} from './fabrication.js'
 import {passengerFerry} from '../models/ferry.js'
 import {centre, north, seat, ferryAt} from './motion.js'
@@ -269,11 +270,7 @@ export async function loadBay(){
     t.wrapS=t.wrapT=T.RepeatWrapping
     return t
   }
-  async function binary(name) {
-    const r=await fetch('bay/'+name+'.bin')
-    if(!r.ok)throw Error('Missing terrain file '+name)
-    return r.arrayBuffer()
-  }
+  const binary=name=>modelData('bay/'+name+'.bin')
   const maps=await Promise.all([binary('ridges'),binary('swell'),binary('shore'),
     ...['clouds','scrub','outcrop','bluff'].map(texture)])
   return bay(...maps)

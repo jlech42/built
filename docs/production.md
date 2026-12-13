@@ -51,3 +51,35 @@ Review the start, middle and end of each chapter against the [visual direction](
 - [ ] Delay or block requests, interrupt WebGL and test without WebGL2. Check bridge date recovery, tower recording and statue stills. Hide live-only tools during fallback and retain originals if matches fail. Compare cold load, frame rate and missing requests on the same device as last release, including slower hardware.
 - [ ] Verify playable cards, refreshed URLs and text-only development entries in Projects and search. Review the diff and keep a rollback target.
 - [ ] Publish only on request. Deploy the tested build, verify public URLs and record commit, deployment version and date. On failure restore the previous deployment and reproduce locally.
+
+### Cloudflare delivery
+
+The zone owner must enable **SSL/TLS → Edge Certificates → Always Use HTTPS**
+for `builtbyhumans.world`. First confirm that all hosts in the zone support
+HTTPS. [Cloudflare applies the redirect across the zone](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/always-use-https/).
+The [directory deployment](https://developers.cloudflare.com/cf/projects/) serves only static assets.
+[`_redirects`](https://developers.cloudflare.com/workers/static-assets/redirects/) matches paths and cannot select just HTTP requests.
+Keep the existing root rewrite and literal `.html` URLs. Browsers learn
+[HSTS over HTTPS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security)
+and can still make an initial HTTP request.
+
+[Workers reads `dist/_headers`](https://developers.cloudflare.com/workers/static-assets/headers/)
+from `website/public/_headers`. It sets HSTS for 180 days on the host alone,
+disables MIME sniffing and limits cross-origin referrers. Leave default
+revalidation in place because asset names contain no content hashes.
+
+Cloudflare's [default compression types](https://developers.cloudflare.com/speed/optimization/content/compression/)
+omit `application/octet-stream`. The player requests `.bin.gz` files directly
+for bay ridges, shore, swell and Liberty copper. Serve these as gzip files
+without adding a `Content-Encoding` rule. Fetch checks the SHA-256 digest,
+then `DecompressionStream` checks the gzip stream and the loader checks decoded
+length. Clients without that API request the checked originals. The bridge
+also retries the original on a failed WebGL terrain load. Liberty falls back
+to chapter stills on a failed load.
+
+- [ ] Run `node --run test` and `npx --yes cf@1.1.0 deploy dist --dry-run`.
+- [ ] After an authorized release, check that HTTP redirects to HTTPS with
+      path and query intact. Inspect HTTPS headers on `/`, a player and a
+      binary. For each `.bin.gz`, compare the downloaded bytes with the tested
+      build and verify the inflated data matches the original. Confirm one
+      ridge transfer through the lift and check Liberty stills on failure.

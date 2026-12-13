@@ -8,7 +8,7 @@ import {
 } from '../projects/golden-gate/lift/motion.js'
 import {steel} from '../projects/golden-gate/lift/steel.js'
 import {crew} from '../projects/golden-gate/lift/crew.js'
-import {finish} from '../projects/golden-gate/lift/render.js'
+import {finish} from '../dist/projects/golden-gate/lift/render.js'
 import {onScreen,liftStart,liftTime,month,duration as storyDuration} from '../projects/golden-gate/construction/timeline.js'
 
 assert.equal(duration,38)

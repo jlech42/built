@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import * as T from '../engine/renderer/three.js'
-import {landscape} from '../projects/golden-gate/models/bay.js'
-import {sharedScene,prewarm} from '../projects/golden-gate/lift/render.js'
+import {createHash} from 'node:crypto'
+import * as T from '../dist/engine/renderer/three.js'
+import {landscape} from '../dist/projects/golden-gate/models/bay.js'
+import {sharedScene,prewarm} from '../dist/projects/golden-gate/lift/render.js'
 import {liftStart,liftEnd,month,duration} from '../projects/golden-gate/construction/timeline.js'
 
 // Withhold idle time while seeking straight into the insert in either
@@ -32,9 +33,11 @@ try{
  const files=[],maps=[]
  globalThis.window={}
  globalThis.devicePixelRatio=1
- globalThis.fetch=async path=>{
+ globalThis.fetch=async (path,{integrity})=>{
    files.push(path)
-   return new Response(readFileSync('dist/'+path))
+   const body=readFileSync('dist/'+path)
+   assert.equal(integrity,'sha256-'+createHash('sha256').update(body).digest('base64'))
+   return new Response(body)
  }
  T.TextureLoader.prototype.load=function(path,done){
    const data=readFileSync('dist/'+path)
@@ -83,7 +86,7 @@ try{
  const normals=land.attributes.normal.array.slice()
  land.computeVertexNormals()
  assert.ok(normals.every((v,i)=>v===land.attributes.normal.array[i]))
- assert.deepEqual(files.sort(),['bay/ridges.bin','bay/shore.bin','bay/swell.bin'])
+ assert.deepEqual(files.sort(),['bay/ridges.bin.gz','bay/shore.bin.gz','bay/swell.bin.gz'])
  assert.equal(maps.length,10)
  assert.equal(new Set(maps).size,10)
 }finally{

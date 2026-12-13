@@ -51,6 +51,12 @@ export function verifyStructure(parts){
    assert.equal(ys.length,12)
    assert.ok(Math.min(...ys)<-2&&Math.max(...ys)>1)
  }
+ const rung=rungs.find(p=>close(p.m[12],9.18)&&close(p.m[14],-16.926)&&p.m[13]>1.4)
+ const helper=parts.find(p=>p.motion===rung.motion&&p.shape==='tend')
+ same(helper.m[13],.12)
+ same(helper.m[14],rung.m[14])
+ assert.ok(Math.abs(helper.m[12]+.497-rung.m[12])<.052)
+ assert.ok(Math.abs(helper.m[13]+1.403-rung.m[13])<.08)
  // T24. Put both boots over the narrow walk and both gloves on the rail.
  const hand=parts.find(p=>p.shape==='level'&&p.start===32.84).m
  const under=parts.find(p=>close(size(p),.482)&&p.start<=32.84&&p.end>33&&
@@ -155,29 +161,50 @@ export function verifyStructure(parts){
  same(waiting.motion(46.34)[0]+waiting.m[12],-span/2)
  same(waiting.motion(beam.start)[1]+waiting.m[13],cradle)
  const active=t=>girders.filter(p=>p.motion&&p.start<=t&&p.end>t)
- // At 232 s both moving girders have falls from the boom to the
- // block. Distance compensation must leave both contacts fixed.
- const wide=month(232/duration)
- assert.equal(active(wide).length,2)
- for(const g of active(wide)){
-   const [base,web]=g.motion(wide)
-   const rig=parts.filter(p=>p.hoist&&p.start<=wide&&wide<p.end&&close(p.m[12],g.m[12]))
-   assert.equal(rig.length,4)
+ // From the first wide frame both hoists must terminate at the actual
+ // boom head and sheave, with two bridle legs down to the lifting lugs.
+ const picks=active(month(228/duration))
+ assert.equal(picks.length,2)
+ for(const g of picks){
+   const rig=parts.filter(p=>p.hoist===true&&close(p.m[12],g.m[12]))
    const falls=rig.filter(p=>p.shape==='cube')
+   const slings=rig.filter(p=>p.shape==='rod')
    assert.equal(falls.length,2)
-   assert.ok(falls.find(p=>p.m[14]>0).c>falls.find(p=>p.m[14]<0).c)
-   for(const fall of falls){
-     const [x,y,,length]=fall.motion(wide)
-     same(x,base)
-     same(y-length/2,web+4.21)
-     same(y+length/2,road(x)+2.24+(1.14+27.43*Math.sin(.941))*.867)
-     const m=fall.m.slice()
-     resolveHoist(m,0,{x:m[12],y:0,z:20})
-     assert.deepEqual(m,fall.m)
-     resolveHoist(m,0,{x:m[12],y:0,z:500})
-     assert.ok(Math.abs(m[0])>.5&&Math.abs(m[0])<1)
-     assert.deepEqual(m.slice(4,8),fall.m.slice(4,8))
-     assert.deepEqual(m.slice(12),fall.m.slice(12))
+   assert.equal(slings.length,2)
+   const tip=parts.find(p=>p.start===41.55&&p.end===47.01&&close(p.m[12],g.m[12])&&close(size(p),.7*.867))
+   const block=parts.find(p=>p.motion===g.motion&&close(size(p),1.23))
+   assert.ok(block&&tip)
+   for(const sec of [228,230,232,230,228]){
+     const t=month(sec/duration)
+     assert.ok(active(t).includes(g)&&rig.every(p=>p.start<=t&&t<p.end))
+     const [base,web]=g.motion(t)
+     const [bx,by]=tip.motion(t)
+     same(base,bx)
+     for(const fall of falls){
+       const [x,y,,length]=fall.motion(t)
+       same(x,base)
+       same(y-length/2,web+block.m[13])
+       same(y+length/2,by+tip.m[13])
+       assert.ok(fall.c<=0x564e45)
+       const m=fall.m.slice()
+       resolveHoist(m,0,{x:m[12],y:0,z:20},fall.hoist,t)
+       assert.deepEqual(m,fall.m)
+       const eye={x:m[12],y:0,z:500},chord=m.slice()
+       resolveHoist(m,0,eye,fall.hoist,t)
+       resolveHoist(chord,0,eye,'boom',t)
+       assert.ok(Math.abs(m[0])>.2&&Math.abs(m[0])<Math.abs(chord[0]))
+       assert.deepEqual(m.slice(4,8),fall.m.slice(4,8))
+       assert.deepEqual(m.slice(12),fall.m.slice(12))
+     }
+   }
+   for(const p of slings){
+     assert.equal(p.motion,g.motion)
+     const m=p.m,half=(size(p,4)-.009)/2
+     const end=(i,s)=>m[12+i]+s*half*m[4+i]/size(p,4)
+     same(end(1,-1),block.m[13]-1.23)
+     same(end(2,-1),0)
+     same(end(1,1),1.64)
+     same(Math.abs(end(2,1)),7.21)
    }
  }
  for(const t of [46.34,46.3667,46.458,46.51,46.5679,46.34])assert.equal(active(t).length,1)

@@ -50,7 +50,9 @@ are illustrative throughout.
   [L, July 1935, pp. 184–185](https://www.usmodernist.org/WCN/WCN-1935-07.pdf#page=41)
   describes the traveler and riveting work. The ladder runs, bracing and
   return under the receiving gallery are inferred. Portrait holds the full
-  traveler. Landscape cuts from the scaffold to both booms before the lift.
+  traveler. Landscape rises past the riveting decks with both booms in view.
+  The worker holding the top rung and the light reflected onto the decks
+  are illustrative.
 - **Footwalk, 161–165 s.** T24 in the same tower exhibit shows transverse
   slats, narrow walking boards and several edge lines. [P16, NARA](https://commons.wikimedia.org/wiki/File:California_-_San_Francisco_-_NARA_-_23935573.jpg)
   shows links between walks. The spacing, line fastenings and worker
@@ -132,9 +134,11 @@ and frame rate await review. No study images were added.
   Neither establishes which derrick made the last pick, how the beam arrived
   or the precise size of the opening. The earlier paired lifts, the advance
   of the travelers, and the single south-side pick from a barge are illustrative.
-  The wide view exaggerates the width and light on the paired hoist lines
-  so they remain visible over water. The camera then turns toward broadside
-  to separate the hanger ends from the outboard walks. P45 above supports
+  At the October cut both slings take the weight. The block, bridle length
+  and pickup timing are illustrative. The wide view exaggerates block size
+  and line width, keeping the dark ropes finer than the boom chords.
+  The November camera separates the hanger ends from the outboard walks.
+  P45 above supports
   the presence of the walks during erection. Their removal date remains uncertain.
   Follow the center web from the deck of the barge at 237.29 s to its seat
   at about 244.06 s. The join date remains disputed below.
@@ -218,6 +222,8 @@ The landscape and portrait title images come from that same camera.
   angles during that shot and returns to the bridge views at either cut.
   The lift code loads with the main view. Idle preparation starts at 80.2 s
   and builds the second terrain mesh from the same elevation buffer.
+  The main bay checks the integrity and decoded length of the gzip payloads
+  for terrain, shoreline and swell and can retry the checked originals.
   Seeking into the lift finishes any remaining work before choosing a camera.
 - The [bay](models/bay.js) combines terrain, low clouds, wakes and breaking
   water. [Instance batches](models/batches.js) retain stationary geometry

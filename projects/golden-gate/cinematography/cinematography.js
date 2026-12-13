@@ -65,10 +65,14 @@ function director(t,portrait){
  if(t<24.22)return glide(22.84,24.22,[0,4,113,.665,49,.608,.417,0,34],[0,9,121,.374,26,.601,.449,0,35])
  if(t<26.2)return glide(24.22,26.2,[0,21,168,.928,9,.624,.47,0,35],[0,59,239,.469,34,.655,.44,0,36])
 
- // Keep the traveler and suspended steel together until the cut.
- if(t<liftStart)return glide(26.2,liftStart,
-   lens(portrait?[166,121,-145]:[109,119,-151],[0,97,-6],36,.648,.462),
-   lens([135,162,-72],[0,143,-4],37,.619,.463))
+ // Rise past the outside ladder looking up at the two booms. The
+ // foreground stage stays large while the steel clears the far leg.
+ if(t<liftStart){
+   if(portrait)return glide(26.2,liftStart,lens([166,121,-145],[0,97,-6],36,.648,.462),lens([135,162,-72],[0,143,-4],37,.619,.463))
+   const frame=glide(26.2,liftStart,lens([50,64,-7],[0,95,-3],76,.61,.391),lens([81,148,-34],[0,139,-4],60,.62,.412))
+   frame[4]+=13*Math.sin(Math.PI*progress(t,26.2,liftStart))
+   return frame
+ }
  if(t<liftEnd)return lens([116,171,-62],[0,147,-4],37,.614,.442)
  if(t<29.74)return glide(liftEnd,29.74,lens([48,155,-49],[0,140,-11],42,.64,.436),lens([180,221,-133],[0,188,0],38,.657,.426))
  if(t<31.04)return glide(29.74,31.04,[0,112,547,.704,115,.692,.449,0,35],wide)
@@ -208,7 +212,7 @@ export function compose(t,mode,aspect){
    }else if(t>=45.65&&t<46.458){
      portrait=t<46?lens([-96,319,334],[-640,84,0],48,.483,.368):
        t<46.34?lens([-312,208,167],[-640,84,0],45,.493,.344):
-       dolly(lens([-578,123,145],[-640,56,0],58,.5,.375),lens([-603,115,124],[-640,53,0],66,.5,.38),progress(t,46.34,46.458))
+       dolly(lens([-513,132,144],[-640,56,0],56,.423,.354),lens([-564,122,132],[-640,53,0],63,.501,.359),progress(t,46.34,46.458))
    }
    if(portrait)return dolly([x,y,d,theta,h,sx,sy,z,fov],portrait,narrow)
  }

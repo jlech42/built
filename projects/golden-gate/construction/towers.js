@@ -159,7 +159,11 @@ export function towers(kit){
          for(let n of [-6,0,6])line(coal,x+n,0,z+k*5.36,x+n,13.55,z+k*4.48,.073)
          for(let i=0;i<4;i++)person(x-5.72+i*3.24,.15,z+k*(5.12-j*.15),i+j*3,k*1.58)
        }
-       for(let i=0;i<3;i++)person(x+8.21-j*.51,-1.87,z+i*1.51-1.2,i+3,3.14)
+       for(let i=0;i<3;i++){
+         // One man holds the top rung on the near San Francisco stage.
+         if(!north&&side===-1&&!j&&i===1)person(lx-.467,.12,lz,5,0,false,false,0,'tend')
+         else person(x+8.21-j*.51,-1.87,z+i*1.51-1.2,i+3,3.14)
+       }
      }
    }
    for(const [y,h] of [[22.23,2.29],[47.43,2.62],[71.21,3.12]]){

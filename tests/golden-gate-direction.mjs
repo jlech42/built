@@ -60,7 +60,7 @@ assert.ok(depth(16,16)>.3&&depth(0,16)<0)
 assert.ok(depth(4,21)+.15<depth(28,21))
 assert.ok(torn.attributes.normal.getY(16*33+16)>.8)
 assert.match(detailCaption(month(202/duration)),/loop over the bolted band/)
-for(const aspect of [390/844,1.6,16/9]){
+function verifyFraming(aspect,bases){
  const camera=new Three.PerspectiveCamera(36,aspect,.16,31500)
  function frame(t,points){
    const [x,y,d,a,h,u,v,z,fov]=compose(t,0,aspect)
@@ -99,8 +99,17 @@ for(const aspect of [390/844,1.6,16/9]){
  if(aspect>1)frame(month(20/duration),[[-41,1,-35],[-51,27,-35],[32,8,-24],[43,28,-27]])
  // Boom tips, blocks and hanging steel before the cut into the lift.
  frame(month(104/duration),[[0,166,-23.63],[0,165,24.27],[0,124,-23.63],[0,105,24.27]])
- frame(month(100/duration),[[0,134,-20.27],[0,135,19.3],[0,98,-20.27]])
+ frame(month(100/duration),[[0,134,-20.27],[0,135,19.3],[0,98,-20.27],[0,123.19,19.3],[0,114.04,19.3]])
  frame(month(100/duration),[[9.18,79.54,-16.926],[9.18,83.1,-16.926],[0,81.55,-19]])
+ if(aspect>1){
+   // Resolve the outside ladder and the worker on the lower landing.
+   const at=y=>new Three.Vector3(8.21,y,-14.916).project(camera).y
+   assert.ok((at(81.38)-at(79.68))/2>.026)
+   // The sightline to the bottom of the suspended unit clears the
+   // 111.65 m course at its near edge, 6.5 m from the tower axis.
+   const eye=camera.position
+   assert.ok(114.04+(eye.y-114.04)*6.5/eye.x>111.65)
+ }
  frame(month(60/duration),[[343,61,16],[343,61,-16],[433,20,4],[463,4,24]])
  frame(month(184/duration),[[0,227,0],[-span,227,0]])
  frame(month(240/duration),[[-625,73,-16]])
@@ -110,6 +119,17 @@ for(const aspect of [390/844,1.6,16/9]){
  for(let n=0;n<=12;n++){
    const t=46.34+.11799*n/12,x=-span/2,y=road(x)-1.54
    frame(t,[[x-15,104,0],[x+15,104,0],[x,y,halfWidth],[x,y,-halfWidth]])
+   for(const base of bases){
+     const [bx,by]=base.motion(t)
+     const sign=Math.sign(x-bx)
+     frame(t,[[bx+14.87*sign,by+22.5,0],...[-2.6,2.6].flatMap(z=>
+       [[bx-5*sign,by+2,z],[bx+2*sign,by+2,z]])])
+   }
+   // Reserve space below the entire stern, not just the girder.
+   if(aspect<1)for(const end of [-19.95,19.95])for(const side of [-6.8,6.8]){
+     const p=new Three.Vector3(x+side,0,end).project(camera)
+     assert.ok((1-p.y)/2<.64)
+   }
    for(const s of [-1,1]){
      const z=s*halfWidth,eye=camera.position
      const ray=at=>y+(eye.y-y)*(at-z)/(eye.z-z)
@@ -197,7 +217,10 @@ assert.ok(width<.5&&left>=0&&left+width<=1)
 
 // Compare the directed camera to the terrain used by the renderer,
 // including the portrait compositions that move away from the bridge.
-export function verifyCameras(bytes,nx,nz){
+export function verifyCameras(bytes,nx,nz,parts){
+ const bases=parts.filter(p=>p.start===41.55&&p.end===47.01&&p.shape==='pipe'&&Math.abs(p.m[0])>3)
+ assert.equal(bases.length,2)
+ for(const aspect of [390/844,1.6,16/9])verifyFraming(aspect,bases)
  const array=(start,n)=>new Int16Array(bytes.buffer,bytes.byteOffset+start,n)
  const xs=array(4,nx),zs=array(4+2*nx,nz),elevation=array(4+2*(nx+nz),nx*nz)
  function interval(a,x){

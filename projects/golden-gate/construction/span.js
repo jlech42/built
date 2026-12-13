@@ -440,8 +440,10 @@ export function suspend(kit){
      // on a real panel line, at the moment that floor beam is attached.
      const beats=[41.812,...[12,22,32,40].map(i=>rolled(panel*i,true))]
      for(let i=0;i<beats.length-1;i++){
-       const start=beats[i],finish=beats[i+1],pick=i?mix(start,finish,.292):start
-       rigFloor(kit,f,j,start,pick,finish,i===beats.length-2)
+       const start=beats[i],finish=beats[i+1],paired=i===beats.length-2
+       // Open the wide October view with both slings already taking weight.
+       const pick=paired?45.65:i?mix(start,finish,.292):start
+       rigFloor(kit,f,j,start,pick,finish,paired)
      }
      // Only one girder belongs on the center line. The San Francisco
      // derrick lowers its empty hook and picks it before the barge leaves.

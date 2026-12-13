@@ -1,4 +1,4 @@
-"""Icarus and the seated ironworker. Model in millimetres, Y up, Z towards Hine. See project README."""
+"""Ironworkers after Hine. Model in millimetres, Y up, Z towards Hine. See project README."""
 import gzip
 import struct
 import sys
@@ -897,56 +897,87 @@ if '--supports' in sys.argv and '--export' not in sys.argv:
 # Seated study. Local zero is the top flange at plate (321,564).
 # Re-sample the original facial grid before its eye patches are cut away.
 # Keep the modelled mouth seam and nose, opening the eyes towards Hine.
-def seated_head(points,swatches):
-    axis=rotate(0,1,-.09)@rotate(2,0,.485)@rotate(1,2,.08)
+def splice_cap(h):
+    # Lower edge of NMFF.003711. The cloth stands up above the band
+    # and drops on one side. The peak curves down past the brow.
+    def cloth(a,y,w,d,offset):
+        fold=G((y-94)/33)*(3*sin(6*a+.017*y)+2*cos(11*a-.03*y))
+        lean=G((y-123)/41)
+        edge=min(1,w/78)
+        return h((w+fold)*sin(a)+9*lean,y+edge*((10+7*lean)*cos(a)-8*sin(a)),
+                 (d+fold)*cos(a)+offset+12*lean*edge*max(0,cos(a))**3)
+    loft([(13,75,104,-6),(18,80,110,-6),(37,81,110,-6),(42,82,112,-6)],
+         cloth,0x40342c,48,2)
+    loft([(34,84,113,-6),(40,92,119,-6),(58,101,129,-7),(85,98,131,-4),
+          (102,94,122,1),(117,78,97,3),(130,41,55,4),(137,4,6,1)],
+         cloth,0x584b3e,48,3)
+    sweep([cloth(a,39,92,121,-6) for a in np.linspace(-pi,pi,61)],
+          2.4,0x322921,n=6,steps=1)
+    def peak(a,z,w,y):
+        x=w*sin(a)
+        return h(x,y+4*cos(a)-.005*x*x+.16*x,z)
+    # Increasing z, with the section's depth along Y.
+    loft([(28,73,36),(71,85,40),(112,91,36),(145,81,30),
+          (162,56,26),(169,24,23),(170,3,22)],peak,0x40342c,32,3,flip=True)
+
+    # The jaw turns with the cap. Taper the throat onto the neck of
+    # the existing worker below the beam, in the same local frame.
+    def jaw(a,y,w,d,z):
+        r=4*G((abs(a-pi)-2.13-.006*(y+100))/.22)*G((y+108)/61)
+        return h((w+r)*sin(a),y,z+(d+r)*cos(a))
+    loft([(-163,62,66,-48),(-140,63,68,-44),(-102,58,68,-35),
+          (-77,56,71,-24),(-48,55,63,-19),(-22,45,54,-18)],jaw,0x97644a,32,3)
+
+def worker_head(points,swatches,origin,axis,style):
+    width=dict(wrap=1.055,wave=.995,crop=1.11,cap=1.075)[style]
     def h(x,y,z):
-        return V((180,779,174))+axis@V((x*1.055,y,z))
+        return origin+axis@V((x*width,y,z))
     height=face_count//face_width
     levels=sorted(set(range(0,height,3))|set(range(47,63,2))|{height-1})
-    sample=[j*face_width+i for j in levels for i in range(0,face_width,2)]
-    start=len(vertices)
-    rows=[]
-    for k,index in enumerate(sample):
-        x,y,z=turn.T@(points[index]-center)
-        if k%(face_width//2)==0:
-            rows.append([])
-        rows[-1].append(h(x,y,z+2*G((y+34)/11)*G(x/11)))
+    rows,tones=[],[]
+    for j in levels:
+        row=[]
+        for col in range(0,face_width,2):
+            i=j*face_width+col
+            x,y,z=turn.T@(points[i]-center)
+            row.append(h(x,y,z+2*G((y+34)/11)*G(x/11)))
+            shade=G((abs(x)-31)/22)*G((y-1)/10) if z>40 else 0
+            # Suppress the original raised-grip expression baked into
+            # the Icarus brow. The new arch carries its own shadow.
+            color=swatches[i]
+            if z>40 and 7<y<24 and abs(x)<55:
+                color=tint(color,0xaa7052,.67)
+            tones.append(tint(color,0x402a21,.07)-0x090603*round(4*shade))
+        rows.append(row)
     grid(rows,skin,caps=True)
-    for j,i in enumerate(sample):
-        colors[start+j]=tint(swatches[i],0x402a21,.07)
+    colors[-len(tones):]=tones
     for s in (-1,1):
         def mark(x,y,d):
             return h(s*x,y,face_z(x,y)+d)
-        # Lift the lids clear of the orbital hollow. The irises look back
-        # towards the lens as the face turns away from the line of the beam.
+        # Narrow lid opening under the bony arch. Keep the whole globe
+        # in the shade of the brow, including the exposed sclera.
+        def margin(t,v):
+            return 31+13*t,.35+.75*t+max(0,1-t*t)**.68*v*(3.9 if v>0 else 3)
         def eye(t,v):
-            span=max(0,1-t*t)**.68
-            x=31+14*t
-            y=.9+1.5*t+span*v*(6.2 if v>0 else 4.9)
-            z=face_z(x,y)
-            depth=max(z+.9,80-5*t-7*t*t-2.4*v*v)
-            return h(s*x,y,depth)
-        ts=np.linspace(-1,1,25)
+            x,y=margin(t,v)
+            return h(s*x,y,max(face_z(x,y)+.8,78-5*t-6*t*t-1.8*v*v))
+        ts=np.linspace(-1,1,21)
         start=len(vertices)
-        grid([[eye(t,v) for t in ts] for v in np.linspace(-1,1,9)],0xd0ba9e,False,s<0)
-        for j in range(9):
+        grid([[eye(t,v) for t in ts] for v in np.linspace(-1,1,7)],0x705544,False,s<0)
+        for j in range(7):
             for i,t in enumerate(ts):
-                r=(14*t+s*3.1)**2+((j-4.5)*1.25)**2
-                if r<35:
-                    colors[start+j*len(ts)+i]=0x191411 if r<14 else 0x453527
-                if j==5 and abs(14*t+s*3.1+2*s)<1:
-                    colors[start+j*len(ts)+i]=0xe7cfaf
-        for v,r,col in [(1,1.65,dark),(-1,1.15,0xb57658)]:
+                r=(13*t+s*2.6)**2+((j-3.5)*1.15)**2
+                if r<32:
+                    colors[start+j*len(ts)+i]=0x201916 if r<12 else 0x46342a
+        for v,r,col in [(1,1.35,dark),(-1,.9,0x794935)]:
             def lid(t,u):
-                edge=eye(t,v)
-                x=31+14*t
-                y=.9+1.5*t+max(0,1-t*t)**.68*v*(6.2 if v>0 else 4.9)+v*6
-                return edge*(1-u)+mark(x,y,-1)*u+axis@Z*1.9*sin(u*pi)*(1-t*t)
+                x,y=margin(t,v)
+                return eye(t,v)*(1-u)+mark(x,y+v*7,-1)*u+axis@Z*1.9*sin(u*pi)*(1-t*t)
             grid([[lid(t,u) for t in ts] for u in np.linspace(0,1,5)],
-                 0xb77959,False,v*s<0)
+                 0x815039 if v>0 else 0x91583e,False,v*s<0)
             sweep([eye(t,v) for t in ts],r,col,n=6,steps=1)
-        sweep([mark(x,14+.10*(x-31)-.012*(x-31)**2,1.4) for x in np.linspace(10,54,19)],
-              [1+3.3*sin(t*pi)**.5 for t in np.linspace(0,1,19)],hair,n=6,steps=1)
+        sweep([mark(x,16.5-.093*(x-29)-.008*(x-29)**2,1.35) for x in np.linspace(10,54,19)],
+              [.7+2.55*sin(t*pi)**.5 for t in np.linspace(0,1,19)],0x5e3a2b,n=6,steps=1)
         sweep([mark(x,-41,1) for x in (7,10,14)],[.8,2.1,.6],dark,n=6)
         # Reuse the ear rims, omitting details hidden under the band.
         first=ears[int(s>0)][0]
@@ -954,6 +985,26 @@ def seated_head(points,swatches):
               for j in range(0,22,2)],skin,flip=s<0,caps=True)
     sweep([h(x,-65-.002*x*x,face_z(x,-65)+2.1)
            for x in np.linspace(-25,25,17)],1.5,0x5b3329,steps=1)
+    if style in ('wave','crop'):
+        # The two heads against the sky. A loose wave on the standing
+        # man, close sides and a falling forelock on the nearer profile.
+        def cut(a,t):
+            x,y,z=turn.T@(crown(a,t)-center)
+            if style=='wave':
+                y+=sin(t*pi)*(4+5*cos(7*a)+3*sin(12*a))-G((a+.2)/.65)*G((t-.47)/.3)*14
+            else:
+                y-=G((a+.26)/.49)*G(t/.39)*28
+            return h(x,y,z)
+        grid([[cut(a,t) for a in np.arange(-32,32)*pi/32]
+              for t in np.linspace(0,1,17)],hair)
+        for a in (-1.24,-.89,-.63,-.56,-.32,-.04,.07,.31,.47,.69,1.13):
+            sweep([cut(a,t) for t in np.linspace(.025,.67,10)],
+                  [1,2,3,3,3,3,2,2,1,.5],0x483025,n=5,steps=1)
+        if style=='crop':
+            # Dark projection at the lips, about 10 px long on the
+            # 1680-wide print. Its material and purpose are unclear.
+            sweep([h(-14,-63,94),h(-18,-69,110),h(-21,-83,132)],6,0x513d30,n=8,steps=1)
+        return
     # The edge runs low behind the ear and turns up above the brow.
     # Follow the skull with overlapping cloth folds and a dark tuck at
     # the back. Neither the material nor the fastening is certain.
@@ -966,9 +1017,14 @@ def seated_head(points,swatches):
         return h((w+ripple)*side,y+edge*G((y-29)/67),(d+ripple)*front-6)
     def cropped(a,t):
         x,y,z=turn.T@(crown(a,t)-center)
+        if style=='cap':
+            return h(x*(1.01-.075*t),y,z-12*max(0,cos(a))**2)
         return h(x*(.99-.39*t),y,z-21*max(0,cos(a))**2)
     grid([[cropped(a,t) for a in np.arange(-32,32)*pi/32]
           for t in np.linspace(0,.19,6)],hair)
+    if style=='cap':
+        splice_cap(h)
+        return
     loft([(12,72,102),(17,81,111),(30,83,111),(46,85,112),(68,80,108),
           (92,69,94),(114,53,70),(129,32,43),(135,6,9)],wrap,0x857661,48,3)
     for y in (21,35):
@@ -1238,6 +1294,197 @@ def patina():
             shadow=G((y-9)/61)+G((x-10)/93)*G((y-254)/60)
             colors[i]+=0x040403*round(2*wear-2*shadow+.43*sin(y*.073+x*.037)+.41*sin(z*.106))
 
+# Girders and Workers, NMFF.003711. Work in the floor set's millimetres
+# until packing, so the hands can be laid out from the two steel sections.
+def section(start,end,ref):
+    up=(end-start).normalized()
+    side=up.cross(ref).normalized()
+    return side,up,side.cross(up)
+
+def trousers(hip,knee,ankle,cloth):
+    boot(ankle,-X,Y,True)
+    # Break the hem over the boot and bunch the cloth behind the knee.
+    # Parallel sections turn into the thigh around the kneecap.
+    low=(knee-ankle).normalized()
+    high=(hip-knee).normalized()
+    normal=low.cross(high).normalized()
+    folds=[(0,-328,23,13,8,1.4),(2,-292,-28,12,10,1.8),(-1,-257,41,18,8,1.7),
+           (1,-51,25,14,9,2.2),(2,6,-28,11,7,1.7),(-1,36,-33,14,10,2),
+           (.2,87,45,18,8,1.5),(2.2,235,64,16,8,1.6)]
+    def leg(a,y,w,d):
+        t=min(1,max(0,.5+y/205))
+        axis=(low*(1-t)+high*t).normalized()
+        side=axis.cross(normal)
+        p=knee+(knee-ankle)*min(y,0)/390+(hip-knee)*max(y,0)/392
+        p=p+(high-low)*.5*(sqrt(y*y+90**2)-abs(y))
+        r=wrinkle(a,y,folds)+3.2*sin(6*a+.007*y)+1.6*sin(10*a-.018*y)
+        # Ease the inside of the bend at deep flexion.
+        inside=1-.42*t*(1-t)*(1-low@high)*max(0,-sin(a))
+        return p+side*((w+r)*inside*sin(a))+normal*((d+r)*cos(a))
+    loft([(-355,62,61),(-350,73,74),(-328,71,76),(-302,65,68),(-266,74,73),
+          (-165,82,80),(-81,79,76),(-25,78,81),(17,83,81),(62,83,82),
+          (143,91,89),(249,102,93),(343,104,98),(392,88,85),(421,54,54)],
+         leg,cloth,28,3)
+
+glove,gauntlet=0x604738,0x735544
+
+def grip(edge,top,z,beam):
+    # A leather palm across the flange, four fingers down the outside.
+    # On the thin beam they return under the lip. The splice column has
+    # a vertical wall here instead. Its opposite face catches the thumb.
+    def g(x,y,d):
+        return V((edge+x,top+y,z+d))
+    reach=.62 if beam else .73
+    def pad(a,x,y,w,d):
+        return g(x*reach,max(.25,y+d*cos(a)),w*sin(a))
+    loft([(78,108,32,29),(73,66,41,39),(57,32,45,31),
+          (27,24,51,27),(8,24,48,23),(-2,22,40,14)],pad,glove,20,3,flip=True)
+    first=len(vertices)
+    for i,d in enumerate([-35,-12,12,35]):
+        k=[6,0,2,11][i]
+        path=[g(14,25,d),g(-8,21,d),g(-19,9,d),g(-19,-15,d)]
+        if beam:
+            path.extend([g(-13,-37,d),g(3,-38,d),g(18-k,-34,d)])
+        else:
+            path.extend([g(-14,-40+k,d),g(-11,-53+k,d),g(-10,-60+k,d)])
+        sweep(path,[13,12,11,11,10,9,5],glove,Z,n=10,steps=3)
+    # Flatten the inner knuckles along the outside face. Keep the
+    # return under the beam clear of the small arris at y = -17.
+    for p in vertices[first:]:
+        y=p[1]-top
+        if p[0]<edge and y<6 and (not beam or y>-30):
+            gap=2 if beam else .3
+            p[0]=min(edge-gap,p[0]+8.7*G((y+9)/21))
+        if beam and y<-30 and p[0]>edge:
+            p[1]+=min(-26.3-y,5.7)
+    if beam:
+        s=1 if z>-5500 else -1
+        sweep([g(69,43,21*s),g(52,27,46*s),g(30,14,61*s),g(17,11,66*s)],
+              [20,17,13,9],gauntlet)
+    else:
+        sweep([g(58,47,24),g(64,26,41),g(58,6,51),g(54,-18,53)],
+              [19,16,12,8],gauntlet)
+    return g(77*reach,92,0)
+
+def loose_hand(wrist):
+    def palm(a,y,w,d):
+        return wrist+V((d*cos(a)-.25*y,y,w*sin(a)))
+    loft([(-92,32,13),(-77,49,26),(-43,46,31),(-6,37,36),(22,30,28)],palm,glove,20,2)
+    for i,d in enumerate([-34,-11,12,35]):
+        k=[7,0,8,18][i]
+        sweep([wrist+V((x,y,d)) for x,y in [(17,-72),(26,-100),(54,-122+k),
+              (77,-118+k),(84,-98+k)]],[12,12,11,10,6],glove,n=9,steps=2)
+    sweep([wrist+V(p) for p in [(5,-25,18),(7,-40,45),(18,-64,54),(39,-90,45)]],
+          [16,17,14,7],gauntlet)
+
+def connector_arm(shoulder,elbow,wrist,bare):
+    surface,limb=arm_sections(shoulder,elbow,wrist)
+    if bare:
+        loft(limb,lambda a,y,w,d:surface(a,y,w*1.035,d*1.035),skin,28,3)
+    else:
+        def sleeve(a,y,w,d):
+            r=wrinkle(a,y,[(1,35,-27,10,8,1.5),(-2,-35,33,11,6,2),
+                           (.3,-86,32,15,8,2),(2,-165,-14,12,6,1.7),(-1,224,43,16,6,2)])
+            r+=3*sin(7*a+.013*y)
+            return surface(a,y,w+r+9,d+r+9)
+        loft(limb[3:],sleeve,0xb39a77,24,3)
+    loft([(-296,36,36),(-282,44,45),(-251,46,45),(-198,54,54),
+          (-190,58,58),(-183,58,58),(-181,47,46)],surface,gauntlet,20,2)
+    loft([(-197,57,57),(-193,60,60),(-187,60,60)],surface,hide,20,2)
+
+def connectors(points,swatches):
+    for bare in (False,True):
+        if bare:
+            hip,shoulder,head=map(V,[(2195,393,-4885),(2042,644,-5350),(1853,757,-5541)])
+            nose=V((-.996,-.16,.11))
+            cloth=0x50483f
+            # Keep the knees either side of the rib cage.
+            legs=[((1921,313,-5058),(2111,108.5,-4705)),
+                  ((2370,352,-5274),(2247,108.5,-5043))]
+            front=V((-.375,0,-1))
+        else:
+            hip,shoulder,head=map(V,[(2155,901,-6837),(1930,1351,-6910),(1784,1493,-6843)])
+            nose=V((-.42,-.72,.63))
+            cloth=denim
+            legs=[((2044,527,-6610),(2140,108.5,-6655)),
+                  ((2000,508,-7066),(2164,108.5,-7030))]
+            front=V((-1,0,.095))
+        side,up,fwd=section(hip,shoulder,front)
+        def at(x,y,z):
+            return hip+side*x+up*y+fwd*z
+        def trunk(a,y,w,d):
+            c,s=cos(a),sin(a)
+            if bare:
+                # Taper from the chest down into the waist. Paired planes
+                # of the pectorals and shoulder blades meet at the sternum.
+                r=(13*G((abs(s)-.48)/.36)-6*G(s/.1))*G((y-396)/77)
+                r+=5*cos(5*a)*G((y-286)/109)-7*G((y-327-26*c)/12)*max(c,0)
+                r+=7*cos(2*a)*G((y-123)/24)
+                r+=5*sin(6*a+.018*y)*G((y-296)/109)+3*cos(8*a-.012*y)*G((y-350)/136)
+            else:
+                r=4*sin(7*a+.01*y)+3*cos(12*a+.004*y)
+                r+=wrinkle(a,y,[(1,184,28,13,9,2),(-1,278,-43,16,9,1.8),(2,133,-30,14,9,1.6)])
+            return at(s*(w+r),y,c*(d+r))
+        for s,(knee,ankle) in zip((1,-1),legs):
+            trousers(hip+side*87*s,V(knee),V(ankle),cloth)
+        loft([(-111,67,66),(-86,141,109),(-41,175,136),(31,172,137),
+              (84,155,119),(116,149,120)],trunk,cloth,32,3)
+        loft([(81,158,126),(90,159,127),(115,156,126),(120,151,122)],trunk,cloth,32,2)
+        chest=[(68,143,110),(134,150,118),(215,156,122),(318,180,133),
+               (389,191,137),(440,194,127),(477,182,102),(500,140,79),(520,61,60)]
+        loft(chest,trunk,skin if bare else 0xb39a77,40,4)
+        nape=head-nose*37-Y*41
+        sweep([shoulder-up*55,shoulder+up*23,nape,head-nose*37],
+              [99,86,58,46],skin,side,n=24)
+        if bare:
+            for s in (-1,1):
+                sweep([at(14*s,441,121),at(72*s,455,114),at(158*s,471,66)],
+                      [6,10,5],skin,up)
+            # One shoulder leads. Each palm turns over the near edge.
+            connector_arm(shoulder+side*177,V((1922,355,-5272)),grip(2037.5,0,-5381,True),True)
+            connector_arm(shoulder-side*176,V((2066,350,-5634)),grip(2037.5,0,-5665,True),True)
+        else:
+            # Full bib, bound edge, clasps and two continuous
+            # braces following the shoulder seam onto the back.
+            levels,*widths=np.array(chest).T
+            def bib_panel(a,t):
+                y=85+t*(292-65*a*a)
+                w,d=[np.interp(y,levels,col) for col in widths]
+                return trunk(a,y,w+14,d+13)
+            grid([[bib_panel(a,t) for a in np.linspace(-1.56,1.56,33)]
+                  for t in np.linspace(0,1,21)],denim,False)
+            sweep([bib_panel(a,1) for a in np.linspace(-1.56,1.56,33)],4,faded,n=6,steps=1)
+            for s in (-1,1):
+                button=bib_panel(s*.56,.97)
+                path=[button,at(111*s,437,113),at(119*s,486,73),at(120*s,510,6),
+                      at(118*s,496,-65),at(104*s,443,-112),at(64*s,350,-129),
+                      at(47*s,245,-124),at(36*s,108,-120)]
+                grid([[V(p)+side*v for v in (-23,0,23)] for p in spline(path,4)],denim,False)
+                for v in (-22,22):
+                    sweep([p+side*v for p in path],3,faded,n=6)
+                oval(button+fwd*6,(11,11,6),brass,(side,up,fwd),12,6)
+                sweep([at(65*s,511,12),at(72*s,495,67),at(61*s,458,108),at(23*s,427,129)],
+                      [27,23,15,2],shirt,n=12)
+            connector_arm(shoulder-side*169,V((1866,1090,-7149)),grip(1600,1120,-7288,False),False)
+            wrist=V((1818,903,-6634))
+            connector_arm(shoulder+side*171,V((1986,1107,-6634)),wrist,False)
+            loose_hand(wrist)
+        horizontal=Y.cross(nose).normalized()
+        axis=np.column_stack((horizontal,nose.normalized().cross(horizontal),nose.normalized()))
+        axis=axis@rotate(0,1,.06 if bare else .29)
+        worker_head(points,swatches,head,axis,'crop' if bare else 'wave')
+
+    for i,p in enumerate(vertices):
+        x,y,z=p
+        if colors[i]==skin:
+            shadow=G((y-670)/119)*G((z+5430)/165)+G((x-2145)/83)*G((y-398)/217)
+            warm=G((y-335)/63)
+            shade=G((x-1950)/135)*G((y-533)/89)+.55*G((z+5150)/140)*G((y-428)/88)
+            colors[i]=0xb47a56-0x080503*round(shadow*4+shade*3)-0x010604*round(2*warm)
+        if colors[i] in (denim,0x50483f,0xb39a77):
+            colors[i]+=0x050504*round(.62*sin(y*.046+z*.036)+.68*sin(x*.031))
+        vertices[i]=p-V((2000,800,-6000))
+
 def pack():
     # Use a fixed diagonal for identical topology in the two interpreters.
     tri = np.array([(p[0],p[i],p[i+1]) for p in faces for i in range(1,len(p)-1)],dtype=int)
@@ -1250,27 +1497,38 @@ def pack():
     indices = np.searchsorted(palette,colors)
     return tri,used,packed,dyes,indices
 
-def export(name,tri,used,packed,dyes,indices):
-    path = root/'public/empire-state/figure'/(name+'.bin')
-    path.parent.mkdir(exist_ok=True)
+def encode(tri,used,packed,dyes,indices):
     pos = np.rint(np.array(vertices)[used]*20)
     assert np.abs(pos).max()<32768 and len(dyes)<256
-    data = (struct.pack('<III',len(pos),len(tri),len(dyes))+bytes(np.rint(dyes*255).astype('u1'))
+    return (struct.pack('<III',len(pos),len(tri),len(dyes))+bytes(np.rint(dyes*255).astype('u1'))
             +bytes(indices[used].astype('u1'))+bytes(np.diff(pos,axis=0,prepend=0).astype('<i2'))
             +bytes((packed-np.arange(len(tri))[:,None]//2).astype('<i4')))
-    path.write_bytes(gzip.compress(data,compresslevel=9,mtime=0))
-    print(name,len(pos),'vertices',len(tri),'triangles',path.stat().st_size,'bytes')
+
+def export(name,*meshes):
+    path = root/'public/empire-state/figure'/(name+'.bin')
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(gzip.compress(b''.join(meshes),compresslevel=9,mtime=0))
+    print(name,sum(struct.unpack_from('<I',m)[0] for m in meshes),'vertices',
+          sum(struct.unpack_from('<I',m,4)[0] for m in meshes),'triangles',path.stat().st_size,'bytes')
 
 tri,used,packed,dyes,indices=pack()
 if '--export' in sys.argv:
-    export('icarus',tri,used,packed,dyes,indices)
+    export('icarus',encode(tri,used,packed,dyes,indices))
     original=vertices,faces,colors
     vertices,faces,colors=[],[],[]
-    seated_head(original[0],original[2])
+    axis=rotate(0,1,-.09)@rotate(2,0,.485)@rotate(1,2,.08)
+    worker_head(original[0],original[2],V((180,779,174)),axis,'wrap')
     seated_body()
     seated_legs()
     patina()
-    export('rest',*pack())
+    export('rest',encode(*pack()))
+    vertices,faces,colors=[],[],[]
+    connectors(original[0],original[2])
+    pair=encode(*pack())
+    # Same request, separate local frame for the lower man's head turn.
+    vertices,faces,colors=[],[],[]
+    worker_head(original[0],original[2],V((0,0,0)),np.eye(3),'cap')
+    export('iron',pair,encode(*pack()))
     vertices,faces,colors=original
 
 if '--geometry-only' in sys.argv:
