@@ -86,6 +86,21 @@ async function test(){
     check(!get('#sheet').open && get('#play').ariaLabel==='Play','Cue '+key)
   }
   const before=frame.contentWindow
+  const records=get('#records').content
+  for(const link of records.querySelectorAll('[id^="scene-"]')){
+    jump(link.id.slice(6))
+    const start=+seek.value
+    for(const offset of [0,-1,1,-1]){
+      if(offset){
+        seek.value=start+offset
+        seek.dispatchEvent(new Event('input'))
+      }
+      get('#detail').click()
+      const shown=get('#sheet a[id^="scene-"]')
+      check(offset<0?!shown:shown?.outerHTML===link.outerHTML,'Field notes '+link.id+' at '+offset)
+      get('#close').click()
+    }
+  }
   jump('lift')
   check(get('#stamp').textContent==='Spring 1935 · Hoist'&&get('#heading').textContent==='The lift','Inline lift')
   const start=+seek.value
@@ -115,10 +130,18 @@ async function test(){
   check(get('#stamp').textContent==='May 28, 1937','Traffic')
   get('#compare').click()
   check(get('#collection video')&&get('#film').ariaPressed==='true','Opening film')
+  const checkRecord=id=>check(get('#description .sources a[id^="plate-"]')?.outerHTML===
+    records.getElementById('plate-'+id).outerHTML,'Archive record '+id)
+  checkRecord('film')
   get('#plans').click()
+  checkRecord('patent')
   check(get('#print').src.endsWith('strauss.jpg')&&get('#guide').hidden,'Patent drawing')
   get('#photos').click()
   check(get('#replica #world canvas')&&!get('#guide').hidden,'Live archive camera')
+  for(const button of doc.querySelectorAll('#contact button')){
+    button.click()
+    checkRecord(get('#print').src.match(/archive(\d+)\.jpg/)[1])
+  }
   get('[data-item="0"]').click()
   check(get('#guide').hidden && get('#print').src.endsWith('archive1.jpg'),'Unmatched Presidio photograph')
   get('#exitArchive').click()

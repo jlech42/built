@@ -47,9 +47,16 @@ export function catalogue(data,plates=[],shots=[]){
     check(byId.get(story.cover)?.image,'Missing cover '+story.id)
     for(const [id,heading,body] of story.sections)check(byId.has(id)&&heading&&body,'Invalid section '+id)
   }
-  return {...data,records,byId}
+  return {...data,records,byId,path:r=>data.id+'-'+r.id+'.html'}
 }
 export const bridge=catalogue(collection,archive().items,moments)
+
+export function playerRecords({records,path}=bridge){
+  return '<template id="records">'+records.map(r=>
+    r.scene?`<a id="scene-${esc(r.scene)}" href="${path(r)}">The record behind this scene: ${esc(r.title)} →</a>`:
+    r.plate?`<a id="plate-${esc(r.plate)}" href="${path(r)}">Full record and sources →</a>`:''
+  ).join('')+'</template>'
+}
 
 function page(title,description,content){
   return `<!doctype html>
@@ -71,9 +78,8 @@ function page(title,description,content){
 }
 
 export function archivePages(data=bridge){
-  const {id,title,records,stories,byId}=data
+  const {id,title,records,stories,byId,path}=data
   const pages=new Map()
-  const path=r=>id+'-'+r.id+'.html'
   const image=(r,lazy=true)=>`<img ${lazy?'loading="lazy" ':''}src="${esc(r.image)}" alt="${esc(r.alt||r.title)}">`
   const label=r=>esc(r.type)+' &nbsp;·&nbsp; '+esc(r.date)
   const itemLink=r=>`<a class="record" href="${path(r)}">
@@ -108,7 +114,7 @@ export function archivePages(data=bridge){
     const storiesHere=stories.filter(s=>s.sections.some(([key])=>key===r.id))
     const visual=r.video?`<video controls playsinline preload="none" aria-label="${esc(r.alt)}" poster="${r.image}" src="${r.video}"></video>`:
       r.image?`<a href="${r.image}" aria-label="Open full image">${image(r,false)}</a>`:''
-    const link=r.compare?`<a href="${id}.html#archive=${r.plate}">Compare with the reconstruction →</a>`:
+    const link=r.plate?`<a href="${id}.html#archive=${r.plate}">${r.compare?'Compare with the reconstruction':'View in the player archive'} →</a>`:
       r.scene?`<a href="${id}.html?scene=${r.scene}">Watch the reconstructed scene →</a>`:''
     pages.set(path(r),page(r.title+' · '+title,r.text,`
       ${crumb}<article class="detail ${visual?'':'text-only'}">

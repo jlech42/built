@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+import {moments} from '../projects/golden-gate/cinematography/moments.js'
 import {bridge,catalogue} from '../website/archive.mjs'
 
 const read=name=>readFileSync('dist/'+name,'utf8')
@@ -9,6 +10,10 @@ assert.ok(read('index.html').includes('href="archive.html"'))
 assert.equal(index.split('data-type=').length-1,bridge.records.length)
 assert.ok(!index.includes('three.js'))
 const file=id=>'golden-gate-'+id+'.html'
+const player=read(bridge.id+'.html')
+const links=player.match(/<template id="records">(.*?)<\/template>/s)[1]
+for(const id of ['empire-state','statue-of-liberty'])
+  assert.doesNotMatch(read(id+'.html'),/id="records"|The record behind this scene|Full record and sources/)
 for(const r of bridge.records){
   assert.ok(index.includes('href="'+file(r.id)+'"'))
   const html=read(file(r.id))
@@ -18,8 +23,14 @@ for(const r of bridge.records){
   else if(r.image)assert.ok(html.includes('src="'+r.image+'"'))
   else assert.ok(html.includes('Link only'))
   for(const id of r.related)assert.ok(html.includes('href="'+file(id)+'"'))
-  assert.equal(html.includes('#archive='),!!r.compare)
-  if(r.scene)assert.ok(html.includes('?scene='+r.scene))
+  if(r.scene)assert.ok(moments.some(m=>m.key===r.scene),r.scene)
+  if(r.scene||r.plate){
+    const key=r.scene?'scene-'+r.scene:'plate-'+r.plate
+    const text=r.scene?'The record behind this scene: '+r.title:'Full record and sources'
+    assert.ok(links.includes(`<a id="${key}" href="${file(r.id)}">${text} →</a>`),key)
+    const back=r.scene?'?scene='+r.scene:'#archive='+r.plate
+    assert.ok(html.includes('href="'+bridge.id+'.html'+back+'"'),back)
+  }else assert.ok(!html.includes('#archive='))
 }
 for(const s of bridge.stories){
   const html=read(file(s.id))

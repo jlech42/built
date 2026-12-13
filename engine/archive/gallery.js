@@ -1,5 +1,5 @@
 import {setDivider} from './divider.js'
-import {$,clamp,external,pad} from '../interface/ui.js'
+import {$,clamp,external,pad,recordLink} from '../interface/ui.js'
 import {bindRange} from '../interface/range.js'
 
 const sections={photos:'Photos',plans:'Drawings',film:'Film'}
@@ -135,7 +135,8 @@ export function gallery({items,renderMatch}, {pause,jump,refresh,available,match
     $('description').innerHTML='<div class="eyebrow">'+item.date+'</div><h3>'+item.name+'</h3>'+
       (item.match?'<p class="instruction">Drag the divider to compare. '+(item.note||'The camera match is approximate.')+'</p>':'')+
       '<p>'+item.caption+'</p>'+(item.credit?'<p class="credit">'+item.credit+'</p>':'')+
-      '<div class="sources">'+item.links.map(([url,text])=>external(url,text)).join('')+'</div>'
+      '<div class="sources">'+item.links.map(([url,text])=>external(url,text)).join('')+' '+
+      recordLink('plate-'+item.id)+'</div>'
     $('jump').hidden=item.p==null||!available()
     frame.hidden=$('enlarge').hidden=!!item.video
     if(item.video)film(item)

@@ -1,4 +1,4 @@
-import {$,pad,timecode} from './ui.js'
+import {$,pad,recordLink,timecode} from './ui.js'
 import {icon} from './icons.js'
 import {gallery} from '../archive/gallery.js'
 
@@ -14,11 +14,15 @@ const help='<h4>Controls</h4><p>During playback, move the pointer or press Tab t
 const sources='<button class="backLink" data-panel="sources">Sources and credits <i>'+icon('arrowRight')+'</i></button>'
 const title='<button class="backLink" data-home><i>'+icon('arrowLeft')+'</i>Back to title</button>'
 
+function currentShot(c,state){
+  return !state.intro&&state.mode==='story'&&c.shots?.find(s=>state.p>=s.p&&state.p<s.end)
+}
+
 function chapterList(project,state){
   const {chapters,duration,study=''}=project
   return chapters.map((c,i)=>{
     const active=!state.intro&&state.index===i
-    const shot=active&&state.mode==='story'&&c.shots?.find(s=>state.p>=s.p&&state.p<s.end)
+    const shot=active&&currentShot(c,state)
     const row='<button class="chapter" data-chapter="'+i+'"'+(active&&!shot?' aria-current="step"':'')+'>'+
       '<img width="98" height="63" loading="lazy" alt="" src="'+c.image+'">'+
       '<span><small>'+pad(i+1)+' &nbsp; · &nbsp; '+c.date+'</small>'+c.name+'</span>'+
@@ -56,7 +60,7 @@ export function exhibits(project,actions){
       if(panel==='about')text=about+sources+help
       if(panel==='sources')text=project.sources
       if(panel==='notes')text='<small>Chapter '+pad(i+1)+' &nbsp; / &nbsp; '+chapters[i].name+'</small>'+
-        notes(i)+sources
+        recordLink('scene-'+currentShot(chapters[i],state)?.key)+notes(i)+sources
       article.innerHTML='<div class="essay">'+text+'</div>'
     }
     if(!sheet.open)sheet.showModal()

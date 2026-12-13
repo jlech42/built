@@ -1,6 +1,7 @@
 import {icon} from './icons.js'
 
 export const $=id=>document.getElementById(id)
+export const recordLink=id=>$('records')?.content.getElementById(id)?.outerHTML||''
 export const clamp=(value,min=0,max=1)=>Math.min(max,Math.max(min,value))
 export const pad=value=>String(value).padStart(2,'0')
 export function timecode(seconds){
