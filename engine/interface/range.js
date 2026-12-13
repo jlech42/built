@@ -4,11 +4,13 @@ import {clamp} from './ui.js'
 // handles pointers so the drawn thumb can reach both edges without an inset.
 export function bindRange(input,{change,preview,leave,pan,scroll}){
   const track=input.parentElement
-  const fraction=e=>{
+  function point(e,drag){
     const {left,width}=input.getBoundingClientRect()
-    return clamp((e.clientX-left)/width)
+    const p=clamp((e.clientX-left)/width)
+    if(preview)preview(p,drag,width,e.pointerType)
+    else if(drag)change(p*Number(input.max))
   }
-  const set=e=>change(fraction(e)*Number(input.max))
+  const set=e=>point(e,true)
   let move,start
   input.oninput=()=>change(Number(input.value))
   track.onpointerdown=e=>{
@@ -29,16 +31,16 @@ export function bindRange(input,{change,preview,leave,pan,scroll}){
         start=null
       }
       move(e)
-    }
-    if(e.pointerType==='mouse')preview?.(fraction(e))
+    }else if(preview&&e.pointerType!=='touch')point(e,false)
   }
-  track.onpointerleave=()=>leave?.()
+  track.onlostpointercapture=()=>{start=move=null;leave?.()}
+  track.onpointerleave=e=>{if(!track.hasPointerCapture(e.pointerId))leave?.()}
   track.onpointercancel=track.onpointerup=e=>{
     if(track.hasPointerCapture(e.pointerId)){
       if(start&&e.type==='pointerup'&&Math.abs(e.clientY-start.clientY)<6)move(e)
       track.releasePointerCapture(e.pointerId)
       start=move=null
+      leave?.()
     }
-    leave?.()
   }
 }

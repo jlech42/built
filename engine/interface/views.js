@@ -51,8 +51,8 @@ export function rates(change){
   ).join('')
   const compact=matchMedia('(max-width:600px) and (max-aspect-ratio:11/10)')
   function layout(){
-    const target=compact.matches?$('speeds'):$('tools')
-    target.append($('clean'),$('full'))
+    if(compact.matches)$('speeds').append($('clean'))
+    else $('full').before($('clean'))
     const title=compact.matches?'Playback and display':'Playback speed'
     $('speeds').setAttribute('aria-label',title)
     label($('speed'),title+' · '+$('speed').textContent)

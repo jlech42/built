@@ -1,6 +1,6 @@
 import {$,content,clamp,label} from './ui.js'
 import {icon} from './icons.js'
-import {timeline} from './timeline.js'
+import {timeline,frameDate} from './timeline.js'
 import {menus,rates,cameras} from './views.js'
 import {controls,playbackControls,rewindCue} from './input.js'
 import {exhibits} from './exhibits.js'
@@ -75,9 +75,6 @@ export function player(project){
     showPlayback(running&&!cue.active)
     render(p-offset/duration)
   }
-  function studyPrint(chapter,p,mode){
-    return mode==='story'&&chapter.shots?.find(s=>p>=s.p&&p<s.end)?.print
-  }
   function render(p){
     if($('collection').open){panels.paint();return}
     const index=rail.chapterAt(p)
@@ -97,9 +94,9 @@ export function player(project){
     const command=playing?'Pause':p>=1?'Replay':'Play'
     if($('play').getAttribute('aria-label')!==command)label($('play'),command,command.toLowerCase(),'Space')
     // A study's placement in the edit cannot date the exposure.
-    const print=studyPrint(chapters[index],p,view.mode)
-    const date=print?print.date+' · Exact day unknown':info.date
-    rail.update(p,intro?'Title':date+' · '+heading,date)
+    const shot=view.mode==='story'&&chapters[index].shots?.find(s=>p>=s.p&&p<s.end)
+    const date=frameDate(info,shot)
+    rail.update(p,intro?'Title · '+date:date+' · '+heading,date,view.mode)
     const pose=view.state
     if(prepared){
       scene.draw({...pose,p,index,intro,titleTime,running:playing,speed})
@@ -175,11 +172,12 @@ export function player(project){
     menu.close()
     titleMode(false)
     p=clamp(where)
-    playing=run
+    playing=run&&!rail.dragging
     paint()
-    if(run)schedule()
+    if(playing)schedule()
   }
   function toggle(event){
+    if(rail.dragging)return
     if(failed){location.reload();return}
     if(playing){pause();return}
     const focus=intro
@@ -189,7 +187,7 @@ export function player(project){
     if(focus)$('play').focus({preventScroll:true})
   }
   function shift(seconds,immediate=false){
-    if(failed||!seconds||intro&&seconds<0)return
+    if(failed||rail.dragging||!seconds||intro&&seconds<0)return
     cue.dismiss()
     if(seconds<0)dismissEnding()
     const start=target??p
@@ -202,6 +200,7 @@ export function player(project){
     schedule()
   }
   function skip(dir){
+    if(rail.dragging)return
     if(intro){if(dir>0)go(0);return}
     const chapter=dir>0?chapters.find(c=>c.p>p+.04/duration):chapters.findLast(c=>c.p<p-.85/duration)
     if(!chapter&&dir<0)return home()

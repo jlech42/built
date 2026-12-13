@@ -3,7 +3,7 @@ import {icon} from './icons.js'
 import {gallery} from '../archive/gallery.js'
 
 const shortcuts=[
-  ['Play or pause','Space / K'],['Move through time','← / →'],
+  ['Play or pause','Space / K'],['Step half a second','← / →'],
   ['Jump chapters','Shift + ← / →'],['Title or end','Home / End'],
   ['Chapters or archive','C / A'],['Toggle sound','M'],
   ['Hide or show controls','H'],['Fullscreen','F'],['Close a panel','Esc']

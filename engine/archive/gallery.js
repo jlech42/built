@@ -109,6 +109,13 @@ export function gallery({items,renderMatch}, {pause,jump,refresh,available,match
     video.setAttribute('aria-label',item.alt)
     mount.append(video)
   }
+  const stacked=matchMedia('(max-aspect-ratio:11/10)')
+  function credit(){
+    const byline=$('attribution')
+    if(!stacked.matches&&byline.firstElementChild)$('description').querySelector('.sources').prepend(byline)
+    else $('returnRow').prepend(byline)
+  }
+  stacked.addEventListener('change',credit)
   function show(id,fromRecord=false){
     const item=items.find(p=>p.id===id)
     if(!item)return
@@ -136,6 +143,7 @@ export function gallery({items,renderMatch}, {pause,jump,refresh,available,match
     const thumb=contact.children[index]
     contact.scrollLeft=thumb.offsetLeft-(contact.clientWidth-thumb.offsetWidth)/2
     $('count').textContent=pad(index+1)+' / '+pad(group.length)
+    $('returnRow').prepend($('attribution'))
     $('attribution').textContent=item.credit||''
     if(!item.credit&&item.links.length)$('attribution').innerHTML=external(...item.links[0])
     $('description').innerHTML='<div class="eyebrow">'+item.date+'</div><h3>'+item.name+'</h3>'+
@@ -143,6 +151,7 @@ export function gallery({items,renderMatch}, {pause,jump,refresh,available,match
       '<p>'+item.caption+'</p>'+
       '<div class="sources">'+item.links.slice(item.credit?0:1).map(([url,text])=>external(url,text)).join('')+' '+
       recordLink('plate-'+item.id)+'</div>'
+    credit()
     $('jump').hidden=item.p==null||!available()
     frame.hidden=$('enlarge').hidden=!!item.video
     if(item.video)film(item)
