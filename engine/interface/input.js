@@ -124,7 +124,7 @@ export function controls({toggle,skip,go,home,shift,clean,menu,view,dismissEndin
     if(['arrowleft','arrowup','arrowdown','arrowright'].includes(key)){
       const direction=key==='arrowright'||key==='arrowup'?1:-1
       if(e.shiftKey)skip(direction)
-      else shift(direction*(e.target===$('seek')?.5:3),true)
+      else shift(direction*.5,true)
     }else if(key==='home')home()
     else if(key==='end')go(1)
     else if([' ','k','m','h','f','a','c'].includes(key)){

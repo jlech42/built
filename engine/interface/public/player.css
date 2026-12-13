@@ -21,7 +21,7 @@ button,a{
 }
 button{min-height:44px}
 :disabled{opacity:.38;cursor:default}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px #09121ad9}
 button i,a i,.seam i{display:inline-flex;align-items:center;justify-content:center;flex:none;pointer-events:none}
 i svg{width:21px;height:21px;display:block}
 p,h1,h2,h3,figure{margin:0}
@@ -140,7 +140,7 @@ h1 em{font-weight:400;letter-spacing:-.042em}
   #ending .actions{flex-direction:column;align-items:flex-start}
 }
 @media(max-height:500px) and (min-aspect-ratio:11/10){
-  #ending{bottom:calc(var(--base) + 74px);padding:10px 14px}
+  #ending{bottom:calc(var(--base) + 84px);padding:10px 14px}
   #ending .actions{flex-direction:row}
 }
 
@@ -174,7 +174,7 @@ h1 em{font-weight:400;letter-spacing:-.042em}
 .popup button[aria-pressed=true] i:last-child{visibility:visible}
 .popup svg{width:1.15em}
 .popup .layer{margin-top:4px;border-top:1px solid #fff4;padding-top:5px;min-height:49px}
-#scrub{container-type:inline-size;position:relative;height:42px;--p:0%;cursor:ew-resize;touch-action:none}
+#scrub{container-type:inline-size;position:relative;height:44px;--p:0%;cursor:ew-resize;touch-action:none}
 #rail{position:absolute;left:0;right:0;top:50%;background:#fff7;height:1.5px;pointer-events:none}
 #running,#pin,#markers,#markers b{position:absolute}
 #running{height:2px;left:0;width:var(--p);background:var(--orange)}
@@ -187,29 +187,28 @@ h1 em{font-weight:400;letter-spacing:-.042em}
 #scrub:hover #pin{box-shadow:0 0 0 6px #ed774c55}
 #seek{position:absolute;inset:0;width:100%;height:100%;margin:0}
 #seek,#divider{opacity:0;pointer-events:none}
-#scrub:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+#scrub:has(:focus-visible) #pin{outline:3px solid var(--accent);outline-offset:3px;box-shadow:0 0 0 7px #09121a}
 .title #when{display:none}
+body:not(.title) #months{color:#f8f7f2c9}
 body:not(.title) #months .near{visibility:hidden}
-body:not(.title) #months{color:#f8f7f2ba}
-@media(max-width:760px){
-  body:not(.title) #months button{visibility:hidden}
-}
 @media(min-height:501px){
   body:not(.watching,.study) #stamp{display:none}
 }
 #when{
-  position:absolute;top:15px;left:var(--p);width:max-content;white-space:nowrap;
-  transform:translateX(clamp(calc(-1 * var(--x)),-50%,calc(100cqw - var(--x) - 100%)));
+  position:absolute;top:20px;width:max-content;white-space:nowrap;
   font-size:clamp(.89rem,1.12vw,1.25rem);font-weight:600;line-height:1.4;
   color:var(--paper);text-shadow:0 1px 4px #06101b
 }
 #months{height:22px;position:relative;font-size:clamp(.74rem,.9vw,1rem);color:#f8f7f2df}
-#months button{position:absolute;top:-7px;min-width:36px;min-height:32px;transform:translateX(-50%);letter-spacing:.085em;text-transform:uppercase;white-space:nowrap}
+#months button{position:absolute;top:0;min-width:36px;min-height:24px;transform:translateX(-50%);letter-spacing:.085em;text-transform:uppercase;white-space:nowrap}
 #months button:first-child{transform:none;justify-content:start}
 #months button:last-child{transform:translateX(-100%);justify-content:end}
 #rewind:not(:empty),#tip{
-  position:absolute;bottom:27px;width:max-content;max-width:100%;transform:translateX(-50%);
+  position:absolute;bottom:27px;width:max-content;max-width:100%;
   font-size:.9rem;line-height:1.3;background:#151b1ef7;border:1px solid #fff4;padding:.62em 1em;text-align:center
+}
+#when,#tip{
+  left:var(--x);transform:translateX(clamp(calc(-1 * var(--x)),-50%,calc(100cqw - var(--x) - 100%)))
 }
 #scrub #rewind:not(:empty){
   left:calc(var(--p) + 15px);bottom:50%;transform:translateY(50%);max-width:calc(100% - var(--p) - 15px);
@@ -304,18 +303,16 @@ body.watching #stage :is(header a,header button,#transport,.storyLinks button,#o
   #play svg{width:22px}
   #controls #runtime{display:block;font-size:.8rem;white-space:nowrap}
   #controls #runtime span+span{display:none}
-  #tools #speed{gap:6px;font-size:.95rem;min-width:56px}
-  #speed::after{content:'•••';font-size:.65rem}
+  #tools #speed{font-size:.95rem}
   #speeds{min-width:178px}
-  #speeds :is(#clean,#full)::after{content:attr(aria-label)}
-  #speeds :is(#clean,#full) i{visibility:visible;margin:0}
+  #speeds #clean::after{content:attr(aria-label)}
+  #speeds #clean i{visibility:visible;margin:0}
   #speeds #clean{border-top:1px solid #fff4}
-  #scrub{height:40px}
   #rail,#running{height:3px}
   #pin{width:17px;height:17px}
   #when{font-size:min(.94rem,4.4vw)}
   #view::after{content:'View';font-size:.85rem}
-  #tools{gap:12px}
+  #tools{gap:2px}
   #begin small{font-size:.83em}
   #transport{bottom:var(--base)}
   #months{height:19px}
@@ -339,15 +336,15 @@ body.watching #stage :is(header a,header button,#transport,.storyLinks button,#o
   header nav .line,#duration{display:none}
   .player button,#tools button,header nav button{min-width:40px}
   #view::after{display:none}
+  #controls #runtime{font-size:.74rem;margin-left:.25em}
   .storyLinks{font-size:.84rem;gap:15px}
   .eyebrow,#stamp{letter-spacing:.09em}
 }
 @media(max-height:740px) and (max-aspect-ratio:11/10){
   :root{--head:calc(61px + env(safe-area-inset-top))}
-  #story{--offset:112px}
+  #story{--offset:116px}
   #caption{font-size:.91rem;line-height:1.36}
   .storyLinks{margin-top:2px}
-  #scrub{height:34px}
   #intro{bottom:calc(var(--base) + 14vh)}
 }
 @media(max-height:670px) and (min-aspect-ratio:11/10){
@@ -362,7 +359,6 @@ body.watching #stage :is(header a,header button,#transport,.storyLinks button,#o
   #caption{font-size:.94rem}
   .storyLinks{margin-top:.54em;font-size:.875rem}
   #controls{margin:0}
-  #scrub{height:34px}
   #months{height:18px}
 }
 @media(max-height:500px) and (min-aspect-ratio:11/10){
@@ -375,7 +371,7 @@ body.watching #stage :is(header a,header button,#transport,.storyLinks button,#o
   h1{font-size:min(11.45vw,16.9vh);margin:.18em 0 .27em}
   .actions{font-size:.86rem;gap:14px}
   #begin i{width:38px}
-  #story{--offset:72px;width:min(48%,450px)}
+  #story{--offset:84px;width:min(48%,450px)}
   #heading{font-size:min(4.5vw,6.5vh)}
   .chapterLine{gap:4px 10px;margin-bottom:6px}
   #light{background:linear-gradient(transparent 52%,#040c13c9),radial-gradient(ellipse 67% 68% at 3% 78%,#07111adb,transparent)}
@@ -384,7 +380,6 @@ body.watching #stage :is(header a,header button,#transport,.storyLinks button,#o
   .storyLinks{font-size:.8rem;gap:17px;margin:0}
   .storyLinks button,#controls button,#orientation button{min-width:38px;min-height:37px}
   #controls{font-size:.87rem}
-  #scrub{height:30px}
   #orientation{top:calc(var(--head) + 8px)}
   #orientation button{min-width:34px;min-height:34px}
   #views{right:-45px}
@@ -399,11 +394,12 @@ body.watching #stage :is(header a,header button,#transport,.storyLinks button,#o
 }
 
 /* Keep the print and live projection registered about the portrait gate.
-   The widest mounted print spans 92% of the stage. */
+   Only enlarge once the mount fits inside the stage. The live canvas
+   already clips the outer tackle during the approach. */
 @media(max-aspect-ratio:4/5) and (min-height:740px){
   .study:not(.fallback) #stage>#world{transform-origin:50% 32.2%}
   .study:not(.fallback) #stage>:is(#world,#plate){
-    transform:translateY(calc(3dvh * var(--silver))) scale(calc(1 + .09 * var(--silver)))
+    transform:translateY(calc(3dvh * var(--silver))) scale(max(1,calc(.64 + .5 * var(--silver))))
   }
   body.study #story #heading{font-size:clamp(2rem,8.5vw,3rem)}
   body.study #story #stamp{font-size:.77rem}

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
+import {frameDate,snap} from '../engine/interface/timeline.js'
+import {bindRange} from '../engine/interface/range.js'
 import {rewindCue} from '../engine/interface/input.js'
 import {rememberReading} from '../engine/interface/exhibits.js'
 import {timecode} from '../engine/interface/ui.js'
@@ -10,6 +12,55 @@ import {chapters as statue} from '../projects/statue-of-liberty/construction/seq
 assert.equal(timecode(60-.000000001),'1:00')
 assert.equal(timecode(59.9),'0:59')
 assert.equal(timecode(66.7),'1:06')
+
+// The magnetic zone must leave every interval reachable, even when two
+// chapters are only a few CSS pixels apart on a phone.
+{
+  const chapters=[0,.15,.5,.513,.99].map(p=>({p}))
+  for(const radius of [5/349,3/1290]){
+    for(const sign of [-1,1])assert.equal(snap(.15+sign*radius*.75,chapters,radius),.15)
+    assert.equal(snap(.4,chapters,radius),.4)
+    const positions=Array.from({length:10001},(_,i)=>snap(i/10000,chapters,radius))
+    assert.equal(positions[0],0)
+    assert.equal(positions.at(-1),1)
+    for(let i=1;i<positions.length;i++){
+      const delta=positions[i]-positions[i-1]
+      assert.ok(delta>=0&&delta<=.000201,'No reversal or jump at a chapter')
+    }
+    assert.ok(positions.some(p=>p>.5&&p<.513))
+    for(let i=10000;i>=0;i--)assert.equal(snap(i/10000,chapters,radius),positions[i])
+  }
+  const info={date:'Paris · 1881–83'}
+  assert.equal(frameDate(info),info.date)
+  assert.equal(frameDate(info,{print:{date:'1930'}}),'1930 · Exact day unknown')
+}
+
+// Exercise capture and cancellation separately from native input events.
+{
+  let captured=false,leaves=0,value
+  const events=[]
+  const track={
+    setPointerCapture(){captured=true},hasPointerCapture(){return captured},
+    releasePointerCapture(){captured=false}
+  }
+  const input={parentElement:track,focus(){},getBoundingClientRect:()=>({left:10,width:400})}
+  bindRange(input,{change:v=>{value=v},preview:(...args)=>events.push(args),leave:()=>leaves++})
+  const touch={pointerId:1,isPrimary:true,button:0,clientX:110,pointerType:'touch',preventDefault(){}}
+  track.onpointermove({...touch,pointerType:'mouse'})
+  track.onpointerdown(touch)
+  track.onpointerleave(touch)
+  assert.equal(leaves,0)
+  track.onpointermove({...touch,clientX:450})
+  track.onpointercancel(touch)
+  track.onpointermove(touch)
+  assert.deepEqual(events,[[.25,false,400,'mouse'],[.25,true,400,'touch'],[1,true,400,'touch']])
+  assert.equal(leaves,1)
+  assert.equal(captured,false)
+  input.value='50001'
+  input.oninput()
+  assert.equal(value,50001)
+}
+console.log('Passed pointer previews, drag cancellation, chapter snapping and historical date precision')
 
 // Until a replacement image loads, only the original essay has the full scroll range.
 {

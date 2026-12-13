@@ -38,8 +38,8 @@ const click=selector=>{
   check(visible(selector),'Missing '+selector)
   get(selector).click()
 }
-const key=key=>frame.contentDocument.activeElement.dispatchEvent(
-  new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}))
+const key=(key,shiftKey=false)=>frame.contentDocument.activeElement.dispatchEvent(
+  new KeyboardEvent('keydown',{key,shiftKey,bubbles:true,cancelable:true}))
 const position=()=>Number(get('#seek').value)
 function seek(tick){
   get('#seek').value=tick
@@ -80,10 +80,12 @@ async function test(name,id){
     get('#play').getAttribute('aria-label')==='Play','Paused at linked exhibit')
   check(!visible('#ending'),'No ending on entry')
   const study=name==='empire-state'
-  const seconds=study?87:name==='statue-of-liberty'?22:null
-  if(seconds){
-    const {clock}=await import('./projects/'+name+(study?'/construction/timeline.js':'/construction/sequence.js'))
-    const tick=Math.round(seconds/clock.duration*100000)
+  const liberty=name==='statue-of-liberty'
+  const timeline=await import('./projects/'+name+(liberty?'/construction/sequence.js':'/construction/timeline.js'))
+  const duration=timeline.duration??timeline.clock.duration
+  const tickAt=seconds=>Math.round(seconds/duration*100000)
+  if(study||liberty){
+    const tick=tickAt(study?87:22)
     for(const from of [tick-5000,tick+5000]){
       seek(from)
       seek(tick)
@@ -91,6 +93,29 @@ async function test(name,id){
         'Editorial time must not imply an exposure date')
     }
   }
+  for(const time of study?[87,96.8]:liberty?[22,150]:[105,150]){
+    seek(tickAt(time))
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+    const date=get('#when').getBoundingClientRect(),pin=get('#pin').getBoundingClientRect()
+    const track=get('#rail').getBoundingClientRect()
+    const left=Math.max(track.left,Math.min(track.right-date.width,pin.left+pin.width/2-date.width/2))
+    check(visible('#when')&&date.top>=pin.bottom&&Math.abs(date.left-left)<1,'Date under playhead')
+    check(!visible('#stamp')||get('#stamp').textContent!==get('#when').textContent,'Single date')
+    check(!get('#months .year'),'No separate highlighted year')
+    for(const b of all('#months button:not([hidden])')){
+      const mark=b.getBoundingClientRect()
+      const overlaps=mark.left<date.right&&mark.right>date.left
+      check((frame.contentWindow.getComputedStyle(b).visibility==='hidden')===overlaps,
+        'Only overlapping desktop landmarks hidden at '+time+'s · '+b.textContent)
+    }
+  }
+  check(get('#seek').getAttribute('aria-valuetext').includes(get('#when').textContent),'Spoken date')
+  const rail=get('#scrub'),rect=rail.getBoundingClientRect(),before=position()
+  rail.dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',clientX:rect.right}))
+  check(visible('#tip')&&get('#tip').textContent.includes(' · ')&&position()===before,'Preview without seeking')
+  check(get('#tip').getBoundingClientRect().right<=rect.right+1,'Preview within rail')
+  rail.dispatchEvent(new PointerEvent('pointerleave'))
+  check(!visible('#tip'),'Dismiss preview')
   checking('Title and Begin')
   key('Home')
   check(visible('#begin')&&!visible('#play')&&position()===0,'Title')
@@ -111,6 +136,9 @@ async function test(name,id){
     key('Tab')
     await until(()=>opacity('header')===1 && opacity('#transport')===1,'Keyboard restores controls')
   }
+  seek(12000)
+  await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(resolve))
+  check(position()===12000&&get('#play').getAttribute('aria-label')==='Play','Seek stops autoplay')
   checking('Chapter navigation')
   click('#chapters')
   check(get('#play').getAttribute('aria-label')==='Play','Pause for reading')
@@ -129,8 +157,17 @@ async function test(name,id){
   check(!get('dialog[open]')&&frame.contentDocument.activeElement===get('#play'),'Chapter focus')
   check(get('#elapsed').textContent===choice.querySelector('time').textContent,'Chapter time')
   const t=position(),date=get('#date').textContent
+  key('ArrowRight')
+  const halfSecond=50000/duration
+  check(Math.abs(position()-t-halfSecond)<1,'Fine keyboard step')
+  key('ArrowLeft')
+  check(position()===t,'Step back')
+  key('ArrowRight',true)
+  const next=position()
+  key('ArrowLeft',true)
+  check(next>t&&position()===t,'Shift-arrow chapters')
   click('#next')
-  check(position()>t,'Next chapter')
+  check(position()===next,'Next chapter')
   click('#prev')
   check(position()===t&&get('#date').textContent===date,'Previous chapter')
   click('#speed')
@@ -167,6 +204,25 @@ async function test(name,id){
   check(visible('#ending a[href="./#collection"]')&&visible('#replay'),'Ending actions')
   seek(t)
   check(!visible('#ending')&&visible('#caption')&&position()===t,'Rewind from ending')
+  frame.width=390
+  frame.height=844
+  await until(()=>frame.contentWindow.innerWidth===390&&frame.contentWindow.innerHeight===844,'Portrait frame')
+  seek(tickAt(study?87:liberty?150:105))
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+  if(study){
+    const world=get('#world').getBoundingClientRect()
+    check(visible('#plate')&&Math.abs(world.width-390)<1&&Math.abs(world.left)<1,
+      'No additional player crop during derrick approach')
+  }else{
+    const date=get('#when').getBoundingClientRect()
+    const landmarks=all('#months button').filter(b=>b.getClientRects().length&&
+      frame.contentWindow.getComputedStyle(b).visibility==='visible')
+    check(landmarks.length>=2&&landmarks.every(b=>{
+      const mark=b.getBoundingClientRect()
+      return mark.right<=date.left||mark.left>=date.right
+    }),'Phone calendar anchors clear of playhead')
+  }
+  seek(t)
   for(const [width,height] of [[375,667],[844,390],[740,673]]){
     frame.width=width
     frame.height=height
@@ -181,6 +237,7 @@ async function test(name,id){
       key('Escape')
       check(menu.hidden&&frame.contentDocument.activeElement===get(selector),'Menu focus')
     }
+    check(get('#scrub').getBoundingClientRect().height>=44,'Scrub target height')
     for(const v of [0,97000,3000,100000]){
       seek(v)
       check(position()===v,'Timeline')
@@ -193,6 +250,7 @@ async function test(name,id){
       check(get('#story').getBoundingClientRect().bottom<=get('#controls').getBoundingClientRect().top,'Caption space')
     }
     if(width===375){
+      if(frame.contentDocument.fullscreenEnabled)check(visible('#tools > #full'),'Direct fullscreen')
       click('#speed')
       click('#speeds #clean')
       click('#restore')
@@ -202,6 +260,8 @@ async function test(name,id){
       check(visible('#attribution')&&get('#attribution').textContent.trim()&&visible('#jump')&&
         bounds('#returnRow').top>=bounds('#mount').bottom-1&&bounds('#returnRow').bottom<=height,
         'Phone attribution and story link')
+      check(visible('#count')&&visible('#previousPrint')&&visible('#nextPrint')&&
+        bounds('.paging').bottom<=height,'Selected item and phone archive navigation')
       check(bounds('#contact').top>=bounds('#description').bottom&&bounds('#contact').height>0,
         'Phone thumbnails follow the description')
       await closeArchive()

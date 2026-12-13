@@ -105,7 +105,7 @@ dialog h2{font-size:clamp(2.6rem,3.8vw,4rem)}
 .seam{position:absolute;left:var(--cut);width:1.5px;height:100%;background:var(--paper);top:0;transform:translateX(-50%);box-shadow:0 1px 6px #0004}
 .seam i{position:absolute;left:50%;top:82%;transform:translate(-50%,-50%);color:var(--ink);background:var(--paper);width:39px;height:39px;border-radius:50%;box-shadow:0 1px 12px #0003}
 #guide{cursor:ew-resize}
-#guide:active .seam i,#imageFrame:has(#guide:active) #enlarge{opacity:0}
+#guide:active:not(:has(:focus-visible)) .seam i,#imageFrame:has(#guide:active) #enlarge{opacity:0}
 #guide:active .seam{box-shadow:none;width:1px}
 #guide:has(:focus-visible) .seam i{outline:3px solid var(--orange);outline-offset:3px}
 #enlarge{position:absolute;bottom:12px;right:12px;background:#141c20c9;color:var(--paper)}
@@ -125,6 +125,7 @@ dialog h2{font-size:clamp(2.6rem,3.8vw,4rem)}
 #count{margin-right:auto;font-size:.92rem;letter-spacing:.085em;font-variant-numeric:tabular-nums}
 #description h3{font-size:clamp(2.75rem,4vw,5.15rem);line-height:1.01;margin:.3em 0 .35em;text-wrap:balance}
 #description p{font-size:clamp(1rem,1.17vw,1.31rem);line-height:1.55;color:#d6d8d0;text-wrap:pretty}
+.sources #attribution{display:inline;margin-right:1em}
 #attribution a{text-decoration:underline;text-underline-offset:4px}
 #attribution svg{width:1em;height:1em}
 #attribution{font-size:.88rem;color:#d3d6cb;margin-top:1em}
@@ -157,7 +158,7 @@ dialog h2{font-size:clamp(2.6rem,3.8vw,4rem)}
   }
   .paging{position:relative;align-self:flex-end;border:0;margin:0 0 -38px;padding:0;gap:6px}
   .paging button{width:38px;min-height:38px;height:38px}
-  #count{font-size:.78rem}
+  #count{font-size:.78rem;letter-spacing:.03em}
   #description h3{font-size:clamp(2.52rem,9vw,4rem);padding-top:.2em;margin-top:0}
   #description .eyebrow{padding:3px 138px 0 0;min-height:38px}
   #spread>*{flex:none}
@@ -198,8 +199,7 @@ dialog h2{font-size:clamp(2.6rem,3.8vw,4rem)}
   .close,#enlarge{width:39px;height:39px;min-height:39px}
 }
 @media(max-width:440px){
-  #count{display:none}
-  #description .eyebrow{padding-right:88px;font-size:.65rem;gap:.68em}
+  #description .eyebrow{padding-right:136px;font-size:.65rem;gap:.68em}
 }
 @media(max-width:365px){
   .archiveBar{gap:7px}
