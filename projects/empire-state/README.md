@@ -176,17 +176,35 @@ The two dated architectural fits remain separate from these studies.
 
 ### Sculpted ironworkers after Lewis Hine
 
-Pause on [Icarus at 125 seconds](http://127.0.0.1:8768/empire-state.html#t=125)
+Pause on [the splice at 103 seconds](http://127.0.0.1:8768/empire-state.html#t=103),
+[Icarus at 125 seconds](http://127.0.0.1:8768/empire-state.html#t=125)
 and [the seated worker at 135](http://127.0.0.1:8768/empire-state.html#t=135).
 The print starts to cover the latter at 135.5. For the old procedural
 versions, add `?figure=0` before the time fragment. The live studies use
-the sculpts by default. Distant crews, the hook study, recorded fallback,
+the sculpts by default. Distant crews, recorded fallback,
 archive comparisons and chapter art are unchanged by this pass.
 
-These are reconstructions after Hine. Neither face represents an identified
+These are reconstructions after Hine. No face represents an identified
 individual. The photographs constrain the silhouettes and landmarks. Depth,
 facial features, fabric colours, finger positions and movements are inferred.
 
+- [Girders and workers](public/empire-state/archive/iron.jpg), [Preus Museum
+  NMFF.003711](https://www.flickr.com/photos/preusmuseum/6620241865/),
+  is H4, record `iron` in the [collection](research/collection.mjs).
+  Compare 100.5 and 102 seconds with the hold at 103.
+  - Neither upper man shows a distinct hat brim or band. Both are
+    modelled bareheaded. The standing man has long sleeves and dark bib
+    overalls with shoulder straps and light fastening points. The print
+    does not resolve a bib pocket or separate belts, so these are omitted.
+  - The crouching man's shoulders, arms and back appear bare down to the
+    dark waistband. The dark hands and flared cuffs on both men read as
+    gloves. The exact grip and the legs hidden by the girder are inferred.
+  - A short dark sliver projects down and left from the crouching man's
+    lips against the sky, around (457–467, 746–754) on the 1680 × 1336
+    copy of NMFF.003711. The model retains that silhouette. The print
+    does not establish what it is.
+  - The third man appears just above the lower beam. His raised cloth
+    crown, band and curved peak are visible in profile.
 - [Icarus](../../website/public/icarus.jpg) shows swept hair, a sleeveless
   V-neck shirt and bib overalls. The nearer hand appears bare. The model
   also leaves the partly obscured high hand bare. The hands wrap around
@@ -200,12 +218,18 @@ facial features, fabric colours, finger positions and movements are inferred.
   interprets the head covering as folded cloth with a tuck behind the ear.
   Its fastening, the precise gaze and the grip are uncertain. The seat
   bears on the upper flange at plate (321, 564). Both boots reach the
-  lower ledge. The far hand rests on the thigh as the raised hand settles.
+  lower ledge. The lids narrow under a softly shaded brow.
+  The far hand rests on the thigh as the raised hand settles.
 
 [figure.py](models/figure.py) builds indexed surfaces in millimetres in
-the camera basis, Y up and Z towards Hine. The sitter reuses the Icarus
-facial grid, ear rims, hair, arm sections, wrist joins and boot lasts.
-The bare shoulders share vertices with the torso. Matte colour variations
+the camera basis for the two portraits. The splice uses the floor set's
+axes and an origin at (2, 0.8, −6) metres. The upper men share a mesh
+with separate weights for the standing lean and crouching shift. Their
+boots and three planted gloves stay fixed. The splice file includes a
+second mesh for the lower man's head, cap and throat. It turns on the
+existing procedural body. All heads reuse the Icarus facial grid, ear
+rims and hair. The other full figures also reuse its arm sections and boot lasts.
+The sitter's bare shoulders share vertices with the torso. Matte colour variations
 follow the clavicle, elbow and knuckles. The near index and middle fingers
 flatten against the paper, which turns with the forearm. Its diameter is
 slightly enlarged for legibility. The inferred background tower has less
@@ -218,11 +242,11 @@ only on the playhead.
 [World](models/world.js) gives [portraits](models/portraits.js) the story
 time and a redraw callback. Each binary is requested on its own, starting
 three seconds before the study or on direct entry. The one second after
-each study also allows a reverse approach. The title requests neither.
-The procedural worker remains visible while loading or on failure. A
+each study also allows a reverse approach. The title requests none.
+The procedural figures remain visible while loading or on failure. A
 paused study redraws on success unless the viewer has moved on.
 
-Regenerate both files from the repository root with Blender 5.2.5's
+Regenerate all three files from the repository root with Blender 5.2.5's
 bundled Python and NumPy. This geometry-only route avoids the Metal
 probe that crashed Blender in the sandbox. Building the site uses the
 prepared files and requires no Blender installation.
@@ -246,8 +270,11 @@ blender=/Applications/Blender.app/Contents/MacOS/Blender
 
 [Figure tests](../../tests/figure.mjs) check the built binaries offline,
 including direct entry, fallback, both grips, foot iron, seat, boots and
-identical positions and normals on reverse seeks. The two files total
-573,518 bytes (440,411 and 133,107). Checks cover the main cable edges,
+identical positions and normals on reverse seeks. The gzip files total
+798,473 bytes (225,943 splice, 440,411 Icarus and 132,119 rest). Tests
+check the three splice grips, all four soles, steel clearances and the
+projected gap between the men, the lower neck joint and fallback if
+the head record is missing. They also cover the main cable edges,
 girder flange and web interiors, cigarette contact and separation of
 the hands in a 390 × 844 projection at 135 seconds. They leave some possible collisions
 at the clips, secondary wires, tools and clothing untested. Local review

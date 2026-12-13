@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {gzipSync} from 'node:zlib'
+import {gunzipSync,gzipSync} from 'node:zlib'
 import {Vector3,Box3,Triangle,Ray,Matrix4,PerspectiveCamera} from '../engine/renderer/three.js'
-import {Batch} from '../projects/empire-state/models/kit.js'
+import {Batch,stride} from '../projects/empire-state/models/kit.js'
+import {highsteel} from '../projects/empire-state/models/highsteel.js'
+import {portraits,portraitShapes} from '../projects/empire-state/models/portraits.js'
 import {momentAt} from '../projects/empire-state/cinematography/moments.js'
 import {studyCamera} from '../projects/empire-state/cinematography/studies.js'
 
@@ -13,6 +15,7 @@ const saved=globalThis.fetch
 const trial=await import('../projects/empire-state/models/portraits.js?trial')
 const meshes=trial.portraitShapes()
 const {icarus:shape,rest:seat}=meshes
+const {iron:pair,spliceHead}=portraitShapes()
 const sizes=[]
 const warn=console.warn
 try{
@@ -22,7 +25,7 @@ try{
     sizes.push(bytes.length)
     return new Response(bytes)
   }
-  for(const t of [0,1,85,103,117])trial.portraits.prepare(t)
+  for(const t of [0,1,85,96.99,107,117])trial.portraits.prepare(t)
   assert.equal(shape.index,null)
   assert.deepEqual(requests,[])
   const pending=trial.portraits.prepare(118)
@@ -53,6 +56,27 @@ try{
   assert.equal(requests.length,3)
   assert.equal(seat,trial.portraitShapes().rest)
 
+  // The two meshes share one request. All three procedural faces
+  // should stay on screen until both meshes are ready.
+  const splice=portraits.prepare(97)
+  assert.equal(portraits.prepare(100.5,'iron',()=>painted++),splice)
+  const waiting=new Batch()
+  highsteel(waiting,'iron',.65)
+  assert.equal(waiting.streams.face.count,3)
+  assert.equal(pair.index,null)
+  assert.equal(spliceHead.index,null)
+  await splice
+  assert.equal(painted,3)
+  assert.equal(requests.length,4)
+  assert.equal(requests[3],'empire-state/figure/iron.bin')
+  assert.ok(spliceHead.index.count>0)
+  assert.ok(total+sizes[3]<900_000,'Compressed figures must stay below 900 KB')
+  console.log('Hook study',sizes[3],'bytes, all figures',total+sizes[3],'bytes')
+  await trial.portraits.prepare(103,'iron',()=>painted++)
+  assert.equal(painted,4)
+  assert.ok(trial.poseConnectors(.65))
+  assert.equal(requests.length,5)
+
   const warnings=[]
   console.warn=(...args)=>warnings.push(args)
   const failures=[
@@ -70,9 +94,20 @@ try{
     broken.portraits(b,key,.65)
     assert.equal(b.streams.skull.count,1)
     assert.equal(b.streams[key],undefined)
-    assert.equal(painted,2)
+    await broken.portraits.prepare(103,'iron',()=>painted++)
+    assert.equal(broken.poseConnectors(.65),false)
+    assert.equal(painted,4)
   }
-  assert.equal(warnings.length,failures.length)
+  // The first record alone is valid geometry but would leave the
+  // third worker headless. Keep the entire procedural group instead.
+  const iron=gunzipSync(readFileSync('dist/empire-state/figure/iron.bin'))
+  const first=12+4*iron.readUInt32LE(8)+7*iron.readUInt32LE(0)+12*iron.readUInt32LE(4)
+  globalThis.fetch=()=>new Response(gzipSync(iron.subarray(0,first)))
+  const incomplete=await import('../projects/empire-state/models/portraits.js?incomplete')
+  await incomplete.portraits.prepare(103,'iron',()=>painted++)
+  assert.equal(incomplete.poseConnectors(.65),false)
+  assert.equal(painted,4)
+  assert.equal(warnings.length,2*failures.length+1)
 }finally{
   globalThis.fetch=saved
   console.warn=warn
@@ -263,4 +298,108 @@ for(const [top,bottom,width] of [[0,-.042,.39],[-.389,-.431,.39],[-.0205,-.3995,
     assert.ok(!steel.intersectsTriangle(triangle),'Girder intersection at triangle '+i/3)
   }
 }
-console.log('Passed lazy figure loads, fallback, cable grips, soles, seat, cigarette, phone pose and reverse seeks')
+
+// H4. Test the decoded pair in floor coordinates, including the thin
+// projecting steel strip just below the top face of the beam.
+const splice=new Batch()
+const actors=pair.attributes.position
+assert.equal(actors.count,pair.attributes.textile.count)
+const lower=spliceHead.attributes
+assert.equal(lower.position.count,lower.textile.count)
+assert.ok(lower.normal.array.every(Number.isFinite))
+assert.ok(spliceHead.index.array.every(i=>i<lower.position.count))
+spliceHead.computeBoundingBox()
+assert.ok(spliceHead.boundingBox.max.z>.16,'Projecting cap peak')
+const throat=[]
+for(let i=0;i<lower.position.count;i++){
+  if(lower.position.getY(i)<-.14)throat.push(new Vector3().fromBufferAttribute(lower.position,i))
+}
+function instanceMatrix(a){
+  return new Matrix4().set(a[0],a[4],a[8],a[3],a[1],a[5],a[9],a[7],a[2],a[6],a[10],a[11],0,0,0,1)
+}
+const spliceTimes=[100,100.25,100.5,101,101.5,102,102.5,103,104,105,105.5,105.99]
+function spliceSample(t){
+  const {key,u}=momentAt(t)
+  splice.reset()
+  highsteel(splice,key,u)
+  assert.equal(splice.streams.iron.count,1)
+  assert.ok(!splice.streams.face?.count&&!splice.streams.cap?.count)
+  assert.equal(splice.streams.spliceHead.count,1)
+  const head=splice.streams.spliceHead.data.subarray(0,stride)
+  // The lower neck is a cylinder starting at the shoulder centre.
+  // Check the sculpted throat in the cylinder's unit coordinates.
+  const rods=splice.streams.rod
+  const neck=Array.from({length:rods.count},(_,i)=>rods.data.subarray(i*stride,(i+1)*stride))
+    .find(a=>Math.hypot(a[3]-a[4]/2-2.803,a[7]-a[5]/2-1198.78,a[11]-a[6]/2+5.15)<.0001)
+  assert.ok(neck)
+  const joint=instanceMatrix(neck).invert().multiply(instanceMatrix(head))
+  assert.ok(throat.some(vertex=>{
+    const p=vertex.clone().applyMatrix4(joint)
+    return Math.abs(p.y)<.5&&Math.hypot(p.x,p.z)<.47
+  }),'Detached neck at '+t)
+  return createHash('sha256').update(actors.array).update(pair.attributes.normal.array)
+    .update(lower.position.array).update(lower.normal.array).update(head).digest('hex')
+}
+const poses=spliceTimes.map(spliceSample)
+assert.equal(poses[7],poses[9])
+assert.notEqual(poses[1],poses[6])
+assert.deepEqual([...spliceTimes].reverse().map(spliceSample),poses.reverse())
+const mount=splice.streams.iron.data
+const origin=new Vector3(mount[3],mount[7]-1200,mount[11])
+const floorPoint=i=>new Vector3().fromBufferAttribute(actors,i).add(origin)
+const initial=actors.array.slice()
+const steelSections=[
+  [2.18,-.013,-5.02,.285,.026,5.15],
+  [2.18,-.017,-5.02,.288,.006,5.15],
+  [2.18,-.17,-5.02,.024,.34,5.15],
+  [1.62,.56,-7.46,.04,1.12,.54]
+].map(([x,y,z,w,h,d])=>new Box3().setFromCenterAndSize(new Vector3(x,y,z),new Vector3(w,h,d)).expandByScalar(-.00001))
+const floorPoints=Array.from({length:actors.count},(_,i)=>floorPoint(i))
+const triangles=pair.index.array
+for(let i=0;i<triangles.length;i+=3){
+  triangle.set(...[0,1,2].map(k=>floorPoints[triangles[i+k]]))
+  for(const steel of steelSections)assert.ok(!steel.intersectsTriangle(triangle),'Splice intersection '+i/3)
+}
+for(const z of [-7.03,-6.655,-5.043,-4.705]){
+  const sole=floorPoints.filter(p=>Math.abs(p.z-z)<.09&&Math.abs(p.x-2.18)<.1425)
+  const gap=Math.min(...sole.map(p=>p.y))
+  assert.ok(gap>=-.0001&&gap<.001,'Sole at '+z)
+}
+for(const [x,y,z] of [[1.6,1.12,-7.288],[2.0375,0,-5.381],[2.0375,0,-5.665]]){
+  const glove=floorPoints.filter(p=>Math.abs(p.z-z)<.075&&Math.abs(p.x-x)<.08&&Math.abs(p.y-y)<.09)
+  const gap=Math.min(...glove.filter(p=>p.x>x&&p.x<x+.04&&p.y>y-.0001).map(p=>p.y-y))
+  assert.ok(gap>=-.0001&&gap<.001,'Palm at '+z)
+  assert.ok(glove.some(p=>p.x<x&&p.y<y-.024),'Fingers over edge at '+z)
+  if(y===0)assert.ok(glove.some(p=>p.x>x+.008&&p.y<-.026&&p.y>-.027),'Fingers under flange at '+z)
+}
+for(const t of spliceTimes){
+  spliceSample(t)
+  assert.ok(pair.attributes.normal.array.every(Number.isFinite))
+  const m=momentAt(t)
+  const lens=studyCamera(m,m.ratio,true)
+  const cam=new PerspectiveCamera(lens.vertical,m.ratio,.65,31500)
+  cam.position.fromArray(lens.eye)
+  cam.lookAt(...lens.target)
+  cam.updateMatrixWorld()
+  // Compare contours within horizontal strips of the 1100 px plate.
+  // The lens shift translates both alike. Include elbows and fingertips.
+  const rows=new Map()
+  let standing=0,crouching=0
+  for(let i=0;i<actors.count;i++){
+    const p=floorPoint(i),left=p.z<-6
+    const delta=Math.hypot(actors.getX(i)-initial[3*i],actors.getY(i)-initial[3*i+1],actors.getZ(i)-initial[3*i+2])
+    if(p.y<.16||p.x<1.69&&p.z<-7.18)assert.equal(delta,0)
+    if(left)standing=Math.max(standing,delta)
+    else crouching=Math.max(crouching,delta)
+    p.y+=1200
+    p.project(cam)
+    const row=Math.round(p.y*550/m.ratio/7),x=p.x*550
+    const limits=rows.get(row)??[-Infinity,Infinity]
+    if(left)limits[0]=Math.max(limits[0],x)
+    else limits[1]=Math.min(limits[1],x)
+    rows.set(row,limits)
+  }
+  if(t===103)assert.ok(standing>.045&&crouching>.04)
+  for(const [l,r] of rows.values())assert.ok(r-l>9,'Sky gap at '+t+' s = '+(r-l))
+}
+console.log('Passed lazy loads, fallback, grips, soles, seat, cigarette, phone pose, splice silhouettes and reverse seeks')

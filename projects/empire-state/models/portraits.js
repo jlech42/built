@@ -80,6 +80,7 @@ function sweptHair(){
 }
 export function portraitShapes(){
   return {
+    iron:figures.iron.shape,spliceHead:figures.iron.head,
     icarus:figures.icarus.shape,rest:figures.rest.shape,sweptHair:sweptHair(),
     skull:profile([[-.5,.018,.021,.073],[-.469,.035,.035,.065],[-.421,.051,.045,.048],[-.379,.062,.059,.036],
       [-.29,.066,.077,.019],[-.21,.069,.086,.009],[-.12,.076,.096,.003],[-.09,.079,.097,-.001],
@@ -399,7 +400,16 @@ export function portraits(b,key,u){
 
 // Register empty shapes with the renderer up front. It binds attributes only
 // when the corresponding instance first appears in the moving batch.
-const figures={icarus:{shape:new T.BufferGeometry()},rest:{shape:new T.BufferGeometry()}}
+const figures={
+  iron:{shape:new T.BufferGeometry(),head:new T.BufferGeometry()},
+  icarus:{shape:new T.BufferGeometry()},
+  rest:{shape:new T.BufferGeometry()}
+}
+export function poseConnectors(u){
+  if(!figures.iron.pose)return false
+  figures.iron.pose(u)
+  return true
+}
 const studies=moments.filter(({key})=>figures[key])
 const enabled=new URLSearchParams(globalThis.location?.search).get('figure')!=='0'
 portraits.prepare=function(seconds,active,repaint){
@@ -413,7 +423,7 @@ portraits.prepare=function(seconds,active,repaint){
     figure.repaint=active===key?repaint:null
     if(seconds<start-3||seconds>=stop+1)continue
     figure.request??=import('./figure.js')
-      .then(module=>module.loadFigure(key,figure.shape))
+      .then(module=>module.loadFigure(key,figure.shape,figure.head))
       .then(pose=>{
         figure.pose=pose
         const refresh=figure.repaint

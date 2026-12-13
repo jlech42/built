@@ -1,13 +1,28 @@
 import * as T from '../../../engine/renderer/three.js'
+import {during} from '../research/survey.js'
 
 // figure.py writes a little-endian header, RGBA palette, one dye index
 // per vertex, delta-coded XYZ in 1/20 mm and predicted triangle indices.
-export async function loadFigure(key,shape){
+export async function loadFigure(key,shape,head){
   const response=await fetch('empire-state/figure/'+key+'.bin')
   if(!response.ok)throw Error(key+' '+response.status)
   const data=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  // The splice stream ends with a second, rigid mesh in head coordinates.
+  // Reject a missing or corrupt head before the pair can enter the batch.
+  const {position,base,bytes}=decode(data,shape)
+  if(key==='iron'){
+    const tail=data.slice(bytes)
+    if(decode(tail,head).bytes!==tail.byteLength)throw Error('Invalid splice head')
+    return connectorPose(shape,position,base)
+  }
+  if(bytes!==data.byteLength)throw Error('Invalid figure length')
+  return (key==='rest'?seatedPose:swayPose)(shape,position,base)
+}
+
+function decode(data,shape){
   const [count,faces,colors]=new Uint32Array(data,0,3)
-  if(!count||!faces||!colors||colors>256||12+4*colors+7*count+12*faces!==data.byteLength)
+  const bytes=12+4*colors+7*count+12*faces
+  if(!count||!faces||!colors||colors>256||bytes>data.byteLength)
     throw Error('Invalid figure header')
   const palette=new Uint8Array(data,12,4*colors)
   const dye=new Uint8Array(data,12+palette.length,count)
@@ -32,7 +47,7 @@ export async function loadFigure(key,shape){
   shape.setAttribute('position',position)
   shape.setAttribute('textile',new T.BufferAttribute(fabric,4))
   shape.computeVertexNormals()
-  return (key==='rest'?seatedPose:swayPose)(shape,position,base)
+  return {position,base,bytes}
 }
 
 // Bend above the belt. Ease the elbow arcs into the shoulder motion,
@@ -93,6 +108,52 @@ function seatedPose(shape,position,base){
       position.array[i]=x+w*breathe*.005+head*(h*(x-.15)+k*(z-.17))+arm*(c*(x-.057)-s*(y-.332))
       position.array[i+1]=y+w*breathe*.003+arm*(s*(x-.057)+c*(y-.332))
       position.array[i+2]=z+head*(h*(z-.17)-k*(x-.15))
+    }
+    position.needsUpdate=true
+    shape.computeVertexNormals()
+  }
+}
+
+// The two halves of the splice study share a draw call. The standing man
+// leans over his planted glove, then looks up. The other man settles later
+// through his hips and shoulders, keeping both hands on the beam.
+function connectorPose(shape,position,base){
+  const standing=[],braced=[]
+  for(let i=0;i<base.length;i+=3){
+    const x=base[i],y=base[i+1],z=base[i+2]
+    if(y<-.59)continue
+    if(z<0){
+      const grip=smooth((Math.hypot(x+.4,y-.365,z+1.288)-.17)/.21)
+      const lean=grip*smooth((y+.52)/.98)
+      const head=smooth((y-.566)/.11)
+      const hand=smooth((z+.83)/.1)*smooth((.38-y)/.15)*smooth((.012-x)/.14)
+      standing.push([i,lean,head,hand])
+    }else{
+      const lift=smooth((y+.59)/.21)
+      const hips=smooth((z-.55)/.63)
+      braced.push([i,lift,hips])
+    }
+  }
+  let previous
+  return function pose(u){
+    if(previous===u)return
+    previous=u
+    const lean=1-during(u,.04,.43)+during(u,.7,1)
+    const turn=.15*lean+.32*during(u,.65,1),c=Math.cos(turn)-1,s=Math.sin(turn)
+    for(const [i,w,h,hand] of standing){
+      const x=base[i]+.216,y=base[i+1]-.693,z=base[i+2]+.843
+      const forward=.675*z-.738*x
+      const tilt=h*(c*forward-s*y)
+      position.array[i]=base[i]+(.068*w-.038*hand)*lean-.738*tilt
+      position.array[i+1]=base[i+1]+(.035*w-.057*hand)*lean+h*(c*y+s*forward)
+      position.array[i+2]=base[i+2]+.675*tilt
+    }
+    const lift=1-during(u,.18,.58)+during(u,.8,1)
+    const reach=1-during(u,0,.34)+.7*during(u,.69,.95)
+    for(const [i,w,hips] of braced){
+      position.array[i]=base[i]+w*(1-hips)*.031*reach
+      position.array[i+1]=base[i+1]+w*(.06*hips*lift+.021*(1-hips)*reach)
+      position.array[i+2]=base[i+2]+w*(.023*lift-.015*reach)
     }
     position.needsUpdate=true
     shape.computeVertexNormals()
