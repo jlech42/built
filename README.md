@@ -123,3 +123,9 @@ To check the package locally without publishing, run `node --run test` and
 `npx --yes cf@1.1.0 deploy dist --dry-run`. Keep the root rewrite in
 `website/public/_redirects` together with the literal HTML paths configured
 in `cloudflare.config.ts`.
+
+The build adds gzip copies of the bay and copper data and generates
+`model-data.js` with their sizes and SHA-256 checksums. Keep the original
+`.bin` URLs for older players. Static response headers come from
+`website/public/_headers`. The zone owner must enable **Always Use HTTPS**
+in Cloudflare. See [delivery checks](docs/production.md#cloudflare-delivery).

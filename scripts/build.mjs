@@ -2,6 +2,8 @@ import {copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {runInNewContext} from 'node:vm'
+import {createHash} from 'node:crypto'
+import {gzipSync} from 'node:zlib'
 import {icon} from '../engine/interface/icons.js'
 import {sharedHead} from '../website/shared-head.mjs'
 import {catalogues, archivePages, rightsPage} from '../website/archive.mjs'
@@ -37,6 +39,29 @@ for (const root of ['website','engine','library','projects']) collect(root)
 for (const name of ['cover.jpg','history.jpg','bay.jpg','steelworker.jpg','anton.ttf']) files.delete(name)
 const {pages:generated,players}=archivePages(await catalogues())
 generated.set('rights.html',rightsPage(readFileSync(files.get('rights.md'),'utf8')))
+
+// Ship explicit gzip payloads alongside the original URLs. Only the browser
+// module below and its checksums go into model-data.js, with no Node imports.
+const integrity = bytes => 'sha256-'+createHash('sha256').update(bytes).digest('base64')
+const models = {}
+for (const path of ['bay/ridges.bin','bay/shore.bin','bay/swell.bin','statue-of-liberty/copper.bin']) {
+  const raw = readFileSync(files.get(path))
+  const gzip = gzipSync(raw, {level:9})
+  generated.set(path+'.gz', gzip)
+  models[path] = {length:raw.length, raw:integrity(raw), gzip:integrity(gzip)}
+}
+async function modelData(path, compressed = typeof DecompressionStream === 'function') {
+  const {length, raw, gzip} = models[path]
+  const url = compressed ? path+'.gz' : path
+  const response = await fetch(url, {integrity:compressed ? gzip : raw})
+  if (!response.ok) throw Error(url+' '+response.status)
+  const body = compressed ? new Response(response.body.pipeThrough(new DecompressionStream('gzip'))) : response
+  const data = await body.arrayBuffer()
+  if (data.byteLength !== length) throw Error('Invalid length for '+url)
+  return data
+}
+generated.set('model-data.js', 'const models = '+JSON.stringify(models,null,2)+'\nexport '+modelData+'\n')
+
 for(const dest of generated.keys()){
   if(files.has(dest))throw Error('Duplicate output '+dest)
   files.set(dest,dest)
@@ -61,6 +86,7 @@ for (const [dest, src] of files) {
       .replace('<!-- built:planned -->', () => collection.planned)
       .replace('<!-- built:head -->', () => sharedHead(dest, html))
       .replaceAll('<!-- built:mark -->', inlineMark))
-  } else copyFileSync(src, path)
+  } else if (generated.has(dest)) writeFileSync(path, generated.get(dest))
+  else copyFileSync(src, path)
 }
 console.log('Built', files.size, 'files in dist/')
