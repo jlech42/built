@@ -30,7 +30,9 @@ for (const alias of ['built-mark.svg','empire-state/mark.svg']) {
 }
 const home=readFileSync(resolve(root,'index.html'),'utf8')
 assert.equal(home.match(/<nav [^>]+>(.*?)<\/nav>/s)[1].replace(/\s+</g,'<').trim(),
-  '<a href="#collection">Projects</a><a href="archive.html">Archive</a><button data-page="about">About</button>')
+  '<a href="#collection">Reconstructions</a><a href="archive.html">Archive</a><button data-page="about">About</button>')
+assert.match(home,/<a class="browse" href="empire-state.html">Rewind the Empire State Building<\/a>/)
+assert.match(home,/<a class="archive-link" href="#collection">Explore the collection<\/a>/)
 assert.match(home,/data-page="search" aria-label="Search projects"/)
 assert.deepEqual([...home.matchAll(/<section (?:id|class)="([^"]+)"/g)].map(m=>m[1]),
   ['hero','collection','discovery','archive','development'])

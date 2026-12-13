@@ -20,7 +20,7 @@ for(const id of ('strait proposal bonds contracts presidio marin hiller pier for
 for(const name of ['rights.html',...built.pages.keys()]){
   const html=read(name)
   assert.equal(html.match(/<nav aria-label="Main">(.*?)<\/nav>/s)[1],
-    '<a href="./#collection">Projects</a><a href="archive.html">Archive</a><a href="./#about">About</a>',name)
+    '<a href="./#collection">Reconstructions</a><a href="archive.html">Archive</a><a href="./#about">About</a>',name)
   assert.match(html,/<a href="rights.html">Rights and credits<\/a>/)
   assert.doesNotMatch(html,/href="rights.md"|data-page="(?:atlas|timeline)"|id="filter"/)
 }

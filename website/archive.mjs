@@ -88,7 +88,7 @@ function page(title,description,content){
 </head>
 <body>
 <header><a class="wordmark" href="./"><!-- built:mark -->Built by Humans</a>
-<nav aria-label="Main"><a href="./#collection">Projects</a><a href="archive.html">Archive</a><a href="./#about">About</a></nav></header>
+<nav aria-label="Main"><a href="./#collection">Reconstructions</a><a href="archive.html">Archive</a><a href="./#about">About</a></nav></header>
 <main>${content}</main>
 <footer><a href="archive.html#records">Browse the archive</a><a href="rights.html">Rights and credits</a></footer>
 </body></html>`

@@ -6,7 +6,7 @@ function highlights(){
   const media=matchMedia('(prefers-reduced-motion: reduce)')
   const phone=matchMedia(shots[0].querySelector('source').media)
   const filename=i=>'reel/'+shots[i].dataset.film+(phone.matches?'-phone':'')
-  const toggle=$('toggle')
+  const toggle=$('toggle'),browse=document.querySelector('.browse')
   const pause=icon('M7 5h3v14H7zM15 5h3v14h-3z','currentColor')
   const cues=[{project:1,year:1930},{project:0,year:1936},{project:6,year:1886}]
   let current=0,visible=false,wantsPlay=!media.matches&&!navigator.connection?.saveData
@@ -54,7 +54,8 @@ function highlights(){
       button.style.setProperty('--played','0%')
     })
     const {project,year}=cues[index]
-    $('scene').href=pageFor(project)
+    browse.href=$('scene').href=pageFor(project)
+    browse.textContent='Rewind the '+name(project)
     $('scene').innerHTML='<cite>'+name(project)+'</cite><span>'+year+'</span>'
     sync()
   }

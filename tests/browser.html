@@ -40,7 +40,7 @@ async function test(){
   const home = frame.contentDocument
   await until(()=>home.querySelector('#hero img')?.naturalWidth,'Homepage artwork')
   check(home.querySelector('.intro') && home.querySelector('#hero img').naturalWidth, 'Homepage')
-  const checkNav=doc=>check([...doc.querySelectorAll('header nav > *')].map(el=>el.textContent).join()==='Projects,Archive,About','Main navigation')
+  const checkNav=doc=>check([...doc.querySelectorAll('header nav > *')].map(el=>el.textContent).join()==='Reconstructions,Archive,About','Main navigation')
   checkNav(home)
   checking('Homepage About dialog')
   home.querySelector('nav [data-page="about"]').click()
@@ -54,10 +54,12 @@ async function test(){
   const toggle=home.getElementById('toggle')
   if(toggle.getAttribute('aria-label')==='Pause highlights')toggle.click()
   const highlights=home.querySelectorAll('#reel-nav button')
+  const browse=home.querySelector('.browse')
   check(highlights.length===3,'Film controls')
   for(const [index,page] of [playable[1],playable[0],playable[2]].entries()){
     highlights[index].click()
     check(home.getElementById('scene').getAttribute('href')===page,'Film caption opens the correct project')
+    check(browse.getAttribute('href')===page&&browse.textContent==='Rewind the '+home.querySelector('#scene cite').textContent,'Rewind link matches film')
     check(home.querySelector('#hero .active video').paused,'Manual selection respects pause')
   }
   const comparisons=home.querySelectorAll('#plates button')

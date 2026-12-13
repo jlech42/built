@@ -34,7 +34,7 @@ const set=(selector,value)=>{
 async function run(){
   await until(()=>get(project),'Collection entry')
   await until(()=>get(project+' img').naturalWidth,'Artwork')
-  check(all('nav > *').map(el=>el.textContent).join()==='Projects,Archive,About','Main navigation')
+  check(all('nav > *').map(el=>el.textContent).join()==='Reconstructions,Archive,About','Main navigation')
   check(!get('#filter,#choices,[data-filter],[data-page="atlas"],[data-page="timeline"]'),'Removed controls')
   check(all('#cards a.card').length===3&&all('#development li').length===9,'Playable cards and development list')
   act('nav [data-page="about"]')
