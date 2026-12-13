@@ -38,7 +38,7 @@ export function liftState(s){
    // Only the last metre of this lift is shown. Pause at the same
    // standoff on both sides of the section, including in Orbit.
    const seconds=116+phase*3
-   phase=.52*ramp(seconds,116,jointStart-.075)+.48*ramp(seconds,jointEnd+.075,119)
+   phase=.52*ramp(seconds,116,jointStart-.24)+.48*ramp(seconds,jointEnd+.24,119)
  }
  const rise=1-smooth(ramp(phase,0,summer?.5:.62))
  // Leave room for the worker to guide the lower edge before swinging in.

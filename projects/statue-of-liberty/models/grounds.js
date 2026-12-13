@@ -93,7 +93,18 @@ export function fleet(count,outer){
      block(i*length/9,.27,0,length/8,1.8,w,dark)
      block(i*length/9,1.2,0,length/8,.2,w+.08,paint)
    }
-   if(j%3===2){
+   if(!outer&&j%5===1){
+     // Low lighters with timber cargo and crossing spars (T4).
+     block(0,1.37,0,length*.82,.24,3.05,0x765233)
+     for(let k=-2;k<=2;k++){
+       block(k*1.72,2,0,1.59,1.12,2.24,0xa57447)
+       block(k*1.72,2.05,0,.12,1.18,2.33,0x573c26)
+     }
+     block(0,6.4,0,.2,10.6,.2,dark)
+     bar(pt(.1,2.87,0),pt(5.6,7.63,0),.17,dark)
+     bar(pt(0,11.68,0),pt(5.6,7.63,0),.073,dark)
+     bar(pt(0,11.68,0),pt(-6,1.48,0),.062,dark)
+   }else if(j%3===2){
      block(0,6.8,0,.14,13,.14,dark)
      for(let k=0;k<14;k++){
        block(-k*.18,12.33-k*.75,0,.22+k*.34,.76,.065,j%2?0xf3e7d3:0xb0967c)
@@ -110,19 +121,34 @@ export function fleet(count,outer){
      block(-1,5.4,0,1.34,5,1.34,dark)
      block(-1,7,0,1.4,.68,1.4,0xd49956)
      block(length*.31,5.5,0,.18,9,.18,dark)
+     bar(pt(length*.31,10),pt(-length*.43,1.31),.065,dark)
+     bar(pt(length*.31,10),pt(length*.46,1.35),.055,dark)
+     if(!outer){
+       block(3.41,2.27+1.87*decks,0,2.71,1.25,2.44,paint)
+       block(3.41,3.01+1.87*decks,0,3.04,.22,2.71,dark)
+       for(let k=0;k<3;k++)block(2.58+k*.81,2.55+1.87*decks,0,.55,.54,2.53,dark)
+       for(const s of [-1,1]){
+         const h=2+1.87*decks
+         block(0,h+.45,s*2,length*.77,.085,.085,dark)
+         for(let k=-4;k<=4;k++)block(k*length*.093,h,s*2,.073,.94,.073,dark)
+       }
+     }
      if(outer)for(let k=0;k<8;k++){
        block(length*.31-k*1.56,9.33-k*.4,0,.82,.53,.08,[0xbf3924,0xf9e2b9,0x344964][k%3])
      }
    }
-   for(const s of [-1,1])bar(pt(-length*.43,.08,s*1.46),pt(-length*1.32,.06,s*6),.19,0xc2ccbd)
+   for(const s of [-1,1])for(let k=0;k<5;k++){
+     const wake=t=>pt(-length*(.22+t*.265),.078,s*(length*.13+t*.82+.2*Math.sin(j+t)))
+     bar(wake(k),wake(k+.88),.24-.03*k,0xa0ada2)
+   }
  }
  const result=finish()
  result.receiveShadow=true
  return result
 }
 
-export function grounds(scene,figure,grain){
- const salute=reception(scene,figure)
+export function grounds(scene,figure,grain,visitors=figure){
+ const salute=reception(scene,visitors)
  const supply=stock(),boats=fleet(29,false),parade=fleet(129,true)
  weather(supply,grain,.5,.82)
  supply.receiveShadow=supply.castShadow=true
@@ -147,16 +173,16 @@ export function grounds(scene,figure,grain){
    [-2.1,2.72],[4.34,1.2],[5.98,-1.6],
    [-5.88,3.68],[-4.12,-1.94],[6.12,2.52]]
  const staging=crowd(figure,posts.length,j=>[posts[j][0],6+6*Math.floor(j/3)+.07,7.04+.27*Math.sin(j*4),posts[j][1]])
- const guests=crowd(figure,186,j=>{
+ const guests=crowd(visitors,186,j=>{
    const a=j*2.4,r=18+9*Math.sin(j*1.21)**2
    return [r*Math.cos(a),.1,r*Math.sin(a),-a-Math.PI/2]
  })
  const dock=crowd(figure,23,j=>[j%2?1.9:-1.8,.49,62+j*1.51,j*.4])
  scene.add(supply,boats,parade,yard,staging,guests,dock)
- return (s,time,intro,wide,portrait)=>{
+ return (s,time,intro,wide,portrait,onDeck)=>{
    supply.visible=yard.visible=s.paris
    beds.visible=s.paris&&s.t<1882.82
-   staging.visible=s.paris&&s.scaffold>.46
+   staging.visible=!onDeck&&s.paris&&s.scaffold>.46
    staging.count=3*Math.floor(Math.min(30,s.t<1882.82?29:45*s.scaffold)/6)
    guests.visible=parade.visible=s.i===18&&!intro
    dock.visible=s.i===8||guests.visible

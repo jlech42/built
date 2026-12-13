@@ -6,8 +6,8 @@ export const chapters=[
  [1876.5,8,'Philadelphia · 1876','A hand in the air','The right hand and torch travel to Philadelphia. Visitors to the Centennial Exhibition can climb into the torch before the body exists.'],
  [1878.45,8,'Paris · 1878','Face to face','At the Paris exposition, visitors stand beneath Liberty’s head and shoulders. The seven rays of her crown reach out over the path.'],
  [1881,9,'Paris · 1881–83','Inside the robe','In the workshop yard, timber scaffolding surrounds a rising iron pylon. Gustave Eiffel’s frame carries the weight of the copper.'],
- [1883,9,'Paris · 1883–84','Fitting the skin','The timber decks give workers access to the folds of the robe. Compare the earlier yard photograph to find the head and torch still waiting below.'],
- [1884.51,7,'Paris · July 4, 1884','A gift, assembled','France formally presents the statue to the United States. Now the workers have to take it apart.'],
+ [1883,11,'Paris · 1883–84','Fitting the skin','The timber decks give workers access to the folds of the robe. Compare the earlier yard photograph to find the head and torch still waiting below.'],
+ [1884.51,5,'Paris · July 4, 1884','A gift, assembled','France formally presents the statue to the United States. Now the workers have to take it apart.'],
  [1885.04,7,'France · 1885','Packed for sea','The workshop dismantles the figure in sections. The parts are packed into 214 wooden cases for the voyage to New York.'],
  [1885.37,7,'Atlantic Ocean · 1885','Across the Atlantic','The French ship Isère carries the dismantled monument across the Atlantic. In New York, its pedestal is still unfinished.'],
  [1885.458,8,'Bedloe’s Island · June 17, 1885','A waiting island','The Isère reaches New York. The statue must wait in storage while donations from readers of Joseph Pulitzer’s newspaper help pay for the unfinished pedestal.'],
@@ -33,12 +33,12 @@ export function stage(p){
  const t=clock.at(p), i=chapters.findLastIndex(([start])=>t>=start-1e-8)
  const ny=i>=8, paris=i>=3&&i<=6
  const frame=ny?.72*ramp(t,1886.34,1886.44)+.28*ramp(t,1886.44,1886.5):ramp(t,1881,1883.55)*(1-ramp(t,1885.18,1885.36))
- const scaffold=paris?1-ramp(t,1884.38,1884.5)+ramp(t,1884.96,1885.08)-ramp(t,1885.26,1885.36):0
+ const scaffold=paris?1-ramp(t,1884.46,1884.505)+ramp(t,1884.96,1885.08)-ramp(t,1885.26,1885.36):0
  const u=ramp(t,chapters[i][0],chapters[i+1]?.[0]??1886.83)
  // Hold the completed torch for the pullback after the tackle clears.
  const skin=ny
    ? Math.min(1,.82*ramp(t,1886.5,1886.77)+.22*ramp(t,1886.77,1886.80))
-   : ramp(t,1881.5,1884.41)*(1-ramp(t,1885.04,1885.24))
+   : ramp(t+.30*ramp(t,1883,1884.1),1881.5,1884.41)*(1-ramp(t,1885.04,1885.24))
  const veil=i===17?ramp(u,0,.2):i===18?1-ramp(u,.08,unveil):0
  return {i,t,u,veil,ny,paris,frame,skin,scaffold,base:ny?.52+.48*ramp(t,1885.458,1886.304):0}
 }

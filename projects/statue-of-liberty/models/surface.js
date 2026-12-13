@@ -1,3 +1,4 @@
+import {workedCopper} from './copper.js'
 import * as T from '../../../engine/renderer/three.js'
 import {kit} from './site.js'
 import {refine} from './ornament.js'
@@ -79,12 +80,12 @@ export function surface(data){
      return candidates.sort((a,b)=>score(a)-score(b))[0].slice(0,3)
    })
  })
- const values={ceiling:{value:50},course:{value:new T.Vector2(0,50)},fastened:{value:1},skin:{value:1},part:{value:0},cut:{value:0},bay:{value:-1},shift:{value:new T.Vector3()},assembled:{value:0},wet:{value:0}}
- const mat=new T.MeshStandardMaterial({vertexColors:true,color:0xcb7848,roughness:.48,metalness:.54,side:T.DoubleSide})
+ const values={openHead:{value:0},ceiling:{value:50},course:{value:new T.Vector2(0,50)},fastened:{value:1},skin:{value:1},part:{value:0},cut:{value:0},bay:{value:-1},shift:{value:new T.Vector3()},assembled:{value:0},wet:{value:0}}
+ const mat=new T.MeshStandardMaterial({vertexColors:true,color:0xb96940,roughness:.57,metalness:.61,side:T.DoubleSide})
  mat.onBeforeCompile=s=>{
    Object.assign(s.uniforms,values)
    s.vertexShader=`attribute vec4 panelData; attribute vec2 edge;
-   uniform float skin,part,cut,bay,assembled;
+   uniform float openHead,skin,part,cut,bay,assembled;
    uniform vec3 shift;
    varying float travelling; varying vec3 localP; varying vec2 lip;
    `+s.vertexShader.replace('#include <begin_vertex>',`
@@ -101,7 +102,7 @@ export function surface(data){
       bool moving=selected && abs(panelData.w-bay)<.1;
       bool present=selected ? panelData.w<=bay : panelData.x<=skin;
       if(moving){transformed+=shift; travelling=1.;}
-      if(!present || (cut>0. && panelData.z>-.9 && panelData.z<1.25))transformed=vec3(0.);
+      if((openHead>.5 && panelData.y>1.5) || !present || (cut>0. && panelData.z>-.9 && panelData.z<1.25))transformed=vec3(0.);
     }`)
    s.fragmentShader=`varying float travelling; varying vec3 localP; varying vec2 lip; uniform float wet,part,fastened,ceiling; uniform vec2 course;
    float hash(vec2 v){
@@ -140,15 +141,13 @@ export function surface(data){
      float level=(localP.y-course.x)/(course.y-course.x);
      head=smoothstep(0.,.06,fastened-.94*level);
    }
-   diffuseColor.rgb*=vec3(1.)+vec3(.21,.32,.38)*brushed+.115*dents;
+   diffuseColor.rgb*=vec3(1.)+vec3(.12,.19,.26)*brushed+.045*dents;
    diffuseColor.rgb*=1.+clamp(.025/aa,0.,1.)*(mix(-.84,.42,head)*rivet-.49*seam);
    `).replace('#include <roughnessmap_fragment>',`
     #include <roughnessmap_fragment>
-    roughnessFactor+=brushed*.115+dents*.085-wet*.12;
-   `).replace('#include <normal_fragment_maps>',`
-    #include <normal_fragment_maps>
-    normal=normalize(normal+vec3(dents,brushed,0.)*.066);
+    roughnessFactor+=brushed*.065+dents*.028-wet*.065;
    `)
+   workedCopper(s)
  }
  const mesh=new T.Mesh(geo,mat)
  return {mesh,values,fittings,armature:armature(points)}

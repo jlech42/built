@@ -24,9 +24,26 @@ export function kit(){
  return {box,bar,finish}
 }
 const dark=0x443930, iron=0x48332a, oak=0x985a2d
+// Four elevations, in order +X, +Z, -X, -Z. Reach in replica metres
+// at three-metre intervals, inferred from E and the robe envelope.
+const reaches=[
+ [3.05,3.35,3.69,4.04,4.18,4.06,3.88,3.64,2.92],
+ [2.36,2.16,2.68,3.45,3.82,3.94,3.76,3.23,2.53],
+ [2.86,2.84,2.95,2.97,3.08,3.04,3.4,3.52,3.12],
+ [2.19,2.34,2.18,2.2,2.53,2.4,2.88,2.87,2.41]
+]
+export function outrigger(face,n,side){
+ const y=3*n,span=(2.05-.037*y)*side*.83
+ const reach=reaches[face][n]*(face<2?1:-1)
+ return face%2?[span,y,reach-.04*y]:[reach,y,span-.04*y]
+}
 export function pylon(){
  const {box,bar,finish}=kit()
- const corner=(i,y)=>[Math.sign(Math.cos(i*Math.PI/2+.75))*(2.05-y*.037),y,Math.sign(Math.sin(i*Math.PI/2+.75))*(2.05-y*.037)-.04*y]
+ // The last return draws in under the neck, behind the forward fold.
+ const corner=(i,y)=>{
+   const r=y>=27?.53:2.05-y*.037
+   return [Math.sign(Math.cos(i*Math.PI/2+.75))*r,y,Math.sign(Math.sin(i*Math.PI/2+.75))*r-(y>=27?1.59:.04*y)]
+ }
  for(let n=0;n<10;n++){
    const y=n*3
    for(let i=0;i<4;i++){
@@ -40,32 +57,38 @@ export function pylon(){
      for(const k of [-1,1])for(const dy of [-.12,.12])
        box(a[0]+k*.16,y+dy,a[2]+.29,.062,.062,.06,0x986f50)
      bar(a,d,.088,dark);bar(b,c,.088,dark)
-     if(y<24){
-       let prev
-       for(let k=0;k<=6;k++){
-         const angle=(i+k/6)*Math.PI/2+.78,r=3.67-y*.049
-         const pt=[r*Math.cos(angle),y,r*Math.sin(angle)-.04*y]
-         if(y<21)bar(pt,[pt[0]*.96,y+3,pt[2]*.96-.12],.052,iron)
-         if(prev)bar(prev,pt,.065,iron)
-         else bar(a,pt,.1,iron)
-         prev=pt
+     if(n<8){
+       const ledge=(level,side)=>outrigger(i,level,side)
+       for(const side of [-1,1]){
+         const near=ledge(n,side),far=ledge(n+1,side)
+         const heel=i%2?[side*Math.abs(a[0]),y,a[2]]:[a[0],y,side*Math.abs(a[0])-.04*y]
+         // Diagonal knees and horizontal ties run back to the legs,
+         // independently of the lighter strips following the copper.
+         bar(heel,near,.104,iron)
+         bar(heel,far,.099,dark)
+         bar(near,far,.072,0x674333)
+         if(n===7){
+           const head=i%2?[side*Math.abs(c[0]),y+3,c[2]]:[c[0],y+3,side*Math.abs(c[0])-.04*(y+3)]
+           bar(head,far,.108,iron)
+         }
        }
+       bar(ledge(n+1,-1),ledge(n+1,1),.079,iron)
      }
    }
    for(let k=0;k<16;k++){
-     let a=(16*n+k)*.38
-     box(.67*Math.cos(a),y+k*3/16,-.04*y+.67*Math.sin(a),1.34,.07,.31,dark,-a)
+     const a=(16*n+k)*.38,r=n===9?.44:.67
+     box(r*Math.cos(a),y+k*3/16,(n===9?-1.59:-.04*y)+r*Math.sin(a),2*r,.07,.31,dark,-a)
    }
  }
  // An inferred contour cage carries the unfinished head above the neck.
- const rings=[[26,1.04],[28,1.12],[29.8,1.62],[31.4,1.55],[32.6,.88]]
- const point=([h,r],i)=>[.32+r*Math.cos(i*Math.PI/6),h,-1.44+r*Math.sin(i*Math.PI/6)]
+ const rings=[[26,.96],[27.5,.92],[28.4,1.04],[29.4,1.69],[30.4,1.82],[31.38,1.72],[32.12,1.38],[32.65,.81],[32.86,.19]]
+ const point=([h,r],i)=>[.32+r*Math.cos(i*Math.PI/6),h,-1.59+1.13*r*Math.sin(i*Math.PI/6)]
  rings.forEach((ring,j)=>{
    for(let i=0;i<12;i++){
      const a=point(ring,i)
      bar(a,point(ring,i+1),.071,iron)
      if(j)bar(a,point(rings[j-1],i),.068,dark)
-     if(j===2&&i%3===0)bar(a,[0,29.8,-1.2],.092,dark)
+     if((j===3||j===4)&&i%3===0)bar(a,[0,29.75,-1.2],.092,dark)
    }
  })
  const path=[[0,21,-1],[-4.9,26,-1],[-5,31,0],[-5.55,36,3],[-6,41,4.5]]
@@ -80,6 +103,21 @@ export function pylon(){
    }
    bar(shift(path[i-1],-s),shift(path[i],s),.08,dark)
  }
+ return finish()
+}
+// Paired spars above the shoulders after pre10. The engraving does
+// not locate the pivots, guys or individual hauling lines.
+export function highRig(){
+ const {bar,box,finish}=kit()
+ const left=[-3.82,35.71,1.34],right=[4.66,36.61,1.92]
+ for(const [top,heel,end] of [[left,[.96,27,-2.14],[-2.67,21,3.42]],[right,[-1.06,26,-2.32],[4.5,20,1.77]]]){
+   bar(heel,top,.156,oak)
+   bar(top,[top[0]*.28,21,-4.81],.039,dark)
+   bar(top,end,.045,dark)
+   box(...top,.28,.42,.25,dark)
+   box(...end,.21,.39,.2,oak)
+ }
+ bar(left,right,.036,dark)
  return finish()
 }
 export function scaffold(){
@@ -143,6 +181,16 @@ export function scaffold(){
    const x=h%12?-4.9:3.9
    for(let i=0;i<4;i++)box(x,h+.14+i*.142,8.12+i*.04,3.6-i*.13,.136,.58,oak+i*0x090805)
  }
+ // Raised platform and inclined lattice boom above the working decks.
+ for(const x of [-8.8,-8.28])bar([x,30,6],[x-4.8,40,6],.132,iron)
+ for(let j=0;j<16;j++){
+   const point=k=>[-8.8+(k%2)*.52-k*.3,30+k*.625,6]
+   bar(point(j),point(j+1),.081,dark)
+ }
+ bar([-13.6,40,6],[-4,35,6],.047,dark)
+ bar([-13.6,40,6],[-13.6,29,6],.042,dark)
+ box(-13.6,29,6,.26,.5,.26,dark)
+ for(let k=0;k<8;k++)box(-6.15,39,6+k*.4,8.4,.19,.39,k%2?oak:0x834e2a)
  // Narrow staging around the arm with bearing planks on each return.
  for(let y=36;y<45;y+=3){
    for(const x of [-9,-3])for(const z of [-3,9]){
@@ -256,7 +304,7 @@ export function crates(){
  }
  return finish()
 }
-export function harbor(){
+export function lowShore(){
  const {box,bar,finish}=kit()
  // A low, pre-skyscraper waterfront in the haze.
  for(let i=0;i<640;i++){
@@ -286,28 +334,94 @@ export function harbor(){
  return finish()
 }
 
-export function visitors(geometry,fair=false){
- const dye=geometry.attributes.textile
- const color=[]
- for(let i=0;i<dye.count;i++){
-   const scale=1-.91*dye.getW(i)
-   color.push(dye.getX(i)*scale,dye.getY(i)*scale,dye.getZ(i)*scale)
+export function harbor(){
+ const {box,bar,finish}=kit()
+ // Leave open water between the landfalls. Separate low quays in
+ // front, the warehouses and a softer ridge farther away. These are
+ // compressed distances and anonymous profiles, not a surveyed panorama.
+ for(let j=-96;j<=96;j++){
+   const a=j*.021
+   const town=Math.exp(-(((a-.49)/.51)**2))
+   const r=660+54*Math.sin(6*a)+32*Math.cos(14*a)
+   const facade=(x,y,z,w,h,d,c)=>box(x*Math.cos(a)-(r+z)*Math.sin(a),y,-x*Math.sin(a)-(r+z)*Math.cos(a),w,h,d,c,a)
+   const ridge=11+16*Math.cos(6*a)**2+18*town
+   facade(0,ridge/2-4,124,26,ridge,90,0x4b5148)
+   facade(0,-1,26,19,4,74,0x625747)
+   if(town<.02&&Math.sin(8*a)>.1)continue
+   const h=4+(5+18*town)*(.37+.63*Math.cos(j*1.91)**4)
+   facade(0,h/2-2,1,13,h,19,j%2?0x694335:0x845940)
+   facade(0,h-2,1,13.6,.84,19.5,0x382f2d)
+   if(j%4===0)facade(3,h+2,0,1.32,13,1.32,0x513126)
+   if(j%3===0){
+     const depth=20+29*Math.cos(j*7)**2
+     facade(0,-1,-depth/2,11,3,depth,0x4b3728)
+     facade(0,1.8,-depth/2,9,3.1,depth*.82,0x947049)
+     if(j%2===0){
+       const top=15+13*Math.sin(j*.37)**2
+       facade(0,top/2,-depth, .54,top,.54,0x423326)
+       for(let k=0;k<3;k++)facade(0,top-3-4*k,-depth,7+3*k,.38,.38,dark)
+       const at=(x,y)=>[x*Math.cos(a)-(r-depth)*Math.sin(a),y,-x*Math.sin(a)-(r-depth)*Math.cos(a)]
+       for(const sign of [-1,1])bar(at(0,top),at(sign*8,0),.18,dark)
+     }
+   }
+   if([4,15,49,-17].includes(j)){
+     facade(0,13,13,7,34,8,0x56483d)
+     for(let k=0;k<13;k++)facade(0,30+k*1.33,13,7-k*.5,1.46,7-k*.5,0x343339)
+   }
  }
- geometry.setAttribute('color',new T.Float32BufferAttribute(color,3))
- const group=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({vertexColors:true}),36)
- for(let i=0;i<36;i++){
+ return finish()
+}
+
+// The distant figures use the same shared silhouettes as the collection.
+// Shorten the brim into a peak, darken trousers and roll up sleeves.
+export function trades(geometry){
+ const {position:p,textile:dye,joint}=geometry.attributes
+ const colors=[]
+ for(let j=0;j<p.count;j++){
+   const y=p.getY(j),x=p.getX(j),z=p.getZ(j)
+   let scale=1-dye.getW(j)*(y<.95?.935:.45)
+   if(y>=1.707-1e-5&&dye.getW(j)>.15){
+     const peak=y<1.732
+     p.setXYZ(j,x*(peak&&x>0?.92:.81),1.7+(y-1.707)*.84,z*(peak?.55:.92))
+     scale=.09
+   }
+   if(joint.getX(j)===2&&y<1.18)colors.push(.5,.22,.11)
+   else colors.push(dye.getX(j)*scale,dye.getY(j)*scale,dye.getZ(j)*scale)
+ }
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geometry.computeVertexNormals()
+ return geometry
+}
+
+export function visitors(clothes,fair=false){
+ const count=fair?23:36,group=new T.Group()
+ const models=[clothes.coat,clothes.longcoat,clothes.suit].map(geometry=>{
+   const dye=geometry.attributes.textile
+   const color=[]
+   for(let i=0;i<dye.count;i++){
+     const scale=1-.865*dye.getW(i)
+     color.push(dye.getX(i)*scale,dye.getY(i)*scale,dye.getZ(i)*scale)
+   }
+   geometry.setAttribute('color',new T.Float32BufferAttribute(color,3))
+   const batch=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({vertexColors:true}),Math.ceil(count/3))
+   batch.count=0;batch.castShadow=true;group.add(batch)
+   return batch
+ })
+ for(let i=0;i<count;i++){
+   const batch=models[i%3]
    const o=new T.Object3D(),a=i*2.4,r=6.5+(i%7)*1.15
    o.position.set(r*Math.cos(a),0,r*Math.sin(a))
    o.rotation.y=Math.PI-a
    if(fair){
      // Small knots along the edging with a clear approach to the door.
-     const yaw=[-.89,-.47,.24,1.35,1.84,2.59,3.6,4.48,5.08][i>>2]+.093*(i%4)
-     const radius=7.89+.62*(i%2)+.19*Math.sin(i)
+     const yaw=[-.96,-.43,.23,1.35,1.95,2.59,3.6,4.48][Math.floor(i/3)]+.106*(i%3)
+     const radius=7.63+1.31*Math.sin(i*7)**2+.37*Math.sin(i)
      o.position.set(.4+radius*Math.sin(yaw),0,radius*Math.cos(yaw)-.8)
-     o.rotation.y=Math.PI+yaw+.5*Math.sin(i*7)
+     o.rotation.y=Math.PI+yaw+1.08*Math.sin(i*7)
+     batch.setColorAt(batch.count,new T.Color([0xf1ddb9,0xa4bac4,0xedb490,0xffffff][i%4]))
    }
-   o.scale.setScalar(.91+.11*Math.sin(i*13)**2)
-   o.updateMatrix();group.setMatrixAt(i,o.matrix)
+   o.scale.setScalar(fair&&i%7===1?.7:.91+.11*Math.sin(i*13)**2)
+   o.updateMatrix();batch.setMatrixAt(batch.count++,o.matrix)
  }
  group.castShadow=true
  return group
@@ -316,7 +430,7 @@ export function visitors(geometry,fair=false){
 export function workshop(){
  const {box,bar,finish}=kit()
  for(let i of [-1,1]){
-   const x=i*15
+   const x=i===1?15:-16.4
    if(i===1){
      // Lean-to along the service lane, with projecting eaves and stock.
      for(let j=0;j<8;j++){
@@ -388,6 +502,22 @@ export function cutStone(){
      box(-outer+.335,y,u+.335,.67,h-.012,w-.017,c)
    }
  }
+ // Step the cut back below each bearing. The inner face continues
+ // into the uncut return at -3.45, exposing the ties between levels.
+ for(const y of levels)for(const side of [-1,1]){
+   const course=(u,v,height,depth,length,thickness,color)=>{
+     if(side===1)box(u,height,v,depth,thickness,length,color)
+     else box(v,height,u,length,thickness,depth,color)
+   }
+   const depth=y===levels[0]?1.92:1.12
+   for(let j=0;j<4;j++){
+     const end=2.65-j*(j+1)*.35,length=end+3.45
+     const top=y-.33-j*.47
+     course(3.45+depth/2,end-length/2,top-.235,depth,length,.47,0x857460)
+     // Shallow joints on the exposed edge of the section.
+     course(3.45+depth/2,end+.004,top-.451,depth,.01,.036,0x554b42)
+   }
+ }
  return finish()
 }
 
@@ -397,7 +527,10 @@ export function anchors(){
  const [low,high]=levels
  for(const x of [-2.05,2.05])for(const z of [-2.05,2.05]){
    box(x,(low+high)/2,z,.24,high-low,.24,iron)
-   box(x,(high+plinth)/2,z,.34,plinth-high,.34,iron)
+   box(x,(high+plinth)/2,z,.38,plinth-high,.38,iron)
+   box(x,plinth-.1,z,1.06,.2,1.06,0x48342a)
+   for(const dx of [-.354,.354])for(const dz of [-.354,.354])
+     box(x+dx,plinth-.06,z+dz,.115,.32,.115,0xa0764e)
    for(const y of levels){
      box(x,y,z,.79,.87,.79,0x402e26)
      for(const dy of [-.46,.46]){

@@ -10,12 +10,12 @@ import {transport} from './crossing.js'
 import {gallery} from './ornament.js'
 import {atelier} from './atelier.js'
 import {masonry,fastening} from './masonry.js'
-import {benchShot,liftShot,harborShot,placeParts,yardShot,pylonShot,shoulderShot} from '../cinematography/work.js'
-import {saddle,placeSection} from './saddle.js'
-import {hoist} from './hoist.js'
+import {benchShot,liftShot,harborShot,parisShot,crossingShot,placeParts,yardShot,pylonShot,shoulderShot,finisherShot,interiorShot} from '../cinematography/work.js'
+import {saddle,jointShot} from './saddle.js'
+import {hoist,plankLift} from './hoist.js'
 import {surface} from './surface.js'
-import {finishers} from './finishing.js'
-import {ropeWork,inHold,jointStudy,jointProgress} from '../construction/studies.js'
+import {finishers,insideFinish} from './finishing.js'
+import {insideWork,ropeWork,ropeDetail,deckWork,inHold,jointStudy,jointProgress} from '../construction/studies.js'
 export {studyCaption} from '../construction/studies.js'
 import {stage,ramp,stoneSeat} from '../construction/sequence.js'
 
@@ -47,13 +47,17 @@ export async function world(canvas){
  Object.assign(sun.shadow.camera,{left:-38,right:38,top:42,bottom:-42,near:1,far:164})
  sun.shadow.normalBias=.035
  sun.shadow.bias=-.00024
- const shop=atelier(scene,grain)
+ const clothes=wardrobe(),workers=site.trades(clothes.fedora)
+ const shop=atelier(scene,grain,workers)
  const detail=saddle(stoneTex)
+ detail.position.y=160
  scene.add(detail)
- const clothes=wardrobe()
- const people=site.visitors(clothes.coat),fair=site.visitors(clothes.coat,true)
+ const people=site.visitors(clothes),fair=site.visitors(clothes,true)
  scene.add(fair)
  const trees=grove(),brush=grove(true),park=site.exhibition(),pier=site.pier(),anchors=site.anchors(),veil=curtain(),rain=shower(scene)
+ const span=site.highRig()
+ span.position.y=site.plinth
+ scene.add(span)
  const crane=site.traveler()
  scene.add(brush,trees,park,pier,anchors,veil,crane)
  const apron=new T.Mesh(new T.BoxGeometry(11.9,.26,11.9),new T.MeshStandardMaterial({color:0x978673}))
@@ -62,7 +66,7 @@ export async function world(canvas){
  const mason=masonry(scene),bolt=fastening(scene)
  const block=new T.Mesh(new T.BoxGeometry(1.36,.60,.99),new T.MeshStandardMaterial({color:0xc1b29c}))
  const winchCable=new T.Mesh(new T.CylinderGeometry(.04,.04,1,8),new T.MeshStandardMaterial({color:0x302c29}))
- const crew=new T.InstancedMesh(clothes.coat,new T.MeshStandardMaterial({vertexColors:true}),5)
+ const crew=new T.InstancedMesh(workers,new T.MeshStandardMaterial({vertexColors:true}),5)
  const posture=new T.Object3D()
  for(let k=0;k<5;k++){
    posture.position.set(k%2?1.55:-1.7,.02,3.05-k*1.55)
@@ -76,13 +80,14 @@ export async function world(canvas){
  const sheds=site.workshop()
  sheds.castShadow=sheds.receiveShadow=true
  scene.add(sheds)
- const harbor=site.harbor(),surroundings=grounds(scene,clothes.coat,grain)
- scene.add(harbor)
+ const harbor=site.harbor(),low=site.lowShore(),surroundings=grounds(scene,workers,grain,clothes.longcoat)
+ scene.add(harbor,low)
  const {mesh,values,fittings,armature}=surface(buf)
  scene.add(armature)
  const ribs=new T.Plane(new T.Vector3(0,-1,0),0)
  armature.material.clippingPlanes=[ribs]
- const dress=finishers(scene)
+ const dress=finishers(scene),tap=insideFinish(scene)
+ const haul=plankLift(scene)
  const animateLift=hoist(scene,values,fittings)
  const surfaceProgram=mesh.material.onBeforeCompile
  const ornaments=[gallery(true),gallery()]
@@ -97,11 +102,14 @@ export async function world(canvas){
    spare.add(ornaments[part-1].clone());scene.add(spare);return spare
  })
  placeParts(waiting)
- const pylon=site.pylon(),scaffold=site.scaffold(),pedestal=site.pedestal(),fort=site.fort(),yard=site.yard(),sail=transport(scene,grain,clothes.coat),crates=site.crates()
+ const pylon=site.pylon(),scaffold=site.scaffold(),pedestal=site.pedestal(),fort=site.fort(),yard=site.yard(),sail=transport(scene,grain,workers),crates=site.crates()
  for(const m of [yard,fort,scaffold,pedestal,crates,pylon])m.castShadow=m.receiveShadow=true
  mesh.receiveShadow=true
  const island=new T.Mesh(new T.CylinderGeometry(78,84,5,55),new T.MeshStandardMaterial({color:0x716846}))
- island.scale.z=.8; island.position.y=-2.4
+ // The fort occupies the channel end. Keep the landing on the short
+ // shore and extend the ground behind it without later visitor facilities.
+ island.scale.set(.94,1,1.11)
+ island.position.set(-4,-2.4,-25)
  island.receiveShadow=true
  weather(island,grass,.042,1.2)
  for(const obj of [pedestal,fort,yard,apron,park])weather(obj,stoneTex,.16,.98)
@@ -124,7 +132,6 @@ export async function world(canvas){
  pylon.material.clippingPlanes=[iron];pedestal.material.clippingPlanes=[stone]
  const section=site.cutStone()
  section.castShadow=section.receiveShadow=true
- section.material.clippingPlanes=[stone]
  section.material.clipShadows=true
  weather(section,stoneTex,.16,.98)
  scene.add(section)
@@ -158,8 +165,11 @@ export async function world(canvas){
    detail.visible=inside
    const base=ny?site.plinth:0
    const isolated=i===1||i===2,seaTrip=i===7
-   const hold=seaTrip&&story&&!match&&inHold(p,portrait)
+   const hold=seaTrip&&story&&!match&&inHold(p)
    values.wet.value=i===18&&!intro?1:0
+   mesh.material.color.setHex(intro?0xcb7848:0xb96940)
+   mesh.material.roughness=intro?.48:.57
+   mesh.material.metalness=intro?.54:.61
    shop(i===0,s.u*7)
    mesh.visible=isolated||paris||i>=13
    mesh.position.set(0,base,0)
@@ -167,8 +177,11 @@ export async function world(canvas){
    values.skin.value=s.skin
    values.cut.value=cut&&i>=3?1:0
    ornaments.forEach((part,j)=>part.visible=isolated?i===j+1:!cut&&values.skin.value>(j?.75:.94))
+   values.openHead.value=Number(i===15)
+   if(i===15)ornaments[1].visible=false
    values.part.value=i===1?1:i===2?3:0
    pylon.visible=s.frame>0&&(s.skin<.97||cut)
+   span.visible=i===15&&!cut
    pylon.position.y=base
    armature.position.y=mesh.position.y
    iron.constant=base+s.frame*41.5
@@ -177,6 +190,8 @@ export async function world(canvas){
    block.visible=i>=10
    crew.visible=i===10||i===11&&s.u<.63
    bolt(s)
+   const interior=story&&!match&&!cut&&insideWork(p)
+   tap(interior,p*156)
    const ropes=story&&!match&&!cut&&ropeWork(p)
    dress(ropes,p*156)
    crew.position.y=winch.position.y=site.plinth
@@ -212,12 +227,13 @@ export async function world(canvas){
    yard.visible=!ny&&!seaTrip&&i>0
    sheds.visible=paris
    yard.rotation.y=0
-   harbor.visible=ny
    sea.visible=ny||seaTrip
    sea.position.y=seaTrip?0:-2.2
    sea.material.uniforms.time.value=p*156
    const wide=i===18&&s.u>=.36&&story&&!intro&&!match
-   surroundings(s,p*156,intro,wide,portrait)
+   const onDeck=story&&!match&&!cut&&deckWork(p)
+   haul(onDeck,p*156)
+   surroundings(s,p*156,intro,wide,portrait,onDeck)
    people.visible=i===1
    fair.visible=i===2
    stand.visible=i===1
@@ -231,6 +247,8 @@ export async function world(canvas){
    crates.visible=i===6||i===8
    crates.position.set(...(ny?[0,.5,52]:[0,0,11]))
    animateLift(s,base,cut)
+   low.visible=intro||(i===11&&s.u>=.83)||i===12||(i===14&&values.bay.value===4)||i===15
+   harbor.visible=ny&&!low.visible
    armature.visible=pylon.visible&&values.skin.value>0
    // Leave daylight between the block and the tips of the contour bars.
    const ribTop=i===13?values.course.value.y+.48:46*values.skin.value+1.4
@@ -249,21 +267,21 @@ export async function world(canvas){
      if(i===3&&s.u>=.54)shot=[0,20.5,3,55,.13-s.u*.14,-15]
      if(i===5)shot=[0,22,0,55,-.39+.56*s.u,-13]
      if(i===6)shot=s.u<.54?[0,16,1,47,.15,5]:[0,4,13,17,.32+s.u*.17,4]
-     if(i===4&&s.u>.62&&!cut)shot=[0,15.6,4,portrait?24:23,.32-.4*s.u,-6]
-     else if(i===4)shot=[0,23,0,portrait?59:58,-.27+ramp(t,1883,1884.51)*.35,-10]
+     if(i===4)shot=parisShot(s,portrait,onDeck)
    }
-   else if(hold)shot=[0,2.6,3,9.8,-.24+.45*(s.u-.39),.5]
-   else if(seaTrip)shot=[-4,12,0,portrait?83:43+s.u*7,-.95+s.u*.83,-5+12*s.u]
+   else if(seaTrip)shot=crossingShot(s.u,portrait,hold)
    else if(i===8)shot=[0,12,35-25*s.u,110,.84-.42*s.u,62]
    else if(i===9)shot=[0,36,0,portrait?35:34,.24+s.u*.68,26]
    else if(i===10)shot=[.54,48,4.6,11-5.2*s.u,.68-s.u*.46,3]
    else if(i===11&&s.u>=.63)shot=pylonShot(s.u,base,portrait)
    else if(i===11)shot=[0,49+16*s.u,0,29,-.46+s.u*.78,5]
    else if(i===12)shot=[-3.2,72+8*s.u,1,26,.98-s.u*.55,1]
+   else if(inside)shot=jointShot(jointProgress(p),portrait)
    else if((i===13||i===14)&&!cut)shot=liftShot(values.bay.value,s.u,base,portrait)
    else if(i===13)shot=[0,base+6.3,2,23,-.85+s.u*.36,4]
    else if(i===14)shot=s.u<2/3?[0,base+11,2,23,-.54+s.u*.65,6]:[0,base+16,2,28,.42,4]
-   else if(ropes)shot=[-.15,base+16.8,4.6,portrait?6.8:6.3,-.87+.4*s.u,.85]
+   else if(interior)shot=interiorShot(base,portrait)
+   else if(ropes&&ropeDetail(p))shot=finisherShot(s.u,base,portrait)
    else if(i===15)shot=shoulderShot(s.u,base,portrait)
    else if(i===16&&!cut&&s.u<1/3)shot=[-5,82,3,13,-.6+s.u*.9,-2]
    else if(i===16&&!cut&&s.u<2/3)shot=[-5.47,84.9+s.u*1.65,5.3,portrait?5.4:4.7,.69-s.u*.94,.52]
@@ -275,20 +293,19 @@ export async function world(canvas){
      shot=[0,78-32*v,0,(portrait?17:13)+116*v,-.07-.49*s.u,-1+38*v]
    }
    if(match)shot=match.shot
-   const [x,y,z,extent,az,dy]=shot
+   const [x,y,z,extent,az,dy,fov=33]=shot
 
    cam.aspect=w/h
-   cam.fov=match?match.lens:33
+   cam.fov=match?match.lens:fov
    const dist=(portrait&&!intro&&!match?extent*1.44:extent)/(2*Math.tan(cam.fov*Math.PI/360)*zoom)
    const yaw=az+angle
    if(!ny&&!seaTrip)yard.rotation.y=yaw
    trees.rotation.y=yaw
    cam.position.set(x+Math.sin(yaw)*dist,y+dy,z+Math.cos(yaw)*dist)
    cam.lookAt(x,y,z)
-   if(inside)placeSection(detail,cam,jointProgress(p),portrait)
    sail(s,p*156,cam,hold)
    rain(cam,p*156,values.wet.value>0)
-   cam.setViewOffset(w,h,match?w*match.offset:portrait?0:-w*(wide?.18:seaTrip||i===3&&s.u<.54?.045:.165),match?0:portrait?h*.115:h*.015,w,h)
+   cam.setViewOffset(w,h,match?w*match.offset:portrait?0:-w*(wide?.18:inside?.115:seaTrip||i===3&&s.u<.54?.045:.165),match?0:portrait?h*.115:h*.015,w,h)
    cam.updateProjectionMatrix()
    sun.position.set(-42,y+28,26);sun.target.position.set(0,y,0)
    if(i===0)sun.position.set(-4,7,-5)
@@ -302,10 +319,6 @@ export async function world(canvas){
    if(frustum<42){
      sun.target.position.set(x,y,z)
      sun.position.x+=x;sun.position.z+=z
-   }
-   if(inside){
-     sun.target.position.copy(detail.position)
-     sun.position.copy(detail.position).add(new T.Vector3(-42,28,26))
    }
    haze.position.copy(cam.position);haze.position.y=-2
    cam.focus=Math.hypot(dist,dy)
