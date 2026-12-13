@@ -5,3 +5,4 @@ node_modules/
 browser-results/
 browser.log
 /.claude/launch.json
+/social/

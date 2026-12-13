@@ -63,3 +63,19 @@ orientations, switch films while paused, and compare the image pairs near both
 edges of the divider. Repeat with reduced motion enabled. Run the shared player
 and all three project walkthroughs in the [release guide](../docs/production.md#release)
 before shipping.
+
+## Shareable timelapse
+
+Run these commands from the repository root in separate terminals, with the
+same `PORT` if you override 8768.
+
+```sh
+node --run start
+node website/render-timelapse.mjs
+```
+
+Chrome and `playwright-core` capture the Golden Gate build and rewind. Swift
+and macOS AVFoundation encode both 28-second, 30 fps MP4s in `social/`.
+No FFmpeg or Sharp is needed. Add `--preview` for ten JPEGs per format
+without running Swift. Use `--format=vertical` or `--format=wide` for one
+view, `--out=DIR` to change folders, or `--software` for SwiftShader.

@@ -9,6 +9,24 @@ import {runInNewContext} from 'node:vm'
 import {createClock} from '../engine/timeline/clock.js'
 import {garage} from '../library/vehicles/cars.js'
 import {wardrobe} from '../library/workers/people.js'
+import {beats} from '../projects/golden-gate/construction/timeline.js'
+import {clipTime,frameCount,fps} from '../website/timelapse-shots.mjs'
+
+assert.equal(fps,30)
+assert.equal(frameCount,840)
+const clip=Array.from({length:frameCount},(_,i)=>clipTime(i))
+assert.equal(clip[0].month,beats[0][0])
+assert.equal(clip.at(-1).month,clip[0].month)
+assert.equal(clip[585].month,beats.at(-1)[0])
+for(const [i,{month,phase}] of clip.entries()){
+  assert.equal(phase,i<45?'start':i<585?'forward':i<660?'finished':i<810?'rewind':'end')
+  assert.ok(month>=beats[0][0] && month<=beats.at(-1)[0])
+  if(!i)continue
+  const step=month-clip[i-1].month
+  if(i<=585)assert.ok(step>=0 && step<.2)
+  else assert.ok(step<=0)
+  if(i<45 || (i>585 && i<660) || i>810)assert.equal(step,0)
+}
 
 const clock = createClock([[10,2],[11,8],[19,0]])
 assert.equal(clock.at(.2),11)
