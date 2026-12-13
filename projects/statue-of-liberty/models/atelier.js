@@ -2,7 +2,7 @@ import * as T from '../../../engine/renderer/three.js'
 import {artisan,shape} from './artisan.js'
 import {kit} from './site.js'
 import {weather} from './finish.js'
-import {blows} from '../construction/sequence.js'
+import {blows,ramp} from '../construction/sequence.js'
 
 const dark=0x332822,oak=0xa26533,iron=0x413b34
 const v=T.Vector3
@@ -10,41 +10,59 @@ export function hammerAngle(t){
  const delta=Math.min(...blows.map(hit=>Math.abs(t-hit)))
  return 1.07*Math.sin(Math.min(1,delta/.205)*Math.PI*.5)**1.45
 }
-function relief(x,z){
- return .97+.084*Math.sin(x*6+z*2)+.042*Math.cos(x*12+z*3)+.014*Math.cos(z*9+x*3)
+// The sheet starts partway through forming. The remaining hollow is
+// struck progressively deeper, with a short contact interval at each cue.
+export function workDone(t){
+ return blows.reduce((sum,hit)=>sum+ramp(t,hit-.026,hit),0)/blows.length
+}
+export function relief(x,z,progress=1){
+ const dx=x-.18,dz=z+.01
+ const r=(dx/.177)**2+(dz/.204)**2
+ const ground=1.024+.073*Math.sin(x*6+z*2)+.033*Math.cos(x*11+z*4)+.017*Math.cos(z*8+x*3)
+ return ground+(1.077-ground)*Math.exp(-r*1.65)-progress*.095*Math.exp(-r)
 }
 function die(shop,grain){
  const wood=new T.MeshStandardMaterial({color:oak})
- const copper=new T.MeshStandardMaterial({color:0xd97b40,metalness:.71,roughness:.37,side:T.DoubleSide})
- // Overlapping timber ribs carry the underside of a beaten copper fold.
- for(const skin of [false,true]){
-   const geo=new T.PlaneGeometry(1.54,.78,164,84),p=geo.attributes.position
+ const copper=new T.MeshStandardMaterial({color:0xba6336,metalness:.47,roughness:.65,side:T.DoubleSide})
+ // Bake the two profiles once. Morph height and normals together.
+ function profile(progress){
+   const geo=new T.PlaneGeometry(1.54,.78,156,78),p=geo.attributes.position
    for(let i=0;i<p.count;i++){
      const x=p.getX(i),z=-p.getY(i)
-     const blows=.00038*Math.sin(x*122+z*11)*Math.cos(z*148)+.00064*Math.sin(z*72)*Math.cos(x*72)
-     p.setXYZ(i,x,relief(x,z)+(skin?blows:.0)-(skin?0:.005),z)
+     const marks=.00092*Math.sin(x*112+z*11)*Math.cos(z*127)+.0013*Math.sin(z*72)*Math.cos(x*72+z*9)
+     p.setXYZ(i,x,relief(x,z,progress)+marks*Math.min(1,Math.hypot(x-.18,z+.01)*14),z)
    }
    geo.computeVertexNormals()
-   const sheet=new T.Mesh(geo,skin?copper:wood)
-   weather(sheet,grain,skin?2.4:1.2,skin?.27:.84)
-   sheet.receiveShadow=sheet.castShadow=true;shop.add(sheet)
+   return geo
  }
- // Cut the exposed edges to the same profile as the sheet. Each timber
- // lamination follows the underside all the way to the front of the bench.
- const geo=new T.PlaneGeometry(1.54,1,164,1),p=geo.attributes.position
- for(let i=0;i<p.count;i++){
-   const x=p.getX(i)
-   p.setXYZ(i,x,p.getY(i)>0?relief(x,.39)-.004:.79,.39)
- }
- geo.computeVertexNormals()
- const form=new T.Mesh(geo,wood)
- shop.add(form)
+ const start=profile(0),end=profile(1)
+ for(const key of ['position','normal'])start.morphAttributes[key]=[end.attributes[key]]
+ const sheet=new T.Mesh(start,copper)
+ weather(sheet,grain,2.4,.56)
+ sheet.receiveShadow=sheet.castShadow=true;shop.add(sheet)
+ // Individual sawn templates continue beyond the sheet. Leave the
+ // spaces between them open so the underside can be read from the bench.
  const {box,finish}=kit()
- for(let i=0;i<28;i++){
-   const x=(i-13.5)*.055,h=relief(x,.39)-.819
-   box(x,.791+h*.5,.391,.002,h,.002,0x6c421f)
+ for(let j=-4;j<=5;j++){
+   const z=j*.101
+   const path=new T.Shape()
+   path.moveTo(-.79,.793)
+   for(let i=0;i<=120;i++){
+     const x=-.79+i*1.58/120
+     path.lineTo(x,relief(x,z)-.009)
+   }
+   path.lineTo(.79,.793);path.closePath()
+   const rib=new T.Mesh(new T.ExtrudeGeometry(path,{depth:.043,bevelEnabled:false}),wood)
+   rib.position.z=z-.022
+   rib.castShadow=rib.receiveShadow=true
+   if(j===5)weather(rib,grain,1.4,1.04)
+   shop.add(rib)
+   for(const x of [-.68,.68])box(x,.838,z+.024,.018,.018,.008,iron)
  }
+
+ for(const x of [-.68,0,.68])box(x,.824,.051,.048,.062,.978,0x714124)
  shop.add(finish())
+ return progress=>sheet.morphTargetInfluences[0]=progress
 }
 export function atelier(scene,grain){
  const shop=new T.Group()
@@ -92,7 +110,7 @@ export function atelier(scene,grain){
  const room=finish()
  room.castShadow=room.receiveShadow=true
  weather(room,grain,.81,1.23);shop.add(room)
- const glass=new T.Mesh(new T.PlaneGeometry(14.5,2.72),new T.MeshBasicMaterial({color:0xffdb9a}))
+ const glass=new T.Mesh(new T.PlaneGeometry(14.5,2.72),new T.MeshBasicMaterial({color:0xbda780}))
  glass.position.set(0,2.93,-4.31);shop.add(glass)
  const glow=new T.PointLight(0xffbe73,9,7)
  glow.position.set(-1.4,2.45,-1.94);shop.add(glow)
@@ -114,24 +132,29 @@ export function atelier(scene,grain){
    const ray=new T.Mesh(geo,light)
    ray.position.set(1.79*j,2.3,-4);shop.add(ray)
  }
- die(shop,grain)
- const {man,pose}=artisan(shop,0xe3d2ad)
+ const form=die(shop,grain)
+ const {man,pose}=artisan(shop,0xe3d2ad,true)
  man.position.set(0,0,-.64)
  const mallet=new T.Group()
+ mallet.name='Mallet'
  shop.add(mallet)
  shape(mallet,new T.CylinderGeometry(.021,.017,.48,14),0x774625,0,0,.115).rotation.x=Math.PI/2
- shape(mallet,new T.CylinderGeometry(.059,.052,.156,16),0xc08449,0,0,.33)
- for(const y of [-.049,.049])shape(mallet,new T.CylinderGeometry(.061,.061,.014,16),iron,0,y,.33)
- const tongs=shape(shop,new T.BoxGeometry(.027,.03,.34),iron,-.32,1.026,-.356)
+ shape(mallet,new T.CylinderGeometry(.059,.052,.13,20),0xc08449,0,.013,.33)
+ shape(mallet,new T.SphereGeometry(.052,20,12),0xa16a36,0,-.052,.33,1,.5,1)
+ for(const y of [-.038,.053])shape(mallet,new T.CylinderGeometry(.061,.061,.014,16),iron,0,y,.33)
+ const tongs=shape(shop,new T.BoxGeometry(.027,.03,.34),iron,-.32,1.056,-.356)
+ tongs.name='Steadying iron'
  tongs.rotation.x=.54
- const hitHeight=relief(.18,-.01)
+ const left=tongs.position.clone().sub(man.position).add(new v(0,0,-.112).applyQuaternion(tongs.quaternion))
  return (visible,t)=>{
    shop.visible=visible
    if(!visible)return
-   const theta=hammerAngle(t)
+   const theta=hammerAngle(t),progress=workDone(t)
+   form(progress)
+   const hitHeight=relief(.18,-.01,progress)
    mallet.rotation.x=-theta
    mallet.position.set(.18,hitHeight+.078+.19*theta,-.34-.035*theta)
-   pose(new v(-.32,1.064,.164),mallet.position.clone().sub(man.position),.28-.1*theta)
+   pose(left,mallet.position.clone().sub(man.position),.28-.1*theta,tongs.rotation.x,-theta)
    motes.position.set(.14*Math.sin(t),t*.029,.025*t)
  }
 }

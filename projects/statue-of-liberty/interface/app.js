@@ -1,6 +1,6 @@
 import {player} from '../../../engine/interface/player.js'
 import {sound} from './audio.js'
-import {chapters,clock} from '../construction/sequence.js'
+import {chapters,clock,jointStudy,jointCaption} from '../construction/sequence.js'
 import {archive,about,notes,sources} from './archive.js'
 
 const canvas=document.getElementById('model'),still=document.getElementById('still')
@@ -26,9 +26,9 @@ const scene={
     }
   },
   get live(){return !!draw},
-  draw({p,intro,index,angle,layer,zoom}){
+  draw({p,intro,index,angle,layer,zoom,mode}){
     if(draw){
-      draw(p,intro,-angle,layer,zoom)
+      draw(p,intro,-angle,layer,zoom,false,mode!=='orbit')
       if(intro)document.body.classList.add('live-title')
     }else{
       document.body.classList.remove('live-title')
@@ -49,11 +49,17 @@ player({
   chapters:chapters.map(([t,,label,name],i)=>({
     p:clock.pos(t),name,date:label.split(' · ')[1],image:'statue-of-liberty/chapters/'+(i+1)+'.webp'
   })),
-  describe(p,i){
+  describe(p,i,mode){
     const [,,date,,caption]=chapters[i]
     let action
     if(i>=2&&i<=5)action={id:archive.first({index:i}),archive:true,icon:'compare',text:'Compare photo'}
     else if(cutaway(i))action={id:'cut',icon:'frame',text:'Cutaway'}
+    // The player updates the layer toggle before describing each frame.
+    if(i===14&&scene.live){
+      const cut=document.getElementById('cut').getAttribute('aria-pressed')==='true'
+      if(jointStudy(p,mode==='story',cut))return {date,caption:jointCaption,action}
+      if(cut)return {date,caption:'The cutaway exposes the bars that follow the robe. Short ties carry the load back to the iron frame.',action}
+    }
     return {date,caption,action}
   }
 })

@@ -76,20 +76,51 @@ export function scaffold(){
  for(let i=0;i<4;i++){
    const a=i*Math.PI/2
    const pos=(x,y,z)=>[x*Math.cos(a)+z*Math.sin(a),y,z*Math.cos(a)-x*Math.sin(a)]
-   for(let k=0;k<6;k++){
-     const x=k*3-9
+   // Leave the middle of the near elevation open between paired
+   // uprights. The laterals carry the diagonal returns and end decks.
+   const posts=i===0?[-9,-6,-3.9,3.9,6]:[-9,-6,-3,0,3,6]
+   for(const x of posts){
      bar(pos(x,0,9),pos(x,36,9),.19,oak)
-     for(let h=0;h<36;h+=3){
-       bar(pos(x,h,9),pos(x+3,h,9),.15,dark)
-       if(k%2===0)bar(pos(x,h,9),pos(x+6,h+3,9),.105,oak)
-       if(h%6===0)box(...pos(x+1.5,h,8.3),3,.14,1.45,0xad7440,a)
+     if(i===0&&Math.abs(x)===3.9)bar(pos(x,0,8.6),pos(x,36,8.6),.15,dark)
+   }
+   for(let h=0;h<=36;h+=3){
+     const deck=h%6===0
+     const span=deck?(h===18||h===30?11.5:10.1):9
+     const split=i===0&&h===30
+     if(!split&&(i!==0||deck))bar(pos(-span,h,9),pos(span,h,9),deck?.21:.15,dark)
+     if(deck&&!split){
+       for(let j=0;j<5;j++)box(...pos(0,h,7.62+j*.356),span*2,.14,.344,j%2?0x9e6136:0xad7440,a)
      }
+     for(const sign of [-1,1]){
+       const x=sign*9
+       if(split){
+         bar(pos(sign*3.9,h,9),pos(sign*span,h,9),.21,dark)
+         for(let j=0;j<5;j++)box(...pos(sign*(span+3.9)/2,h,7.62+j*.356),span-3.9,.14,.344,0xad7440,a)
+       }
+       if(deck&&h>0){
+         bar(pos(x,h-2,9),pos(sign*span,h,9),.145,oak)
+         bar(pos(x,h-2,9),pos(x,h,7.5),.13,oak)
+       }
+       if(h===36)continue
+       if(i===0&&!deck)bar(pos(sign*3.9,h,9),pos(x,h,9),.155,dark)
+       if(i===0||h>=18){
+         bar(pos(sign*(i===0?3.9:3),h+(deck?0:3),9),pos(x,h+(deck?3:0),9),.133,oak)
+       }else bar(pos(x,h,9),pos(0,h+3,9),.12,oak)
+     }
+     if(i!==0&&h>=18&&h<36)bar(pos(-3,h,9),pos(3,h+3,9),.115,oak)
    }
  }
- for(let y=36;y<45;y+=3)for(let x=-9;x<0;x+=3)for(let z=-3;z<=6;z+=3){
-   bar([x,y,z],[x,y+3,z],.16,oak)
-   bar([x,y,z],[x+3,y,z],.12,oak)
-   if(z<6)bar([x,y,z],[x,y,z+3],.12,oak)
+ // Narrow staging around the arm with bearing planks on each return.
+ for(let y=36;y<45;y+=3){
+   for(const x of [-9,-3])for(const z of [-3,9]){
+     bar([x,y,z],[x,y+3,z],.16,oak)
+     bar([x,y,z],[x,y+3,z===-3?9:-3],.115,oak)
+   }
+   for(const z of [-3,9]){
+     box(-6,y,z,7.65,.18,1.14,0x986137)
+     bar([-9,y+.86,z],[-3,y+.86,z],.068,dark)
+   }
+   for(const x of [-9,-3])bar([x,y,-3],[x,y,9],.17,dark)
  }
  return finish()
 }
@@ -222,7 +253,7 @@ export function harbor(){
  return finish()
 }
 
-export function visitors(geometry){
+export function visitors(geometry,fair=false){
  const dye=geometry.attributes.textile
  const color=[]
  for(let i=0;i<dye.count;i++){
@@ -235,6 +266,13 @@ export function visitors(geometry){
    const o=new T.Object3D(),a=i*2.4,r=6.5+(i%7)*1.15
    o.position.set(r*Math.cos(a),0,r*Math.sin(a))
    o.rotation.y=Math.PI-a
+   if(fair){
+     // Small knots along the edging with a clear approach to the door.
+     const yaw=[-.89,-.47,.24,1.35,1.84,2.59,3.6,4.48,5.08][i>>2]+.093*(i%4)
+     const radius=7.89+.62*(i%2)+.19*Math.sin(i)
+     o.position.set(.4+radius*Math.sin(yaw),0,radius*Math.cos(yaw)-.8)
+     o.rotation.y=Math.PI+yaw+.5*Math.sin(i*7)
+   }
    o.scale.setScalar(.91+.11*Math.sin(i*13)**2)
    o.updateMatrix();group.setMatrixAt(i,o.matrix)
  }
@@ -246,6 +284,19 @@ export function workshop(){
  const {box,bar,finish}=kit()
  for(let i of [-1,1]){
    const x=i*15
+   if(i===1){
+     // Lean-to along the service lane, with projecting eaves and stock.
+     for(let j=0;j<8;j++){
+       box(10.55+j*.63,4.51+j*.19,18,.68,.21,10.9,0x51453a).rotation.z=.29
+       box(10.55+j*.63,4.64+j*.19,18,.05,.055,10.9,0x84664a).rotation.z=.29
+     }
+     for(const z of [13.3,17.96,22.6]){
+       box(10.8,2.24,z,.19,4.48,.19,oak)
+       box(14.8,2.93,z,.19,5.86,.19,dark)
+       bar([10.8,4.34,z],[14.8,5.57,z],.18,dark)
+       bar([10.8,3.08,z],[12.55,4.95,z],.14,oak)
+     }
+   }
    box(x,3,-4,10,6,33,0x846350)
    for(let k=-9;k<=9;k++){
      const h=2.65-Math.abs(k)*.268
@@ -340,19 +391,42 @@ export function exhibition(){
    }
    for(const s of [-1,1])for(const t of [-1,1])box(x+s*2.46,1,-13+t*2.46,.135,2,.135,oak)
  }
- for(let i=0;i<16;i++){
-   const a=i*Math.PI/8
-   box(4.92*Math.sin(a),1.2,4.92*Math.cos(a),.22,2.2,.23,0xdab995)
- }
- for(let j=0;j<2;j++){
-   if(j===0)for(let n=0;n<56;n++){
-     const a=n*.075-1.9
-     box(Math.sin(a)*10,.45,Math.cos(a)*10,.065,.9,.07,0x493727)
-     bar([Math.sin(a)*10,.8,Math.cos(a)*10],[Math.sin(a+.075)*10,.8,Math.cos(a+.075)*10],.048,dark)
+ // Stepped base with a projecting entrance and a recessed panel on each face.
+ for(const [y,h,w,d,c] of [
+   [.16,.32,10.6,9.6,0xb8a18a],[.47,.3,10,9,0xd5c3a2],
+   [1.48,1.72,9,8,0xc2ac8d],[2.4,.14,9.4,8.4,0x8e795e],
+   [2.55,.18,9.8,8.8,0xe4d1ad],[2.73,.18,9.5,8.5,0xc5ad8e]
+ ])box(.4,y,-.8,w,h,d,c)
+ for(const side of [-1,1]){
+   for(let j=-2;j<=2;j++){
+     box(.4+4.52*side,1.43,j*1.49-.8,.07,1.31,1.22,0xa58e73)
+     box(.4+j*1.65,1.43,side*4.02-.8,1.41,1.31,.07,0xa58e73)
    }
-   const x=j?6:-7
-   for(let i=0;i<5;i++)box(x,.4,14+i*.105,2.7,.065,.087,oak)
-   for(const k of [-1,1])box(x+k,.22,14.25,.13,.44,.36,dark)
+   box(.4+side*1.19,1.18,4.11,.36,2.36,1.97,0xcfbda1)
+ }
+ box(.4,1.12,3.31,2.08,2.24,.1,0x493728)
+ box(.4,2.45,4.13,3.14,.24,2.31,0xe1ceaa)
+ for(let j=0;j<29;j++){
+   const a=.17+j*.15,r=7.3
+   const point=t=>[.4+r*Math.sin(t),.59,r*Math.cos(t)-.8]
+   const [x,,z]=point(a)
+   box(x,.31,z,.055,.62,.055,dark)
+   bar(point(a),point(a+.15),.035,dark)
+   box(x,.076,z,1.11,.15,.3,0xb09a78,a+.075)
+ }
+ // Slatted bench on the right of the approach, facing the exhibit.
+ const a=.46
+ function slat(u,y,v,w,h,d,c){
+   return box(10.9+u*Math.cos(a)+v*Math.sin(a),y,6.6-u*Math.sin(a)+v*Math.cos(a),w,h,d,c,a)
+ }
+ for(let i=0;i<6;i++){
+   slat(0,.48,i*.093,3.12,.05,.078,oak)
+   slat(0,.56+i*.085,.52+i*.018,3.12,.07,.048,0x875029)
+ }
+ for(const x of [-1.26,1.26]){
+   for(const z of [.06,.47])slat(x,.22,z,.08,.44,.08,dark)
+   slat(x,.44,.26,.09,.065,.6,dark)
+   slat(x,.74,.61,.072,.6,.05,dark).rotation.x=.19
  }
  return finish()
 }

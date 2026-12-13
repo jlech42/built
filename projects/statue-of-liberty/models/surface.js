@@ -76,27 +76,31 @@ export function surface(data){
      return candidates.sort((a,b)=>score(a)-score(b))[0].slice(0,3)
    })
  })
- const values={skin:{value:1},part:{value:0},cut:{value:0},bay:{value:-1},shift:{value:new T.Vector3()},assembled:{value:0},wet:{value:0}}
+ const values={ceiling:{value:50},course:{value:new T.Vector2(0,50)},fastened:{value:1},skin:{value:1},part:{value:0},cut:{value:0},bay:{value:-1},shift:{value:new T.Vector3()},assembled:{value:0},wet:{value:0}}
  const mat=new T.MeshStandardMaterial({vertexColors:true,color:0xcb7848,roughness:.48,metalness:.54,side:T.DoubleSide})
  mat.onBeforeCompile=s=>{
    Object.assign(s.uniforms,values)
    s.vertexShader=`attribute vec4 panelData; attribute vec2 edge;
    uniform float skin,part,cut,bay,assembled;
    uniform vec3 shift;
-   varying vec3 localP; varying vec2 lip;
+   varying float travelling; varying vec3 localP; varying vec2 lip;
    `+s.vertexShader.replace('#include <begin_vertex>',`
     vec3 transformed=position;
-    localP=position; lip=edge;
-    if(part>0.){
+    travelling=0.; localP=position; lip=edge;
+    if(part>2.5){
+      // Keep the draped upper torso for the fair. The loose yard head
+      // still uses part 2. Trim through the shoulder below the raised arm.
+      transformed=position;
+    }else if(part>0.){
       if(abs(panelData.y-part)>.1)transformed=vec3(0.);
     }else{
       bool selected=assembled>0. && panelData.w>=0. && bay>=0.;
       bool moving=selected && abs(panelData.w-bay)<.1;
       bool present=selected ? panelData.w<=bay : panelData.x<=skin;
-      if(moving)transformed+=shift;
+      if(moving){transformed+=shift; travelling=1.;}
       if(!present || (cut>0. && panelData.z>-.9 && panelData.z<1.25))transformed=vec3(0.);
     }`)
-   s.fragmentShader=`varying vec3 localP; varying vec2 lip; uniform float wet;
+   s.fragmentShader=`varying float travelling; varying vec3 localP; varying vec2 lip; uniform float wet,part,fastened,ceiling; uniform vec2 course;
    float hash(vec2 v){
      vec3 q=fract(v.xyx*vec3(.1031,.103,.0973));
      q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);
@@ -107,6 +111,14 @@ export function surface(data){
    }
    `+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
+   if(part<.5 && localP.y>ceiling)discard;
+   if(part>2.5){
+     // The upraised forearm crosses behind the two left crown points.
+     if(localP.x< -3.25 && localP.z>-.7 && (localP.y<33.8 || localP.z>.8 || localP.x< -4.1))discard;
+     float shoulder=mix(-3.25,-1.93,smoothstep(27.,29.,localP.y));
+     if(localP.y<24.5 || localP.y>36. || (localP.y<32.1 ?
+        localP.x<shoulder || localP.x>4.22 : localP.x< -5.1)) discard;
+   }
    vec2 q=localP.xy+localP.z*vec2(.51,.26);
    float brushed=mottling(q*vec2(6.,1.3))+mottling(q*14.)*.4-.7;
    float dents=mottling(q*29.)-.5;
@@ -119,8 +131,14 @@ export function surface(data){
    float pitch=lip.x<.055||joints.y<.055?localP.y:localP.x+localP.z*.34;
    float pin=length(vec2(d-.033,(fract(pitch*7.5)-.5)/7.5));
    float rivet=1.-smoothstep(.009,.014+aa,pin);
+   // Holes along the cut fill from bottom to top before the dogs release.
+   float head=1.;
+   if(travelling>.5 && fastened<1. && min(lip.x,lip.y)<.06){
+     float level=(localP.y-course.x)/(course.y-course.x);
+     head=smoothstep(0.,.06,fastened-.94*level);
+   }
    diffuseColor.rgb*=vec3(1.)+vec3(.21,.32,.38)*brushed+.115*dents;
-   diffuseColor.rgb*=1.+clamp(.025/aa,0.,1.)*(.42*rivet-.49*seam);
+   diffuseColor.rgb*=1.+clamp(.025/aa,0.,1.)*(mix(-.84,.42,head)*rivet-.49*seam);
    `).replace('#include <roughnessmap_fragment>',`
     #include <roughnessmap_fragment>
     roughnessFactor+=brushed*.115+dents*.085-wet*.12;

@@ -1,5 +1,7 @@
 import * as T from '../../../engine/renderer/three.js'
 import {kit} from './site.js'
+import {reception} from './reception.js'
+import {harborYaw} from '../cinematography/work.js'
 import {weather} from './finish.js'
 
 function crowd(model,n,place){
@@ -58,7 +60,10 @@ function stock(){
 export function fleet(count,outer){
  const {box,bar,finish}=kit()
  for(let j=0;j<count;j++){
-   const a=j*2.4001,r=(outer?115:130)+((j*73)%197)+(outer?j%3*43:0)
+   let a=j*2.4001
+   // Reserve an approach for the two large steamers and water-level lens.
+   if(outer&&Math.cos(a+150*.014-harborYaw)>.78)a+=1.47
+   const r=(outer?115:130)+((j*73)%197)+(outer?j%3*43:0)
    const scale=.68+.54*Math.sin(j*3.85+1)**2
    const paint=[0xeee1c4,0x976349,0xdfaa66,0x564439][j%4],dark=0x2a2826
    function pt(x,y,z=0){
@@ -101,23 +106,29 @@ export function fleet(count,outer){
 }
 
 export function grounds(scene,figure,grain){
+ const salute=reception(scene)
  const supply=stock(),boats=fleet(29,false),parade=fleet(129,true)
  weather(supply,grain,.5,.82)
  supply.receiveShadow=supply.castShadow=true
  const yard=crowd(figure,32,j=>[(j%2?1:-1)*(2.3+4.57*Math.sin(j*2.4)**2),0,18+j%7*1.08,Math.PI+j])
- const staging=crowd(figure,18,j=>[(j%6-2.5)*2.5+.38,6+6*Math.floor(j/6)+.07,7.14,Math.PI+j*.12])
+ const staging=crowd(figure,20,j=>{
+   const x=[-6.96,-4.51,4.35,6.67][j%4]+.31*Math.sin(8*j)
+   return [x,6+6*Math.floor(j/4)+.07,7.14,Math.PI+.48*Math.cos(j*13)]
+ })
  const guests=crowd(figure,186,j=>{
    const a=j*2.4,r=18+9*Math.sin(j*1.21)**2
    return [r*Math.cos(a),.1,r*Math.sin(a),-a-Math.PI/2]
  })
  const dock=crowd(figure,23,j=>[j%2?1.9:-1.8,.49,62+j*1.51,j*.4])
  scene.add(supply,boats,parade,yard,staging,guests,dock)
- return (s,time,intro)=>{
+ return (s,time,intro,wide)=>{
    supply.visible=yard.visible=s.paris
    staging.visible=s.paris&&s.scaffold>.46
+   staging.count=4*Math.floor(Math.min(30,s.t<1882.82?29:45*s.scaffold)/6)
    guests.visible=parade.visible=s.i===18&&!intro
    dock.visible=s.i===8||guests.visible
-   boats.visible=s.ny
+   salute(wide,time)
+   boats.visible=s.ny&&!wide
    boats.rotation.y=time*.012
    parade.rotation.y=time*.014
  }
