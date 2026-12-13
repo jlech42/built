@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {moments} from '../projects/golden-gate/cinematography/moments.js'
-import {bridge,catalogue} from '../website/archive.mjs'
+import {bridge,catalogue,rightsPage} from '../website/archive.mjs'
 
 const read=name=>readFileSync('dist/'+name,'utf8')
 const index=read('archive.html')
@@ -10,6 +10,39 @@ assert.ok(read('index.html').includes('href="archive.html"'))
 assert.equal(index.split('data-type=').length-1,bridge.records.length)
 assert.ok(!index.includes('three.js'))
 const file=id=>'golden-gate-'+id+'.html'
+for(const name of ['archive.html','rights.html',...[...bridge.records,...bridge.stories].map(r=>file(r.id))]){
+  const html=read(name)
+  assert.equal(html.match(/<nav aria-label="Main">(.*?)<\/nav>/s)[1],
+    '<a href="./#collection">Projects</a><a href="archive.html">Archive</a><a href="./#about">About</a>',name)
+  assert.match(html,/<a href="rights.html">Rights and credits<\/a>/)
+  assert.doesNotMatch(html,/href="rights.md"|data-page="(?:atlas|timeline)"|id="filter"/)
+}
+const rights=read('rights.html')
+assert.match(rights,/^<!doctype html>\s*<html lang="en">\s*<head>.*<\/head>\s*<body>.*<main><article class="rights">.*<\/article><\/main>.*<\/body><\/html>$/s)
+assert.match(rights,/href="archive.css"/)
+assert.doesNotMatch(rights,/<!-- built:|\]\(|\*\*|&(?!(?:amp|quot|gt|lt);)/)
+// Check nesting in the small set of explicitly closed elements we emit.
+const stack=[]
+for(const [,end,tag] of rights.matchAll(/<(\/?)([a-z0-9]+)\b[^>]*>/g)){
+  if(end)assert.equal(stack.pop(),tag)
+  else if(!['meta','link','path'].includes(tag))stack.push(tag)
+}
+assert.deepEqual(stack,[])
+const markdown=read('rights.md')
+assert.deepEqual([...rights.matchAll(/<h([123])>(.*?)<\/h\1>/g)].map(([,n,t])=>'#'.repeat(n)+' '+t),
+  markdown.match(/^#+ .+$/gm))
+assert.equal(rights.match(/<table>/g).length,markdown.match(/^\| ---/gm).length)
+assert.equal(rights.match(/<li>/g).length,markdown.match(/^- /gm).length)
+assert.match(rights,/<em>The Architectural Forum<\/em>/)
+assert.match(rights,/<strong>Software<\/strong>/)
+assert.match(rightsPage('[notes](../notes.md) and `a<b`'),/<p>notes and <code>a&lt;b<\/code><\/p>/)
+for(const [,href] of rights.matchAll(/(?:href|src)="([^"]+)"/g)){
+  if(href.startsWith('https://'))continue
+  const [path,fragment]=href.split('#')
+  const target=read(path==='./'?'index.html':path)
+  if(fragment)assert.ok(target.includes('id="'+fragment+'"')||
+    (href==='./#about' && read('built.js').includes("location.hash==='#about'")),href)
+}
 const player=read(bridge.id+'.html')
 const links=player.match(/<template id="records">(.*?)<\/template>/s)[1]
 for(const id of ['empire-state','statue-of-liberty'])

@@ -71,9 +71,9 @@ function page(title,description,content){
 </head>
 <body>
 <header><a class="wordmark" href="./"><!-- built:mark -->Built by Humans</a>
-<nav aria-label="Main"><a href="archive.html">Archive</a><a href="./#collection">Projects</a></nav></header>
+<nav aria-label="Main"><a href="./#collection">Projects</a><a href="archive.html">Archive</a><a href="./#about">About</a></nav></header>
 <main>${content}</main>
-<footer><a href="archive.html#records">Browse the archive</a><a href="rights.md">Rights and credits</a></footer>
+<footer><a href="archive.html#records">Browse the archive</a><a href="rights.html">Rights and credits</a></footer>
 </body></html>`
 }
 
@@ -141,4 +141,35 @@ export function archivePages(data=bridge){
       <section class="features"><h2>More stories</h2><div class="stories">${stories.filter(other=>other!==s).map(storyLink).join('')}</div></section>`))
   }
   return pages
+}
+
+// Only the Markdown used by docs/rights.md. Repository paths stay plain text.
+export function rightsPage(markdown){
+  const inline=text=>esc(text).replace(/\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`/g,
+    (_,label,url,strong,em,code)=>{
+      if(label)return url.startsWith('https://')?`<a href="${url}">${label}</a>`:label
+      if(strong)return `<strong>${strong}</strong>`
+      if(em)return `<em>${em}</em>`
+      return `<code>${code}</code>`
+    })
+  const row=(line,tag)=>'<tr>'+line.split('|').slice(1,-1)
+    .map(cell=>`<${tag}>${inline(cell.trim())}</${tag}>`).join('')+'</tr>'
+  const body=markdown.trim().split(/\r?\n\r?\n/).map(block=>{
+    const heading=block.match(/^(#{1,3}) (.+)$/)
+    if(heading){
+      const tag='h'+heading[1].length
+      return `<${tag}>${inline(heading[2])}</${tag}>`
+    }
+    if(block.startsWith('|')){
+      const [head,,...rows]=block.split(/\r?\n/)
+      return `<table><thead>${row(head,'th')}</thead><tbody>${rows.map(line=>row(line,'td')).join('')}</tbody></table>`
+    }
+    if(block.startsWith('- ')){
+      const items=block.slice(2).split(/\r?\n- /)
+      return '<ul>'+items.map(item=>`<li>${inline(item)}</li>`).join('')+'</ul>'
+    }
+    return `<p>${inline(block)}</p>`
+  }).join('\n')
+  return page('Rights and credits','Licenses, sources and credits for the reconstructions, photographs and recordings.',
+    `<article class="rights">${body}</article>`)
 }

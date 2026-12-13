@@ -29,12 +29,12 @@ h2{font-size:clamp(48px,4.65vw,84px)}
 h3{font-size:clamp(30px,2.7vw,52px)}
 img,svg{display:block}
 svg{width:21px;height:21px}
-header,nav,.right,.player,#reel-nav,.bar,.tools,footer{display:flex;align-items:center}
+header,nav,.right,.player,#reel-nav,footer{display:flex;align-items:center}
 header,#hero,#archive,footer{color:var(--paper);--orange:var(--light)}
 header{position:absolute;top:0;inset-inline:var(--pad);z-index:4;height:var(--head);border-bottom:1px solid #fff5}
 nav{margin-left:auto;gap:clamp(23px,2.5vw,50px)}
 nav>*,.right>*{min-height:44px}
-nav>*,.right>*,.tools>*{font-size:clamp(15px,1.13vw,20px)}
+nav>*,.right>*{font-size:clamp(15px,1.13vw,20px)}
 header a:hover,header button:hover,#scene:hover{color:white}
 nav>*{position:relative}
 nav>*::after,#scene cite::after{content:"";position:absolute;left:0;bottom:6px;background:currentColor;height:1px;width:100%;transform:scaleX(0);transform-origin:left;transition:transform .24s}
@@ -90,17 +90,7 @@ h1 em{letter-spacing:-.042em}
 
 /* The collection */
 #collection{padding:clamp(45px,4.2vw,82px) var(--pad) clamp(68px,7.3vw,134px)}
-.bar{justify-content:space-between;gap:12px;margin-bottom:clamp(27px,2.4vw,46px)}
-h2 sup{display:inline-block;font:400 .27em/1 DM,sans-serif;letter-spacing:0;color:var(--orange);vertical-align:top;margin:.52em 0 0 -.15em}
-.tools{position:relative;margin-left:auto}
-#filter{height:44px;gap:15px}
-#filter svg{width:17px}
-#filter[aria-expanded=true] svg{transform:rotate(180deg)}
-#choices{position:absolute;top:100%;right:0;z-index:2;min-width:224px;padding:9px;background:var(--paper);border:1px solid var(--line);box-shadow:0 16px 40px #1718131c}
-#choices button{width:100%;justify-content:flex-start;padding:9px 13px}
-#choices button:hover{background:#efede7}
-#choices button.on{color:var(--orange)}
-#choices button:nth-child(2){border-bottom:1px solid var(--line);margin-bottom:4px;padding-bottom:13px}
+#projects-title{margin-bottom:clamp(27px,2.4vw,46px)}
 .project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gutter)}
 .card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;min-width:0;text-align:left}
 .art{position:relative;overflow:hidden;display:block;width:100%;aspect-ratio:1.5;background:#d6d4c9}
@@ -115,16 +105,14 @@ h2 sup{display:inline-block;font:400 .27em/1 DM,sans-serif;letter-spacing:0;colo
 .copy small{display:block;color:var(--muted);font-size:clamp(14px,1.09vw,19px);margin-top:.55em;line-height:1.45}
 .copy small span{margin-inline:.22em}
 .copy .when{white-space:nowrap;font-style:normal}
-.status{display:none}
-#next-group,#first-group:not(:has(sup)){font-size:clamp(28px,2.2vw,38px)}
-#next-group{margin:clamp(42px,4vw,72px) 0 16px}
-#cards ul{list-style:none;margin:0;padding:0}
+#development{padding:clamp(36px,4vw,72px) var(--pad)}
+#development-title{font-size:clamp(28px,2.2vw,38px);margin-bottom:16px}
+#planned{list-style:none;margin:0;padding:0}
 .planned{padding:9px 0;border-top:1px solid var(--line);font-size:clamp(16px,1.15vw,19px)}
 .planned span{font-size:.9em;color:var(--muted)}
 .planned span::before{content:"· ";margin-left:.2em}
 .rows .card{flex-direction:row;align-items:center;border-top:1px solid var(--line)}
 .rows .art{flex:none}
-.rows .status{display:block;margin-left:auto;color:var(--orange)}
 .rows .duration{display:none}
 
 .discovery{margin:0 var(--pad);border-top:1px solid var(--line);padding:clamp(48px,6vw,104px) 0;display:grid;grid-template-columns:2fr 3fr;gap:5vw;align-items:center}
@@ -161,7 +149,7 @@ figcaption{margin-top:15px;display:flex;flex-wrap:wrap;gap:4px 20px;justify-cont
 footer{gap:clamp(20px,2.8vw,50px);background:var(--coal);padding:clamp(32px,3.1vw,52px) var(--pad);border-top:1px solid #fff3;font-size:15px}
 footer span{margin-right:auto;color:#c9ccc7;font:italic 24px var(--serif)}
 
-/* About, search, atlas and timeline share a native dialog. */
+/* About and search share a native dialog. */
 dialog{background:var(--paper);color:var(--ink);border:0;width:min(700px,94vw);max-width:none;max-height:88svh;padding:0;overscroll-behavior:contain;scrollbar-width:thin}
 dialog::backdrop{background:#0d1419aa}
 #close{position:sticky;float:right;right:14px;top:14px;z-index:2;border-radius:50%;background:var(--paper);border:1px solid var(--line);width:42px;height:42px}
@@ -177,15 +165,10 @@ article p{margin:20px 0 0;font-size:17px;line-height:1.57;text-wrap:pretty}
 .credits p{font-size:15px;color:var(--muted);margin-top:14px}
 .credits a{display:inline}
 #query{display:block;width:100%;border:1px solid var(--line);background:#fff9;padding:14px 18px;margin-bottom:24px;border-radius:0}
-#map{margin:18px 0 30px;width:100%;height:auto;display:block;background:#e0e5e3}
-#map circle{fill:var(--orange);stroke:var(--paper);stroke-width:2;cursor:pointer}
-#map circle:hover,#map circle:focus{fill:var(--ink)}
-#locations button[data-page]{margin-top:20px;text-decoration:underline;text-underline-offset:4px}
 article .rows .art{width:98px;aspect-ratio:1.43}
 article .rows .card{padding:16px 0;gap:17px}
 article .rows h3{font-size:28px}
 article .rows .copy small{font-size:14px;margin-top:4px}
-article .rows .status{font-size:13px;flex:none}
 @media(max-width:1150px){
  #archive{gap:5vw;grid-template-columns:1fr 1.35fr}
  #compare{aspect-ratio:1.18}
@@ -267,17 +250,14 @@ article .rows .status{font-size:13px;flex:none}
  .shot[data-film="copper"]{--focus:50% 65%}
 }
 @media(max-width:570px){
- .bar{flex-wrap:wrap;gap:9px;margin-bottom:14px}
  dialog{width:calc(100% - 24px);max-height:92svh}
  article{padding:27px 19px}
  article h2{font-size:40px}
  article p{font-size:16px}
  article .rows .card{display:grid;grid-template-columns:25% 1fr;gap:4px 14px;align-items:stretch}
- article .rows .art{grid-row:1/3;width:100%;aspect-ratio:1;align-self:center}
- article .rows .copy{align-self:end}
+ article .rows .art{width:100%;aspect-ratio:1;align-self:center}
  article .rows h3{font-size:26px}
  article .rows .copy small{font-size:13px}
- article .rows .status{display:block;font-size:13px;line-height:1.2;margin:0}
  .tag{top:10px;font-size:12px;padding:6px 8px}
  .original{left:10px}.rendering{right:10px}
 }

@@ -26,11 +26,22 @@ const pathData = mark.match(/<path d="[^"]+"/)[0]
 for (const alias of ['built-mark.svg','empire-state/mark.svg']) {
   assert.equal(readFileSync(resolve(root,alias),'utf8'),mark,alias)
 }
+const home=readFileSync(resolve(root,'index.html'),'utf8')
+assert.equal(home.match(/<nav [^>]+>(.*?)<\/nav>/s)[1].replace(/\s+</g,'<').trim(),
+  '<a href="#collection">Projects</a><a href="archive.html">Archive</a><button data-page="about">About</button>')
+assert.match(home,/data-page="search" aria-label="Search projects"/)
+assert.deepEqual([...home.matchAll(/<section (?:id|class)="([^"]+)"/g)].map(m=>m[1]),
+  ['hero','collection','discovery','archive','development'])
+assert.match(home,/<h2 [^>]+>The reconstructions<\/h2>.*<h2 [^>]+>In development<\/h2>.*<footer>/s)
+for(const file of ['index.html','built.js','home.js','built.css']){
+  assert.doesNotMatch(readFileSync(resolve(root,file),'utf8'),
+    /atlas|timeline|topojson|land\.json|#(?:filter|choices|map)\b|data-(?:filter|place)|["'](?:filter|choices)["']|available now|<sup/i,file)
+}
+for(const file of ['land.json','topo.js','topo-license.txt','world-atlas-license.txt'])
+  assert.ok(!readdirSync(root).includes(file),file)
 check(root,'favicon.ico')
 for (const [dest,src] of [
   ['LICENSE.txt','LICENSE'], ['rights.md','docs/rights.md'],
-  ['world-atlas-license.txt','website/public/world-atlas-license.txt'],
-  ['topo-license.txt','website/public/topo-license.txt'],
   ['engine/renderer/three-license.txt','engine/renderer/three-license.txt']
 ]) assert.deepEqual(readFileSync(resolve(root,dest)),readFileSync(src),dest)
 for (const [file, size] of [['favicon-96x96.png',96],['apple-touch-icon.png',180]]) {
@@ -65,7 +76,7 @@ for (const page of ['index','golden-gate','empire-state','statue-of-liberty','li
   assert.equal(meta['og:image:width'],'1200')
   assert.equal(meta['og:image:height'],'630')
 }
-for (const file of ['index.html','golden-gate.html','land.json','cover.jpg',
+for (const file of ['index.html','golden-gate.html','rights.html','cover.jpg',
   'film.jpg','opening.mp4','strauss.jpg','bay/clouds.jpg']) check(root,file)
 for (const key of ['iron','bridge','copper']){
   for (const suffix of ['.mp4','.webp','-phone.mp4','-phone.webp','-card.webp']){
@@ -75,7 +86,7 @@ for (const key of ['iron','bridge','copper']){
 for (const file of ['archive3.jpg','reel/span.webp','empire-state/archive/june.jpg',
   'empire-state/archive/june-model.webp','statue-of-liberty/14921.jpg','statue-of-liberty/view14921.webp']) check(root,file)
 for (const file of readdirSync(root,{recursive:true})) {
-  if (!/\.(js|css|html)$/.test(file) || /^(topo|three)\.js$/.test(file.split(sep).pop())) continue
+  if (!/\.(js|css|html)$/.test(file) || /^three\.js$/.test(file.split(sep).pop())) continue
   const src = readFileSync(resolve(root,file),'utf8')
   assert.ok(!/127\.0\.0\.1|\/Users\//.test(src),file)
   for (const [,name] of src.matchAll(/(?:from\s*|import\s*\(?)['"](\.\.?\/[\w./-]+\.js)/g))

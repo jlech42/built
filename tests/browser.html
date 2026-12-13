@@ -12,7 +12,12 @@ async function test(){
   for(let i=0;i<100&&!frame.contentDocument.querySelector('#cards a.card');i++)await wait(50)
   const home = frame.contentDocument
   check(home.querySelector('.intro') && home.querySelector('#hero img').naturalWidth, 'Homepage')
-  const groups=home.querySelectorAll('#cards .project-grid')
+  const checkNav=doc=>check([...doc.querySelectorAll('header nav > *')].map(el=>el.textContent).join()==='Projects,Archive,About','Main navigation')
+  checkNav(home)
+  check(!home.querySelector('#filter,#choices,[data-page="atlas"],[data-page="timeline"],#cards .status,#collection sup'),'Removed controls')
+  check([...home.querySelectorAll('main > section')].map(el=>el.id||el.className).join()==='hero,collection,discovery,archive,development','Homepage order')
+  const fits=doc=>doc.documentElement.scrollWidth<=doc.documentElement.clientWidth
+  check(fits(home),'Desktop homepage fits')
   const playable=['golden-gate.html','empire-state.html','statue-of-liberty.html']
   const toggle=home.getElementById('toggle')
   if(toggle.getAttribute('aria-label')==='Pause highlights')toggle.click()
@@ -28,6 +33,7 @@ async function test(){
   home.getElementById('archive').scrollIntoView({behavior:'instant'})
   for(const [index,photo] of ['archive3.jpg','june.jpg','14921.jpg'].entries()){
     comparisons[index].click()
+    check(home.querySelector('#archive .archive-link').hidden===(index!==0),'Bridge link matches selection')
     const print=home.getElementById('print'),model=home.getElementById('model')
     await Promise.all([print.decode(),model.decode()])
     check(print.src.endsWith(photo)&&model.naturalWidth>0,'Matching archive pair')
@@ -39,15 +45,16 @@ async function test(){
   }
   home.getElementById('collection').scrollIntoView({behavior:'instant'})
   const links=group=>[...group.querySelectorAll('a.card')].map(card=>card.getAttribute('href'))
-  check(groups.length===1&&links(groups[0]).join()===playable.join(),'Three playable cards')
-  const planned=home.querySelectorAll('#cards ul > li')
-  check(home.getElementById('first-group').textContent==='Available now 3'&&
-        home.getElementById('next-group').textContent==='In development','Collection headings')
+  check(links(home.getElementById('cards')).join()===playable.join(),'Three playable cards')
+  const planned=home.querySelectorAll('#development ul > li')
+  check(home.querySelector('#collection h2').textContent==='The reconstructions'&&
+        home.querySelector('#development h2').textContent==='In development','Collection headings')
   check(planned.length===9&&[...planned].every(row=>!row.querySelector('img,button,a,.status,sup')&&
         row.querySelector('span').textContent.includes(' · ')),'Nine text-only rows with places and dates')
   check(planned[0].textContent.includes('Eiffel Tower')&&planned[0].textContent.includes('Paris, France · 1887–1889'),'Eiffel Tower details')
   frame.width=375
   await wait(100)
+  check(fits(home),'Phone homepage fits')
   check([...planned].every(row=>row.scrollWidth<=row.clientWidth&&row.getBoundingClientRect().right<=375),'Phone list fits')
   frame.width=960
   await wait(100)
@@ -173,6 +180,7 @@ async function test(){
     action()
   })
   const catalogue=await navigate(()=>frame.src='archive.html?q=Hiller&type=Photograph#records')
+  checkNav(catalogue)
   const results=()=>catalogue.querySelectorAll('.register div:not([hidden]) > a')
   check(results().length>=3 && !catalogue.querySelector('canvas'),'Standalone archive search')
   const search=catalogue.querySelector('[name=q]')
@@ -182,9 +190,22 @@ async function test(){
   catalogue.querySelector('button[type=reset]').click()
   check(results().length===catalogue.querySelectorAll('.register a').length,'Clear archive filters')
   const essay=await navigate(()=>catalogue.querySelector('a[href="golden-gate-two-shores.html"]').click())
+  checkNav(essay)
   const record=await navigate(()=>essay.querySelector('.citation').click())
+  checkNav(record)
   check(record.querySelector('.actions a').href.includes('loc.gov') &&
     record.querySelector('a[href="golden-gate.html#archive=8"]'),'Essay to source and reconstruction')
+  const rights=await navigate(()=>record.querySelector('a[href="rights.html"]').click())
+  checkNav(rights)
+  check(rights.querySelector('h1').textContent==='Built by Humans licenses and credits'&&rights.querySelectorAll('table').length===4,'Credits page')
+  check(fits(rights),'Desktop credits fit')
+  frame.width=375
+  await wait(100)
+  check(fits(rights),'Phone credits fit')
+  const about=await navigate(()=>rights.querySelector('nav a[href="./#about"]').click())
+  check(about.querySelector('dialog[open] .credits'),'About opens from archive pages')
+  about.querySelector('[data-browse]').click()
+  check(!about.querySelector('dialog').open&&about.activeElement.matches('#cards a'),'About returns to projects')
   output.textContent='PASS'
 }
 window.onload=()=>test().catch(error=>output.textContent='FAIL '+error.message)

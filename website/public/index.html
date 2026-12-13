@@ -16,10 +16,8 @@
 <header>
   <a class="logo wordmark" href="./" aria-label="Built by Humans home"><!-- built:mark -->Built by Humans</a>
   <nav id="links" aria-label="Main">
-    <a href="#collection">Collection</a>
+    <a href="#collection">Projects</a>
     <a href="archive.html">Archive</a>
-    <button data-page="atlas">Atlas</button>
-    <button data-page="timeline">Timeline</button>
     <button data-page="about">About</button>
   </nav>
   <div class="right">
@@ -45,15 +43,9 @@
     <a id="scene" href="empire-state.html"><cite>Empire State Building</cite><span>1930</span></a>
   </div>
 </section>
-<section id="collection" aria-label="The collection">
-  <div class="bar">
-    <h2 id="first-group"></h2>
-    <div class="tools">
-      <button id="filter" aria-controls="choices" aria-expanded="false"></button>
-      <div id="choices" hidden></div>
-    </div>
-  </div>
-  <div id="cards" aria-live="polite"></div>
+<section id="collection" aria-labelledby="projects-title">
+  <h2 id="projects-title">The reconstructions</h2>
+  <div id="cards" class="project-grid available"></div>
 </section>
 <section class="discovery" aria-labelledby="discovery-title">
   <div>
@@ -72,7 +64,7 @@
     <h2 id="archive-title">Then &amp; <em>reconstructed</em></h2>
     <p>Drag the divider to compare an original photograph with the same view in 3D.</p>
     <div id="plates" role="group" aria-label="Choose a photograph"></div>
-    <a class="archive-link" href="archive.html">Explore the Golden Gate archive →</a>
+    <a id="bridge-link" class="archive-link" href="archive.html">Explore the Golden Gate archive →</a>
   </div>
   <figure>
     <div id="compare">
@@ -85,6 +77,10 @@
     <figcaption><span id="note"></span> <a id="credit" target="_blank" rel="noopener"></a></figcaption>
   </figure>
 </section>
+<section id="development" aria-labelledby="development-title">
+  <h2 id="development-title">In development</h2>
+  <ul id="planned"></ul>
+</section>
 </main>
 <footer>
   <a class="logo wordmark" href="#top" aria-label="Built by Humans home"><!-- built:mark -->Built by Humans</a>
@@ -93,7 +89,6 @@
   <a href="#top">Back to top</a>
 </footer>
 <dialog><button id="close" aria-label="Close"></button><article></article></dialog>
-<script src="topo.js"></script>
 <script src="built.js"></script>
 <script src="home.js"></script>
 </body>

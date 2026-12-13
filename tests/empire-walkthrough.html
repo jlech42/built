@@ -24,28 +24,20 @@ const set=(selector,value)=>{
 async function run(){
   await until(()=>get(project),'Collection entry')
   await until(()=>get(project+' img').naturalWidth,'Artwork')
-  check(all('#cards a.card').length===3&&all('#cards ul li').length===9,'Playable cards and development list')
-  act('[data-filter="1"]')
-  check(get(project)&&all('#cards a.card').length===3&&!get('#cards ul'),'Available projects')
-  const towers=all('#choices button').find(button=>button.textContent==='Towers')
-  towers.click()
-  check(!get('#cards .card')&&get('#cards li').textContent.includes('Eiffel Tower'),'Text-only category')
-  act('[data-filter="0"]')
-  for(const view of ['search','atlas','timeline']){
-    act('[data-page="'+view+'"]')
-    check(all('dialog .planned').length===9&&all('dialog img').length===3,view+' shows only playable covers')
-    if(view==='search'){
-      set('#query','Paris')
-      check(get('#results .planned').textContent.includes('Eiffel Tower')&&!get('#results img'),'Paris search')
-      set('#query','empire')
-    }
-    if(view==='atlas'){
-      await until(()=>get('[data-place="1"]'),'New York pin')
-      get('[data-place="1"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))
-    }
-    check(get('dialog '+project),view)
-    act('#close')
-  }
+  check(all('nav > *').map(el=>el.textContent).join()==='Projects,Archive,About','Main navigation')
+  check(!get('#filter,#choices,[data-filter],[data-page="atlas"],[data-page="timeline"]'),'Removed controls')
+  check(all('#cards a.card').length===3&&all('#development li').length===9,'Playable cards and development list')
+  act('nav [data-page="about"]')
+  check(get('dialog[open] .credits'),'About panel')
+  act('#close')
+  act('#search')
+  check(all('dialog .planned').length===9&&all('dialog img').length===3,'Only playable covers in search')
+  check(!/Atlas|Timeline|Available now/i.test(get('#results').textContent),'Simplified results')
+  set('#query','Paris')
+  check(get('#results .planned').textContent.includes('Eiffel Tower')&&!get('#results img'),'Paris search')
+  set('#query','empire')
+  check(get('dialog '+project),'Empire search')
+  act('#close')
   const ready=new Promise(resolve=>frame.onload=resolve)
   act(project);await ready
   check(get('h1').textContent==='Empire State Building','Title')

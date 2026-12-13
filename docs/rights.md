@@ -124,10 +124,6 @@ Liberty credit and keep the brand exclusion in mind when adapting these cards.
 ## Dependencies and recordings
 
 - Three.js, MIT, see engine/renderer/three-license.txt.
-- TopoJSON client and [world-atlas](https://github.com/topojson/world-atlas)
-  use separate ISC notices, topo-license.txt and world-atlas-license.txt
-  in website/public. land.json matches [land-110m.json](https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json)
-  byte for byte.
 - Anton, DM Sans and Instrument Serif including italic use SIL OFL 1.1.
   Keep anton-license.txt, sans-license.txt and serif-license.txt from
   library/fonts/public with their font files.

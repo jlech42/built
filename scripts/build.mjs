@@ -3,7 +3,7 @@ import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {icon} from '../engine/interface/icons.js'
 import {sharedHead} from '../website/shared-head.mjs'
-import {archivePages, playerRecords} from '../website/archive.mjs'
+import {archivePages, playerRecords, rightsPage} from '../website/archive.mjs'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 // The favicon and inline wordmarks share one drawing. Keep both earlier icon URLs working.
@@ -32,6 +32,7 @@ files.set('LICENSE.txt', 'LICENSE')
 files.set('rights.md', 'docs/rights.md')
 for (const root of ['website','engine','library','projects']) collect(root)
 const generated=archivePages()
+generated.set('rights.html',rightsPage(readFileSync(files.get('rights.md'),'utf8')))
 for(const dest of generated.keys()){
   if(files.has(dest))throw Error('Duplicate output '+dest)
   files.set(dest,dest)

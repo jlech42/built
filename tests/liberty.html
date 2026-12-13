@@ -14,21 +14,12 @@ async function test(){
  // A cached parent load can precede the first iframe navigation in WebKit.
  for(let i=0;i<100&&!get(url);i++)await wait(50)
  check(get(url),'Collection')
- get('[data-filter="1"]').click()
- check(get(url)&&get('a[href="golden-gate.html"]')&&!get('.card[data-project]'),'Availability')
- for(const page of ['search','timeline','atlas']){
-   get('[data-page="'+page+'"]').click()
-   if(page==='search'){
-     get('#query').value='liberty'
-     get('#query').dispatchEvent(new Event('input'))
-   }
-   if(page==='atlas'){
-     for(let i=0;i<40&&!get('[data-place="1"]');i++)await wait(50)
-     get('[data-place="1"]').dispatchEvent(new MouseEvent('click',{bubbles:true}))
-   }
-   check(get('dialog '+url),page)
-   get('#close').click()
- }
+ check(get('#cards '+url)&&!get('#filter,[data-page="atlas"],[data-page="timeline"]'),'Liberty in projects')
+ get('#search').click()
+ get('#query').value='liberty'
+ get('#query').dispatchEvent(new Event('input'))
+ check(get('dialog '+url),'Liberty in search')
+ get('#close').click()
  const loaded=new Promise(resolve=>frame.onload=resolve)
  get(url).click()
  await loaded

@@ -116,6 +116,7 @@ function archive(){
   function choose(index){
     const p=photos[index]
     for(const [i,button] of [...$('plates').children].entries())button.setAttribute('aria-pressed',i===index)
+    $('bridge-link').hidden=p.project!==0
     $('print').src=p.photo
     $('model').src=p.model
     $('print').alt=name(p.project)+', '+p.date
