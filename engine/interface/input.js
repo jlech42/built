@@ -35,7 +35,7 @@ export function playbackControls(menu){
   }
 }
 
-export function controls({toggle,skip,go,home,shift,clean,menu,view}){
+export function controls({toggle,skip,go,home,shift,clean,menu,view,dismissEnding}){
   const stage=$('stage'),surface=$('surface')
   const tidy=()=>document.body.classList.contains('clean')
   const title=()=>document.body.classList.contains('title')
@@ -85,8 +85,8 @@ export function controls({toggle,skip,go,home,shift,clean,menu,view}){
     if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey||e.defaultPrevented)return
     const key=e.key.toLowerCase()
     if(key==='tab'){if(tidy())clean(false);return}
-    if(key==='escape'){menu.close(true);clean(false);return}
-    if(key===' '&&(keyboard||menu.open)&&e.target.closest('button,a'))return
+    if(key==='escape'){menu.close(true);clean(false);dismissEnding();return}
+    if(key===' '&&(keyboard||menu.open||e.target.closest('#ending'))&&e.target.closest('button,a'))return
     if(['arrowleft','arrowup','arrowdown','arrowright'].includes(key)){
       const direction=key==='arrowright'||key==='arrowup'?1:-1
       if(e.shiftKey)skip(direction)

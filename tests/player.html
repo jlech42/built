@@ -26,13 +26,30 @@ function seek(tick){
   get('#seek').value=tick
   get('#seek').dispatchEvent(new Event('input'))
 }
-async function test(name){
+async function finish(){
+  seek(99990)
+  click('#play')
+  for(let i=0;i<150&&!visible('#ending');i++)await wait(80)
+  check(position()===100000&&visible('#ending'),'Playback ending')
+  check(frame.contentDocument.activeElement===get('#ending [data-panel="archive"]'),'Ending focus')
+}
+async function test(name,id){
   output.textContent='Checking '+name
   frame.width=1100
   frame.height=720
-  await new Promise(resolve=>{frame.onload=resolve;frame.src=name+'.html'})
+  await new Promise(resolve=>{frame.onload=resolve;frame.src=name+'.html#archive='+id})
   for(let i=0;i<150&&get('body.loading');i++)await wait(80)
   check(!get('body.loading,body.unavailable'),'Scene preparation')
+  const {archive}=await import('./projects/'+name+'/interface/archive.js')
+  const {items}=typeof archive==='function'?archive():archive
+  const exhibit=items.find(item=>item.id===id)
+  check(visible('#jump')&&get('#description h3').textContent===exhibit.name,'Linked exhibit')
+  click('#exitArchive')
+  await wait(80)
+  check(position()===Math.round(exhibit.p*100000)&&visible('#caption')&&
+    get('#play').getAttribute('aria-label')==='Play','Paused at linked exhibit')
+  check(!visible('#ending'),'No ending on entry')
+  key('Home')
   check(visible('#begin')&&!visible('#play')&&position()===0,'Title')
   check(get('#back').getAttribute('href')==='./#collection','Return link')
   check(get('#duration').textContent===get('#total').textContent,'Running time')
@@ -94,8 +111,14 @@ async function test(name){
   click('#leaveInspect')
   click('#exitArchive')
   await wait(80)
-  check(position()===t&&get('#stage > #world'),'Return from archive')
-  for(const [width,height] of [[390,844],[844,390],[740,673]]){
+  check(position()===t&&get('#stage > #world')&&get('#play').getAttribute('aria-label')==='Play','Return from archive')
+  await finish()
+  check(get('#endTitle').textContent===get('#intro h1').textContent&&
+    get('#endDate').textContent===get('#date').textContent,'Ending labels')
+  check(visible('#ending a[href="./#collection"]')&&visible('#replay'),'Ending actions')
+  seek(t)
+  check(!visible('#ending')&&visible('#caption')&&position()===t,'Rewind from ending')
+  for(const [width,height] of [[375,667],[844,390],[740,673]]){
     frame.width=width
     frame.height=height
     await wait(100)
@@ -112,12 +135,28 @@ async function test(name){
     for(const v of [0,97000,3000,100000]){
       seek(v)
       check(position()===v,'Timeline')
+      check(!visible('#ending'),'No ending on scrub')
       check(get('#story').getBoundingClientRect().bottom<=get('#controls').getBoundingClientRect().top,'Caption space')
+    }
+    await finish()
+    const card=get('#ending').getBoundingClientRect()
+    check(card.left>=0&&card.right<=width&&card.top>=get('header').getBoundingClientRect().bottom&&
+      card.bottom<=get('#controls').getBoundingClientRect().top,'Ending bounds '+width)
+    if(width===375){
+      click('#ending [data-panel="archive"]')
+      check(!visible('#ending')&&get('#collection').open,'Ending archive')
+      click('#exitArchive')
+      await wait(80)
+      check(position()===100000,'Archive preserves final frame')
+    }else{
+      key('Escape')
+      check(!visible('#ending')&&frame.contentDocument.activeElement===get('#play'),'Dismiss ending')
     }
   }
   check(get('#play').getAttribute('aria-label')==='Replay','End')
-  click('#play')
-  check(position()===0,'Replay')
+  await finish()
+  click('#replay')
+  check(position()===0&&!visible('#ending'),'Replay')
   click('#play')
   click('#clean')
   check(!visible('#transport')&&visible('#restore'),'Hide controls')
@@ -127,8 +166,8 @@ async function test(name){
   check(visible('#begin')&&!visible('#story'),'Return to title')
 }
 async function run(){
-  for(const name of ['golden-gate','empire-state','statue-of-liberty']){
-    try{await test(name)}
+  for(const [name,id] of [['golden-gate','6'],['empire-state','june'],['statue-of-liberty','14921']]){
+    try{await test(name,id)}
     catch(error){output.textContent='FAIL '+name+' · '+error.message;return}
   }
   output.textContent='PASS · Three players, desktop, portrait and landscape'

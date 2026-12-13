@@ -16,6 +16,10 @@ for(const [slug,chapters] of [
   assert.doesNotMatch(page,/<!-- player:|data-icon=|d="undefined"/,slug)
   const ids=[...page.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1])
   assert.equal(new Set(ids).size,ids.length,'Duplicate id in '+slug)
+  const ending=page.match(/<section id="ending"[^>]* hidden>([\s\S]*?)<\/section>/)?.[1]
+  assert.match(ending,/data-panel="archive"[^>]*>.*Explore the archive/)
+  assert.match(ending,/href="\.\/#collection">Watch another reconstruction/)
+  assert.match(ending,/id="replay">.*Replay/)
   for(const id of ['stage','back','chapters','archive','begin','play','speed','view','seek','sheet','collection','divider']){
     assert.ok(ids.includes(id),slug+' lacks '+id)
   }

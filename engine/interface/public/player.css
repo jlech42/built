@@ -126,6 +126,24 @@ h1 em{font-weight:400;letter-spacing:-.042em}
 .storyLinks button{white-space:nowrap;text-shadow:inherit}
 .storyLinks svg{width:1.34em;height:1.34em}
 
+#stage:has(#ending:not([hidden])) :is(#story,#orientation,#guides,#levels){visibility:hidden}
+#ending{
+  position:absolute;left:var(--pad);bottom:calc(var(--base) + 122px);
+  max-width:calc(100% - 2*var(--pad));padding:clamp(14px,2vw,32px);
+  background:#10171cce
+}
+#endTitle{font-size:clamp(2rem,4vw,4rem);text-wrap:balance}
+#endDate{margin:.8em 0}
+#ending .actions{flex-wrap:wrap;row-gap:0}
+#ending a{min-height:44px}
+@media(max-width:680px){
+  #ending .actions{flex-direction:column;align-items:flex-start}
+}
+@media(max-height:500px) and (min-aspect-ratio:11/10){
+  #ending{bottom:calc(var(--base) + 74px);padding:10px 14px}
+  #ending .actions{flex-direction:row}
+}
+
 /* Transport and clock */
 #transport{bottom:var(--base);z-index:1}
 #controls{justify-content:space-between;font-size:clamp(.95rem,1.12vw,1.35rem);margin-bottom:3px}

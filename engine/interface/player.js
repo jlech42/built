@@ -14,6 +14,12 @@ export function player(project){
   let p=0,intro=true,playing=false,speed=1,target=null,prepared=false,failed=false
   let raf=0,last=0,titleTime=0,notice,previousIndex=-1,previousAction
   const menu=menus()
+  const ending=$('ending')
+  function dismissEnding(){
+    if(ending.hidden)return
+    if(ending.contains(document.activeElement))$('play').focus({preventScroll:true})
+    ending.hidden=true
+  }
   const showPlayback=playbackControls(menu)
   const rail=timeline(project,go)
   const view=cameras(project,()=>{menu.close(true);paint()})
@@ -21,7 +27,7 @@ export function player(project){
     position:()=>({p,index:rail.chapterAt(p),intro,mode:view.mode}),
     available:()=>!failed,
     matchReady:()=>prepared&&scene.ready!==false,
-    pause,home,refresh:paint,
+    pause(){dismissEnding();pause()},home,refresh:paint,
     jump(where,camera='story'){
       view.select(camera)
       go(where)
@@ -90,17 +96,26 @@ export function player(project){
   }
   function frame(now){
     raf=0
+    let ended=false
     const dt=last?clamp((now-last)/1000,0,.1):0
     last=now
     if(intro&&scene.titleDuration&&!reduce.matches)titleTime=Math.min(scene.titleDuration,titleTime+dt)
     if(playing&&prepared&&scene.ready!==false){
       p=clamp(p+dt*speed/duration)
-      if(p>=1)playing=false
+      if(p>=1){playing=false;ended=true}
     }else if(target!==null){
       p+=(target-p)*(reduce.matches?1:1-Math.exp(-dt*17))
       if(Math.abs(target-p)<.00002){p=target;target=null}
     }
     paint()
+    if(ended){
+      clean(false)
+      menu.close()
+      content($('endTitle'),$('intro').querySelector('h1').textContent)
+      content($('endDate'),$('date').textContent)
+      ending.hidden=false
+      ending.querySelector('button').focus({preventScroll:true})
+    }
     if(playing||target!==null||intro&&!reduce.matches&&titleTime<scene.titleDuration)schedule()
     else last=0
   }
@@ -127,6 +142,7 @@ export function player(project){
     rail.leave()
   }
   function home(){
+    dismissEnding()
     stop()
     menu.close()
     clean(false)
@@ -139,6 +155,7 @@ export function player(project){
   }
   function go(where,run=false){
     if(failed)return
+    dismissEnding()
     stop()
     menu.close()
     titleMode(false)
@@ -157,6 +174,7 @@ export function player(project){
   }
   function shift(seconds,immediate=false){
     if(failed||!seconds||intro&&seconds<0)return
+    if(seconds<0)dismissEnding()
     const start=target??p
     if(!start&&seconds<0){home();return}
     const dest=clamp(start+seconds/duration)
@@ -174,6 +192,7 @@ export function player(project){
   }
   function clean(on){
     if(on&&intro)return
+    if(on)dismissEnding()
     const prior=root.classList.contains('clean')
     if(on===prior)return
     root.classList.toggle('clean',on)
@@ -182,14 +201,15 @@ export function player(project){
     menu.close()
     $(on?'restore':'clean').focus({preventScroll:true})
   }
-  $('play').onclick=$('begin').onclick=toggle
+  $('play').onclick=$('begin').onclick=$('replay').onclick=toggle
+  document.addEventListener('focusin',e=>{if(e.target.closest('.popup'))dismissEnding()})
   $('scroll').onclick=()=>{go(0);$('play').focus({preventScroll:true})}
   $('prev').onclick=()=>skip(-1)
   $('next').onclick=()=>skip(1)
   $('clean').onclick=()=>clean(true)
   $('restore').onclick=()=>clean(false)
   rates(rate=>{speed=rate;menu.close(true);paint()})
-  controls({toggle,skip,go,home,shift,clean,menu,view})
+  controls({toggle,skip,go,home,shift,clean,menu,view,dismissEnding})
   $('sound').hidden=!(window.AudioContext||window.webkitAudioContext)
   $('sound').onclick=()=>{
     try{
@@ -218,7 +238,7 @@ export function player(project){
   reduce.addEventListener('change',resumeTitle)
   window.addEventListener('resize',paint)
 
-  function followLink(){
+  function followLink(initial=false){
     const link=new URLSearchParams(location.hash.slice(1))
     const sceneKey=new URLSearchParams(location.search).get('scene')
     const shot=sceneKey&&chapters.flatMap(c=>c.shots||[]).find(s=>s.key===sceneKey)
@@ -227,7 +247,7 @@ export function player(project){
       view.select(link.get('view'))
       go(shot?shot.p:time/duration)
     }
-    if(link.has('archive'))panels.item(link.get('archive'))
+    if(link.has('archive'))panels.item(link.get('archive'),initial&&intro)
     else if(link.has('compare'))panels.open('archive')
   }
   paint()
@@ -253,6 +273,6 @@ export function player(project){
     $('loading').hidden=true
     hint('The reconstruction could not load. You can still browse the archive.')
   })
-  followLink()
-  window.addEventListener('hashchange',followLink)
+  followLink(true)
+  window.addEventListener('hashchange',()=>followLink())
 }

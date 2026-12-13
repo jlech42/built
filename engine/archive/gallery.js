@@ -16,7 +16,7 @@ export function gallery({items,renderMatch}, {pause,jump,refresh,available,match
     groups.get(key).push(item)
   }
   const tabs=$('sections')
-  let current,group,index,mono=false,large=false,scale=1
+  let current,group,index,mono=false,large=false,scale=1,jumpOnClose=false
   let panX=0,panY=0,sx=1,sy=1,split=50
   tabs.innerHTML=Array.from(groups.keys()).map(key=>
     '<button id="'+key+'" data-section="'+key+'">'+sections[key]+'</button>'
@@ -106,10 +106,11 @@ export function gallery({items,renderMatch}, {pause,jump,refresh,available,match
     video.setAttribute('aria-label',item.alt)
     mount.append(video)
   }
-  function show(id){
+  function show(id,fromRecord=false){
     const item=items.find(p=>p.id===id)
     if(!item)return
     if(!dialog.open){
+      jumpOnClose=fromRecord
       pause()
       dialog.showModal()
       monochrome(false)
@@ -164,6 +165,7 @@ export function gallery({items,renderMatch}, {pause,jump,refresh,available,match
   $('larger').onclick=()=>fit(scale*1.55)
   $('exitArchive').onclick=()=>dialog.close()
   $('jump').onclick=()=>{
+    jumpOnClose=false
     dialog.close()
     if($('sheet').open)$('sheet').close()
     restore()
@@ -206,7 +208,8 @@ export function gallery({items,renderMatch}, {pause,jump,refresh,available,match
     if(dialog.open)return
     if(large)expand(false)
     restore()
-    refresh()
+    if(jumpOnClose&&current.p!=null&&available())jump(current.p)
+    else refresh()
   }
   new ResizeObserver(()=>fit()).observe(mount)
   return {show,paint}
