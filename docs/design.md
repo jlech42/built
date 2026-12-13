@@ -6,9 +6,9 @@ Visitors come to watch construction unfold in 3D. They can pause to check a deta
 
 | Owner | Responsibility |
 | --- | --- |
-| [Research catalogue](../projects/golden-gate/research/collection.mjs) | Maintain permanent IDs, descriptions, rights decisions, relationships and essays. Each essay has a slug, introduction, cover record and ordered sections pairing a record ID with a heading and interpretation. |
-| [Archive builder](../website/archive.mjs) | Resolve legacy plates and shot keys, validate IDs and relationships, generate accessible HTML and link records back to essays. Build from local data without fetching originals. |
-| [Static build](../scripts/build.mjs) | Publish catalogue, record and story pages alongside existing project pages with shared metadata and branding. The full catalogue works without JavaScript or WebGL. The [filter](../website/public/archive-filter.js) keeps search and format in the URL. |
+| [Research catalogue](../projects/golden-gate/research/collection.mjs) | Export `collection` from `projects/<slug>/research/collection.mjs` with `id` equal to the slug. Maintain permanent IDs, descriptions, rights decisions, relationships and essays. Each essay has a slug, introduction, cover record and ordered sections pairing a record ID with a heading and interpretation. |
+| [Archive builder](../website/archive.mjs) | Resolve `plate` against local `interface/archive.js` items and `scene` against optional `cinematography/moments.js` keys, validate IDs and relationships, generate accessible HTML and link records back to essays. Build from local data without fetching originals. |
+| [Static build](../scripts/build.mjs) | Discover collections, expand `<!-- built:records -->` per player and publish one catalogue with record and story pages alongside existing project pages with shared metadata and branding. The full catalogue works without JavaScript or WebGL. The [filter](../website/public/archive-filter.js) keeps search and format in the URL. |
 | [Player](../engine/interface/player.js) | Own position, playback and navigation. [Exhibits](../engine/interface/exhibits.js) handle reading. The [gallery](../engine/archive/gallery.js) handles originals, zoom and comparison. |
 | Projects | Map the [shared clock](rendering.md#shared-modules) to local dates and define physical state, direction, archive views, sound and fallback. Golden Gate uses fractional months from January 1933, Empire State days from March 17, 1930 and Liberty fractional years. |
 

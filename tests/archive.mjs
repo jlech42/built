@@ -2,15 +2,22 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {moments} from '../projects/golden-gate/cinematography/moments.js'
-import {bridge,catalogue,rightsPage} from '../website/archive.mjs'
+import {archivePages,catalogue,catalogues,projectCatalogue,rightsPage} from '../website/archive.mjs'
 
+const projects=await catalogues()
+const bridge=projects.find(p=>p.id==='golden-gate')
 const read=name=>readFileSync('dist/'+name,'utf8')
 const index=read('archive.html')
 assert.ok(read('index.html').includes('href="archive.html"'))
-assert.equal(index.split('data-type=').length-1,bridge.records.length)
+assert.equal(index.split('data-type=').length-1,projects.flatMap(p=>p.records).length)
 assert.ok(!index.includes('three.js'))
+const built=archivePages(projects)
 const file=id=>'golden-gate-'+id+'.html'
-for(const name of ['archive.html','rights.html',...[...bridge.records,...bridge.stories].map(r=>file(r.id))]){
+// Permanent URLs from the original single-project catalogue. Allow additions.
+for(const id of ('strait proposal bonds contracts presidio marin hiller pier fort offshore standing fender color traveler '+
+  'wire cables patent gap crew net kent fiesta film press flyover finished souvenir span-plan two-shores the-vote working-day').split(' '))
+  assert.ok(index.includes('href="'+file(id)+'"'),id)
+for(const name of ['rights.html',...built.pages.keys()]){
   const html=read(name)
   assert.equal(html.match(/<nav aria-label="Main">(.*?)<\/nav>/s)[1],
     '<a href="./#collection">Projects</a><a href="archive.html">Archive</a><a href="./#about">About</a>',name)
@@ -43,14 +50,18 @@ for(const [,href] of rights.matchAll(/(?:href|src)="([^"]+)"/g)){
   if(fragment)assert.ok(target.includes('id="'+fragment+'"')||
     (href==='./#about' && read('built.js').includes("location.hash==='#about'")),href)
 }
-const player=read(bridge.id+'.html')
-const links=player.match(/<template id="records">(.*?)<\/template>/s)[1]
-for(const id of ['empire-state','statue-of-liberty'])
-  assert.doesNotMatch(read(id+'.html'),/id="records"|The record behind this scene|Full record and sources/)
+for(const id of ['golden-gate','empire-state','statue-of-liberty']){
+  const template=built.players.get(id+'.html')
+  const html=read(id+'.html')
+  if(template)assert.ok(html.includes(template),id)
+  else assert.doesNotMatch(html,/id="records"|The record behind this scene|Full record and sources/)
+}
+const encoded=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const links=read('golden-gate.html').match(/<template id="records">(.*?)<\/template>/s)[1]
 for(const r of bridge.records){
   assert.ok(index.includes('href="'+file(r.id)+'"'))
   const html=read(file(r.id))
-  assert.ok(html.includes('href="'+r.url+'"'),r.id)
+  assert.ok(html.includes('href="'+encoded(r.url)+'"'),r.id)
   assert.ok(html.includes('rel="canonical"') && html.includes('/'+file(r.id)))
   if(r.video)assert.ok(html.includes('src="'+r.video+'"') && html.includes('poster="'+r.image+'"'))
   else if(r.image)assert.ok(html.includes('src="'+r.image+'"'))
@@ -59,11 +70,12 @@ for(const r of bridge.records){
   if(r.scene)assert.ok(moments.some(m=>m.key===r.scene),r.scene)
   if(r.scene||r.plate){
     const key=r.scene?'scene-'+r.scene:'plate-'+r.plate
-    const text=r.scene?'The record behind this scene: '+r.title:'Full record and sources'
+    const text=r.scene?'The record behind this scene: '+encoded(r.title):'Full record and sources'
     assert.ok(links.includes(`<a id="${key}" href="${file(r.id)}">${text} →</a>`),key)
     const back=r.scene?'?scene='+r.scene:'#archive='+r.plate
     assert.ok(html.includes('href="'+bridge.id+'.html'+back+'"'),back)
-  }else assert.ok(!html.includes('#archive='))
+  }
+  if(!r.plate)assert.ok(!html.includes('#archive='))
 }
 for(const s of bridge.stories){
   const html=read(file(s.id))
@@ -89,7 +101,7 @@ for(const id of ['strait','hiller','pier']){
 
 // One unmapped record can exist without any gallery or reconstruction.
 const sample={...bridge.byId.get('strait'),related:[]}
-const solo={id:'test',stories:[],records:[sample]}
+const solo={id:'test',cover:sample.id,stories:[],records:[sample]}
 assert.equal(catalogue(solo).records[0].id,'strait')
 function invalid(changes,pattern){
   assert.throws(()=>catalogue({...solo,records:[{...sample,...changes}]}),pattern)
@@ -102,4 +114,27 @@ invalid({scene:'lift'},/scene/)
 invalid({plate:'1'},/exhibit/)
 assert.throws(()=>catalogue({...solo,records:[sample,sample]}),/duplicate ID/)
 assert.throws(()=>catalogue({...solo,stories:bridge.stories}),/cover/)
-console.log('Passed archive pages, citations, relationships, source checksums and independent records')
+// Reuse local IDs to catch cross-project links. Nothing here is written to dist.
+const record={id:'standing',plate:'iron',scene:'iron',creator:'Fixture',holder:'Test',locator:'Print',
+  rights:'Fixture only',precision:'year',related:[]}
+const fixture={id:'empire-state',title:'Empire State',intro:'Test',reviewed:'2026-12-13',cover:record.id,
+  records:[record],stories:[{id:'working-day',title:'Work',intro:'Story',cover:record.id,sections:[[record.id,'Steel','Text']]}]}
+const tower=await projectCatalogue(fixture.id,fixture)
+const {pages,players}=archivePages([bridge,tower])
+const entry='empire-state-standing.html',story='empire-state-working-day.html'
+assert.ok(pages.get('archive.html').includes('<h3>Empire State</h3>'))
+for(const name of [entry,story,file('standing'),file('working-day')])
+  assert.ok(pages.get('archive.html').includes('href="'+name+'"'),name)
+assert.ok(pages.get(story).includes('href="'+entry+'"'))
+assert.ok(pages.get(entry).includes('href="'+story+'"'))
+assert.ok(pages.get(entry).includes('src="empire-state/archive/iron.jpg"'))
+for(const [key,back] of [['scene-iron','?scene=iron'],['plate-iron','#archive=iron']]){
+  assert.ok(players.get('empire-state.html').includes(`id="${key}" href="${entry}"`))
+  assert.ok(pages.get(entry).includes('href="empire-state.html'+back+'"'))
+}
+assert.ok(!players.get('golden-gate.html').includes(entry))
+await assert.rejects(projectCatalogue(fixture.id,{...fixture,records:[{...record,scene:'lift'}]}),/empire-state.*scene.*standing/)
+const liberty={...fixture,id:'statue-of-liberty',records:[{...record,plate:'14921',scene:undefined}]}
+assert.match(archivePages([await projectCatalogue(liberty.id,liberty)]).players.get('statue-of-liberty.html'),/plate-14921/)
+await assert.rejects(projectCatalogue(liberty.id,{...liberty,records:[{...record,plate:'14921'}]}),/statue-of-liberty.*scene.*standing/)
+console.log('Passed multi-project archive pages, citations, relationships, source checksums and independent records')

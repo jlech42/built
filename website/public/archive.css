@@ -32,6 +32,7 @@ figcaption em{font:italic 1.43em var(--serif);color:var(--ink)}
 .story img{aspect-ratio:1.52;object-fit:cover;object-position:50% 43%}
 .story:first-child img{object-position:50% 30%}
 .story p,.note{color:var(--faded);font-size:clamp(16px,1.2vw,21px)}
+#records .project:not(:has([data-type]:not([hidden]))){display:none}
 #records{scroll-margin-top:12px}
 form:not([hidden]){display:flex;gap:20px;align-items:center;margin:26px 0 30px}
 input,select,button{font:inherit;color:inherit;background:transparent;min-height:46px;border:1px solid #b8b6ab;border-radius:2px;padding:10px 14px}

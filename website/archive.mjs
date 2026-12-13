@@ -1,17 +1,33 @@
 // Generate permanent, script-independent pages. Only the catalogue filter needs JS.
-import {collection} from '../projects/golden-gate/research/collection.mjs'
-import {archive} from '../projects/golden-gate/interface/archive.js'
-import {moments} from '../projects/golden-gate/cinematography/moments.js'
+import {existsSync,readdirSync} from 'node:fs'
 
-const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-function check(ok,message){
-  if(!ok)throw new Error('Archive · '+message)
+// A project's research/collection.mjs exports collection with id equal to its folder.
+// plate selects interface/archive.js archive.items (or archive().items) by id.
+// scene selects a moments[].key from cinematography/moments.js, if present.
+const root=new URL('../projects/',import.meta.url)
+export async function projectCatalogue(slug,data){
+  const dir=new URL(slug+'/',root)
+  data??=(await import(new URL('research/collection.mjs',dir))).collection
+  if(data?.id!==slug)throw Error('Archive · '+slug+' needs a matching collection id')
+  const gallery=new URL('interface/archive.js',dir)
+  const {archive}=existsSync(gallery)?await import(gallery):{}
+  const shots=new URL('cinematography/moments.js',dir)
+  return catalogue(data,(typeof archive==='function'?archive():archive)?.items,
+    existsSync(shots)?(await import(shots)).moments:[])
+}
+export function catalogues(){
+  return Promise.all(readdirSync(root).filter(id=>existsSync(new URL(id+'/research/collection.mjs',root)))
+    .map(id=>projectCatalogue(id)))
 }
 
+const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 export function catalogue(data,plates=[],shots=[]){
+  function check(ok,message){
+    if(!ok)throw new Error('Archive · '+data.id+' · '+message)
+  }
   const ids=new Set()
   function identify(id){
-    check(/^[a-z][a-z0-9-]*$/.test(id) && !ids.has(id),'Invalid or duplicate ID '+id)
+    check(typeof id==='string' && /^[a-z][a-z0-9-]*$/.test(id) && !ids.has(id),'Invalid or duplicate ID '+id)
     ids.add(id)
   }
   identify(data.id)
@@ -26,10 +42,10 @@ export function catalogue(data,plates=[],shots=[]){
         image:p.src,video:p.video,alt:p.alt,url:p.links[0][0],compare:!!p.match,...entry}
     }
     for(const field of ['title','date','type','creator','holder','locator','url','text'])
-      check(record[field]?.trim(),entry.id+' needs '+field)
+      check(typeof record[field]==='string' && record[field].trim(),entry.id+' needs '+field)
     check(['day','month','year','range','approximate','unknown'].includes(record.precision),'Missing precision '+entry.id)
     check(!record.scene || shots.some(m=>m.key===record.scene),'Unknown scene '+entry.id)
-    for(const url of [record.url,record.context].filter(Boolean))check(new URL(url).protocol==='https:','Unsafe link '+entry.id)
+    for(const url of [record.url,record.context].filter(Boolean))check(URL.canParse(url) && new URL(url).protocol==='https:','Unsafe link '+entry.id)
     const key=record.url+'|'+record.locator
     check(!seen.has(key),'Duplicate source '+entry.id)
     seen.add(key)
@@ -37,9 +53,11 @@ export function catalogue(data,plates=[],shots=[]){
     record.access=record.image?'Reproduction':'Link only'
     record.reviewed=entry.reviewed||data.reviewed
     check(/^\d{4}-\d\d-\d\d$/.test(record.reviewed),'Missing review date '+entry.id)
+    check(Array.isArray(record.related),'Missing related '+entry.id)
     return record
   })
   const byId=new Map(records.map(r=>[r.id,r]))
+  check(byId.get(data.cover)?.image,'Missing cover '+data.cover)
   for(const r of records)for(const other of r.related)
     check(other!==r.id && byId.has(other),'Invalid connection '+r.id+' → '+other)
   for(const story of data.stories){
@@ -49,13 +67,12 @@ export function catalogue(data,plates=[],shots=[]){
   }
   return {...data,records,byId,path:r=>data.id+'-'+r.id+'.html'}
 }
-export const bridge=catalogue(collection,archive().items,moments)
 
-export function playerRecords({records,path}=bridge){
+function playerRecords({records,path}){
   return '<template id="records">'+records.map(r=>
-    r.scene?`<a id="scene-${esc(r.scene)}" href="${path(r)}">The record behind this scene: ${esc(r.title)} →</a>`:
-    r.plate?`<a id="plate-${esc(r.plate)}" href="${path(r)}">Full record and sources →</a>`:''
-  ).join('')+'</template>'
+    (r.scene?`<a id="scene-${esc(r.scene)}" href="${path(r)}">The record behind this scene: ${esc(r.title)} →</a>`:'')+
+    (r.plate?`<a id="plate-${esc(r.plate)}" href="${path(r)}">Full record and sources →</a>`:'')
+  ).join('')+'</template>\n'
 }
 
 function page(title,description,content){
@@ -77,9 +94,34 @@ function page(title,description,content){
 </body></html>`
 }
 
-export function archivePages(data=bridge){
-  const {id,title,records,stories,byId,path}=data
+export function archivePages(projects){
   const pages=new Map()
+  const players=new Map(projects.map(p=>[p.id+'.html',playerRecords(p)]))
+  const multi=projects.length>1
+  const {title,intro}=multi?{title:'Construction archive',intro:projects.map(p=>p.title).join(' · ')}:projects[0]
+  const records=projects.flatMap(p=>p.records)
+  const sections=projects.map(data=>projectPages(data,pages,multi))
+  const types=[...new Set(records.map(r=>r.type))].sort()
+  pages.set('archive.html',page(multi?title:title+' archive',intro,`
+    <section class="mast">
+      <div><small>The archive &nbsp; / &nbsp; ${records.length} records</small><h1>${esc(title)}</h1></div>
+      <p>${esc(intro)}</p>
+    </section>
+    ${sections.map(s=>s.feature).join('')}
+    <section id="records"><h2>The records</h2>
+      <form hidden role="search"><input type="search" name="q" placeholder="Search people, places and records" aria-label="Search records">
+      <select name="type" aria-label="Record type"><option value="">All formats</option>${types.map(t=>'<option>'+esc(t)+'</option>').join('')}</select>
+      <button type="reset">Clear</button><output aria-live="polite"></output></form>
+      ${sections.map(s=>s.register).join('')}
+      <p hidden id="empty">No records match. Try a different name or clear the filters.</p>
+    </section><script src="archive-filter.js" defer></script>`))
+
+  return {pages,players}
+}
+
+function projectPages(data,pages,multi){
+  const {id,title,records,stories,byId,path}=data
+  for(const item of [...records,...stories])if(pages.has(path(item)))throw Error('Duplicate output '+path(item))
   const image=(r,lazy=true)=>`<img ${lazy?'loading="lazy" ':''}src="${esc(r.image)}" alt="${esc(r.alt||r.title)}">`
   const label=r=>esc(r.type)+' &nbsp;·&nbsp; '+esc(r.date)
   const itemLink=r=>`<a class="record" href="${path(r)}">
@@ -89,33 +131,14 @@ export function archivePages(data=bridge){
   const storyLink=s=>`<a class="story" href="${path(s)}">${image(byId.get(s.cover))}
     <h3>${esc(s.title)} <span aria-hidden="true">↗</span></h3><p>${esc(s.intro)}</p></a>`
   const cover=byId.get(data.cover)
-  const types=[...new Set(records.map(r=>r.type))].sort()
-  pages.set('archive.html',page(title+' archive',data.intro,`
-    <section class="mast">
-      <div><small>The archive &nbsp; / &nbsp; ${records.length} records</small><h1>${esc(title)}</h1></div>
-      <p>${esc(data.intro)}</p>
-    </section>
-    <figure class="panorama"><a href="${path(cover)}">${image(cover,false)}</a>
-      <figcaption><a href="${path(cover)}"><em>${esc(cover.title)}</em>, ${esc(cover.date)} ↗</a>
-      <span>${esc(cover.creator)} / ${esc(cover.holder)}</span></figcaption>
-    </figure>
-    <section class="features"><h2>Stories from the archive</h2><div class="stories">${stories.map(storyLink).join('')}</div></section>
-    <section id="records"><h2>The records</h2>
-      <form hidden role="search"><input type="search" name="q" placeholder="Search people, places and records" aria-label="Search records">
-      <select name="type" aria-label="Record type"><option value="">All formats</option>${types.map(t=>'<option>'+esc(t)+'</option>').join('')}</select>
-      <button type="reset">Clear</button><output aria-live="polite"></output></form>
-      <div class="register">${records.map(r=>`<div data-type="${esc(r.type)}" data-search="${esc([r.creator,r.locator,r.text,r.note].join(' '))}">${itemLink(r)}</div>`).join('')}</div>
-      <p hidden id="empty">No records match. Try a different name or clear the filters.</p>
-    </section><script src="archive-filter.js" defer></script>`))
-
   const crumb=`<a class="crumb" href="archive.html">← &nbsp; ${esc(title)} archive</a>`
   const credit=r=>r.creator===r.holder?r.holder:r.creator+' / '+r.holder
   for(const r of records){
     const storiesHere=stories.filter(s=>s.sections.some(([key])=>key===r.id))
     const visual=r.video?`<video controls playsinline preload="none" aria-label="${esc(r.alt)}" poster="${r.image}" src="${r.video}"></video>`:
       r.image?`<a href="${r.image}" aria-label="Open full image">${image(r,false)}</a>`:''
-    const link=r.plate?`<a href="${id}.html#archive=${r.plate}">${r.compare?'Compare with the reconstruction':'View in the player archive'} →</a>`:
-      r.scene?`<a href="${id}.html?scene=${r.scene}">Watch the reconstructed scene →</a>`:''
+    const link=(r.plate?`<a href="${id}.html#archive=${r.plate}">${r.compare?'Compare with the reconstruction':'View in the player archive'} →</a>`:'')+
+      (r.scene?`<a href="${id}.html?scene=${r.scene}">Watch the reconstructed scene →</a>`:'')
     pages.set(path(r),page(r.title+' · '+title,r.text,`
       ${crumb}<article class="detail ${visual?'':'text-only'}">
       ${visual?`<figure>${visual}<figcaption>${esc(credit(r))}</figcaption></figure>`:''}
@@ -140,7 +163,16 @@ export function archivePages(data=bridge){
       }).join('')}</article>
       <section class="features"><h2>More stories</h2><div class="stories">${stories.filter(other=>other!==s).map(storyLink).join('')}</div></section>`))
   }
-  return pages
+  const panorama=`<figure class="panorama"><a href="${path(cover)}">${image(cover,false)}</a>
+      <figcaption><a href="${path(cover)}"><em>${esc(cover.title)}</em>, ${esc(cover.date)} ↗</a>
+      <span>${esc(cover.creator)} / ${esc(cover.holder)}</span></figcaption>
+    </figure>`
+  const feature=`<section class="features"><h2>${multi?esc(title):'Stories from the archive'}</h2><div class="stories">${stories.map(storyLink).join('')}</div></section>`
+  const register=`<div class="register">${records.map(r=>`<div data-type="${esc(r.type)}" data-search="${esc([r.creator,r.locator,r.text,r.note].join(' '))}">${itemLink(r)}</div>`).join('')}</div>`
+  return {
+    feature:(multi?'':panorama+'\n    ')+(stories.length?feature:''),
+    register:multi?`<section class="project"><h3>${esc(title)}</h3>${register}</section>`:register
+  }
 }
 
 // Only the Markdown used by docs/rights.md. Repository paths stay plain text.

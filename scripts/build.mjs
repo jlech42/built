@@ -3,7 +3,7 @@ import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {icon} from '../engine/interface/icons.js'
 import {sharedHead} from '../website/shared-head.mjs'
-import {archivePages, playerRecords, rightsPage} from '../website/archive.mjs'
+import {catalogues, archivePages, rightsPage} from '../website/archive.mjs'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 // The favicon and inline wordmarks share one drawing. Keep both earlier icon URLs working.
@@ -31,7 +31,7 @@ function collect(dir, mount) {
 files.set('LICENSE.txt', 'LICENSE')
 files.set('rights.md', 'docs/rights.md')
 for (const root of ['website','engine','library','projects']) collect(root)
-const generated=archivePages()
+const {pages:generated,players}=archivePages(await catalogues())
 generated.set('rights.html',rightsPage(readFileSync(files.get('rights.md'),'utf8')))
 for(const dest of generated.keys()){
   if(files.has(dest))throw Error('Duplicate output '+dest)
@@ -48,7 +48,7 @@ for (const [dest, src] of files) {
       readFileSync('engine/interface/'+part+'.html', 'utf8').trim()
         .replace(/<i data-icon="(\w+)"><\/i>/g, (_, name) => '<i>'+icon(name)+'</i>'))
     writeFileSync(path, html
-      .replace('<!-- built:records -->', () => playerRecords())
+      .replace(/<!-- built:records -->\n?/, () => players.get(dest) ?? '')
       .replace('<!-- built:head -->', () => sharedHead(dest, html))
       .replaceAll('<!-- built:mark -->', inlineMark))
   } else copyFileSync(src, path)
