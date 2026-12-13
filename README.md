@@ -39,19 +39,10 @@ and brand exclusions. Keep those notices with the files you reuse.
 
 ## How we build a reconstruction
 
-Start with the [mission](docs/product-philosophy.md) and
-[archival research standards](docs/archival-research.md). Assemble a useful collection
-first. The [experience design](docs/experience-design.md), [system map](docs/architecture.md)
-and [record model](docs/content-model.md) explain how records, stories and scenes connect.
-
-Read the [production guide](docs/production.md) before starting a reconstruction.
-Use the [visual direction guide](docs/visual-direction.md) to plan shots and their handoffs.
-The [illustrated rendering guide](docs/rendering.md) follows an Empire State
-lift from the clock to the finished frame. Use its [module map](docs/rendering.md#shared-modules)
-to find the code and [project examples](docs/rendering.md#project-techniques)
-to decide what to reuse.
-The [Golden Gate field notes](projects/golden-gate/README.md) show how a dated
-claim, a construction sequence and a camera fit together.
+Read the [mission](docs/product-philosophy.md) and follow the [production guide](docs/production.md)
+from research through release. Assemble records and a sourced history before modeling.
+See [design](docs/design.md) for evidence and playback, [visual direction](docs/visual-direction.md)
+for shots and [rendering](docs/rendering.md) for a worked lift.
 
 ## Run locally
 
@@ -81,25 +72,17 @@ Set `PORT` to use another loopback port.
 | [projects/statue-of-liberty](projects/statue-of-liberty/README.md) | Statue, construction in France and New York, cutaway and archive |
 | scripts | Static build, local preview server and project starter |
 | tests | Model checks, link checks and browser walkthrough |
-| docs | Production workflow, shot design, [rendering](docs/rendering.md), review notes and new project worksheet |
-
-Keep the engine independent of any one project. For example, the clock maps time
-in either direction. Golden Gate chooses the dates and how long to spend on them.
-The library models cars. The project decides where and when they drive.
+| docs | Research, design, rendering and release guides |
 
 ### Reconstruction player
 
-The three stories share a title screen, playback controls, chapters, field
-notes and archive. Edit the HTML fragments in `engine/interface/` and styles
-in `engine/interface/public/` once. The build inserts the fragments and icons
-at `<!-- player:header -->`, `<!-- player:actions -->`, `<!-- player:controls -->`
-and `<!-- player:dialogs -->` in each project page.
+The build inserts shared fragments and icons from `engine/interface/` at
+`<!-- player:header -->`, `<!-- player:actions -->`, `<!-- player:controls -->`
+and `<!-- player:dialogs -->`. Styles live in `engine/interface/public/`.
 
-Each project's `interface/app.js` gives the player its clock, chapters,
-historical labels, camera options and scene. Its `interface/archive.js` supplies
-the exhibits and sources. The archive can pair a print with a saved render
-or the live model. See the [player checks](tests/player.html) and
-[local review](docs/player-review.md) for the interactions shared by all three stories.
+Each project's `interface/app.js` supplies its clock, chapters, labels, camera
+options and scene. Its `interface/archive.js` supplies exhibits and sources.
+Compare prints with saved renders or live models. See [player checks](tests/player.html).
 
 To refresh chapter thumbnails after a model or camera change, copy
 [`tests/chapter-frames.html`](tests/chapter-frames.html) into a temporary
@@ -109,21 +92,13 @@ local build. Open it in Chrome with WebGL2 and save each set under
 
 ## Start another project
 
-In a Codex session opened in this repo, try “Let's build the Eiffel Tower next.”
-[AGENTS.md](AGENTS.md) points Codex to the [Built by Humans reconstruction skill](.agents/skills/built-reconstruction/SKILL.md).
-You can also ask explicitly with `$built-reconstruction`.
+In Codex, try “Let's build the Eiffel Tower next” or ask for a plan without edits.
+[AGENTS.md](AGENTS.md) points to [$built-reconstruction](.agents/skills/built-reconstruction/SKILL.md).
+Review the evidence, first working scene and finished experience. Record decisions
+in the project README.
 
-- “Plan the Hoover Dam reconstruction without changing files.”
-- “Resume the Golden Gate project and review its archive camera matches.”
-- “Review what we learned and suggest improvements to our next reconstruction.”
-
-For a full build, expect three reviews covering the evidence and story, the first
-working scene and the finished experience. Ask for a pause at each review or
-a continuous build. Decisions and open questions belong in the project README.
-
-Run `node scripts/new-project.mjs eiffel-tower` with a new lowercase slug.
-This creates working notes and folders. It leaves the public collection untouched.
-Map the sources, assemble the first records and write a short historical synthesis before modeling.
+Run `node scripts/new-project.mjs eiffel-tower` with a new lowercase slug to
+create notes and folders without changing the public collection.
 
 ## Build and release
 

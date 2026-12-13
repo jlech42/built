@@ -17,7 +17,7 @@ Each row describes a useful result even if the question remains open.
 | [Golden Gate](projects/golden-gate/README.md) | Do November 18, 19 and 20 refer to different steps in closing the span? | A dated account, page number and the operation it describes |
 | [Empire State](projects/empire-state/README.md) | Which floor can we identify in one of Lewis Hine's photographs? | A catalog reference and a visible landmark that supports or rules out a floor |
 | [Liberty](projects/statue-of-liberty/README.md) | Where was the detached head in the Paris workshop? | A second view or plan and two features shared with photograph 14922 |
-| [Shared player](docs/player-review.md) | Can you open an archive item and return to playback with only the keyboard? | Browser, keystrokes and where focus landed |
+| [Shared player](docs/production.md#release) | Can you open an archive item and return to playback with only the keyboard? | Browser, keystrokes and where focus landed |
 
 ## Next
 

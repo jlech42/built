@@ -1,7 +1,6 @@
 import './renderer.mjs'
 import './audio.mjs'
 import './player.mjs'
-import './story.mjs'
 import './archive.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync, readdirSync, statSync} from 'node:fs'

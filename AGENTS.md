@@ -9,9 +9,8 @@ collection styling, repository maintenance or naming questions, work directly.
 - Read the [repository map](README.md) before changing the build or moving files.
   Edit source files. The build replaces `dist/`.
 - For new projects start with the [mission](docs/product-philosophy.md) and
-  [archival research standards](docs/archival-research.md). Deliver records
-  and a historical synthesis first. Use the [system map](docs/architecture.md)
-  and [content model](docs/content-model.md) for story and player design.
+  [research guide](docs/production.md#research). Deliver records and a historical
+  synthesis before modeling. See [design](docs/design.md) for records and playback.
 - Follow the requested scope. A plan or critique alone should leave files unchanged.
   Resume an existing project from its notes and actual code.
 - Keep interactive dates reversible and preserve existing public page URLs.
