@@ -393,14 +393,8 @@ body.watching #stage :is(header a,header button,#transport,.storyLinks button,#o
   #stamp::before{width:1.75em}
 }
 
-/* Keep the print and live projection registered about the portrait gate.
-   Only enlarge once the mount fits inside the stage. The live canvas
-   already clips the outer tackle during the approach. */
+/* The camera and print share the project's gate. Only reflow the caption. */
 @media(max-aspect-ratio:4/5) and (min-height:740px){
-  .study:not(.fallback) #stage>#world{transform-origin:50% 32.2%}
-  .study:not(.fallback) #stage>:is(#world,#plate){
-    transform:translateY(calc(3dvh * var(--silver))) scale(max(1,calc(.64 + .5 * var(--silver))))
-  }
   body.study #story #heading{font-size:clamp(2rem,8.5vw,3rem)}
   body.study #story #stamp{font-size:.77rem}
   body.study #story .chapterLine{align-items:start;flex-direction:column;gap:9px}

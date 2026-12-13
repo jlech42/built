@@ -175,6 +175,7 @@ async function playerChecks(){
   const reduce=new EventTarget()
   const globals={
     document:doc,window:new EventTarget(),location:{hash:'',search:'',reload(){reloads++}},
+    Image:class{style={}},
     ResizeObserver:class{observe(){}},matchMedia:q=>q.includes('reduced-motion')?reduce:new EventTarget(),
     requestAnimationFrame(fn){frames.set(++serial,fn);return serial},
     cancelAnimationFrame:id=>frames.delete(id),
@@ -292,12 +293,41 @@ async function playerChecks(){
     seek.blur()
     get('stage').setAttribute('data-quiet','')
     assert.equal(key('k'),false)
+    await studyChecks(doc,get)
   }finally{
     for(const [k,v] of old)if(v)Object.defineProperty(globalThis,k,v);else delete globalThis[k]
   }
 }
+async function studyChecks(doc,get){
+  doc.createElementNS=doc.createElement
+  get('levels').querySelector=()=>get('svg')
+  get('plate').replaceChildren=()=>{}
+  get('model').getContext=()=>null
+  doc.body.classList.add('title') // keep recording requests offline
+  Object.assign(get('stage'),{clientWidth:390,clientHeight:844})
+  const {stage}=await import('../projects/empire-state/interface/stage.js')
+  const {timeAt,clock}=await import('../projects/empire-state/construction/timeline.js')
+  const scene=stage(()=>{}),world=get('world')
+  for(const mode of ['before preparation','video','still']){
+    if(mode==='video'){
+      await scene.prepare()
+      world.children.at(-1).readyState=0
+    }
+    if(mode==='still')world.children.at(-1).dispatchEvent(new Event('error'))
+    for(const seconds of [87,103,126,136,139,136,126,103,87,84]){
+      scene.draw({t:timeAt(seconds/clock.duration),mode:'story',chapter:1,running:false})
+      const active=seconds!==84&&seconds!==139
+      assert.equal(!get('plate').hidden,active)
+      for(const key of ['left','top','width','height'])assert.ok(!world.style[key],mode+' at '+seconds)
+      if(mode!=='before preparation')assert.equal(!!world.children.at(-1).style.width,active)
+    }
+  }
+}
 const styles=readFileSync('dist/player.css','utf8')
 const exhibitsCSS=readFileSync('dist/exhibits.css','utf8')
+// The camera and Hine print already share a gate. A second transform at
+// full iris crops the live canvas (390px became 421.2px at #t=87).
+assert.doesNotMatch(styles,/[^{}]*#(?:world|plate)\b[^{}]*\{[^{}]*(?:transform|scale|translate|zoom)\s*:/)
 assert.match(styles,/@media\(any-pointer:coarse\)\s*\{\s*button,a\{min-width:44px!important;min-height:44px!important/)
 assert.doesNotMatch(styles,/#stage\{[^}]*touch-action:none/)
 assert.match(styles,/#surface\{[^}]*pinch-zoom/)
