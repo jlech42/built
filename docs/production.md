@@ -1,10 +1,15 @@
-# Producing a BUILT reconstruction
+# Producing a Built by Humans project
 
-Start with a question a visitor can answer by moving time backward.
-For Golden Gate, rewind from the finished roadway until the first cable path
-is visible. What supported the people who made that path?
+Start with [archival research](archival-research.md). Deliver a source map,
+curated records and a historical synthesis before planning a reconstruction.
+The archive and editorial stories can open independently. For a project
+with a visual reconstruction, continue through the steps below.
 
 ## 1. Decide what the viewer should discover
+
+Use the [product principles](product-philosophy.md) and [visitor journey](experience-design.md)
+to pick one moment worth pausing on. Check the [system map](architecture.md)
+for existing clocks, camera tools and archive records before adding a module.
 
 Write a one-page brief covering the need, the engineering obstacle, the people
 who solved it and the consequences for the place. Identify the first and last
@@ -93,6 +98,11 @@ fine detail that disappears on small screens.
 
 ## Release
 
+For an archive release check original links, credit lines, reproduction basis,
+record IDs, captions, search, direct URLs, stories and related records.
+Check the reading experience without the model. For a player release add
+the motion and geometry checks below. Publishing requires a separate request.
+
 - [ ] Review the source register, units, disagreements, credits, rights and public uncertainty notes. Record the reviewer and remaining limitations.
 - [ ] Compare milestone frames against the originals. Check temporary structures and the sequence of load transfers. Review dated views with a subject expert when available.
 - [ ] [Refresh affected renders](rendering.md#after-a-visual-change) and compare chapter images, archive matches, fallback media and homepage crops with the current model.
@@ -102,7 +112,7 @@ fine detail that disappears on small screens.
 - [ ] Drag the time and comparison controls near both ends with a pointer and touch. Check where the handle lands. Assigning a range value directly can miss an offset caused by the browser’s native thumb.
 - [ ] Test a cold load, slower hardware and the fallback without WebGL2. Record device, load time, frame rate and any missing requests. Compare to the last release on the same device.
 - [ ] Check that previews are still marked coming soon. Point each live card to its own page and verify direct URLs after a refresh.
-- [ ] Rebuild with `node --run test` to remove the test page. Review the Git diff, keep a known-good commit and publish the tested dist folder. Verify public URLs and record the commit, deployment version and date. If checks fail, restore the previous deployment and reproduce locally.
+- [ ] Rebuild with `node --run test` to remove the test page. Review the Git diff and keep a known-good commit. When publishing is requested, deploy the tested dist folder. Verify public URLs and record the commit, deployment version and date. If checks fail, restore the previous deployment and reproduce locally.
 
 ## Review and improve the process
 

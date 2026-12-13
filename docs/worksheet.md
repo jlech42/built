@@ -1,5 +1,13 @@
 # PROJECT_SLUG production record
 
+## First deliverable · The archive
+
+- What was here before construction? Who proposed alternatives, opposed the work, carried it out and lived with the result?
+- List repositories, search terms, languages, overlooked collections, failed searches and missing perspectives.
+- Choose records that tell a story independently. Link the catalogue, coverage gaps, first essay, chronology and disagreements.
+- Record stable IDs, related records, creator and host distinctions, copies kept, checksums and any transformations. Preserve access dates separately from historical dates.
+- Record archive, story and reconstruction availability independently. Who reviewed the records? What should a later discovery cause us to revisit?
+
 ## Brief
 
 - Visitor question and decisive visual change
@@ -24,6 +32,10 @@
 
 ## First working scene
 
+- Which chapter and event does the question belong to? Record their IDs, time bounds and the date precision a visitor should see.
+- Write the answer in two sentences. Which people or engineering subjects does it involve?
+- Tie each claim to a source or mark the uncertainty. Which originals are context, which support a comparison and which can only be linked?
+- How does a visitor return to this frame? What can they still discover without the live model?
 - Which dated record anchors the shot? Which actions are illustrative?
 - Record the clock unit and screen seconds for approach, contact and release.
 - Which surfaces touch, slide or stay clear? Give the tolerance and reverse-seek test.

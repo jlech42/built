@@ -145,6 +145,23 @@ async function test(){
   check(lift('#gallery').open && lift('#name').textContent==='The traveler','Lift concepts')
   lift('#gallery .close').click()
   check(lift('.return').href===new URL('golden-gate.html',location.href).href,'Back to Golden Gate')
+  const navigate=action=>new Promise(resolve=>{
+    frame.addEventListener('load',()=>resolve(frame.contentDocument),{once:true})
+    action()
+  })
+  const catalogue=await navigate(()=>frame.src='archive.html?q=Hiller&type=Photograph#records')
+  const results=()=>catalogue.querySelectorAll('.register div:not([hidden]) > a')
+  check(results().length>=3 && !catalogue.querySelector('canvas'),'Standalone archive search')
+  const search=catalogue.querySelector('[name=q]')
+  search.value='no-such-holding'
+  search.dispatchEvent(new Event('input',{bubbles:true}))
+  check(!results().length && !catalogue.querySelector('#empty').hidden,'Empty archive search')
+  catalogue.querySelector('button[type=reset]').click()
+  check(results().length===catalogue.querySelectorAll('.register a').length,'Clear archive filters')
+  const essay=await navigate(()=>catalogue.querySelector('a[href="golden-gate-two-shores.html"]').click())
+  const record=await navigate(()=>essay.querySelector('.citation').click())
+  check(record.querySelector('.actions a').href.includes('loc.gov') &&
+    record.querySelector('a[href="golden-gate.html#archive=8"]'),'Essay to source and reconstruction')
   output.textContent='PASS'
 }
 window.onload=()=>test().catch(error=>output.textContent='FAIL '+error.message)

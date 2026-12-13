@@ -3,6 +3,7 @@ import {dirname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {icon} from '../engine/interface/icons.js'
 import {sharedHead} from '../website/shared-head.mjs'
+import {archivePages} from '../website/archive.mjs'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 // The favicon and inline wordmarks share one drawing. Keep both earlier icon URLs working.
@@ -30,6 +31,11 @@ function collect(dir, mount) {
 files.set('LICENSE.txt', 'LICENSE')
 files.set('rights.md', 'docs/rights.md')
 for (const root of ['website','engine','library','projects']) collect(root)
+const generated=archivePages()
+for(const dest of generated.keys()){
+  if(files.has(dest))throw Error('Duplicate output '+dest)
+  files.set(dest,dest)
+}
 const out = resolve('dist')
 rmSync(out, {recursive:true, force:true})
 for (const [dest, src] of files) {
@@ -37,7 +43,7 @@ for (const [dest, src] of files) {
   mkdirSync(dirname(path), {recursive:true})
   if (src.endsWith('.html')) {
     // Ship the complete player with the page, before any model code loads.
-    const html = readFileSync(src, 'utf8').replace(/<!-- player:(\w+) -->/g, (_, part) =>
+    const html = (generated.get(dest) ?? readFileSync(src, 'utf8')).replace(/<!-- player:(\w+) -->/g, (_, part) =>
       readFileSync('engine/interface/'+part+'.html', 'utf8').trim()
         .replace(/<i data-icon="(\w+)"><\/i>/g, (_, name) => '<i>'+icon(name)+'</i>'))
     writeFileSync(path, html

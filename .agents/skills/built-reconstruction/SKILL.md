@@ -5,8 +5,9 @@ description: Plan, research, build or review interactive historical construction
 
 # BUILT reconstruction
 
-Make the work of construction legible when a visitor pauses or rewinds. Start
-with the engineering question a single change in the scene can answer.
+Bring scattered records together so a visitor can explore the people, places
+and decisions behind construction. Read the [mission](../../../docs/product-philosophy.md)
+and [archival research standards](../../../docs/archival-research.md) for new projects.
 
 ## Choose the scope
 
@@ -23,6 +24,14 @@ card may exist without a model. For a new implementation, run
 as `projects/<slug>/README.md`. Resume existing work in place.
 
 ## Review 1 — Research and concept
+
+Make the first deliverable a collection that can stand on its own. Map the
+institutions, acquire permitted files and link the rest. Curate permanent
+[records](../../../docs/content-model.md) and write a sourced synthesis.
+Include earlier visions, opposition, ordinary workers and the aftermath.
+Record unresolved questions and research that should continue after opening.
+For an archive-only request check reading, discovery and citations and stop
+before the scene reviews. Preserve independent availability for each format.
 
 Find dated primary records, plans, photographs and footage. Log sources, reuse
 terms, disagreements and unknowns. Distinguish documented milestones, inferred

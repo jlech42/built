@@ -25,6 +25,19 @@ assessment, not a CC0 dedication or a guarantee in every jurisdiction.
 
 ## Golden Gate Bridge
 
+The Golden Gate research register lists three additional Library of Congress
+JPEGs, preserved as supplied.
+The Library reports no known restrictions on publication for each.
+
+| File under golden-gate/ | Credit and source |
+| --- | --- |
+| ppmsca-18302.jpg | Detroit Photographic Co., [The Golden Gate and Mt. Tamalpais](https://www.loc.gov/item/2008679703/), Library of Congress, LC-DIG-ppmsca-18302 |
+| hiller-d2.jpg | Charles M. Hiller, [Golden Gate Bridge D2](https://www.loc.gov/item/90705512/), Library of Congress, LC-USZ62-98665 |
+| hiller-pier.jpg | Charles M. Hiller, [Golden Gate Bridge under construction](https://www.loc.gov/item/90713569/), Library of Congress, LC-USZ62-100678 |
+
+The Hiller catalogues credit Associated Oil Company for the original copyright
+and report no renewal. Linked records stay at their sources under their own terms.
+
 The numbers below correspond to archive1.jpg through archive8.jpg in
 projects/golden-gate/references/public. Retain the source credit for each
 resized or cropped photograph and any comparisons made from it.

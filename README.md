@@ -1,7 +1,11 @@
 # Built by Humans
 
-Rewind the construction of a bridge, a skyscraper or a statue. Stop on a
-particular day and compare the scene with the photograph that informed it.
+We bring together the scattered historical record of humanity’s greatest
+construction projects so anyone can experience how they came to be.
+Explore the archive, read a story or rewind a reconstruction.
+
+Start with the [Golden Gate research register](projects/golden-gate/research/README.md)
+or [browse the archive locally](http://127.0.0.1:8768/archive.html) after starting the site.
 
 | [Golden Gate Bridge](projects/golden-gate/README.md) | [Empire State Building](projects/empire-state/README.md) | [Statue of Liberty](projects/statue-of-liberty/README.md) |
 | --- | --- | --- |
@@ -35,6 +39,11 @@ and brand exclusions. Keep those notices with the files you reuse.
 
 ## How we build a reconstruction
 
+Start with the [mission](docs/product-philosophy.md) and
+[archival research standards](docs/archival-research.md). Assemble a useful collection
+first. The [experience design](docs/experience-design.md), [system map](docs/architecture.md)
+and [record model](docs/content-model.md) explain how records, stories and scenes connect.
+
 Read the [production guide](docs/production.md) before starting a reconstruction.
 Use the [visual direction guide](docs/visual-direction.md) to plan shots and their handoffs.
 The [illustrated rendering guide](docs/rendering.md) follows an Empire State
@@ -64,6 +73,7 @@ Set `PORT` to use another loopback port.
 | Area | Owns |
 | --- | --- |
 | website/public | Collection, atlas, search, previews and navigation |
+| [website/archive.mjs](website/archive.mjs) | Static archive, record pages and illustrated stories from [project research](projects/golden-gate/research/collection.mjs) |
 | engine | [Shared player](engine/interface/player.js), [archive](engine/archive/gallery.js), renderer and Three.js, clock, camera interpolation, audio mixer and icons |
 | library | Fonts, [sound recordings and credits](library/audio/README.md), 1930s vehicle geometry and pedestrian models |
 | projects/golden-gate | Survey, evidence, model, temporary works, camera direction, archive, interface and soundscape |
@@ -113,7 +123,7 @@ a continuous build. Decisions and open questions belong in the project README.
 
 Run `node scripts/new-project.mjs eiffel-tower` with a new lowercase slug.
 This creates working notes and folders. It leaves the public collection untouched.
-Write the brief and identify the first reference photograph before modeling.
+Map the sources, assemble the first records and write a short historical synthesis before modeling.
 
 ## Build and release
 
