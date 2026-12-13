@@ -1,6 +1,22 @@
 # Golden Gate · research register
 
-**First catalogue review · December 13, 2026.** The [collection](collection.mjs) brings together 28 records. Three Library of Congress display copies join ten existing exhibits. Fifteen entries point to other institutions without mirroring their material. This is an initial editorial selection. It has not had an independent historical review.
+**First catalogue review · December 13, 2026.** The [collection](collection.mjs) now brings together 33 records. Three Library of Congress display copies join ten existing exhibits. Twenty entries point to other institutions without mirroring their material. This is an initial editorial selection. It has not had an independent historical review.
+
+## Field notes review · December 13, 2026
+
+Five link-only additions, all English. The dates below describe events or work. The photograph has no stated exposure date. These are web editions with no item numbers shown for the selected passages or press photograph. The headings and captions identify each selection. See the [shot register](../README.md#field-notes) for interpretations.
+
+| ID | Source and locator | What the source establishes |
+| --- | --- | --- |
+| collision | [Construction](https://www.goldengate.org/bridge/history-research/bridge-construction/construction/) · Construction Timeline, March 1933 to March 1934 | August 14, 1933 collision in fog, about 400 feet damaged. The December gale is a separate event. |
+| footwalks | [Key Dates](https://www.goldengate.org/bridge/history-research/moments-events/key-dates/) · September 27, 1935 | Footwalk completion before spinning. Construction above credits Harbor Tug and Barge Company with stringing the supports. |
+| compression | [Spinning the Main Cables](https://www.goldengate.org/exhibits/spinning-the-main-cables/) · hydraulic press caption | The District credits the San Francisco History Center, San Francisco Public Library. No photographer or date given. The preceding wheel image belongs to a different collection (CHS.Huggins.012). |
+| roadway | [Construction](https://www.goldengate.org/bridge/history-research/bridge-construction/construction/) · Construction Timeline, January 19 to April 19, 1937 | Roadway interval. [Design & Construction Stats](https://www.goldengate.org/bridge/history-research/statistics-data/design-construction-stats/) identifies the original concrete deck and stringers in the weight comparison. |
+| gold-rivet | [1930s Golden Gate Bridge construction photos rescued from ruin](https://www.sfchronicle.com/chronicle_vault/article/1930s-Golden-Gate-Bridge-construction-photos-12934634.php) · Bill Van Niekerken and Tim O’Rourke, San Francisco Chronicle, May 22, 2018, updated May 23 | The article dates the ceremony to April 27, 1937 and describes gold breaking and steel replacing it. Key Dates agrees on the day and fracture. Disregard the gallery’s truncated April 24 caption for dating. |
+
+**Credits and use decision, December 13, 2026.** The linked pages carry their own notices. Golden Gate Bridge, Highway and Transportation District authored and hosts the histories and exhibit, © 2026, all rights reserved. The exhibit supplies a library credit without separate reproduction terms. Chronicle Vault carries © 2026 Hearst Communications, Inc. Credit the writers and newspaper. Cite and link only for all five. No copies acquired or reuse permission assumed.
+
+**Rechecks.** Searches included “footwalks”, “hydraulic press”, “last floor beam”, “last steel” and “last rivet”. The [January journal](https://www.usmodernist.org/WCN/WCN-1935-01.pdf#page=41) credits Fred W. Crocker (previously catalogued under the journal) and captions the pumping view on printed p. 7. The [July issue](https://www.usmodernist.org/WCN/WCN-1935-07.pdf#page=44) describes the traveler and signals on pp. 184–185. The November 19 Chronicle clipping appears in the gold-rivet gallery. Its publication date cannot resolve when the last beam moved. The Marin library item opened to a JavaScript prompt. Retain the existing Kent portrait as ceremony context and use the Chronicle account for the action. A dated press operation and a daily log of railing and lamp work remain outstanding.
 
 ## New acquisitions
 

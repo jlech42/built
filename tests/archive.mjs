@@ -58,6 +58,7 @@ for(const id of ['golden-gate','empire-state','statue-of-liberty']){
 }
 const encoded=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const links=read('golden-gate.html').match(/<template id="records">(.*?)<\/template>/s)[1]
+const linkedShots=new Set()
 for(const r of bridge.records){
   assert.ok(index.includes('href="'+file(r.id)+'"'))
   const html=read(file(r.id))
@@ -67,16 +68,24 @@ for(const r of bridge.records){
   else if(r.image)assert.ok(html.includes('src="'+r.image+'"'))
   else assert.ok(html.includes('Link only'))
   for(const id of r.related)assert.ok(html.includes('href="'+file(id)+'"'))
-  if(r.scene)assert.ok(moments.some(m=>m.key===r.scene),r.scene)
-  if(r.scene||r.plate){
-    const key=r.scene?'scene-'+r.scene:'plate-'+r.plate
-    const text=r.scene?'The record behind this scene: '+encoded(r.title):'Full record and sources'
+  if(r.scene){
+    assert.ok(moments.some(m=>m.key===r.scene),r.scene)
+    assert.ok(!linkedShots.has(r.scene),'Duplicate Field notes link for '+r.scene)
+    linkedShots.add(r.scene)
+  }
+  for(const [kind,value] of [['scene',r.scene],['plate',r.plate]]){
+    if(!value)continue
+    const key=kind+'-'+value
+    const text=kind==='scene'?'The record behind this scene: '+encoded(r.title):'Full record and sources'
     assert.ok(links.includes(`<a id="${key}" href="${file(r.id)}">${text} →</a>`),key)
-    const back=r.scene?'?scene='+r.scene:'#archive='+r.plate
+    const back=kind==='scene'?'?scene='+value:'#archive='+value
     assert.ok(html.includes('href="'+bridge.id+'.html'+back+'"'),back)
   }
   if(!r.plate)assert.ok(!html.includes('#archive='))
 }
+console.log(`Golden Gate Field notes: ${linkedShots.size}/${moments.length} shots linked`)
+// List any deliberately unlinked scenes here with their evidence gaps.
+assert.deepEqual(moments.filter(m=>!linkedShots.has(m.key)).map(m=>m.key),[])
 for(const s of bridge.stories){
   const html=read(file(s.id))
   for(const [id] of s.sections){

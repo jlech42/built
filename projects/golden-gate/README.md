@@ -5,6 +5,26 @@ San Francisco pier. Positive X runs south, positive Z toward the Pacific.
 The model uses metres. Keep the conversion from survey feet in
 [the survey](research/survey.js).
 
+## Field notes
+
+On December 13, 2026 the [research register](research/README.md) expanded from 28 to 33 records. Each shot now has one Field notes link. The archive accepts a single shot key per record and generates an HTML ID from it. Keep each key unique. Gallery comparisons remain independent.
+
+| Shot | Player date | Record | Evidence and limits |
+| --- | --- | --- | --- |
+| trestle | August 1933 | collision | Documented collision in fog and about 400 feet damaged. Illustrative break shape. |
+| fender | October–November 1934 | fender | Documented drainage and floor at −35 feet. Inferred pace. The journal dates a pumping view December 2, after the District’s November 27 milestone. |
+| lift | Spring 1935 | traveler | Documented derricks and 45-foot units. Illustrative approach, seating and alignment. |
+| catwalk | September 1935 | footwalks | Documented completion for cable crews. The May 1936 aerial gives later context. |
+| cables | January 1936 | wire | Documented wheel trips and 61 strands averaging 452 wires. Illustrative individual trip. |
+| press | June 1936 | compression | Documented hydraulic compaction. Illustrative timing beyond the District’s May endpoint. |
+| connection | November 1936 | gap | Documented opposing derricks and last beam coverage. Illustrative hoist from the water. Exact day disputed below. |
+| paving | March 1937 | roadway | Concrete deck documented. March activity inferred from January–April work. Railing and light sequence unknown. |
+| rivet | April 27, 1937 | gold-rivet | Documented midspan ceremony, fracture and steel replacement. Illustrative hammer motion. |
+| opening | May 27, 1937 | press | Documented pedestrian-only day. Illustrative crowd placement. |
+| traffic | May 28, 1937 | film | Documented noon opening and horns from District history. Silent film shows cars. First vehicle unknown. |
+
+Local verification with `node --run test` passed, including 11/11 generated scene links and both gallery and scene returns. Browser review remains manual. Open each `?scene=` key on desktop and phone, check Field notes and follow its record back to the paused shot. Compare the November gap and opening film via their separate exhibit links. Close without seeking and scrub backwards across the two opening days. Check the five link-only pages with scripts disabled.
+
 ## Follow one decision
 
 The [historical notes](research/history.js) record conflicting November 18,
