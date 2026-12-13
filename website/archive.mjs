@@ -104,8 +104,12 @@ export function archivePages(projects){
   const types=[...new Set(records.map(r=>r.type))].sort()
   pages.set('archive.html',page(multi?title:title+' archive',intro,`
     <section class="mast">
-      <div><small>The archive &nbsp; / &nbsp; ${records.length} records</small><h1>${esc(title)}</h1></div>
-      <p>${esc(intro)}</p>
+      <div><h1>${esc(title)}</h1>
+        <a class="browse" href="#records">Browse ${records.length} records <span aria-hidden="true">↓</span></a>
+      </div>
+      ${multi?`<nav aria-label="Stories by project"><small>Stories by project</small>
+        ${projects.filter(p=>p.stories.length).map(p=>`<a href="#stories-${p.id}">${esc(p.title)}</a>`).join('')}
+      </nav>`:`<p>${esc(intro)}</p>`}
     </section>
     ${sections.map(s=>s.feature).join('')}
     <section id="records"><h2>The records</h2>
@@ -137,11 +141,15 @@ function projectPages(data,pages,multi){
     const storiesHere=stories.filter(s=>s.sections.some(([key])=>key===r.id))
     const visual=r.video?`<video controls playsinline preload="none" aria-label="${esc(r.alt)}" poster="${r.image}" src="${r.video}"></video>`:
       r.image?`<a href="${r.image}" aria-label="Open full image">${image(r,false)}</a>`:''
+    // NH 51386, 1500 × 1186. The facing derricks bracket x=340 near y=770.
+    const detail=id==='golden-gate'&&r.id==='gap'&&r.image==='archive4.jpg'?
+      `<a class="gap-detail" href="${r.image}"><img src="${r.image}" alt="Two derricks facing each other above the open water"></a>
+       <span class="detail-caption"><small>Detail</small> &nbsp; The facing derricks, left of center in the full photograph.</span>`:''
     const link=(r.plate?`<a href="${id}.html#archive=${r.plate}">${r.compare?'Compare with the reconstruction':'View in the player archive'} →</a>`:'')+
       (r.scene?`<a href="${id}.html?scene=${r.scene}">Watch the reconstructed scene →</a>`:'')
     pages.set(path(r),page(r.title+' · '+title,r.text,`
       ${crumb}<article class="detail ${visual?'':'text-only'}">
-      ${visual?`<figure>${visual}<figcaption>${esc(credit(r))}</figcaption></figure>`:''}
+      ${visual?`<figure>${visual}<figcaption>${esc(credit(r))}${detail}</figcaption></figure>`:''}
       <div><small>${label(r)}</small><h1>${esc(r.title)}</h1><p>${esc(r.text)}</p>
       <div class="actions"><a href="${esc(r.url)}">${r.image?'Original source':'Open at source'} ↗</a>
       ${r.context?`<a href="${esc(r.context)}">Historical context ↗</a>`:''}${link}</div>
@@ -167,7 +175,7 @@ function projectPages(data,pages,multi){
       <figcaption><a href="${path(cover)}"><em>${esc(cover.title)}</em>, ${esc(cover.date)} ↗</a>
       <span>${esc(cover.creator)} / ${esc(cover.holder)}</span></figcaption>
     </figure>`
-  const feature=`<section class="features"><h2>${multi?esc(title):'Stories from the archive'}</h2><div class="stories">${stories.map(storyLink).join('')}</div></section>`
+  const feature=`<section class="features" id="stories-${id}"><h2>${multi?esc(title):'Stories from the archive'}</h2><div class="stories">${stories.map(storyLink).join('')}</div></section>`
   const register=`<div class="register">${records.map(r=>`<div data-type="${esc(r.type)}" data-search="${esc([r.creator,r.locator,r.text,r.note].join(' '))}">${itemLink(r)}</div>`).join('')}</div>`
   return {
     feature:(multi?'':panorama+'\n    ')+(stories.length?feature:''),

@@ -58,6 +58,14 @@ project, append `--only=iron`, `--only=bridge` or `--only=copper`.
   shipped with those projects. For credits, see the linked original prints in
   the homepage archive and the research notes for each project.
 
+The stills export also runs [reel-previews.mjs](reel-previews.mjs). Run
+`node website/reel-previews.mjs` with Sharp to regenerate just the phone
+covers and initial comparison from existing files. The two smaller comparison
+images use the same full frame. The photograph is a resized copy of National
+Archives NAID 7455640. See the [record](../projects/golden-gate/research/collection.mjs).
+The detail on the gap record uses CSS to magnify the original photograph
+(NH 51386). If the scan changes, check the position of both derricks again.
+
 Keep the portrait crop aligned with the CSS focus for each shot. Review both
 orientations, switch films while paused, and compare the image pairs near both
 edges of the divider. Repeat with reduced motion enabled. Run the shared player

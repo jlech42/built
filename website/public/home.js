@@ -109,11 +109,11 @@ function highlights(){
 function archive(){
   const photos=[
     {project:0,date:'May 19, 1936',photo:'archive3.jpg',model:'reel/span.webp',
-     note:'The cables cross the strait before the road does.',credit:'National Archives',url:'https://catalog.archives.gov/id/7455640'},
+     record:'golden-gate-cables',split:54,note:$('note').textContent,credit:'National Archives',url:'https://catalog.archives.gov/id/7455640'},
     {project:1,date:'June 9, 1930',photo:'empire-state/archive/june.jpg',model:'empire-state/archive/june-model.webp',
-     note:'The steel frame rises above the first setback.',credit:'Knickerbocker · The Architectural Forum',url:'https://www.usmodernist.org/AF/AF-1930-08-2.pdf#page=53'},
+     record:'empire-state-june',split:52,note:'Find the front corner of the low roof. How many floors can you count above it?',credit:'Knickerbocker (attributed) · The Architectural Forum',url:'https://www.usmodernist.org/AF/AF-1930-08-2.pdf#page=53'},
     {project:6,date:'1881–83',photo:'statue-of-liberty/14921.jpg',model:'statue-of-liberty/view14921.webp',
-     note:'In Paris, the iron frame rises out of the copper robe.',credit:'Pierre Petit · Library of Congress',url:'https://www.loc.gov/pictures/item/2020634765/'}
+     record:'statue-of-liberty-robe',split:48,note:'Use the scaffold posts to line up the two views. Where does the copper robe end?',credit:'Pierre Petit · Library of Congress',url:'https://www.loc.gov/pictures/item/2020634765/'}
   ]
   const frame=$('compare'),range=$('divider')
   function slide(){
@@ -123,18 +123,44 @@ function archive(){
     frame.querySelector('.rendering').hidden=(100-x)*frame.clientWidth/100<110
     range.setAttribute('aria-valuetext',x+'% photograph, '+(100-x)+'% reconstruction')
   }
-  function choose(index){
+  let selection=0
+  async function choose(index,initial=false){
+    const request=++selection
     const p=photos[index]
     for(const [i,button] of [...$('plates').children].entries())button.setAttribute('aria-pressed',i===index)
     $('bridge-link').hidden=p.project!==0
-    $('print').src=p.photo
-    $('model').src=p.model
-    $('print').alt=name(p.project)+', '+p.date
+    range.disabled=true
+    frame.classList.remove('single')
+    const print=$('print'),model=$('model')
+    // Never put a new photograph over the previous model during a switch.
+    print.hidden=model.hidden=!initial
+    if(!initial){
+      print.src=p.photo
+      model.src=p.model
+    }
+    model.alt=name(p.project)+' reconstruction'
+    $('record').href=p.record+'.html'
+    print.alt=name(p.project)+', '+p.date
     $('note').textContent=p.note
     $('credit').href=p.url
     $('credit').textContent=p.credit
-    range.value=48
+    range.value=p.split
     slide()
+    const results=await Promise.allSettled([print.decode(),model.decode()])
+    if(request!==selection)return
+    const [photoOK,modelOK]=results.map(r=>r.status==='fulfilled')
+    print.hidden=!photoOK
+    model.hidden=!modelOK
+    if(photoOK&&modelOK)range.disabled=false
+    else{
+      frame.classList.add('single')
+      range.value=photoOK?100:0
+      slide()
+      if(!photoOK&&!modelOK){
+        frame.querySelector('.rendering').hidden=true
+        $('note').textContent='Images unavailable. Open the record to inspect the photograph.'
+      }
+    }
   }
   photos.forEach((p,i)=>{
     const button=document.createElement('button')
@@ -144,7 +170,9 @@ function archive(){
   })
   range.oninput=slide
   new ResizeObserver(slide).observe(frame)
-  choose(0)
+  choose(0,true)
 }
 highlights()
 archive()
+// Request decode even when the browser would defer offscreen raster work.
+for(const img of document.querySelectorAll('#cards img'))img.decode().catch(()=>{})

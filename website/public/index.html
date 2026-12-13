@@ -55,19 +55,21 @@
 <section id="archive" aria-labelledby="archive-title">
   <div class="archive-intro">
     <h2 id="archive-title">Then &amp; <em>reconstructed</em></h2>
-    <p>Drag the divider to compare an original photograph with the same view in 3D.</p>
+    <p>Drag the divider to check how closely the 3D view fits the photograph.</p>
     <div id="plates" role="group" aria-label="Choose a photograph"></div>
     <a id="bridge-link" class="archive-link" href="archive.html">Explore the Golden Gate archive →</a>
   </div>
   <figure>
     <div id="compare">
-      <img id="model" alt="" loading="lazy" decoding="async">
-      <img id="print" alt="" loading="lazy" decoding="async">
+      <img id="model" src="reel/span-small.webp" alt="Golden Gate Bridge reconstruction">
+      <img id="print" src="reel/cables-small.webp" alt="Golden Gate Bridge, May 19, 1936">
       <span class="tag original">Photograph</span><span class="tag rendering">3D model</span>
       <div class="seam" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg></span></div>
-      <input type="range" id="divider" min="0" max="100" value="48" aria-label="Photograph coverage" aria-describedby="note">
+      <input type="range" id="divider" disabled min="0" max="100" value="54" aria-label="Photograph coverage" aria-describedby="note">
     </div>
-    <figcaption><span id="note"></span> <a id="credit" target="_blank" rel="noopener"></a></figcaption>
+    <figcaption><span id="note">Follow the straight trestle to the near tower. Where do the cables curve away?</span>
+      <a id="credit" href="https://catalog.archives.gov/id/7455640" target="_blank" rel="noopener">National Archives</a>
+      <a id="record" href="golden-gate-cables.html">Full record and photograph →</a></figcaption>
   </figure>
 </section>
 <section class="discovery" aria-labelledby="discovery-title">

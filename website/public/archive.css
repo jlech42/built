@@ -96,3 +96,27 @@ dl>div{display:grid;grid-template-columns:6em 1fr;border-top:1px solid var(--lin
  .rights table{table-layout:fixed}
  .rights table:has(th:nth-child(3)) th:first-child{width:16%}
 }
+
+/* NH 51386 detail, 650 × 250 source pixels. Both views link to the whole print. */
+.gap-detail{flex-basis:100%;position:relative;overflow:hidden;aspect-ratio:650/250;margin-top:16px}
+.detail .gap-detail img{position:absolute;width:230.769%;max-height:none;left:-2.308%;top:-258%}
+.detail-caption{margin-top:4px}
+.mast h1{margin:0}
+.mast .browse{display:inline-flex;align-items:center;gap:18px;background:var(--ink);color:white;padding:11px 21px;min-height:46px;margin-top:24px;font-size:16px}
+.mast .browse:hover{background:var(--accent)}
+.mast nav{display:grid;gap:5px;width:30%}
+.mast nav small{margin-bottom:5px}
+.mast nav a{display:flex;align-items:center;justify-content:start;font-size:clamp(16px,1.25vw,21px)}
+.mast nav a::after{content:'↓';margin-left:10px;color:var(--accent);font-size:.85em}
+.mast+.features{margin-top:0}
+@media(max-width:900px){
+ .mast nav{display:flex;flex-wrap:wrap;justify-content:start;gap:0 24px;width:auto;margin-top:24px}
+ .mast nav small{width:100%;margin-bottom:4px}
+ .mast nav a{min-height:36px}
+}
+@media(max-width:600px){
+ .mast nav{display:grid;grid-template-columns:1fr;margin-top:22px}
+ .mast nav a{justify-content:space-between;min-height:38px}
+ .mast .browse{margin-top:19px}
+ .mast+.features{padding-top:24px}
+}
