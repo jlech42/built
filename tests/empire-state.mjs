@@ -1,3 +1,4 @@
+import {projectCatalogue} from '../website/archive.mjs'
 import './portraits.mjs'
 import './highsteel.mjs'
 import {moments,momentAt,gate} from '../projects/empire-state/cinematography/moments.js'
@@ -309,7 +310,33 @@ for(const [id,c] of Object.entries(matches)){
   }
   assert.ok(statSync('dist/empire-state/archive/'+id+'-model.webp').size>10000)
 }
+const catalogue=await projectCatalogue('empire-state')
+const register=readFileSync('projects/empire-state/research/README.md','utf8')
+for(const id of ('waldorf letter race april ground seventh thirtieth sixty-first june elevation trades transfer '+
+  'commission derrick iron icarus rest mohawk scale report conditions design entrance mast flight dock opening rent').split(' '))
+  assert.ok(catalogue.byId.has(id),id)
+for(const id of ['shift','three-edges','tenants'])
+  assert.ok(catalogue.stories.some(story=>story.id===id && story.sections.length>=3),id)
+for(const shot of moments){
+  const record=catalogue.records.find(r=>r.scene===shot.key)
+  assert.equal(record?.plate,shot.print.id,shot.key)
+  assert.ok(record.compare)
+}
+for(const record of catalogue.records){
+  if(record.plate){
+    const digest=createHash('sha256').update(readFileSync('dist/'+record.image)).digest('hex')
+    assert.ok(register.includes(`| ${record.id} | ${record.image} | ${digest} |`),record.id)
+  }else assert.equal(record.access,'Link only',record.id)
+  assert.ok(record.note,record.id)
+}
+assert.equal(catalogue.byId.get('rest').precision,'range')
 for(const p of prints){
+  // November 1930, p. 644 still needs verification against the journal.
+  if(p.id!=='october'){
+    const record=catalogue.records.find(r=>r.plate===p.id)
+    assert.equal(record?.image,p.src,p.id)
+    assert.equal(record.text,p.caption,p.id)
+  }
   assert.ok(statSync('dist/'+p.src).size>10000)
   assert.ok(p.credit&&p.url.startsWith('https://'))
 }

@@ -27,10 +27,24 @@ depth of 133 ft 10 in. The 425 by 200 ft lot, the first setback at 75 ft
 and the observation deck at 1,050 ft constrain the rest. The uniform office
 story height and the simplified lower plate outlines are approximations.
 
+## Construction archive
+
+Browse the [archive](http://127.0.0.1:8768/archive.html) or read the three
+illustrated stories independently of the player.
+
+- [Who was on the other end of the line?](http://127.0.0.1:8768/empire-state-shift.html) follows the people around a hook in a Hine photograph.
+- [How tall was the building in July?](http://127.0.0.1:8768/empire-state-three-edges.html) follows steel, trim and stone across the same site.
+- [The price of the view](http://127.0.0.1:8768/empire-state-tenants.html) follows the investors from the Waldorf-Astoria to opening-day vacancies.
+
+The [December 13 research review](research/README.md) covers 28 records,
+including 11 gallery plates and all four Hine studies. The October print
+awaits independent verification. The original player bibliography below
+includes earlier research outside the published catalogue.
+
 ## Sources and rights
 
 Consulted December 12, 2026. Page numbers below refer to the original print.
-See [archive.js](research/archive.js) for the public register, per-image
+See [archive.js](research/archive.js) for the player register, per-image
 URLs and credits, and [history.js](research/history.js) for the chapter citations.
 
 - S · [Starrett Brothers & Eken, Erection Views, 1929–31](https://old.skyscraper.org/viva2/collections/findingaids/esbb.html),

@@ -57,31 +57,45 @@ for(const id of ['golden-gate','empire-state','statue-of-liberty']){
   else assert.doesNotMatch(html,/id="records"|The record behind this scene|Full record and sources/)
 }
 const encoded=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const links=read('golden-gate.html').match(/<template id="records">(.*?)<\/template>/s)[1]
-for(const r of bridge.records){
-  assert.ok(index.includes('href="'+file(r.id)+'"'))
-  const html=read(file(r.id))
-  assert.ok(html.includes('href="'+encoded(r.url)+'"'),r.id)
-  assert.ok(html.includes('rel="canonical"') && html.includes('/'+file(r.id)))
-  if(r.video)assert.ok(html.includes('src="'+r.video+'"') && html.includes('poster="'+r.image+'"'))
-  else if(r.image)assert.ok(html.includes('src="'+r.image+'"'))
-  else assert.ok(html.includes('Link only'))
-  for(const id of r.related)assert.ok(html.includes('href="'+file(id)+'"'))
-  if(r.scene)assert.ok(moments.some(m=>m.key===r.scene),r.scene)
-  if(r.scene||r.plate){
-    const key=r.scene?'scene-'+r.scene:'plate-'+r.plate
-    const text=r.scene?'The record behind this scene: '+encoded(r.title):'Full record and sources'
-    assert.ok(links.includes(`<a id="${key}" href="${file(r.id)}">${text} →</a>`),key)
-    const back=r.scene?'?scene='+r.scene:'#archive='+r.plate
-    assert.ok(html.includes('href="'+bridge.id+'.html'+back+'"'),back)
+assert.ok(projects.some(p=>p.id==='empire-state'),'Discover the Empire State catalogue')
+for(const project of projects){
+  const player=project.id+'.html'
+  const links=read(player).match(/<template id="records">(.*?)<\/template>/s)[1]
+  for(const r of project.records){
+    const name=project.path(r)
+    assert.ok(index.includes('href="'+name+'"'),name)
+    const html=read(name)
+    assert.ok(html.includes('href="'+encoded(r.url)+'"'),name)
+    assert.ok(html.includes('rel="canonical"') && html.includes('/'+name),name)
+    if(r.video)assert.ok(html.includes('src="'+r.video+'"') && html.includes('poster="'+r.image+'"'))
+    else if(r.image)assert.ok(html.includes('src="'+r.image+'"'))
+    else assert.ok(html.includes('Link only'))
+    for(const id of r.related)assert.ok(html.includes('href="'+project.path(project.byId.get(id))+'"'),name)
+    if(project===bridge && r.scene)assert.ok(moments.some(m=>m.key===r.scene),r.scene)
+    // A matched photograph has two independent routes back into the player.
+    for(const [kind,fragment,label] of [
+      ['scene','?scene=','The record behind this scene: '+encoded(r.title)],
+      ['plate','#archive=','Full record and sources']
+    ]){
+      if(!r[kind]){
+        assert.ok(!html.includes(player+fragment),name)
+        continue
+      }
+      const key=kind+'-'+r[kind]
+      assert.equal(links.split('id="'+key+'"').length,2,key)
+      assert.ok(links.includes(`<a id="${key}" href="${name}">${label} →</a>`),key)
+      assert.ok(html.includes('href="'+player+fragment+r[kind]+'"'),name)
+    }
   }
-  if(!r.plate)assert.ok(!html.includes('#archive='))
-}
-for(const s of bridge.stories){
-  const html=read(file(s.id))
-  for(const [id] of s.sections){
-    assert.ok(html.includes('href="'+file(id)+'"'))
-    assert.ok(read(file(id)).includes('href="'+file(s.id)+'"'))
+  for(const story of project.stories){
+    const name=project.path(story)
+    assert.ok(index.includes('href="'+name+'"'),name)
+    const html=read(name)
+    for(const [id] of story.sections){
+      const entry=project.path(project.byId.get(id))
+      assert.ok(html.includes('href="'+entry+'"'),entry)
+      assert.ok(read(entry).includes('href="'+name+'"'),name)
+    }
   }
 }
 assert.equal(bridge.byId.get('hiller').precision,'year')
