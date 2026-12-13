@@ -61,7 +61,7 @@ $('close').onclick=()=>dialog.close()
 function show(key){
  let body=''
  if(key==='about')body=`<div class="label">About Built by Humans</div>
- <h2>The work, <em>not just the result.</em></h2>
+ <h2>How it was <em>actually built.</em></h2>
  <p>Most people know these structures as finished objects. The work is harder to see. What was tried first? What held the unfinished thing up? Who took the risk?</p>
  <p>The records still exist, but they are scattered: a photograph in one library, a trade journal in another, a worker’s account on a tape made fifty years later. We gather them, tie each one to a day and a place on the structure, and build what they agree on in 3D. Pause on a scene and <a href="archive.html">the records behind it</a> are there.</p>
  <p><strong>What is certain and what isn’t.</strong> Dates follow the records. Camera positions and individual movements are our estimates, and where the records are thin we say so.</p>

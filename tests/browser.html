@@ -31,7 +31,7 @@ async function exploreProjects(doc){
   const first=doc.querySelector('#cards a')
   const dialog=doc.querySelector('dialog[open]')
   const heading=dialog.querySelector('h2').textContent
-  check(heading==='The work, not just the result.'&&dialog.getAttribute('aria-label')===heading,'About heading and accessible name')
+  check(heading==='How it was actually built.'&&dialog.getAttribute('aria-label')===heading,'About heading and accessible name')
   check(dialog.querySelector('p a[href="archive.html"]')?.textContent==='the records behind it','About archive link')
   for(const [name,url] of [
     ['jlech','https://jlech.com'],
