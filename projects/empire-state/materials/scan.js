@@ -137,6 +137,7 @@ export async function scanMaterial(base,anisotropy){
     ambientGain:{value:1},skySaturation:{value:.3},reflectionGain:{value:1},
     sunSpecularGain:{value:1},timberChroma:{value:.3},
     steelTile:{value:1.5},timberTile:{value:1.5},
+    boardsPerTile:{value:9},boardTone:{value:.08},
     clothTile:{value:.35},denimTile:{value:.3},leatherTile:{value:.25},
     clothDetail:{value:1.5},clothNormal:{value:2},skinWrap:{value:.35},
     normalStrength:{value:1},detailContrast:{value:1.25}
@@ -179,6 +180,7 @@ uniform bool verticalGrain;
 uniform float sunLongitude,skyExposure,diffuseMip;
 uniform float ambientGain,skySaturation,reflectionGain,sunSpecularGain,timberChroma;
 uniform float steelTile,timberTile,normalStrength,detailContrast;
+uniform float boardsPerTile,boardTone;
 const vec3 weights=vec3(.2126,.7152,.0722);
 const vec3 lowerAmbient=vec3(.294,.253,.235);
 vec3 chroma(vec3 rgb){
@@ -247,6 +249,23 @@ vec3 dressed(vec3 base,vec3 paint,vec3 n,vec3 view,vec3 direct,float vis,float i
  return mix(base,result,smoothstep(0.,.65,weave.z));
 }
 
+uint boardHash(float across){
+ // Each nominal interval contains one gap. Split there so the two
+ // halves of the board straddling a tile edge share an integer index.
+ const float gaps[9]=float[9](62.,172.,286.,403.,516.,631.,746.,861.,973.);
+ float row=across*boardsPerTile;
+ int index=int(floor(row));
+ if(boardsPerTile==9.){
+   float slot=mod(float(index),9.);
+   float gap=(gaps[int(slot)]+.5)/1024.;
+   if(slot+fract(row)>=gap*9.)index++;
+ }
+ // PCG hash of the full signed row, including the across-tile offset.
+ uint state=uint(index)*747796405u+2891336453u;
+ uint word=((state>>((state>>28u)+4u))^state)*277803737u;
+ return (word>>22u)^word;
+}
+
 vec3 scanned(int kind,vec3 n,vec3 view,vec3 paint,vec3 ambient,vec3 direct,
              float vis,float ridge,float facing){
  // Project onto the dominant instance face. Choose the longer in-plane
@@ -264,6 +283,7 @@ vec3 scanned(int kind,vec3 n,vec3 view,vec3 paint,vec3 ambient,vec3 direct,
  vec2 st=vec2(dot(local,s),dot(local,t))/tile;
  vec3 texel,detail;
  vec2 arm;
+ float tone=1.;
  float mean;
  // LOD 16 clamps to the 1x1 level (10 for 1024px), in the same
  // colour space as the filtered texel. Only timber borrows its hue.
@@ -273,14 +293,22 @@ vec3 scanned(int kind,vec3 n,vec3 view,vec3 paint,vec3 ambient,vec3 direct,
    detail=texture(steel_normal,st).xyz;
    arm=texture(steel_arm,st).rg;
  }else{
+   vec2 dx=dFdx(st),dy=dFdy(st);
+   uint bits=boardHash(verticalGrain?st.x:st.y);
+   float shift=float(bits&65535u)/65536.;
+   bool reverse=(bits&65536u)!=0u;
+   tone+=boardTone*(2.*float(bits>>17u)/32767.-1.);
+   int along=verticalGrain?1:0;
+   st[along]=(reverse?-st[along]:st[along])+shift;
    mean=dot(textureLod(timber_color,vec2(.5),16.).rgb,weights);
-   texel=texture(timber_color,st).rgb;
-   detail=texture(timber_normal,st).xyz;
-   arm=texture(timber_arm,st).rg;
+   texel=textureGrad(timber_color,st,dx,dy).rgb;
+   detail=textureGrad(timber_normal,st,dx,dy).xyz;
+   arm=textureGrad(timber_arm,st,dx,dy).rg;
+   if(reverse)detail[along]=1.-detail[along];
  }
  float ratio=dot(texel,weights)/max(.001,mean);
  vec3 tint=steel?paint:mix(paint,chroma(texel)*dot(paint,weights),timberChroma);
- float contrast=max(0.,mix(1.,ratio,detailContrast));
+ float contrast=max(0.,mix(1.,ratio,detailContrast))*tone;
  detail=detail*2.-1.;
  n=normalize(n*detail.z+normalStrength*basis*(s*detail.x+t*detail.y));
  float rough=clamp(arm.g,.22,1.);
