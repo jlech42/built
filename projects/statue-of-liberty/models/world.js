@@ -1,7 +1,7 @@
 import {optics} from '../../../engine/renderer/optics.js'
 import {modelData} from '../../../model-data.js'
 import {grove} from './grove.js'
-import {weather,curtain,shower} from './finish.js'
+import {weather,curtain,shower,lightingSize} from './finish.js'
 import {wardrobe} from '../../../library/workers/people.js'
 import * as T from '../../../engine/renderer/three.js'
 import * as site from './site.js'
@@ -39,7 +39,6 @@ export async function world(canvas){
  if(!vertices||indices<=0||indices%12)throw Error('Invalid copper mesh')
  sky.colorSpace=T.SRGBColorSpace
  sky.mapping=T.EquirectangularReflectionMapping
- scene.background=scene.environment=sky
  scene.fog=new T.FogExp2(0xaba5a0,.0022)
  const sun=new T.DirectionalLight(0xffdfac,3.1)
  scene.add(sun,sun.target,new T.HemisphereLight(0xfff5e6,0x9f724e,.99))
@@ -48,7 +47,6 @@ export async function world(canvas){
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFSoftShadowMap
  sun.castShadow=true
- sun.shadow.mapSize.set(1536,1536)
  Object.assign(sun.shadow.camera,{left:-38,right:38,top:42,bottom:-42,near:1,far:164})
  sun.shadow.normalBias=.035
  sun.shadow.bias=-.00024
@@ -131,6 +129,7 @@ export async function world(canvas){
  }))
  scene.add(haze)
  const sea=ocean(sky)
+ const sizeLighting=lightingSize(scene,sky,sun.shadow,sea.material.uniforms.sunset)
  const stand=new T.Mesh(new T.CylinderGeometry(5,5.4,2,32),new T.MeshStandardMaterial({color:0x967b62}))
  const iron=new T.Plane(new T.Vector3(0,-1,0),0),stone=iron.clone(),staging=iron.clone()
  renderer.localClippingEnabled=true
@@ -159,12 +158,15 @@ export async function world(canvas){
      }
    })
  }
- let width,height,exporting
+ let width,height,pixelRatio
  function draw(p,intro,angle,cut,zoom=1,match=false,story=true){
    const w=match?match.width:canvas.clientWidth,h=match?(match.height??1024):canvas.clientHeight,portrait=w/h<.9
-   if(w!==width||h!==height||exporting!==!!match){
-     exporting=!!match
-     width=w;height=h;renderer.setPixelRatio(match?1:Math.min(devicePixelRatio,1.75,1900/w));renderer.setSize(w,h,false)
+   const ratio=match?1:Math.min(devicePixelRatio,1.75,1900/w)
+   if(w!==width||h!==height||ratio!==pixelRatio){
+     width=w;height=h
+     if(ratio!==pixelRatio)renderer.setPixelRatio(pixelRatio=ratio)
+     renderer.setSize(w,h,false)
+     sizeLighting(canvas.width,canvas.height)
    }
    const s=stage(intro?1:p),{i,ny,paris,t}=s
    const inside=!match&&jointStudy(p,story,cut)
@@ -261,7 +263,6 @@ export async function world(canvas){
    ribs.constant=mesh.position.y+Math.min(s.frame*41.5,ribTop)
    // Focus point, vertical extent, azimuth and camera elevation relative to focus.
    let shot
-   scene.background=sky
    haze.visible=i!==0
    if(intro)shot=[-.6,base+31,0,portrait?53:44,-.33,-6]
    else if(i===0)shot=benchShot(s.u,portrait)

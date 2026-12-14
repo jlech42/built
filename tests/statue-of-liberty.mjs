@@ -5,6 +5,7 @@ import {benchShot,harborShot,liftShot,placeParts,yardShot,parisShot,crossingShot
 import {reception} from '../projects/statue-of-liberty/models/reception.js'
 import {jointStart,jointEnd,jointStudy,insideWork,deckWork,ropeDetail,ropeWork,inHold,studyCaption} from '../projects/statue-of-liberty/construction/studies.js'
 import {finishers,insideFinish} from '../projects/statue-of-liberty/models/finishing.js'
+import {lightingSize} from '../projects/statue-of-liberty/models/finish.js'
 import {fastening} from '../projects/statue-of-liberty/models/masonry.js'
 import {blows,clock,stage,chapters,usingDerrick} from '../projects/statue-of-liberty/construction/sequence.js'
 import {frameCount,shot} from '../website/reel-shots.mjs'
@@ -145,6 +146,44 @@ assert.match(catalogue.byId.get('smoke').rights,/No item-specific publication ad
 assert.ok(!catalogue.byId.get('smoke').plate)
 assert.equal(stage(stonePlate.p).frame,0)
 console.log('Passed Liberty process reference, five comparisons, fixed files and projected landmarks.')
+// The thumbnail run should filter one small panorama, even after returning
+// from a full-size comparison. Reallocate shadows only when resolution changes.
+{
+ const sky=new T.Texture({width:4096,height:2048},T.EquirectangularReflectionMapping)
+ sky.colorSpace=T.SRGBColorSpace
+ const room=new T.Scene(),shadow=new T.DirectionalLight().shadow,reflection={}
+ const resize=lightingSize(room,sky,shadow,reflection)
+ let copies=0,disposed=0
+ const saved=globalThis.document
+ try{
+   globalThis.document={createElement:()=>({getContext:()=>({drawImage(image,x,y,w,h){
+     assert.equal(image,sky.image)
+     assert.deepEqual([x,y,w,h],[0,0,1024,512])
+     copies++
+   }})})}
+   for(const _ of chapters)resize(460,240)
+   const small=room.environment
+   assert.equal(small.mapping,sky.mapping)
+   assert.equal(small.colorSpace,sky.colorSpace)
+   assert.deepEqual(shadow.mapSize.toArray(),[512,512])
+   shadow.map={dispose(){disposed++}}
+   for(const {width,height=1024} of views){
+     resize(width,height)
+     assert.equal(room.environment,sky)
+     assert.equal(reflection.value,sky)
+     assert.deepEqual(shadow.mapSize.toArray(),[1536,1536])
+   }
+   assert.equal(disposed,1)
+   assert.equal(shadow.map,null)
+   resize(460,240)
+   assert.equal(room.background,small)
+   assert.equal(reflection.value,small)
+   assert.equal(copies,1)
+ }finally{
+   if(saved===undefined)delete globalThis.document
+   else globalThis.document=saved
+ }
+}
 const states=Array.from({length:1001},(_,i)=>stage(i/1000))
 for(let i=1000;i>=0;i--){
  const state=stage(i/1000)
