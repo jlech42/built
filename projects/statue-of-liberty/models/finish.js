@@ -1,5 +1,28 @@
 import * as T from '../../../engine/renderer/three.js'
 
+// Three derives the filtered reflection cube from the panorama width. A
+// thumbnail needs neither six 1024px faces nor a 1536px shadow pass per shot.
+export function lightingSize(scene,sky,shadow,reflection){
+ let smallSky
+ return (width,height)=>{
+   const small=width>0&&height>0&&width<=640&&height<=360
+   if(small&&!smallSky){
+     const image=document.createElement('canvas')
+     image.width=1024;image.height=512
+     image.getContext('2d').drawImage(sky.image,0,0,image.width,image.height)
+     smallSky=new T.CanvasTexture(image,sky.mapping)
+     smallSky.colorSpace=sky.colorSpace
+   }
+   scene.background=scene.environment=reflection.value=small?smallSky:sky
+   const size=small?512:1536
+   if(shadow.mapSize.x===size)return
+   shadow.mapSize.setScalar(size)
+   // Three allocates the target on the first shadow pass and reuses it.
+   shadow.map?.dispose()
+   shadow.map=null
+ }
+}
+
 // World-scale aggregate, salt stains and weathering, including on instanced faces.
 export function weather(mesh,map,scale=.24,strength=.6){
  const material=mesh.material

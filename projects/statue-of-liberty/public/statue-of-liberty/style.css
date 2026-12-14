@@ -1,4 +1,46 @@
 #cover img,#still{object-position:69% center}
+#replica #still{height:100%;mask-image:none;object-position:center}
 @media(max-aspect-ratio:4/5){
   #cover img,#still{height:68%;mask-image:linear-gradient(black 70%,transparent)}
+}
+
+/* Keep the handle above the booth and the handwritten inscription. */
+#collection #imageFrame:has(#print:is([src$="/3a53267.jpg"],[src$="/12641.jpg"])) .seam i{top:22%}
+#description .sources{display:flex;flex-wrap:wrap;column-gap:1.2rem}
+@media(min-aspect-ratio:11/10) and (min-width:991px) and (max-height:960px){
+  #wallText .paging{padding-bottom:12px;margin-bottom:20px}
+  #description h3{font-size:min(3.7vw,3rem);margin:.22em 0 .28em}
+  #description p{font-size:1rem;line-height:1.42}
+  #description .instruction{font-size:.94rem;margin-bottom:.7em}
+  #description .sources{margin-top:.6em}
+  #description a{margin-block:.2rem}
+  #gray,#jump,#attribution{margin-top:.5rem}
+}
+@media(max-aspect-ratio:11/10){
+  /* The description reserves a real row for the credit and story button.
+     Full image and paging share the first line. Instructions and citations
+     follow the return row in the same scrolling spread. */
+  #wallText{display:grid;grid-template-columns:minmax(0,1fr)}
+  #description{grid-area:1/1/9/2;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+  #wallText .paging{grid-area:1/1;place-self:center end;margin:0;z-index:1}
+  #description .sources{display:contents}
+  #description a{justify-self:start}
+  #description a[href$=".jpg"]{grid-row:1;min-height:44px;margin:0}
+  #description .eyebrow{grid-row:2;min-height:0;padding:6px 0 0;border-top:1px solid #fff4}
+  #description h3{grid-row:3;padding:0;margin:.16em 0 .24em;font-size:clamp(1.94rem,8vw,3rem)}
+  #description p:not(.instruction){grid-row:4;font-size:.94rem;line-height:1.35}
+  #returnRow{grid-area:5/1;order:0;z-index:1;padding:9px 0;margin:0;gap:10px}
+  #attribution{white-space:pre-line}
+  #jump{height:44px}
+  #description .instruction{grid-row:6;margin:.55em 0 0}
+  #description a:first-child{grid-row:7}
+  #description a:last-child{grid-row:8}
+  #gray{justify-self:start}
+}
+@media(max-aspect-ratio:11/10) and (max-height:740px){
+  /* Only these portrait prints have multiline credits and a long caveat. */
+  #collection:not(.large) #mount:has(#print:is([src$="/3a53267.jpg"],[src$="/12641.jpg"])){
+    height:clamp(34dvh,100dvh - 410px,46dvh)
+  }
+  #description p:not(.instruction){font-size:.9rem}
 }

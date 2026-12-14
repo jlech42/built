@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
-import {readFileSync,statSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {existsSync,readFileSync,statSync} from 'node:fs'
 import {benchShot,harborShot,liftShot,placeParts,yardShot,parisShot,crossingShot,pylonShot,shoulderShot,finisherShot,interiorShot} from '../projects/statue-of-liberty/cinematography/work.js'
 import {reception} from '../projects/statue-of-liberty/models/reception.js'
 import {jointStart,jointEnd,jointStudy,insideWork,deckWork,ropeDetail,ropeWork,inHold,studyCaption} from '../projects/statue-of-liberty/construction/studies.js'
 import {finishers,insideFinish} from '../projects/statue-of-liberty/models/finishing.js'
+import {lightingSize} from '../projects/statue-of-liberty/models/finish.js'
 import {fastening} from '../projects/statue-of-liberty/models/masonry.js'
 import {blows,clock,stage,chapters,usingDerrick} from '../projects/statue-of-liberty/construction/sequence.js'
 import {frameCount,shot} from '../website/reel-shots.mjs'
@@ -17,22 +19,30 @@ import {wardrobe} from '../library/workers/people.js'
 import {fleet} from '../projects/statue-of-liberty/models/grounds.js'
 import {bays,liftState,splitBay} from '../projects/statue-of-liberty/models/panels.js'
 import {surface} from '../projects/statue-of-liberty/models/surface.js'
+import {views} from '../projects/statue-of-liberty/cinematography/archive.js'
+import {setDivider} from '../engine/archive/divider.js'
 import {archive} from '../projects/statue-of-liberty/interface/archive.js'
 import {projectCatalogue} from '../website/archive.mjs'
 
 const catalogue=await projectCatalogue('statue-of-liberty')
-assert.deepEqual(catalogue.records.filter(r=>r.plate).map(r=>r.plate).sort(),['14921','14922','14924'])
+assert.deepEqual(catalogue.records.filter(r=>r.plate).map(r=>r.plate).sort(),['12641','14915','14921','14922','14924','3a53267'])
 for(const [id,plate,creator,precision] of [
   ['robe','14921','Pierre Petit','range'],
   ['yard','14922','Albert Fernique','range'],
-  ['head','14924','Unidentified photographer','year']
+  ['head','14924','Unidentified photographer','year'],
+  ['hammer','14915','Pierre Petit','range'],
+  ['arm','3a53267','Centennial Photographic Co.','year'],
+  ['pedestal-print','12641','Photographer unidentified','day']
 ]){
   const record=catalogue.byId.get(id)
   assert.equal(record.plate,plate)
   assert.equal(record.creator,creator)
   assert.equal(record.precision,precision)
   assert.equal(record.image,archive.items.find(item=>item.id===plate).src)
-  assert.ok(record.compare && record.alt && record.rights)
+  assert.ok(record.alt && record.rights)
+  assert.equal(record.compare,id!=='hammer')
+  const page=readFileSync('dist/statue-of-liberty-'+id+'.html','utf8')
+  assert.ok(page.includes('#archive='+plate+'">'+(record.compare?'Compare with the reconstruction':'View in the player archive')))
 }
 for(const record of catalogue.records){
   assert.equal(record.scene,undefined)
@@ -47,6 +57,133 @@ for(const [index,[t]] of chapters.entries()){
  assert.ok(statSync(base+'still'+(index+1)+'.webp').size>1000)
 }
 for(const id of [14921,14922,14924])assert.ok(statSync(base+id+'.jpg').size>10000)
+// Only the exhibit and the pedestal have both live and fixed versions.
+const manifest=readFileSync('projects/statue-of-liberty/research/views.sha256','utf8').trim().split('\n')
+const newPlates=archive.items.filter(item=>typeof item.match==='object')
+assert.deepEqual(newPlates.map(item=>item.id),['3a53267','12641'])
+assert.deepEqual(views.map(view=>String(view.id)),archive.items.filter(a=>a.match).map(a=>a.id))
+assert.equal(views.length,5)
+assert.equal(manifest.length,2)
+const digest=file=>createHash('sha256').update(readFileSync(file)).digest('hex')
+const player=readFileSync('dist/statue-of-liberty.html','utf8')
+for(const item of archive.items){
+ const record=catalogue.records.find(r=>r.plate===item.id)
+ assert.equal(item.crop,undefined)
+ assert.equal(!!item.fixed,record.compare)
+ assert.ok(item.links.some(([href])=>href===item.src))
+ assert.ok(!player.includes(item.src)&&(!item.fixed||!player.includes(item.fixed)))
+ if(!record.sha256)continue
+ assert.equal(record.rights,'No known restrictions on publication.')
+ assert.equal(digest('dist/'+item.src),record.sha256)
+ assert.ok(record.source.startsWith('https://tile.loc.gov/storage-services/service/pnp/'))
+ const {width,height}=item.match??{width:1024,height:723}
+ assert.equal(item.ratio,width/height)
+ const jpeg=readFileSync('dist/'+item.src)
+ let frame=2
+ while(jpeg.readUInt16BE(frame)!==0xffc0)frame+=2+jpeg.readUInt16BE(frame+2)
+ assert.equal(jpeg.readUInt16BE(frame+5),height)
+ assert.equal(jpeg.readUInt16BE(frame+7),width)
+}
+for(const item of newPlates){
+ const {width,height,shot,lens,offset}=item.match
+ const file='dist/'+item.fixed
+ assert.ok(manifest.includes(digest(file)+'  view'+item.id+'.webp'))
+ const webp=readFileSync(file)
+ assert.equal(webp.toString('ascii',8,12),'WEBP')
+ const size=webp.toString('ascii',12,16)==='VP8X'?
+   [webp.readUIntLE(24,3)+1,webp.readUIntLE(27,3)+1]:[webp.readUInt16LE(26),webp.readUInt16LE(28)]
+ assert.deepEqual(size,[width,height])
+ // Both the live camera and the fallback use this same full-frame divider.
+ const controls={imageFrame:{style:{setProperty(k,v){this[k]=v}}},divider:{setAttribute(k,v){this[k]=v}},photoLabel:{},modelLabel:{}}
+ for(const split of [item.split,0,50,100]){
+   setDivider(id=>controls[id],split)
+   assert.equal(controls.imageFrame.style['--cut'],split+'%')
+   assert.equal(controls.photoLabel.hidden,split===0)
+   assert.equal(controls.modelLabel.hidden,split===100)
+ }
+ // Normalized landmarks on the full files. The replica's longer arm
+ // runs out of frame. Check both rim edges, grip, wrist and handle tip.
+ const [chapter,anchors]={
+   '3a53267':[1,[[[-1.02,16.14,.58],.415,.39],[[.33,16.05,3.42],.62,.39],
+     [[.07,13.32,2.8],.57,.52],[[0,11.6,1],.46,.60],[[.05,10.75,2.14],.525,.68]]],
+   '12641':[11,[[[6,46.94,6],.503,.222],[[7.5,19.81,7.5],.50,.532],[[10.45,9,10.45],.51,.69],[[10.45,9,-10.45],.748,.67]]]
+ }[item.id]
+ assert.equal(stage(item.p).i,chapter)
+ assert.equal(archive.first({index:chapter}),item.id)
+ const [x,y,z,span,yaw,rise]=shot,d=span/(2*Math.tan(lens*Math.PI/360))
+ const camera=new T.PerspectiveCamera(lens,item.ratio,.16,1800)
+ camera.position.set(x+d*Math.sin(yaw),y+rise,z+d*Math.cos(yaw))
+ camera.lookAt(x,y,z)
+ camera.setViewOffset(width,height,width*offset,0,width,height)
+ camera.updateMatrixWorld()
+ const fort=chapter===11&&site.fort()
+ for(const [point,u,v] of anchors){
+   if(fort){
+     const toward=new T.Vector3(...point).sub(camera.position)
+     const ray=new T.Raycaster(camera.position,toward.clone().normalize(),0,toward.length())
+     assert.equal(ray.intersectObject(fort).length,0,'Fort obscures pedestal landmark')
+   }
+   const q=new T.Vector3(...point).project(camera)
+   assert.ok(Math.abs(.5+q.x/2-u)<.052&&Math.abs(.5-q.y/2-v)<.052,'Comparison landmark '+item.id+' '+point)
+ }
+}
+const benchPrint=archive.items.find(a=>a.id==='14915')
+assert.equal(benchPrint.match,undefined)
+assert.ok(!benchPrint.fixed&&!benchPrint.note&&!existsSync(base+'view14915.webp'))
+assert.equal(benchPrint.date,'Process reference')
+assert.match(benchPrint.caption,/1881–83.*invented bench and gesture.*does not document work in 1875/)
+assert.equal(archive.first({index:0}),benchPrint.id)
+assert.ok(Math.abs(benchPrint.p*clock.duration-4.89)<1e-7)
+const [torchPlate,stonePlate]=newPlates
+assert.ok(torchPlate.split>=65&&torchPlate.split<=70)
+assert.match(torchPlate.caption,/lengthens the arm and shortens the handle/)
+assert.match(catalogue.byId.get('arm').context,/uspto.gov/)
+assert.equal(stonePlate.date,'May 16, 1886')
+assert.ok(stonePlate.split>=64)
+assert.match(stonePlate.caption,/spring construction stage.*openings and fort wall differ/)
+assert.match(catalogue.byId.get('pedestal-print').context,/govinfo.gov/)
+assert.match(catalogue.byId.get('smoke').rights,/No item-specific publication advisory/)
+assert.ok(!catalogue.byId.get('smoke').plate)
+assert.equal(stage(stonePlate.p).frame,0)
+console.log('Passed Liberty process reference, five comparisons, fixed files and projected landmarks.')
+// The thumbnail run should filter one small panorama, even after returning
+// from a full-size comparison. Reallocate shadows only when resolution changes.
+{
+ const sky=new T.Texture({width:4096,height:2048},T.EquirectangularReflectionMapping)
+ sky.colorSpace=T.SRGBColorSpace
+ const room=new T.Scene(),shadow=new T.DirectionalLight().shadow,reflection={}
+ const resize=lightingSize(room,sky,shadow,reflection)
+ let copies=0,disposed=0
+ const saved=globalThis.document
+ try{
+   globalThis.document={createElement:()=>({getContext:()=>({drawImage(image,x,y,w,h){
+     assert.equal(image,sky.image)
+     assert.deepEqual([x,y,w,h],[0,0,1024,512])
+     copies++
+   }})})}
+   for(const _ of chapters)resize(460,240)
+   const small=room.environment
+   assert.equal(small.mapping,sky.mapping)
+   assert.equal(small.colorSpace,sky.colorSpace)
+   assert.deepEqual(shadow.mapSize.toArray(),[512,512])
+   shadow.map={dispose(){disposed++}}
+   for(const {width,height=1024} of views){
+     resize(width,height)
+     assert.equal(room.environment,sky)
+     assert.equal(reflection.value,sky)
+     assert.deepEqual(shadow.mapSize.toArray(),[1536,1536])
+   }
+   assert.equal(disposed,1)
+   assert.equal(shadow.map,null)
+   resize(460,240)
+   assert.equal(room.background,small)
+   assert.equal(reflection.value,small)
+   assert.equal(copies,1)
+ }finally{
+   if(saved===undefined)delete globalThis.document
+   else globalThis.document=saved
+ }
+}
 const states=Array.from({length:1001},(_,i)=>stage(i/1000))
 for(let i=1000;i>=0;i--){
  const state=stage(i/1000)

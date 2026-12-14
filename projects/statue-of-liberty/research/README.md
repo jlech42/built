@@ -3,7 +3,7 @@
 Reviewed locally by Codex on December 13, 2026. The [catalogue](collection.mjs)
 holds the permanent IDs, titles, creators, custodians, locators, dates, links,
 rights notes and relationships. Read the [project decisions](../README.md#reconstruction-decisions)
-alongside the three stories. No external historical review.
+alongside the three stories. The December comparison review covered the six player photographs and related records.
 
 ## Three existing access copies
 
@@ -19,7 +19,7 @@ No files were downloaded, cropped or retouched in this review.
 | Record | Library of Congress credit and digital ID | SHA-256 |
 | --- | --- | --- |
 | robe | [Pierre Petit · LC-DIG-ds-14921](https://www.loc.gov/pictures/item/2020634765/) | 45b130467999e2dae4eaf7e24ce43e57ac10bff53e53f910b7ef9f330da5a5a6 |
-| yard | [Albert Fernique · LC-DIG-ds-14922](https://www.loc.gov/resource/ds.14922/) | 91e0302cb7e9a441e1fefdfd3c6167b418ef38109cb487980b50937e06322419 |
+| yard | [Albert Fernique · item 2020634761 · Illus. in NB553.B3 A3 Case Z \[P&P\] · LC-DIG-ds-14922](https://www.loc.gov/resource/ds.14922/) | 91e0302cb7e9a441e1fefdfd3c6167b418ef38109cb487980b50937e06322419 |
 | head | [Unidentified photographer · LC-DIG-ds-14924](https://www.loc.gov/pictures/item/97502744/) | 5c5fa830e6935c77e80246a8403181b2e4c88039bde8bb7b8fce390225a9a719 |
 
 **Correction, December 13, 2026.** The [shared rights page](../../../docs/rights.md#statue-of-liberty)
@@ -28,8 +28,47 @@ these exposures separate. The shared page has been corrected.
 The earlier project notes called two photographs public domain. This register
 uses the Library's narrower advisory.
 
-All other catalogue entries are citations only. The decision date is the
-review date above. Absent a recorded advisory, check the linked source before
+## Additional comparisons · December 13, 2026
+
+Opened the Library of Congress item catalogues in their JSON representations
+(`/item/<number>/?fo=json` or `/pictures/item/<number>/?fo=json`). All three
+hosted items carry the exact advisory **“No known restrictions on publication.”**
+Credit the named creator where known and the Library of Congress, Prints
+and Photographs Division. The catalogue contains titles, call numbers and
+the distinction between subject and publication. The supplied service JPEGs
+are preserved byte for byte. No retouching, color changes or resampling.
+Hashes cover the downloads and the identical public files.
+
+| Record | Creator, catalogue and service JPEG | SHA-256 |
+| --- | --- | --- |
+| hammer | [Pierre Petit · 97502750](https://www.loc.gov/item/97502750/) · [14915.jpg](https://tile.loc.gov/storage-services/service/pnp/ds/14900/14915v.jpg) · 1024 × 723 | a928aca2bb2275436484ee7a816cccd061c0180e9e49f861f59b1b4e9b86fcb1 |
+| arm | [Centennial Photographic Co. · 97502738](https://www.loc.gov/item/97502738/) · [3a53267.jpg](https://tile.loc.gov/storage-services/service/pnp/cph/3a50000/3a53000/3a53200/3a53267v.jpg) · 1024 × 1280 | 3981528d6c525c143c9ae44f40bedc7ab3e5d5a3dd61d5c635f2a363beac6e3a |
+| pedestal-print | [Photographer unidentified · 2019630616](https://www.loc.gov/item/2019630616/) · [12641.jpg](https://tile.loc.gov/storage-services/service/pnp/ds/12600/12641v.jpg) · 760 × 1024 | 07769c14690759a0c2e38cccf4fbf9561f211c104cea9a58a56228f7afca3d4c |
+
+- **hammer** · Process reference only. The photograph shows workers beside sheets and forms. The model demonstrates one possible hammer stroke. The [park](https://www.nps.gov/stli/learn/historyculture/places_creating_statue.htm) dates the start of construction in France to 1876. The 1881–83 print cannot establish the shop layout in 1875.
+- **arm** · cph.3a53267, from the Library’s black-and-white copy negative of the left view of stereo card no. 2025. Full card digitization LC-DIG-ppmsca-02957. The [complete stereo card](https://www.loc.gov/resource/ppmsca.02957/) is separately accessible. The Library names Centennial Photographic Co. as contributor and publisher, copyright 1876. No individual photographer is named. See [Lighting the way](https://www.uspto.gov/learning-and-resources/journeys-innovation/statue-of-liberty) and [David Nye, p. 52](https://ndl.ethernet.edu.et/bitstream/123456789/71244/1/289.pdf.pdf#page=69) for the climb.
+- **pedestal-print** · The full mount of the albumen print is visible. The mount reads ‘For Richard M. Hunt, Esq., Architect in Chief.’ The Library identifies him as Richard Morris Hunt. The photographer is unidentified. The Library summary describes erection in progress. [Drexel’s April 27 letter and the committee’s May 17 statement, House report, pp. 4 and 6–7](https://www.govinfo.gov/content/pkg/SERIALSET-02444_00_00-045-2899-0000/pdf/SERIALSET-02444_00_00-045-2899-0000.pdf#page=4) report completion of the masonry. The [park handbook](https://www.npshistory.com/handbooks/historical/11/hh11g.htm) gives April 22 and describes iron built into the pedestal. No tall pylon is visible in the May 16 photograph.
+
+### Other candidates checked
+
+Looked for scaffold, head and crown interiors, workshop, pedestal, Bedloe’s
+Island assembly and inauguration. The workshop album was published in 1883. The separate
+[portfolio group](https://www.loc.gov/item/2004679972/) is catalogued
+“[after 1883]” and lacks a group-wide rights assessment. Each decision
+above uses the individual item. No matching period crown interior was
+established. Later survey interiors cannot identify the 1886 crew or tools.
+No download is retained for the following links.
+
+| Item | Decision |
+| --- | --- |
+| [97502746](https://www.loc.gov/pictures/item/97502746/) | smoke · Photographic print of the October 28 salute. No item-specific publication advisory found in the Library’s PPOC record. Link only. H. O’Neil is named on the copyright line, copyright 1887. This photograph records the President’s arrival. The film borrows the side-wheelers and smoke for its later unveiling scene. The vessels and their positions are illustrative. |
+| [2020634759](https://www.loc.gov/pictures/item/2020634759/) and [2020634763](https://www.loc.gov/pictures/item/2020634763/) | open-frame and other-frame · Two separately catalogued prints of very similar views. Whether they derive from the same exposure is unresolved. The narrow frame and the profile of the head cannot both align in this model. |
+| [2020634758](https://www.loc.gov/pictures/item/2020634758/) | stock · The group at the separate foot is absent from the model. |
+| [2020634762](https://www.loc.gov/pictures/item/2020634762/) | forms · Different trough and two-sided working arrangement. |
+| [2020634760](https://www.loc.gov/pictures/item/2020634760/), [2020634764](https://www.loc.gov/pictures/item/2020634764/), [2020634757](https://www.loc.gov/pictures/item/2020634757/) | Screened out. The model lacks these arrangements of parts, vertical forms and the left-arm plaster lattice. |
+| [99614141](https://www.loc.gov/pictures/item/99614141/) | print · October 9 newspaper wood engraving. Keep the existing citation. |
+
+All other catalogue entries are citations only. Absent a recorded advisory, check the linked source before
 reuse. The existing model adaptation has its own [credit](../README.md#evidence-and-credit).
 The model comparison images, worker poses and animated seams are illustrations.
 
@@ -53,8 +92,7 @@ corroboration. Local references/ and research/ contained no archival masters.
 
 Run `node --run test`. Check the archive with scripts off, then try a search
 for Fernique and a format filter through reload and Back. Follow each story to
-its records and back. For each photograph compare the original and model,
-open the full record, then return through the comparison link. Confirm the
+its records and back. For the five comparisons, test both extremes and the midpoint, open the full image and record, then return through the comparison link. Check that hammer opens the complete photograph without a divider and still links to the demonstration. Confirm the
 correct plate opens and closing it preserves position. Repeat on phone and
 without WebGL. No browser walkthrough of the new pages has been recorded here.
 
@@ -63,7 +101,7 @@ without WebGL. No browser walkthrough of the new pages has been recorded here.
 | Claim | Classification | Basis |
 | --- | --- | --- |
 | The lower body stood while the head and torch were separate. | Documented | yard, Library description of 14922 |
-| The parts occupy these exact positions in the modeled 1881–83 yard. | Inferred | The crane and roof in yard constrain perspective, with no surveyed distances. |
+| The parts occupy these exact positions in the modeled 1881–83 yard. | Inferred | The projecting boom and shed roof guide this view. Distances are estimates. |
 | Lower folds surround an upright frame. | Documented | robe, 14921 and the park account in pylon |
 | A particular fold went up on the day shown between milestones. | Unknown | No panel log. The order in the reconstruction is inferred from the exposed upper frame and fitted lower robe. |
 | The people, tools and blows in the opening reproduce a particular shift. | Illustrative | hammer is later than the opening. No individual worker identification. |
