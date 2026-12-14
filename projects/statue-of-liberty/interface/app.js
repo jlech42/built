@@ -7,6 +7,12 @@ const canvas=document.getElementById('model'),still=document.getElementById('sti
 // so the AudioContext is still created by the visitor’s gesture.
 const sound={update(){},toggle(){return false}}
 let draw,study
+// gallery() mounts the world only for a live match. If WebGL fails
+// after a deep link opened, use the same fixed view as a cold fallback.
+archive.renderMatch=item=>{
+  if(draw)return draw(item.p,false,0,false,1,item.match)
+  if(still.getAttribute('src')!==item.fixed)still.src=item.fixed
+}
 const scene={
   async prepare(refresh){
     const button=document.getElementById('sound')
@@ -17,6 +23,7 @@ const scene={
     }).catch(()=>{button.hidden=true})
     const fallback=()=>{
       draw=null
+      for(const item of archive.items)item.match=item.fixed
       document.body.classList.add('fallback')
       canvas.hidden=true
       still.hidden=false
@@ -61,7 +68,7 @@ player({
   describe(p,i,mode){
     const [,,date,,caption]=chapters[i]
     let action
-    if(i>=2&&i<=5)action={id:archive.first({index:i}),archive:true,icon:'compare',text:'Compare photo'}
+    if(i>=1&&i<=5||i>=9&&i<=11)action={id:archive.first({index:i}),archive:true,icon:'compare',text:'Compare photo'}
     else if(cutaway(i))action={id:'cut',icon:'frame',text:'Cutaway'}
     const cut=document.getElementById('cut')?.getAttribute('aria-pressed')==='true'
     return {date,caption:draw&&study(p,i,mode==='story',cut)||caption,action}

@@ -3,23 +3,40 @@ import {views} from '../cinematography/archive.js'
 import {chapters,clock} from '../construction/sequence.js'
 
 const photos=[
-  ['The rising robe','Paris · 1881–83','The lower folds are already in place inside the wooden staging. The rectangular tower of iron still rises above them.',
+  [14921,'The rising robe','Paris · 1881–83','The lower folds are already in place inside the wooden staging. The rectangular tower of iron still rises above them.',
     'The camera follows the base and outer scaffold posts.','Pierre Petit · Library of Congress'],
-  ['The workshop yard','Paris · 1881–83','Look at the ground beside the scaffold. The head and torch are waiting there while the lower half of the body stands upright.',
-    'The crane and the workshop roof guide this view.','Library of Congress'],
-  ['At the exposition','Paris · 1878','A visitor could see the face up close years before it rose above New York Harbor.',
-    'The chin and crown guide this angle.','Library of Congress']
+  [14922,'The workshop yard','Paris · 1881–83','Look at the ground beside the scaffold. The head and torch are waiting there while the lower half of the body stands upright.',
+    'The projecting boom and shed roof guide this view.','Albert Fernique · Library of Congress'],
+  [14924,'At the exposition','Paris · 1878','A visitor could see the face up close years before it rose above New York Harbor.',
+    'The chin and crown guide this angle.','Library of Congress'],
+  [14915,'Copper under the hammer','Process reference',
+    'Paris workshop, 1881–83. The opening scene demonstrates repoussé with an invented bench and gesture. It does not document work in 1875. The photograph cannot establish the shop layout that year.',
+    null,'Pierre Petit · Library of Congress','97502750'],
+  ['3a53267','The torch in Philadelphia','1876',
+    'Two people stand at the railing in the photograph. The replica omits them, lengthens the arm and shortens the handle. Its railing, flame, stand and fairgrounds differ. The model view ends above the stand.',
+    'Sweep left to see the full model view of the grip and gallery.',
+    'Centennial Photographic Co. · Left view of a stereo card · Library of Congress','97502738',68],
+  [12641,'The pedestal on May 16','May 16, 1886',
+    'The photograph dates to May 16, 1886. The model shows a spring construction stage. Compare the corner and cornice. The openings and fort wall differ, and the model omits the stair and rooftop rigging.',
+    'The roof lines recede more steeply in the print. The model’s fort wall hides the lowest courses.',
+    'Photographer unidentified · Library of Congress\nOn the mount below the print, “Photographed May 16, 1886.”','2019630616',65]
 ]
 export const archive={
-  first:({index})=>index===2?'14924':index===4?'14922':'14921',
-  items:views.map(({id,t,width},i)=>{
-    const [name,date,caption,note,credit]=photos[i]
-    return {
-      name,date,caption,credit,note:note+' The alignment is approximate.',
-      id:String(id),p:clock.pos(t),ratio:width/1024,src:'statue-of-liberty/'+id+'.jpg',
-      match:'statue-of-liberty/view'+id+'.webp',
-      links:[['https://www.loc.gov/resource/ds.'+id+'/','Library of Congress · ds.'+id]]
-    }
+  first:({index})=>index===0?'14915':index===1?'3a53267':index===2?'14924':index===4?'14922':
+    index>=8&&index<=12?'12641':'14921',
+  items:photos.map(([id,name,date,caption,note,credit,number,split])=>{
+    const src='statue-of-liberty/'+id+'.jpg'
+    const links=[number?['https://www.loc.gov/item/'+number+'/','Library of Congress · '+number]:
+      ['https://www.loc.gov/resource/ds.'+id+'/','Library of Congress · ds.'+id],
+      [src,id===12641?'Full mount':'Full photograph']]
+    const item={id:String(id),name,date,caption,credit,src,links}
+    // The workshop story link goes to the demonstration. There is no
+    // camera or fixed counterpart for Petit's photograph of the room.
+    if(id===14915)return {...item,p:4.89/clock.duration,ratio:1024/723}
+    const view=views.find(v=>v.id===id)
+    const fixed='statue-of-liberty/view'+id+'.webp'
+    return {...item,p:clock.pos(view.t),ratio:view.width/(view.height||1024),
+      split,note:note+' The alignment is approximate.',match:number?view:fixed,fixed}
   })
 }
 export const about=`

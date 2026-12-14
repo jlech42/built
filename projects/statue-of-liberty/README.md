@@ -13,9 +13,10 @@ Cutaway removes a sector of copper during assembly. The [sound cues](interface/a
 hammering in Paris to the unveiling in the rain. The [mix](../../library/audio/README.md)
 starts muted.
 The final 94 seconds cover the arrival in New York, installation and unveiling.
-Open Archive to drag between each historical photograph and a render made with
-its own camera. Arrow keys adjust the split. Home and End show either side.
-The comparison images are fixed renders so the divider also works without WebGL.
+Open Archive to see six photographs. Five have a divider between the
+photograph and a render made with its own camera. Arrow keys adjust the split. Home and End show either side.
+The three earlier pairs use fixed renders. The two additional comparisons run live
+and use the corresponding WebP when WebGL is unavailable.
 
 ## Evidence and credit
 
@@ -24,11 +25,12 @@ were reviewed December 13, 2026. Read [How to make a fold stand up](http://127.0
 and [Who paid for Liberty?](http://127.0.0.1:8768/statue-of-liberty-pedestal.html)
 in the local build. The first follows the copper from bench to frame. The
 second follows public appeals through the suffragists' protest and two Black
-newspapers' different responses to the torch. Only P1–P3 link to the player.
+newspapers' different responses to the torch. All six photographs link to the player.
+P1–P3, P5 and P6 have comparisons. P4 is a process reference only.
 
 Text is original. NPS and Foundation links
-are research references. The three album photographs are local copies of
-Library of Congress service JPEGs. The album was published in 1883. That
+are research references. All six photographs are local copies of Library of Congress service JPEGs.
+Four are from the Paris album. The album was published in 1883. That
 publication date does not establish the exact date of each exposure.
 
 | ID | Record | Use |
@@ -41,10 +43,12 @@ publication date does not establish the exact date of each exposure.
 | F | [Statue of Liberty–Ellis Island Foundation, history](https://www.statueofliberty.org/statue-of-liberty/overview-history/) | Iron support, movement of the skin and financing |
 | G | [NPS, Liberty Island chronology](https://www.nps.gov/stli/learn/historyculture/liberty-island-a-chronology.htm) | Funding, pylon, immigrant crews, October 15 fingers, October 20 covering, October 23 completion and October 28 dedication |
 | H | [NPS historical handbook, pedestal](https://www.npshistory.com/handbooks/historical/11/hh11g.htm) | 29 and 84 ft girder levels, stone setting and coins on April 22 |
-| P1 | [Pierre Petit, Paris assembly, Library of Congress, ds.14921](https://www.loc.gov/pictures/item/2020634765/) | 1881–83. Match lower robe, staging and exposed pylon. No known publication restrictions |
-| P2 | [Albert Fernique, Library of Congress, ds.14922](https://www.loc.gov/resource/ds.14922/) | 1881–83. Detached head and torch positions estimated. No known publication restrictions |
-| P3 | [Unidentified photographer, Library of Congress, ds.14924](https://www.loc.gov/pictures/item/97502744/) | 1878 head exhibit. No known publication restrictions |
+| P1 | [Pierre Petit, Paris assembly, Library of Congress, ds.14921](https://www.loc.gov/pictures/item/2020634765/) | 1881–83. Match lower robe, staging and exposed pylon. No known restrictions on publication. |
+| P2 | [Albert Fernique, Library of Congress, ds.14922](https://www.loc.gov/resource/ds.14922/) | 1881–83. Detached head and torch positions estimated. No known restrictions on publication. |
+| P3 | [Unidentified photographer, Library of Congress, ds.14924](https://www.loc.gov/pictures/item/97502744/) | 1878 head exhibit. No known restrictions on publication. |
 | P4 | [Pierre Petit, workmen hammering copper, Library of Congress](https://www.loc.gov/pictures/item/97502750/) | 1881–83. Research reference for the technique. The opening is a demonstration set within the design chapter. The later photograph cannot establish the shop layout in 1875 |
+| P5 | [Centennial Photographic Co., Library of Congress, 97502738](https://www.loc.gov/item/97502738/) | Philadelphia, 1876. Left view of stereo card no. 2025, from the Library’s copy negative. [Lighting the way](https://www.uspto.gov/learning-and-resources/journeys-innovation/statue-of-liberty) describes the climb. |
+| P6 | [Photographer unidentified, Library of Congress, 2019630616](https://www.loc.gov/item/2019630616/) | May 16, 1886. Exterior of the finished pedestal, ds.12641. Hunt is credited as architect. |
 | I | [Académie des Arts et Sciences de la Mer, Sillages 51, p. 23](https://www.academie-arts-sciences-mer.fr/sillages/Sillages51.pdf#page=23) | Research reference for steam power and the three-masted barque rig. Hull lines, sails carried, wakes and weather are illustrative |
 | M | [gomeasure3d, Statue of Liberty 3D Scan, 2019](https://zenodo.org/records/10307962), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Replica mesh cropped, rotated, scaled, simplified, shaded, partitioned and rendered for this adaptation. Applies to copper.bin and its stills |
 
@@ -52,7 +56,7 @@ publication date does not establish the exact date of each exposure.
 
 | Period | Visible work | Basis and limits |
 | --- | --- | --- |
-| 1875–78 | Repoussé demonstration, torch arm, then head | A, B, E, P3, P4. The workbench introduces the thin skin. The exhibition displays and people indicate scale |
+| 1875–78 | Repoussé demonstration, torch arm, then head | A, B, E, P3, P4, P5. The workbench introduces the thin skin. The exhibition displays and people indicate scale |
 | 1881–84 | First fitting inside timber staging | A, P1, P2. Approximate camera, scaffold extent and intermediate lifts. The robe fills from below |
 | July 1884–June 1885 | Presentation, disassembly, crates, Isère crossing | A, E, I. June 17 anchorage and June 19 reception are separate. Ship and cargo are illustrative. Crate count on screen is representative |
 | June 1885–April 1886 | Fort Wood and rising pedestal | C, D, G, H. Foundation work began in 1883. The timeline rejoins construction in progress at the shipment's arrival |
@@ -80,7 +84,7 @@ Near the end, the camera moves back within arm's reach of the copper.
 | [Ornament](models/ornament.js) | Taper the replica's rays, refine the brow and lip, and add crown windows and a torch gallery. The downloaded binary is unchanged |
 | [Site](models/site.js), [grove](models/grove.js) and [grounds](models/grounds.js) | Structure, shops, pier, exhibition grounds, crowds and harbour traffic. Cutaway exposes curved support bars sampled inside the robe in surface.js |
 | [Crossing](models/crossing.js) and [water](models/water.js) | Isère's hull, steam, rigging, crew, swell and wake. Ship and sea use elapsed story time |
-| [Finish](models/finish.js) | Surface weathering, rain, the October 20 canvas and the separate October 28 tricolor. A and G document the two coverings. Their exact exchange is unknown |
+| [Finish](models/finish.js) | Surface weathering, rain and the illustrative veil in the October scenes. The park mentions canvas and a French flag. It does not explain how the two descriptions relate. |
 
 The visible cuts are a construction diagram on a replica. Neither the panel
 outlines nor the worker poses should be read as records of the original lifts.
@@ -110,7 +114,7 @@ some letters identify different sources.
   open timber templates. Study [N42](https://images.nypl.org/index.php?id=1161042&t=g)
   shows a lattice supporting plaster. N48 shows the separate forming
   operation shown here. The later album cannot date this bench to 1875.
-  The early chapter introduces a process. The grip, steadying iron, profile,
+  The early chapter introduces a process. A places the start of construction in France in 1876. The grip, steadying iron, profile,
   eight blows on one spot and exaggerated 95 mm change are illustrative.
   The assistant pressing a separate blank on the rear bench is also illustrative.
   [The model](models/atelier.js) blends two worked surfaces and their normals
@@ -220,8 +224,9 @@ some letters identify different sources.
   At 149.6 s it cuts to an illustrative harbor view. Study G4, the [presidential arrival
   and salute, Library of Congress ds.04491](https://tile.loc.gov/storage-services/master/pnp/ds/04400/04491u.tif),
   guides the paddle boxes, high funnels, flags and smoke obscuring the lower
-  monument. The photograph records a different moment of the day and is
-  cataloged in 1887. The vessels in [the model](models/reception.js) are
+  monument. The [item record](https://www.loc.gov/pictures/item/97502746/)
+  dates the presidential arrival to October 28, 1886 and gives copyright 1887.
+  The notice names H. O’Neil. No item-specific publication advisory found in the Library’s PPOC record. Link only. The vessels in [the model](models/reception.js) are
   unnamed composites. Their dimensions, motion, colors and smoke are estimates.
 
 The local Node checks sample tool contact and summer deck clearance at 60 Hz,
@@ -254,14 +259,39 @@ blender --background --factory-startup --python models/prepare.py -- /path/to/68
 The script verifies the source checksum and bakes ambient occlusion. Binary
 layout is a little-endian uint32 vertex count, float32 XYZA per vertex and
 uint32 triangle indices. A stores occlusion. The runtime uses the shared Three.js,
-clock, mixer, figure library, icons and the existing sky panorama at bay/clouds.jpg.
+clock, mixer, figure library, icons and existing shared bay textures.
+The model loader checks integrity and length for the gzip or raw mesh.
 The shared film pass adds contact shadows and depth-aware focus on WebGL2.
-To regenerate WebP stills, copy tests/liberty-frames.html to a temporary local
-build root and open it over HTTP. Save the rendered image links under
-public/statue-of-liberty. The three camera fits in cinematography/archive.js
-target the original image dimensions, independent of viewport and pixel ratio.
-Check the scaffold corners, crane tip, chin and crown against the photographs
-after camera or geometry changes. The shots estimate perspective from a replica.
+
+### Additional archive cameras
+
+The [source register](research/README.md#additional-comparisons--december-13-2026)
+records the acquisition, credit and rights decisions. These
+[fits](cinematography/archive.js) are approximate. No part of the model was
+relocated. Screen coordinates below run from the upper left of the full
+Library service image. The horizon is estimated from the camera rise and
+lens. The mount of the pedestal photograph gives no surveyed horizon.
+
+| Link | Fit and limits |
+| --- | --- |
+| [P4 · 14915](http://127.0.0.1:8768/statue-of-liberty.html#archive=14915) | Process reference only. Paris workshop, 1881–83. The opening scene demonstrates repoussé with an invented bench and gesture. It does not document work in 1875. The story link goes to the sixth impact at 4.89 s. |
+| [P5 · 3a53267](http://127.0.0.1:8768/statue-of-liberty.html#archive=3a53267) | The gallery extends from about 42% to 62% across at 39% height. The photographed handle ends about 68% down, the replica near 66%. The closer model view loses the stand. The replica omits the pair at the railing and changes the arm, fingers, gallery, flame and fairgrounds. The divider opens at 68% with the complete left view available in one step. |
+| [P6 · 12641](http://127.0.0.1:8768/statue-of-liberty.html#archive=12641) | The photograph dates to May 16, 1886. The model shows a spring construction stage at 85 s. Follow the corner from the visible footing above the fort wall (51%, 69%) to cornice (50%, 22%). The openings, foreground and roof perspective differ. The photograph cannot authenticate the hidden girders, last stone operation or first lift. |
+
+For the two additional fixed renders, run from the repository root with
+Playwright Chromium installed (`node --run setup:browser` if needed).
+
+```sh
+node --run build && node projects/statue-of-liberty/research/render-views.mjs && node --run test
+```
+
+The exporter runs the existing `tests/liberty-frames.html` harness against
+the local build. It saves only
+`view3a53267.webp` (1024 × 1280) and `view12641.webp` (760 × 1024) to
+`public/statue-of-liberty/` and records the checksums in `research/views.sha256`.
+Keep that file with the renders. Tests require both checksums. Review the three links live and with WebGL disabled. Verify P4 has no divider. To refresh
+all frames manually, serve the harness at the build root and save its
+rendered links. The shots estimate perspective from a replica.
 They do not register every edge. The right side of the Paris yard and people
 in the exhibition foreground are particularly uncertain.
 

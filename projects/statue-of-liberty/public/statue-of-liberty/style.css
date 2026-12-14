@@ -1,4 +1,27 @@
 #cover img,#still{object-position:69% center}
+#replica #still{height:100%;mask-image:none;object-position:center}
 @media(max-aspect-ratio:4/5){
   #cover img,#still{height:68%;mask-image:linear-gradient(black 70%,transparent)}
+}
+
+/* Keep the handle above the booth and the handwritten inscription. */
+#collection #imageFrame:has(#print:is([src$="/3a53267.jpg"],[src$="/12641.jpg"])) .seam i{top:22%}
+@media(max-aspect-ratio:11/10){
+  /* Keep the source beside its credit and read the limits before jumping. */
+  #wallText{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+  #description,#description .sources,#returnRow{display:contents}
+  #attribution,#description a[href$=".jpg"]{grid-row:1;align-self:center;margin:0;padding-block:10px}
+  #attribution{grid-column:1;white-space:pre-line}
+  #description a[href$=".jpg"]{grid-column:2}
+  #wallText .paging,#description .eyebrow{grid-area:2/1/3/3;border-top:1px solid #fff4}
+  #wallText .paging{justify-self:end;margin:0;border:0;z-index:1}
+  #description .eyebrow{white-space:nowrap;padding-right:0}
+  #description h3,#description p,#description .sources a:not([href$=".jpg"]),#gray,#jump{grid-column:1/-1;justify-self:start}
+  #description .instruction{order:1;margin-top:.6em}
+  #description .sources a:not([href$=".jpg"]),#gray,#jump{order:2}
+  #jump{margin-top:12px}
+}
+@media(max-width:365px){
+  #description .eyebrow::before{display:none}
+  #description .eyebrow{letter-spacing:.06em}
 }

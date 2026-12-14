@@ -159,10 +159,11 @@ export async function world(canvas){
      }
    })
  }
- let width,height
+ let width,height,exporting
  function draw(p,intro,angle,cut,zoom=1,match=false,story=true){
-   const w=match?match.width:canvas.clientWidth,h=match?1024:canvas.clientHeight,portrait=w/h<.9
-   if(w!==width||h!==height){
+   const w=match?match.width:canvas.clientWidth,h=match?(match.height??1024):canvas.clientHeight,portrait=w/h<.9
+   if(w!==width||h!==height||exporting!==!!match){
+     exporting=!!match
      width=w;height=h;renderer.setPixelRatio(match?1:Math.min(devicePixelRatio,1.75,1900/w));renderer.setSize(w,h,false)
    }
    const s=stage(intro?1:p),{i,ny,paris,t}=s
